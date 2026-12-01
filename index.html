@@ -1706,7 +1706,9 @@
       starterLocked: false,
       pendingStarterId: 'frog',
       xp: 350,
-      streak: 4,
+      streak: 1,
+      streakLastDate: '',
+      streakDailyBonusDate: '',
       medals: ['reno-16-5g'],
       selectedSkin: 'classic',
       dailyDone: false,
@@ -1766,6 +1768,100 @@
       retoFinished: false,
       retoWin: false
     };
+
+    // ---------------------------------------------------------
+    // 8B. CÁLCULO REAL DE RACHA DIARIA EN LOCALSTORAGE (YYYY-MM-DD)
+    // ---------------------------------------------------------
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalYMD(ymdStr) {
+      if (!ymdStr || typeof ymdStr !== 'string') return null;
+      const parts = ymdStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    }
+
+    function diffCalendarDays(prevYmd, currYmd) {
+      const d1 = parseLocalYMD(prevYmd);
+      const d2 = parseLocalYMD(currYmd);
+      if (!d1 || !d2) return null;
+      const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+      const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+      return Math.round((utc2 - utc1) / 86400000);
+    }
+
+    function getStreakStorageKey() {
+      if (state.hasAccount && state.userEmail) {
+        return `oppo_academy_streak_v1_${state.userEmail.trim().toLowerCase()}`;
+      }
+      return 'oppo_academy_streak_v1_guest';
+    }
+
+    function loadStreakFromStorage() {
+      const key = getStreakStorageKey();
+      let parsed = null;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) parsed = JSON.parse(raw);
+      } catch (e) {}
+
+      const today = getLocalDateStr(new Date());
+      if (!parsed || typeof parsed.streak !== 'number' || parsed.streak < 1 || !parsed.lastDate) {
+        state.streak = 1;
+        state.streakLastDate = today;
+        state.streakDailyBonusDate = '';
+        state.dailyDone = false;
+        saveStreakToStorage();
+        return;
+      }
+
+      const dayDiff = diffCalendarDays(parsed.lastDate, today);
+      if (dayDiff === null || dayDiff < 0) {
+        state.streak = 1;
+        state.streakLastDate = today;
+      } else if (dayDiff === 0) {
+        state.streak = Math.max(1, Math.floor(parsed.streak));
+        state.streakLastDate = today;
+      } else if (dayDiff === 1) {
+        state.streak = Math.max(1, Math.floor(parsed.streak)) + 1;
+        state.streakLastDate = today;
+      } else {
+        state.streak = 1;
+        state.streakLastDate = today;
+      }
+
+      state.streakDailyBonusDate = typeof parsed.dailyBonusDate === 'string' ? parsed.dailyBonusDate : '';
+      state.dailyDone = (state.streakDailyBonusDate === today);
+      saveStreakToStorage();
+    }
+
+    function saveStreakToStorage() {
+      const key = getStreakStorageKey();
+      const payload = {
+        streak: Math.max(1, Math.floor(state.streak || 1)),
+        lastDate: state.streakLastDate || getLocalDateStr(new Date()),
+        dailyBonusDate: state.streakDailyBonusDate || ''
+      };
+      try {
+        localStorage.setItem(key, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function recordDailyChallengeStreak() {
+      const today = getLocalDateStr(new Date());
+      state.streakLastDate = today;
+      if (state.streakDailyBonusDate !== today) {
+        state.streak = Math.max(1, Number(state.streak || 1)) + 1;
+        state.streakDailyBonusDate = today;
+      }
+      state.dailyDone = true;
+      saveStreakToStorage();
+    }
 
     // ---------------------------------------------------------
     // 9. UTILIDADES DE INTERFAZ Y PROGRESO
@@ -1887,6 +1983,7 @@
     }
 
     function enterAppSafe() {
+      loadStreakFromStorage();
       const auth = document.getElementById('authScreen');
       const app = document.getElementById('mainApp');
       if (auth) auth.classList.add('hidden');
@@ -2115,12 +2212,18 @@
     function answerDailyChallenge(idx) {
       const item = DAILY_CHALLENGES[state.dailyIndex % DAILY_CHALLENGES.length];
       if (idx === item.correct) {
-        state.dailyDone = true;
-        state.streak += 1;
+        recordDailyChallengeStreak();
         addXP(item.xp, 'Reto Diario');
       } else {
         showToast('Revisa los datos clave en Modelos & Tips e inténtalo de nuevo.');
       }
+      renderHomeDailyChallenge();
+    }
+
+    function nextDailyChallenge() {
+      state.dailyIndex += 1;
+      const today = getLocalDateStr(new Date());
+      state.dailyDone = (state.streakDailyBonusDate === today);
       renderHomeDailyChallenge();
     }
 
@@ -3149,92 +3252,92 @@
                   <defs>
                     <linearGradient id="sunRayGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.45"/>
-                      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+                      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
                     </linearGradient>
                   </defs>
-                  <!-- Superficie de agua ondulada -->
-                  <path d="M0 16 Q40 6 80 16 T160 16 T240 16 T320 16 T400 16 L400 0 L0 0 Z" fill="#BAE6FD" opacity="0.65"/>
-                  <path d="M0 22 Q50 14 100 22 T200 22 T300 22 T400 22" fill="none" stroke="#E0F2FE" stroke-width="2" opacity="0.7"/>
-                  <!-- Rayos de luz solar diagonales filtrándose bajo el agua -->
-                  <polygon points="45,14 95,14 155,245 75,245" fill="url(#sunRayGrad)"/>
-                  <polygon points="165,14 225,14 285,245 195,245" fill="url(#sunRayGrad)"/>
-                  <polygon points="285,14 340,14 390,245 315,245" fill="url(#sunRayGrad)"/>
+                  <polygon points="45,0 115,0 165,250 85,250" fill="url(#sunRayGrad)"/>
+                  <polygon points="185,0 255,0 315,250 230,250" fill="url(#sunRayGrad)"/>
+                  <path d="M0 16 Q50 8 100 16 T200 16 T300 16 T400 16 L400 0 L0 0 Z" fill="#BAE6FD" opacity="0.65"/>
+                  <path d="M0 22 Q60 15 120 22 T240 22 T360 22 T400 22" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>
 
-                  <!-- Fondo marino con arena, rocas, corales y algas -->
-                  <path d="M0 232 Q100 222 200 234 T400 228 L400 250 L0 250 Z" fill="#0C4A6E"/>
-                  <!-- Algas marinas ondeando -->
-                  <path d="M26 245 Q18 218 28 196 Q36 178 24 162" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" class="seaweed-anim"/>
-                  <path d="M40 245 Q48 222 38 202 Q30 186 42 174" fill="none" stroke="#34D399" stroke-width="3.5" stroke-linecap="round" class="seaweed-anim" style="animation-delay:0.6s"/>
-                  <path d="M368 245 Q360 218 370 194 Q378 178 366 164" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" class="seaweed-anim" style="animation-delay:0.3s"/>
-                  <!-- Corales coloridos -->
-                  <circle cx="62" cy="234" r="9" fill="#F43F5E" opacity="0.85"/>
-                  <circle cx="72" cy="236" r="7" fill="#FB7185" opacity="0.85"/>
-                  <circle cx="336" cy="234" r="10" fill="#F59E0B" opacity="0.85"/>
-                  <circle cx="348" cy="237" r="7" fill="#FBBF24" opacity="0.85"/>
+                  <!-- Algas marinas ondulantes en el fondo -->
+                  <g class="seaweed-anim" style="transform-origin: 48px 250px;">
+                    <path d="M48 250 Q36 215 50 185 Q62 158 46 135" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+                  </g>
+                  <g class="seaweed-anim" style="transform-origin: 72px 250px; animation-delay:0.6s;">
+                    <path d="M72 250 Q86 220 70 192 Q56 168 74 148" fill="none" stroke="#34D399" stroke-width="5.5" stroke-linecap="round"/>
+                  </g>
+                  <g class="seaweed-anim" style="transform-origin: 342px 250px; animation-delay:0.3s;">
+                    <path d="M342 250 Q328 216 344 186 Q358 160 340 138" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Peces nadando suavemente -->
+                  <g class="fish-swim">
+                    <ellipse cx="78" cy="92" rx="13" ry="7" fill="#FB923C"/>
+                    <polygon points="65,92 55,85 55,99" fill="#F97316"/>
+                    <circle cx="85" cy="90" r="1.8" fill="#0F172A"/>
+                  </g>
+                  <g class="fish-swim" style="animation-delay:1.1s;">
+                    <ellipse cx="310" cy="128" rx="11" ry="6" fill="#FACC15"/>
+                    <polygon points="321,128 330,122 330,134" fill="#EAB308"/>
+                    <circle cx="304" cy="126" r="1.6" fill="#0F172A"/>
+                  </g>
+
+                  <!-- Burbujas ascendentes -->
+                  <circle cx="115" cy="215" r="4" fill="#E0F2FE" opacity="0.7" class="water-bubble"/>
+                  <circle cx="135" cy="230" r="6" fill="#BAE6FD" opacity="0.6" class="water-bubble" style="animation-delay:0.5s"/>
+                  <circle cx="275" cy="220" r="5" fill="#E0F2FE" opacity="0.7" class="water-bubble" style="animation-delay:0.9s"/>
+                  <circle cx="295" cy="235" r="3.5" fill="#BAE6FD" opacity="0.65" class="water-bubble" style="animation-delay:1.4s"/>
+                  <circle cx="155" cy="240" r="4.5" fill="#FFFFFF" opacity="0.55" class="water-bubble" style="animation-delay:1.7s"/>
                 </svg>
 
-                <!-- Burbujas ascendentes distribuidas -->
-                <span class="water-bubble absolute bottom-5 left-8 w-3.5 h-3.5 rounded-full bg-white/50 border border-white/80"></span>
-                <span class="water-bubble absolute bottom-8 left-20 w-2.5 h-2.5 rounded-full bg-white/60" style="animation-delay:0.5s;"></span>
-                <span class="water-bubble absolute bottom-4 right-12 w-4 h-4 rounded-full bg-white/45 border border-white/80" style="animation-delay:0.9s;"></span>
-                <span class="water-bubble absolute bottom-10 right-24 w-2.5 h-2.5 rounded-full bg-white/55" style="animation-delay:1.4s;"></span>
-                <span class="water-bubble absolute bottom-6 left-1/3 w-3 h-3 rounded-full bg-white/50" style="animation-delay:1.8s;"></span>
-
-                <!-- Fauna marina nadando alrededor -->
-                <span class="fish-swim absolute top-6 left-5 text-2xl">🐠</span>
-                <span class="fish-swim absolute top-14 right-6 text-xl" style="animation-delay:0.8s;">🐟</span>
-                <span class="fish-swim absolute bottom-8 right-7 text-2xl" style="animation-delay:1.2s;">🐢</span>
-                <span class="fish-swim absolute bottom-10 left-8 text-xl" style="animation-delay:1.6s;">🐡</span>
-              ` : ''}
-
-              <!-- Teléfono central: vibra con sonido cuando expulsa el agua -->
-              <div class="relative z-10 w-44 h-48 rounded-3xl border-4 transition-all duration-300 flex flex-col items-center justify-between p-3 ${
-                state.sonicCleaning
-                  ? 'sonic-vibrate-phone border-emerald-400 bg-slate-900 text-white shadow-[0_0_28px_rgba(0,168,89,0.75)]'
-                  : (state.underwaterSubmerged
-                      ? 'border-sky-300 bg-sky-950/85 text-white shadow-xl backdrop-blur-sm'
-                      : 'border-slate-400 bg-slate-900 text-white')
-              }">
-                <div class="w-full flex items-center justify-between text-[9px] font-bold">
-                  <span>${state.underwaterSubmerged ? '🌊 MODO ACUÁTICO' : (state.sonicCleaning ? '🔊 DRENADO SÓNICO' : '📱 LISTO')}</span>
-                  <span class="text-emerald-400">IP69</span>
-                </div>
-
-                <div class="text-center space-y-1">
-                  <div class="text-2xl">${state.sonicCleaning ? '🔊💦' : (state.underwaterPhotoTaken ? '📸🐠' : (state.underwaterSubmerged ? '🐟' : '📷'))}</div>
-                  <div class="text-[11px] font-extrabold leading-tight">
-                    ${state.sonicCleaning
-                      ? 'Vibrando por Sonido...'
-                      : (state.underwaterPhotoTaken
-                          ? '¡Foto Submarina Capturada!'
-                          : (state.underwaterSubmerged ? 'Sumergido Bajo el Agua' : 'Toca Sumergir Equipo'))}
+                <!-- Smartphone OPPO sumergido con interfaz submarina activa -->
+                <div class="relative z-10 w-36 h-52 rounded-[26px] bg-slate-950/90 border-2 border-cyan-300/80 shadow-2xl p-2.5 flex flex-col justify-between text-white">
+                  <div class="flex items-center justify-between text-[9px] font-extrabold text-cyan-300">
+                    <span>🌊 SUBACUÁTICO</span>
+                    <span>IP69</span>
+                  </div>
+                  <div class="flex-1 my-1.5 rounded-2xl bg-gradient-to-b from-cyan-400/25 to-blue-900/50 border border-cyan-300/30 flex flex-col items-center justify-center relative overflow-hidden">
+                    <span class="text-2xl">🐠</span>
+                    <span class="text-[9px] font-bold text-cyan-100 mt-1">Botón Físico Activo</span>
+                    ${state.underwaterPhotoTaken ? '<span class="mt-1 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[8px] font-black">✓ FOTO GUARDADA</span>' : ''}
+                  </div>
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center">
+                      <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    </span>
+                    <span class="text-[9px] font-bold text-slate-300">Disparo</span>
                   </div>
                 </div>
-
-                <div class="text-[9px] text-slate-300 text-center">
-                  ${state.sonicCleaning ? 'Expulsando agua de bocina' : (state.underwaterSubmerged ? 'Sellado hermético activo' : 'Resistente hasta 2m / 30min')}
-                </div>
-
-                <!-- Ondas sonoras y gotas saliendo expulsadas por la bocina inferior -->
-                ${state.sonicCleaning ? `
-                  <div class="absolute -bottom-8 inset-x-0 flex items-start justify-center gap-3 pointer-events-none">
-                    <span class="water-eject-drop text-sky-400 text-sm font-extrabold">💧</span>
-                    <span class="water-eject-drop text-emerald-400 text-xs font-extrabold" style="animation-delay:0.15s;">〰️</span>
-                    <span class="water-eject-drop text-sky-300 text-base font-extrabold" style="animation-delay:0.25s;">💦</span>
-                    <span class="water-eject-drop text-emerald-400 text-xs font-extrabold" style="animation-delay:0.35s;">〰️</span>
-                    <span class="water-eject-drop text-sky-400 text-sm font-extrabold" style="animation-delay:0.42s;">💧</span>
+              ` : `
+                <div class="text-center space-y-2.5 relative z-10 px-4">
+                  <div class="relative inline-flex items-center justify-center ${state.sonicCleaning ? 'sonic-vibrate-phone' : ''}">
+                    ${buildDeviceSVG(state.selectedModelId, 'card')}
+                    ${state.sonicCleaning ? `
+                      <!-- Gotitas de agua expulsadas hacia abajo por vibración sónica -->
+                      <span class="absolute -bottom-2 left-3 w-2 h-2 rounded-full bg-sky-400 water-eject-drop"></span>
+                      <span class="absolute -bottom-3 left-8 w-2.5 h-2.5 rounded-full bg-cyan-300 water-eject-drop" style="animation-delay:0.15s"></span>
+                      <span class="absolute -bottom-2 right-7 w-2 h-2 rounded-full bg-sky-400 water-eject-drop" style="animation-delay:0.3s"></span>
+                      <span class="absolute -bottom-3 right-3 w-2.5 h-2.5 rounded-full bg-cyan-300 water-eject-drop" style="animation-delay:0.42s"></span>
+                    ` : ''}
                   </div>
-                ` : ''}
-              </div>
+                  <div class="text-xs font-extrabold ${state.sonicCleaning ? 'text-cyan-500 animate-pulse' : ''}">
+                    ${state.sonicCleaning ? '🔊 Vibración sónica expulsando agua de bocinas y puertos...' : 'Equipo en superficie • Listo para inmersión'}
+                  </div>
+                  ${state.underwaterPhotoTaken && !state.sonicCleaning ? '<div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 text-[11px] font-extrabold">📸 ¡Foto submarina capturada con éxito!</div>' : ''}
+                </div>
+              `}
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onclick="toggleUnderwaterState()" class="py-3 rounded-2xl text-xs font-extrabold cursor-pointer ${state.underwaterSubmerged ? 'bg-amber-500 text-slate-950' : 'bg-sky-600 text-white shadow-md'}">
-                ${state.underwaterSubmerged ? '⬆️ Sacar del Agua (Vibrar y Expulsar Agua)' : '🌊 1. Sumergir Teléfono en Agua'}
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="toggleUnderwaterMode()" class="flex-1 min-w-[160px] py-3 px-4 rounded-2xl text-xs font-extrabold cursor-pointer ${state.underwaterSubmerged ? 'bg-amber-500 text-slate-950 shadow-md' : 'oppo-gradient text-white shadow-md'}">
+                ${state.underwaterSubmerged ? '⬆️ Sacar del Agua (Expulsión Sónica)' : '🌊 Sumergir Equipo en Agua'}
               </button>
-              <button type="button" onclick="captureUnderwaterPhoto()" class="py-3 rounded-2xl text-xs font-extrabold cursor-pointer ${state.underwaterSubmerged ? 'oppo-gradient text-white shadow-md' : 'elevated-surface opacity-50'}">
-                📸 2. Disparar (Botón Físico)
-              </button>
+              ${state.underwaterSubmerged ? `
+                <button type="button" onclick="takeUnderwaterPhoto()" class="py-3 px-5 rounded-2xl bg-sky-500 text-white text-xs font-extrabold shadow-md cursor-pointer">
+                  📸 Tomar Foto Submarina
+                </button>
+              ` : ''}
             </div>
           </div>
         `;
@@ -3242,38 +3345,44 @@
       }
 
       // -------------------------------------------------------
-      // 4) CAÍDA MILITAR COMPARATIVA
+      // 4) PRUEBA DE CAÍDA: OPPO VS COMPETENCIA
       // -------------------------------------------------------
       if (state.activeLabTab === 'drop') {
+        const oppo = OPPO_MODELS.find(x => x.id === state.selectedModelId) || OPPO_MODELS[2];
+        const rival = RIVALS_MX.find(x => x.id === state.vsRivalId) || RIVALS_MX[0];
         stage.innerHTML = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-extrabold text-sm sm:text-base">🛡️ Resistencia Grado Militar OPPO vs Teléfono Convencional</h4>
-                <p class="text-xs text-muted-dyn">Simulación comparativa de impacto en piso duro con estructura interna reforzada OPPO.</p>
+                <h4 class="font-extrabold text-sm sm:text-base">🛡️ Prueba de Caída: ${oppo.name} vs ${rival.name}</h4>
+                <p class="text-xs text-muted-dyn">Observa la absorción de impacto estructural y protección de esquinas frente al rival.</p>
               </div>
-              <button type="button" onclick="triggerLabSimulation('drop')" class="px-4 py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
-                💥 Simular Caída Comparativa
+              <button type="button" onclick="triggerLabAnim()" class="px-4 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+                💥 Ejecutar Caída
               </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 items-end h-56 p-4 rounded-2xl elevated-surface relative overflow-hidden">
-              <div class="flex flex-col items-center justify-between h-full">
-                <span class="text-[11px] font-extrabold text-emerald-600">OPPO Grado Militar</span>
-                <div class="w-16 h-28 rounded-2xl border-2 border-emerald-500 bg-slate-900 text-white flex flex-col items-center justify-center shadow-lg ${state.labAnimActive ? 'anim-drop-oppo' : ''}">
-                  <span class="text-lg">🛡️</span>
-                  <span class="text-[9px] font-extrabold text-emerald-400 mt-1">${state.labAnimActive ? 'INTACTO' : 'LISTO'}</span>
+            <div class="relative h-64 rounded-3xl elevated-surface p-4 flex flex-col justify-between overflow-hidden">
+              <div class="grid grid-cols-2 gap-4 items-start pt-2">
+                <div class="text-center space-y-1">
+                  <div class="${state.labAnimActive ? 'anim-drop-oppo' : ''}">
+                    ${buildDeviceSVG(oppo.id, 'card')}
+                  </div>
+                  <div class="text-[11px] font-extrabold text-emerald-600">${oppo.name.replace('OPPO ', '')}</div>
+                  <div class="text-[10px] font-bold">${state.labAnimActive ? '✅ Íntegro • Marco Reforzado' : 'Listo para prueba'}</div>
                 </div>
-                <div class="w-full h-2.5 rounded-full bg-emerald-500/40"></div>
+
+                <div class="text-center space-y-1">
+                  <div class="${state.labAnimActive ? 'anim-drop-rival' : ''}">
+                    ${buildRivalRearSVG(rival)}
+                  </div>
+                  <div class="text-[11px] font-extrabold text-rose-500">${rival.name}</div>
+                  <div class="text-[10px] font-bold">${state.labAnimActive ? '⚠️ Mayor riesgo en impacto directo' : 'Listo para prueba'}</div>
+                </div>
               </div>
 
-              <div class="flex flex-col items-center justify-between h-full">
-                <span class="text-[11px] font-extrabold text-rose-500">Teléfono Convencional</span>
-                <div class="w-16 h-28 rounded-2xl border-2 border-rose-500 bg-slate-800 text-white flex flex-col items-center justify-center relative ${state.labAnimActive ? 'anim-drop-rival' : ''}">
-                  <span class="text-lg">${state.labAnimActive ? '🕸️' : '📱'}</span>
-                  <span class="text-[9px] font-extrabold text-rose-400 mt-1">${state.labAnimActive ? 'ESTRELLADO' : 'FRÁGIL'}</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-rose-500/30"></div>
+              <div class="h-4 rounded-xl bg-slate-700/80 border-t-2 border-slate-400/50 flex items-center justify-center text-[9px] font-extrabold text-slate-200 tracking-wider">
+                SUPERFICIE DE IMPACTO • PRUEBA DE RESISTENCIA
               </div>
             </div>
           </div>
@@ -3282,36 +3391,34 @@
       }
 
       // -------------------------------------------------------
-      // 5) CHORROS IP69
+      // 5) CHORROS DE AGUA A PRESIÓN IP69 / IP69K
       // -------------------------------------------------------
       if (state.activeLabTab === 'ip69') {
         stage.innerHTML = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-extrabold text-sm sm:text-base">💦 Prueba de Chorros de Agua a Alta Presión y Temperatura (IP69)</h4>
-                <p class="text-xs text-muted-dyn">Certificación IP69 contra chorros de agua a presión (hasta 80°C en OPPO A6 y sellado hermético Find/Reno/A7 Pro).</p>
+                <h4 class="font-extrabold text-sm sm:text-base">💦 Prueba de Chorros a Alta Presión (IP69 / IP69K)</h4>
+                <p class="text-xs text-muted-dyn">Activa los chorros a presión para comprobar el sellado hermético en puertos y bordes.</p>
               </div>
-              <button type="button" onclick="triggerLabSimulation('ip69')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-md cursor-pointer">
-                💦 Activar Chorros IP69
+              <button type="button" onclick="toggleLabAnim()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${state.labAnimActive ? 'bg-rose-600 text-white' : 'oppo-gradient text-white shadow-md'}">
+                ${state.labAnimActive ? '⏹ Detener Chorros' : '💦 Activar Chorros IP69'}
               </button>
             </div>
 
-            <div class="h-52 rounded-2xl elevated-surface flex items-center justify-center p-4">
-              <svg viewBox="0 0 320 150" class="w-full max-w-md h-44">
-                <rect x="10" y="64" width="26" height="22" rx="4" fill="#0284C7"/>
-                <rect x="284" y="64" width="26" height="22" rx="4" fill="#0284C7"/>
+            <div class="relative h-60 rounded-3xl bg-gradient-to-b from-slate-900 to-sky-950 text-white p-4 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 360 210" class="w-full h-full">
+                <rect x="142" y="28" width="76" height="154" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+                <text x="180" y="108" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="800">IP69K</text>
+                <text x="180" y="123" text-anchor="middle" fill="#E0F2FE" font-size="8" font-weight="700">SELLADO TOTAL</text>
                 ${state.labAnimActive ? `
-                  <line x1="36" y1="70" x2="128" y2="62" stroke="#38BDF8" stroke-width="4" class="water-jet-left"/>
-                  <line x1="36" y1="75" x2="128" y2="75" stroke="#0EA5E9" stroke-width="5" class="water-jet-left"/>
-                  <line x1="36" y1="80" x2="128" y2="88" stroke="#38BDF8" stroke-width="4" class="water-jet-left"/>
-                  <line x1="284" y1="70" x2="192" y2="62" stroke="#38BDF8" stroke-width="4" class="water-jet-right"/>
-                  <line x1="284" y1="75" x2="192" y2="75" stroke="#0EA5E9" stroke-width="5" class="water-jet-right"/>
-                  <line x1="284" y1="80" x2="192" y2="88" stroke="#38BDF8" stroke-width="4" class="water-jet-right"/>
+                  <line x1="18" y1="62" x2="138" y2="92" stroke="#38BDF8" stroke-width="4" class="water-jet-left"/>
+                  <line x1="18" y1="115" x2="138" y2="115" stroke="#7DD3FC" stroke-width="4.5" class="water-jet-left"/>
+                  <line x1="18" y1="158" x2="138" y2="138" stroke="#38BDF8" stroke-width="4" class="water-jet-left"/>
+                  <line x1="342" y1="62" x2="222" y2="92" stroke="#38BDF8" stroke-width="4" class="water-jet-right"/>
+                  <line x1="342" y1="115" x2="222" y2="115" stroke="#7DD3FC" stroke-width="4.5" class="water-jet-right"/>
+                  <line x1="342" y1="158" x2="222" y2="138" stroke="#38BDF8" stroke-width="4" class="water-jet-right"/>
                 ` : ''}
-                <rect x="130" y="20" width="60" height="110" rx="12" fill="#0F172A" stroke="#00A859" stroke-width="3"/>
-                <text x="160" y="72" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">IP69</text>
-                <text x="160" y="88" text-anchor="middle" fill="#34D399" font-size="8" font-weight="700">${state.labAnimActive ? 'SELLADO OK' : 'LISTO'}</text>
               </svg>
             </div>
           </div>
@@ -3320,59 +3427,33 @@
       }
 
       // -------------------------------------------------------
-      // 6) MANOS MOJADAS (SPLASH TOUCH)
+      // 6) SPLASH TOUCH / MANOS MOJADAS
       // -------------------------------------------------------
       if (state.activeLabTab === 'splash') {
         stage.innerHTML = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-extrabold text-sm sm:text-base">🖐️ Splash Touch — Respuesta Táctil con Manos Mojadas o Lluvia</h4>
-                <p class="text-xs text-muted-dyn">El algoritmo táctil de OPPO filtra las gotas de agua para obedecer únicamente el dedo del usuario.</p>
+                <h4 class="font-extrabold text-sm sm:text-base">🖐️ Respuesta Táctil con Manos Mojadas (Splash Touch)</h4>
+                <p class="text-xs text-muted-dyn">El algoritmo táctil distingue gotas de agua del dedo humano para evitar toques fantasma.</p>
               </div>
-              <button type="button" onclick="triggerLabSimulation('splash')" class="px-4 py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
-                💧 Probar Toque bajo Lluvia
+              <button type="button" onclick="toggleLabAnim()" class="px-4 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+                ${state.labAnimActive ? 'Pausar Deslizamiento' : '💧 Simular Gesto Mojado'}
               </button>
             </div>
-            <div class="h-48 rounded-2xl elevated-surface flex items-center justify-center p-4">
-              <div class="relative w-44 h-40 rounded-3xl bg-slate-900 border-2 border-sky-400 flex items-center justify-center text-white overflow-hidden">
-                <span class="absolute top-3 left-5 text-sky-400 text-sm">💧</span>
-                <span class="absolute top-6 right-6 text-sky-400 text-xs">💧</span>
-                <span class="absolute bottom-5 left-8 text-sky-400 text-xs">💧</span>
-                <div class="${state.labAnimActive ? 'wet-finger-move' : ''} text-center">
-                  <div class="text-2xl">👆</div>
-                  <div class="text-[10px] font-extrabold text-emerald-400 mt-1">${state.labAnimActive ? 'Deslizamiento 100% Preciso' : 'Pantalla con Gotas'}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
 
-      // -------------------------------------------------------
-      // 7) AI LINKBOOST
-      // -------------------------------------------------------
-      if (state.activeLabTab === 'linkboost') {
-        stage.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="font-extrabold text-sm sm:text-base">📡 AI LinkBoost 360° — Señal Estable en Elevadores y Sótanos</h4>
-                <p class="text-xs text-muted-dyn">Antenas envolventes de 360° e inteligencia artificial que recuperan la conexión un 30% más rápido.</p>
-              </div>
-              <button type="button" onclick="triggerLabSimulation('linkboost')" class="px-4 py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
-                📶 Emitir Onda AI LinkBoost
-              </button>
-            </div>
-            <div class="h-48 rounded-2xl elevated-surface flex items-center justify-center">
-              <svg viewBox="0 0 260 150" class="w-64 h-40">
-                ${state.labAnimActive ? `
-                  <circle cx="130" cy="75" r="24" fill="none" stroke="#00A859" stroke-width="2.5" class="signal-ring-anim"/>
-                  <circle cx="130" cy="75" r="38" fill="none" stroke="#34D399" stroke-width="2" class="signal-ring-anim" style="animation-delay:0.4s;"/>
-                ` : ''}
-                <rect x="112" y="38" width="36" height="74" rx="8" fill="#0F172A" stroke="#00A859" stroke-width="2.5"/>
-                <text x="130" y="79" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800">5G AI</text>
+            <div class="relative h-60 rounded-3xl bg-gradient-to-br from-sky-900 via-slate-900 to-emerald-950 text-white p-4 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-full">
+                <rect x="85" y="16" width="150" height="168" rx="18" fill="#0F172A" stroke="#34D399" stroke-width="2"/>
+                <circle cx="115" cy="52" r="6" fill="#38BDF8" opacity="0.8"/>
+                <circle cx="195" cy="68" r="8" fill="#7DD3FC" opacity="0.75"/>
+                <circle cx="128" cy="142" r="7" fill="#38BDF8" opacity="0.8"/>
+                <circle cx="188" cy="148" r="5" fill="#7DD3FC" opacity="0.8"/>
+                <g class="${state.labAnimActive ? 'wet-finger-move' : ''}">
+                  <circle cx="145" cy="112" r="14" fill="#10B981" opacity="0.35"/>
+                  <circle cx="145" cy="112" r="7" fill="#34D399"/>
+                  <text x="145" y="138" text-anchor="middle" fill="#A7F3D0" font-size="8" font-weight="800">DEDO</text>
+                </g>
               </svg>
             </div>
           </div>
@@ -3381,38 +3462,61 @@
       }
 
       // -------------------------------------------------------
-      // 8) BATERÍA 4 / 6 AÑOS
+      // 7) AI LINKBOOST & NETWORKBOOST CHIP S1
       // -------------------------------------------------------
-      if (state.activeLabTab === 'battery4y') {
+      if (state.activeLabTab === 'linkboost') {
         stage.innerHTML = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-extrabold text-sm sm:text-base">🔋 Salud de Batería por 4 a 6 Años (Motor de Salud OPPO)</h4>
-                <p class="text-xs text-muted-dyn">Conserva más del 80% de su capacidad original después de hasta 6 años de ciclos diarios (A7 Pro 5G / Find X9 Pro).</p>
+                <h4 class="font-extrabold text-sm sm:text-base">📡 AI LinkBoost & Optimización de Señal</h4>
+                <p class="text-xs text-muted-dyn">Mantiene llamadas y datos estables en zonas concurridas, elevadores o sótanos.</p>
               </div>
-              <button type="button" onclick="triggerLabSimulation('battery4y')" class="px-4 py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
-                📊 Simular Desgaste a 5-6 Años
+              <button type="button" onclick="toggleLabAnim()" class="px-4 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+                ${state.labAnimActive ? 'Detener Ondas' : '📡 Emitir Señal LinkBoost'}
               </button>
             </div>
-            <div class="p-4 rounded-2xl elevated-surface space-y-3">
-              <div>
-                <div class="flex justify-between text-xs font-extrabold mb-1">
-                  <span class="text-emerald-600">Batería OPPO (Motor Salud)</span>
-                  <span>${state.labAnimActive ? '84% Salud tras 5-6 años' : '100% Nueva'}</span>
-                </div>
-                <div class="w-full h-3.5 rounded-full bg-slate-300 dark:bg-slate-700 overflow-hidden">
-                  <div class="h-full oppo-gradient transition-all duration-700" style="width: ${state.labAnimActive ? '84%' : '100%'};"></div>
-                </div>
+
+            <div class="relative h-60 rounded-3xl elevated-surface p-4 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-full">
+                ${state.labAnimActive ? `
+                  <circle cx="160" cy="100" r="26" fill="none" stroke="#00A859" stroke-width="2.5" class="signal-ring-anim"/>
+                  <circle cx="160" cy="100" r="26" fill="none" stroke="#10B981" stroke-width="2" class="signal-ring-anim" style="animation-delay:0.5s"/>
+                  <circle cx="160" cy="100" r="26" fill="none" stroke="#34D399" stroke-width="1.5" class="signal-ring-anim" style="animation-delay:1s"/>
+                ` : ''}
+                <circle cx="160" cy="100" r="24" fill="#00A859"/>
+                <text x="160" y="97" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800">5G / AI</text>
+                <text x="160" y="109" text-anchor="middle" fill="#D1FAE5" font-size="7.5" font-weight="700">LINKBOOST</text>
+              </svg>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -------------------------------------------------------
+      // 8) BATERÍA DE LARGA VIDA ÚTIL (HASTA 4 A 6 AÑOS)
+      // -------------------------------------------------------
+      if (state.activeLabTab === 'battery4y') {
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <h4 class="font-extrabold text-sm sm:text-base">🔋 Longevidad de Batería OPPO (Hasta 4 a 6 Años de Vida Útil)</h4>
+            <p class="text-xs text-muted-dyn">Química optimizada y gestión inteligente de ciclos para conservar salud de batería durante años.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-2xl elevated-surface space-y-1">
+                <div class="text-xs font-extrabold text-emerald-600">Año 1</div>
+                <div class="text-xl font-extrabold">~98% Salud</div>
+                <div class="text-[11px] text-muted-dyn">Autonomía plena desde el primer día.</div>
               </div>
-              <div>
-                <div class="flex justify-between text-xs font-extrabold mb-1">
-                  <span class="text-rose-500">Batería Convencional</span>
-                  <span>${state.labAnimActive ? '58% Degradada (Requiere cambio)' : '100% Nueva'}</span>
-                </div>
-                <div class="w-full h-3.5 rounded-full bg-slate-300 dark:bg-slate-700 overflow-hidden">
-                  <div class="h-full bg-rose-500 transition-all duration-700" style="width: ${state.labAnimActive ? '58%' : '100%'};"></div>
-                </div>
+              <div class="p-4 rounded-2xl elevated-surface space-y-1">
+                <div class="text-xs font-extrabold text-emerald-600">Año 3</div>
+                <div class="text-xl font-extrabold">~88% Salud</div>
+                <div class="text-[11px] text-muted-dyn">Mantiene jornada completa con uso mixto.</div>
+              </div>
+              <div class="p-4 rounded-2xl elevated-surface space-y-1">
+                <div class="text-xs font-extrabold text-emerald-600">Año 4–6</div>
+                <div class="text-xl font-extrabold">≥80% Salud</div>
+                <div class="text-[11px] text-muted-dyn">Vida útil extendida según serie y modelo.</div>
               </div>
             </div>
           </div>
@@ -3421,29 +3525,28 @@
       }
 
       // -------------------------------------------------------
-      // 9) SUPERVOOC
+      // 9) CARGA RÁPIDA SUPERVOOC™
       // -------------------------------------------------------
       stage.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="font-extrabold text-sm sm:text-base">⚡ Carga Rápida SUPERVOOC™ con Cargador Incluido en Caja</h4>
-              <p class="text-xs text-muted-dyn">Protección inteligente de 5 capas contra sobrecalentamiento y carga ultrarrápida segura.</p>
+              <h4 class="font-extrabold text-sm sm:text-base">⚡ Carga Rápida SUPERVOOC™ Segura y Veloz</h4>
+              <p class="text-xs text-muted-dyn">Control térmico multicapa y carga acelerada con cargador incluido en caja en los modelos compatibles.</p>
             </div>
-            <button type="button" onclick="triggerLabSimulation('supervooc')" class="px-4 py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
-              ⚡ Conectar SUPERVOOC™
+            <button type="button" onclick="toggleLabAnim()" class="px-4 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+              ${state.labAnimActive ? 'Detener Pulso' : '⚡ Simular Pulso SUPERVOOC'}
             </button>
           </div>
-          <div class="p-5 rounded-2xl elevated-surface flex items-center justify-around">
-            <div class="text-center">
-              <div class="text-4xl ${state.labAnimActive ? 'supervooc-bolt-anim' : ''}">⚡</div>
-              <div class="text-xs font-extrabold text-emerald-600 mt-1">${state.labAnimActive ? 'Carga Activa 45W / 80W' : 'En espera'}</div>
-            </div>
-            <div class="w-40 h-14 rounded-2xl border-2 border-emerald-500 p-1.5 flex items-center bg-slate-900">
-              <div class="h-full oppo-gradient rounded-xl transition-all duration-700 flex items-center justify-center text-white text-xs font-extrabold" style="width: ${state.labAnimActive ? '92%' : '24%'};">
-                ${state.labAnimActive ? '92%' : '24%'}
+          <div class="p-5 rounded-3xl elevated-surface flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-3xl ${state.labAnimActive ? 'supervooc-bolt-anim' : ''}">⚡</div>
+              <div>
+                <div class="text-sm font-extrabold">SUPERVOOC™ Flash Charge</div>
+                <div class="text-xs text-muted-dyn">Hasta 80W + 50W AIRVOOC en Find X9 Pro • 45W en Reno16 F 5G, A7 Pro 5G y A6.</div>
               </div>
             </div>
+            <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-600 text-xs font-extrabold">Protección 5 Capas</span>
           </div>
         </div>
       `;
@@ -3452,22 +3555,33 @@
     function selectLabTab(tabId) {
       state.activeLabTab = tabId;
       state.labAnimActive = false;
+      state.underwaterSubmerged = false;
+      state.underwaterPhotoTaken = false;
+      state.sonicCleaning = false;
+      state.zoomPhotoCaptured = false;
+      state.zoomProcessing = false;
+      state.zoomShutterFlash = false;
       renderLabSection();
     }
 
     function changeLabZoomModel(modelId) {
       state.selectedModelId = modelId;
+      const m = OPPO_MODELS.find(x => x.id === modelId);
+      if (m && state.zoomLevel > m.zoomMax) {
+        state.zoomLevel = m.zoomMax;
+      }
       state.zoomPhotoCaptured = false;
       renderLabSection();
     }
 
     function updateZoomLevel(val) {
-      state.zoomLevel = parseFloat(val) || 1;
+      state.zoomLevel = Number(val);
       state.zoomPhotoCaptured = false;
       renderLabSection();
     }
 
     function captureZoomPhotoWithAI() {
+      if (state.zoomProcessing) return;
       state.zoomShutterFlash = true;
       state.zoomProcessing = true;
       state.zoomPhotoCaptured = false;
@@ -3476,29 +3590,31 @@
       setTimeout(() => {
         state.zoomShutterFlash = false;
         renderLabSection();
-      }, 320);
+      }, 450);
 
       setTimeout(() => {
         state.zoomProcessing = false;
         state.zoomPhotoCaptured = true;
         state.zoomAiEnhanced = true;
         renderLabSection();
-        showToast('✨ Foto capturada y mejorada con AI Telescope Zoom');
+        showToast(`¡Foto capturada a ${state.zoomLevel}x! Arreglo por IA aplicado.`);
       }, 950);
     }
 
     function toggleZoomAiComparison() {
       if (!state.zoomPhotoCaptured) {
-        showToast('Presiona primero el Obturador Virtual para capturar la foto.');
+        captureZoomPhotoWithAI();
         return;
       }
       state.zoomAiEnhanced = !state.zoomAiEnhanced;
       renderLabSection();
+      showToast(state.zoomAiEnhanced ? 'Mostrando foto con Arreglo por IA' : 'Mostrando toma original sin procesamiento IA');
     }
 
     function resetZoomLiveView() {
       state.zoomPhotoCaptured = false;
       state.zoomProcessing = false;
+      state.zoomShutterFlash = false;
       renderLabSection();
     }
 
@@ -3517,7 +3633,8 @@
         state.labAnimActive = false;
         state.aiToolApplied = true;
         renderLabSection();
-      }, 950);
+        showToast('Procesamiento IA completado.');
+      }, 900);
     }
 
     function resetAiTool() {
@@ -3526,112 +3643,84 @@
       renderLabSection();
     }
 
-    // Sonido acústico real de drenado de agua mediante Web Audio API
-    function playSonicWaterEjectSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const lfo = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        const mainGain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(165, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(280, ctx.currentTime + 0.65);
-        osc.frequency.exponentialRampToValueAtTime(155, ctx.currentTime + 1.35);
-
-        lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(18, ctx.currentTime);
-        lfoGain.gain.setValueAtTime(35, ctx.currentTime);
-        lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
-
-        mainGain.gain.setValueAtTime(0.001, ctx.currentTime);
-        mainGain.gain.exponentialRampToValueAtTime(0.24, ctx.currentTime + 0.08);
-        mainGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.45);
-
-        osc.connect(mainGain);
-        mainGain.connect(ctx.destination);
-
-        osc.start();
-        lfo.start();
-        osc.stop(ctx.currentTime + 1.48);
-        lfo.stop(ctx.currentTime + 1.48);
+    // Al sacar el equipo del agua, activa la expulsión sónica de agua (vibración + gotitas)
+    function toggleUnderwaterMode() {
+      if (state.underwaterSubmerged) {
+        state.underwaterSubmerged = false;
+        state.sonicCleaning = true;
+        renderLabSection();
+        showToast('Sacando del agua: expulsión sónica de agua activada.');
         setTimeout(() => {
-          try { ctx.close(); } catch (e) {}
-        }, 1600);
-      } catch (e) {}
-    }
-
-    function toggleUnderwaterState() {
-      if (!state.underwaterSubmerged) {
+          state.sonicCleaning = false;
+          renderLabSection();
+        }, 2100);
+      } else {
         state.underwaterSubmerged = true;
         state.underwaterPhotoTaken = false;
         state.sonicCleaning = false;
         renderLabSection();
-      } else {
-        state.underwaterSubmerged = false;
-        state.sonicCleaning = true;
-        playSonicWaterEjectSound();
-        if (navigator.vibrate) {
-          try { navigator.vibrate([120, 60, 140, 60, 160, 60, 180]); } catch (e) {}
-        }
-        renderLabSection();
-        showToast('🔊 Vibrando por sonido para expulsar el agua de las bocinas...');
-        setTimeout(() => {
-          state.sonicCleaning = false;
-          renderLabSection();
-          showToast('✅ Agua expulsada por vibración acústica. Equipo seco y listo.');
-        }, 1600);
       }
     }
 
-    function captureUnderwaterPhoto() {
-      if (!state.underwaterSubmerged) {
-        showToast('Primero sumerge el teléfono en el agua para activar el Modo Acuático.');
-        return;
-      }
+    function takeUnderwaterPhoto() {
       state.underwaterPhotoTaken = true;
       renderLabSection();
-      showToast('📸 ¡Foto submarina capturada usando los botones físicos de volumen!');
+      showToast('¡Foto submarina capturada bajo el agua!');
     }
 
-    function triggerLabSimulation(type) {
-      state.labAnimActive = true;
+    function toggleLabAnim() {
+      state.labAnimActive = !state.labAnimActive;
+      renderLabSection();
+    }
+
+    function triggerLabAnim() {
+      state.labAnimActive = false;
       renderLabSection();
       setTimeout(() => {
-        state.labAnimActive = false;
-        if (type === 'battery4y' || type === 'supervooc') {
-          state.labAnimActive = true;
-        }
+        state.labAnimActive = true;
         renderLabSection();
-      }, 2200);
+      }, 40);
     }
 
     // ---------------------------------------------------------
-    // 17. OLLIE IA (DATOS TÉCNICOS EXTRA QUE NO ESTÁN EN LA APP)
+    // 17. OLLIE IA (EXCLUSIVAMENTE DATOS TÉCNICOS EXTRA FUERA DE LA APP)
     // ---------------------------------------------------------
-    function renderOllieChat() {
-      const avatar = document.getElementById('ollieChatAvatar');
-      const box = document.getElementById('ollieChatMessages');
-      if (avatar) avatar.innerHTML = buildOllieAvatarSVG(state.selectedSkin, 'w-10 h-10');
-      if (!box) return;
+    function generateOllieExtraDataReply(rawPrompt) {
+      const q = (rawPrompt || '').toLowerCase();
 
-      box.innerHTML = state.ollieMessages.map(msg => {
-        const isOllie = msg.from === 'ollie';
-        return `
-          <div class="flex ${isOllie ? 'justify-start' : 'justify-end'}">
-            <div class="max-w-[86%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
-              isOllie ? 'elevated-surface font-medium' : 'oppo-gradient text-white font-semibold'
-            }">
-              ${msg.text}
-            </div>
-          </div>
-        `;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
+      if (q.includes('esim') || q.includes('dual sim') || q.includes('sim') || q.includes('bandeja')) {
+        return 'Dato técnico extra (no listado en fichas): La disponibilidad de eSIM o Dual SIM nano-SIM varía según la variante regional/operador en México. Los modelos 5G de series Reno y Find suelen soportar Dual SIM 5G (y eSIM en variantes seleccionadas según lote/operador), mientras que la serie A6 en México maneja bandeja Dual nano-SIM + ranura dedicada/híbrida según versión.';
+      }
+      if (q.includes('caja') || q.includes('cargador') || q.includes('funda') || q.includes('incluye')) {
+        return 'Dato técnico extra de empaque en México: Los modelos OPPO de las series A (A6, A6k, A6t, A7 Pro 5G) y Reno16 en México incluyen cargador SUPERVOOC™ y funda protectora dentro de la caja (a diferencia de marcas rivales que venden el cargador por separado).';
+      }
+      if (q.includes('nfc') || q.includes('infrarrojo') || q.includes('ir') || q.includes('microsd') || q.includes('jack')) {
+        return 'Dato técnico extra de conectividad: Los modelos OPPO A6, A6k y A6t conservan conector de audífonos de 3.5 mm y lector de huella lateral (A6k/A6t) o bajo pantalla (A7 Pro 5G). El soporte de NFC o control infrarrojo (IR Blaster) depende de la configuración de hardware específica de cada SKU en México.';
+      }
+      if (q.includes('carga') || q.includes('batería') || q.includes('bateria') || q.includes('8000') || q.includes('6500')) {
+        return 'Dato técnico extra de batería: OPPO utiliza celdas de alta densidad energética y gestión inteligente de carga SUPERVOOC™ con protección térmica multicapa para mantener alta retención de capacidad a lo largo de los años de uso.';
+      }
+      return 'Dato técnico extra para piso de venta: Si necesitas confirmar un detalle específico fuera de ficha (como tipo de bandeja SIM, accesorios incluidos en caja, NFC, infrarrojo o compatibilidad de accesorios), pregúntalo directamente aquí y te doy el contexto práctico para cerrar con el cliente.';
+    }
+
+    function sendOllieMessage() {
+      const input = document.getElementById('ollieChatInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.ollieMessages.push({ from: 'user', text });
+      const reply = generateOllieExtraDataReply(text);
+      state.ollieMessages.push({ from: 'ollie', text: reply });
+      input.value = '';
+      renderOllieChat();
+      speakText(reply);
+    }
+
+    function askOllieQuick(promptText) {
+      const input = document.getElementById('ollieChatInput');
+      if (input) input.value = promptText;
+      sendOllieMessage();
     }
 
     function toggleOllieVoiceOutput() {
@@ -3643,95 +3732,68 @@
       }
     }
 
-    function speakOllieText(text) {
-      if (!state.ollieVoiceOutput || !('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const clean = text.replace(/<[^>]*>/g, '');
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = 'es-MX';
-        utter.rate = 1.04;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
+    function speakText(text) {
+      if (!state.ollieVoiceOutput) return;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'es-MX';
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
     }
 
     function startOllieVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('Tu navegador no soporta dictado por voz; escribe tu pregunta en el cuadro de texto.');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Tu navegador no soporta dictado por voz; escribe tu pregunta.');
         return;
       }
       const btn = document.getElementById('ollieMicBtn');
-      try {
-        const rec = new SR();
-        rec.lang = 'es-MX';
-        rec.interimResults = false;
-        if (btn) btn.classList.add('mic-recording', 'bg-rose-500', 'text-white');
-        rec.onresult = (ev) => {
-          const transcript = ev.results[0][0].transcript;
-          const inp = document.getElementById('ollieChatInput');
-          if (inp) inp.value = transcript;
-          sendOllieMessage();
-        };
-        rec.onerror = () => {
-          if (btn) btn.classList.remove('mic-recording', 'bg-rose-500', 'text-white');
-        };
-        rec.onend = () => {
-          if (btn) btn.classList.remove('mic-recording', 'bg-rose-500', 'text-white');
-        };
-        rec.start();
-      } catch (e) {}
+      const rec = new SpeechRec();
+      rec.lang = 'es-MX';
+      if (btn) btn.classList.add('mic-recording');
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        const input = document.getElementById('ollieChatInput');
+        if (input) input.value = transcript;
+        sendOllieMessage();
+      };
+      rec.onend = () => {
+        if (btn) btn.classList.remove('mic-recording');
+      };
+      rec.onerror = () => {
+        if (btn) btn.classList.remove('mic-recording');
+        showToast('No se pudo capturar el audio.');
+      };
+      rec.start();
     }
 
-    function askOllieQuick(q) {
-      const inp = document.getElementById('ollieChatInput');
-      if (inp) inp.value = q;
-      sendOllieMessage();
-    }
-
-    function generateOllieExtraDataReply(qRaw) {
-      const q = qRaw.toLowerCase();
-
-      if (q.includes('esim') || q.includes('dual sim') || q.includes('sim') || q.includes('chip') || q.includes('bandeja')) {
-        return `📶 <strong>Conectividad SIM / eSIM en OPPO México (Dato Extra):</strong><br/>• <strong>Find X10 y Find X9 Pro:</strong> Doble Nano-SIM + soporte <strong>eSIM</strong> activo.<br/>• <strong>Reno16 5G y Reno16 F 5G:</strong> Doble Nano-SIM (2 líneas físicas simultáneas; soporte eSIM sujeto a variante de operador en México).<br/>• <strong>A7 Pro 5G:</strong> Bandeja Dual Nano-SIM 5G.<br/>• <strong>A6, A6k y A6t:</strong> Bandeja triple independiente (<strong>2 Nano-SIM + 1 tarjeta MicroSD</strong> dedicada al mismo tiempo).`;
-      }
-
-      if (q.includes('caja') || q.includes('cargador') || q.includes('funda') || q.includes('incluye') || q.includes('accesorios')) {
-        return `📦 <strong>Contenido de Caja en OPPO México (Dato Extra):</strong><br/>Todos los modelos oficiales en México (Find X10, Find X9 Pro, Reno16 5G, Reno16 F 5G, A7 Pro 5G, A6, A6k y A6t) incluyen dentro de la caja:<br/>• <strong>Cargador original SUPERVOOC™</strong> de alta velocidad.<br/>• <strong>Cable USB-C</strong> de alto amperaje.<br/>• <strong>Funda protectora transparente/humo</strong> y mica protectora preinstalada en pantalla.`;
-      }
-
-      if (q.includes('nfc') || q.includes('infrarrojo') || q.includes('microsd') || q.includes('memoria externa') || q.includes('jack') || q.includes('audifonos')) {
-        return `🔌 <strong>Puertos y Sensores Extra (OPPO México):</strong><br/>• <strong>NFC para pagos sin contacto:</strong> Disponible en Find X10, Find X9 Pro, Reno16 5G, Reno16 F 5G y A7 Pro 5G.<br/>• <strong>Control Remoto Infrarrojo (IR Blaster):</strong> Integrado en Find X10, Find X9 Pro y Reno16 5G.<br/>• <strong>Ranura MicroSD (hasta 1 TB/2 TB) + Jack 3.5 mm:</strong> Presentes en OPPO A6, A6k y A6t.`;
-      }
-
-      if (q.includes('5g') || q.includes('red') || q.includes('operador') || q.includes('telcel') || q.includes('att')) {
-        return `📡 <strong>Compatibilidad de Redes en México:</strong><br/>• <strong>Equipos 5GSA/NSA (Bandas n2/n5/n7/n41/n66/n78):</strong> Find X10, Find X9 Pro, Reno16 5G, Reno16 F 5G y A7 Pro 5G.<br/>• <strong>Equipos 4G LTE VoLTE/VoWiFi:</strong> OPPO A6, A6k y A6t.`;
-      }
-
-      return `🤖 <strong>Consulta Técnica Extra:</strong> Puedo darte datos específicos fuera de las fichas principales como: <strong>Dual SIM / eSIM</strong>, <strong>bandeja MicroSD dedicada</strong>, <strong>cargador y funda en caja</strong>, <strong>NFC</strong>, <strong>infrarrojo</strong> o <strong>bandas 5G en México</strong>. Escribe cuál de esos datos necesitas verificar.`;
-    }
-
-    function sendOllieMessage() {
-      const inp = document.getElementById('ollieChatInput');
-      if (!inp) return;
-      const text = inp.value.trim();
-      if (!text) return;
-
-      state.ollieMessages.push({ from: 'user', text });
-      inp.value = '';
-
-      const reply = generateOllieExtraDataReply(text);
-      state.ollieMessages.push({ from: 'ollie', text: reply });
-      renderOllieChat();
-      speakOllieText(reply);
+    function renderOllieChat() {
+      const box = document.getElementById('ollieChatMessages');
+      if (!box) return;
+      box.innerHTML = state.ollieMessages.map(m => {
+        const isUser = m.from === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+              isUser ? 'oppo-gradient text-white font-semibold' : 'elevated-surface'
+            }">
+              ${m.text}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
     }
 
     // ---------------------------------------------------------
-    // 18. MODO CLIENTE EXIGENTE CON DICTADO DE VOZ EN TIEMPO REAL
+    // 18. MODO CLIENTE EXIGENTE CON VOZ DE CLIENTE + DICTADO POR VOZ DEL ASESOR
     // ---------------------------------------------------------
     function initClientScenario(idx) {
-      state.clientScenarioIdx = idx;
-      const sc = CLIENT_SCENARIOS[idx] || CLIENT_SCENARIOS[0];
+      state.clientScenarioIdx = idx % CLIENT_SCENARIOS.length;
+      const sc = CLIENT_SCENARIOS[state.clientScenarioIdx];
       state.clientCurrentModelId = sc.initialModelId;
       state.clientConviction = 20;
       state.clientTurn = 0;
@@ -3743,259 +3805,249 @@
       renderClientSimulator();
     }
 
-    function changeClientPitchModel(modelId) {
+    function changeClientModel(modelId) {
       state.clientCurrentModelId = modelId;
-      const m = OPPO_MODELS.find(x => x.id === modelId);
-      state.clientMessages.push({
-        from: 'client',
-        text: `«Veo que ahora me estás mostrando el <strong>${m ? m.name : modelId}</strong>. A ver, explícame con datos concretos por qué este modelo me conviene.»`
-      });
+      renderClientSimulator();
+    }
+
+    function startClientVoiceInput() {
+      if (state.clientStatus !== 'active') return;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('El dictado por voz no está disponible en este navegador; escribe tu argumento.');
+        return;
+      }
+      const btn = document.getElementById('clientMicBtn');
+      const rec = new SpeechRec();
+      rec.lang = 'es-MX';
+      state.isRecordingClientVoice = true;
+      if (btn) btn.classList.add('mic-recording');
+
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        const inp = document.getElementById('clientReplyInput');
+        if (inp) inp.value = transcript;
+        sendClientReply();
+      };
+      rec.onend = () => {
+        state.isRecordingClientVoice = false;
+        if (btn) btn.classList.remove('mic-recording');
+      };
+      rec.onerror = () => {
+        state.isRecordingClientVoice = false;
+        if (btn) btn.classList.remove('mic-recording');
+        showToast('No se detectó voz; intenta de nuevo o escribe tu respuesta.');
+      };
+      rec.start();
+    }
+
+    function speakClientLine(text) {
+      if (!state.ollieVoiceOutput) return;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'es-MX';
+          utter.pitch = 1.08;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    }
+
+    function sendClientReply() {
+      if (state.clientStatus !== 'active') return;
+      const input = document.getElementById('clientReplyInput');
+      if (!input) return;
+      const reply = input.value.trim();
+      if (!reply) return;
+
+      state.clientMessages.push({ from: 'advisor', text: reply });
+      input.value = '';
+      state.clientTurn += 1;
+
+      const low = reply.toLowerCase();
+      let pointsGain = 12;
+      const newlyCovered = [];
+
+      if ((low.includes('bater') || low.includes('mah') || low.includes('carga') || low.includes('supervooc') || low.includes('días') || low.includes('dias') || low.includes('8000') || low.includes('6500')) && !state.clientPillars.battery) {
+        state.clientPillars.battery = true;
+        pointsGain += 16;
+        newlyCovered.push('Batería y SUPERVOOC');
+      }
+      if ((low.includes('cámar') || low.includes('camara') || low.includes('foto') || low.includes('zoom') || low.includes('hasselblad') || low.includes('retrato') || low.includes('mp') || low.includes('ia') || low.includes('ai')) && !state.clientPillars.camera) {
+        state.clientPillars.camera = true;
+        pointsGain += 16;
+        newlyCovered.push('Cámaras y Fotografía AI');
+      }
+      if ((low.includes('ip69') || low.includes('agua') || low.includes('caíd') || low.includes('caid') || low.includes('resist') || low.includes('golpe') || low.includes('moj') || low.includes('lluvia')) && !state.clientPillars.durability) {
+        state.clientPillars.durability = true;
+        pointsGain += 16;
+        newlyCovered.push('Resistencia IP69 / Caídas');
+      }
+      if ((low.includes('procesador') || low.includes('ram') || low.includes('fluidez') || low.includes('pantalla') || low.includes('120') || low.includes('cargador') || low.includes('funda') || low.includes('caja')) && !state.clientPillars.performance) {
+        state.clientPillars.performance = true;
+        pointsGain += 14;
+        newlyCovered.push('Rendimiento, Pantalla y Caja Completa');
+      }
+
+      const wordsCount = reply.split(/\s+/).filter(Boolean).length;
+      if (wordsCount < 4) pointsGain = Math.max(4, pointsGain - 6);
+
+      state.clientConviction = Math.min(100, state.clientConviction + pointsGain);
+
+      let clientResponse = '';
+      if (state.clientConviction >= 100) {
+        state.clientStatus = 'won';
+        clientResponse = '¡Me convenciste por completo! Me encanta cómo explicaste los beneficios reales y lo que incluye. ¡Vamos a cerrarlo y llévame el equipo!';
+        addXP(150, 'Venta Cerrada en Modo Cliente');
+      } else if (state.clientTurn >= 6) {
+        state.clientStatus = 'lost';
+        clientResponse = 'Mmm, sigo con dudas porque no terminamos de resolver lo que más me importa. Creo que por hoy lo voy a pensar y regreso después.';
+      } else if (newlyCovered.length > 0) {
+        clientResponse = `Interesante dato sobre ${newlyCovered.join(' y ')}. ¿Y en el uso diario real cómo se comporta si lo exijo más?`;
+      } else {
+        clientResponse = 'Eso suena bien, pero sé más concreto con datos del equipo (batería, cámaras, resistencia al agua o rendimiento) para que realmente me convenga.';
+      }
+
+      state.clientMessages.push({ from: 'client', text: clientResponse });
+      speakClientLine(clientResponse);
       renderClientSimulator();
     }
 
     function renderClientSimulator() {
-      const box = document.getElementById('clientSimulatorContainer');
-      if (!box) return;
+      const container = document.getElementById('clientSimulatorContainer');
+      if (!container) return;
       const sc = CLIENT_SCENARIOS[state.clientScenarioIdx] || CLIENT_SCENARIOS[0];
-      const curModel = OPPO_MODELS.find(x => x.id === state.clientCurrentModelId) || OPPO_MODELS[2];
+      const mod = OPPO_MODELS.find(x => x.id === state.clientCurrentModelId) || OPPO_MODELS[2];
 
-      box.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[10px] font-extrabold uppercase">Simulador de Objeciones Reales</span>
-              <h3 class="font-extrabold text-base mt-1">${sc.title}</h3>
-              <p class="text-xs text-muted-dyn">${sc.clientPersona}</p>
-            </div>
-            <div class="flex gap-1.5">
-              ${CLIENT_SCENARIOS.map((s, idx) => `
-                <button type="button" onclick="initClientScenario(${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer ${idx === state.clientScenarioIdx ? 'oppo-gradient text-white' : 'elevated-surface'}">
-                  Caso ${idx + 1}
-                </button>
-              `).join('')}
-            </div>
+      const pillars = [
+        { key: 'battery', label: '🔋 Batería / Carga' },
+        { key: 'camera', label: '📸 Cámaras / IA' },
+        { key: 'durability', label: '🛡️ Resistencia IP69' },
+        { key: 'performance', label: '⚡ Fluidez / Caja' }
+      ];
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border-color);">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-emerald-600">Simulador de Cierre • 100% Convencimiento</span>
+            <h3 class="font-extrabold text-base">${sc.title}</h3>
+            <p class="text-xs text-muted-dyn">Cliente: <strong>${sc.clientPersona}</strong> • Turno ${state.clientTurn}/6</p>
           </div>
-
-          <div class="p-3.5 rounded-2xl elevated-surface grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-            <div>
-              <label class="block text-[10px] font-extrabold uppercase text-emerald-600 mb-1">Equipo que estás ofreciendo</label>
-              <select onchange="changeClientPitchModel(this.value)" class="w-full px-3 py-2 rounded-xl card-surface text-xs font-extrabold outline-none">
-                ${OPPO_MODELS.map(m => `<option value="${m.id}" ${m.id === curModel.id ? 'selected' : ''}>${m.name}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-extrabold mb-1">
-                <span>Nivel de Convicción</span>
-                <span class="${state.clientConviction >= 85 ? 'text-emerald-600' : (state.clientConviction <= 15 ? 'text-rose-500' : 'text-amber-500')}">${state.clientConviction}%</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-slate-300 dark:bg-slate-700 overflow-hidden">
-                <div class="h-full transition-all duration-500 ${state.clientConviction >= 85 ? 'oppo-gradient' : (state.clientConviction <= 20 ? 'bg-rose-500' : 'bg-amber-500')}" style="width: ${state.clientConviction}%;"></div>
-              </div>
-            </div>
+          <div class="flex items-center gap-2">
+            <select onchange="changeClientModel(this.value)" class="px-3 py-1.5 rounded-xl elevated-surface text-xs font-bold cursor-pointer">
+              ${OPPO_MODELS.map(m => `<option value="${m.id}" ${m.id === mod.id ? 'selected' : ''}>${m.name}</option>`).join('')}
+            </select>
+            <button type="button" onclick="initClientScenario((state.clientScenarioIdx + 1) % CLIENT_SCENARIOS.length)" class="px-3 py-1.5 rounded-xl elevated-surface text-xs font-extrabold cursor-pointer">
+              🔄 Otro Cliente
+            </button>
           </div>
+        </div>
 
-          <div class="grid grid-cols-4 gap-1.5 text-center text-[10px] font-extrabold">
-            <div class="p-2 rounded-xl ${state.clientPillars.camera ? 'bg-emerald-500/15 text-emerald-600' : 'elevated-surface text-muted-dyn'}">📸 Cámara</div>
-            <div class="p-2 rounded-xl ${state.clientPillars.battery ? 'bg-emerald-500/15 text-emerald-600' : 'elevated-surface text-muted-dyn'}">🔋 Batería</div>
-            <div class="p-2 rounded-xl ${state.clientPillars.durability ? 'bg-emerald-500/15 text-emerald-600' : 'elevated-surface text-muted-dyn'}">🛡️ Resistencia</div>
-            <div class="p-2 rounded-xl ${state.clientPillars.performance ? 'bg-emerald-500/15 text-emerald-600' : 'elevated-surface text-muted-dyn'}">⚡ Potencia</div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-extrabold">
+            <span>Nivel de Convencimiento del Cliente</span>
+            <span class="text-emerald-600">${state.clientConviction}% / 100%</span>
           </div>
-
-          <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-            ${state.clientMessages.map(m => `
-              <div class="flex ${m.from === 'client' ? 'justify-start' : 'justify-end'}">
-                <div class="max-w-[88%] rounded-2xl px-4 py-3 text-xs leading-relaxed ${
-                  m.from === 'client' ? 'elevated-surface font-medium' : 'oppo-gradient text-white font-semibold'
-                }">
-                  ${m.text}
-                </div>
+          <div class="w-full h-3 rounded-full elevated-surface overflow-hidden">
+            <div class="h-full oppo-gradient transition-all duration-300" style="width:${state.clientConviction}%"></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            ${pillars.map(p => `
+              <div class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between ${state.clientPillars[p.key] ? 'bg-emerald-500/15 text-emerald-600 border border-emerald-500/30' : 'elevated-surface text-muted-dyn'}">
+                <span>${p.label}</span>
+                <span>${state.clientPillars[p.key] ? '✓' : '•'}</span>
               </div>
             `).join('')}
           </div>
-
-          ${state.clientStatus === 'active' ? `
-            <div class="space-y-2 pt-1">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-muted-dyn">Escribe o dicta por voz tu argumento de venta:</span>
-                <button type="button" id="clientVoiceBtn" onclick="toggleClientVoiceDictation()" class="px-3 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer ${state.isRecordingClientVoice ? 'mic-recording bg-rose-600 text-white' : 'elevated-surface text-emerald-600'}">
-                  ${state.isRecordingClientVoice ? '⏹ Detener Dictado' : '🎤 Dictar por Voz'}
-                </button>
-              </div>
-              <textarea id="clientPitchTextarea" rows="2" placeholder="Ej. Este OPPO tiene batería de 6500/8000 mAh con carga rápida SUPERVOOC, certificación IP69 contra agua y cámara de 50 MP con IA..." class="w-full p-3 rounded-2xl elevated-surface text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-              <button type="button" onclick="submitClientPitch()" class="w-full py-3 rounded-2xl oppo-gradient text-white text-xs sm:text-sm font-extrabold shadow-md cursor-pointer">
-                Enviar Argumento al Cliente
-              </button>
-            </div>
-          ` : `
-            <div class="p-4 rounded-2xl ${state.clientStatus === 'won' ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-rose-500/15 border border-rose-500/30'} flex flex-wrap items-center justify-between gap-3">
-              <div class="text-xs font-extrabold">
-                ${state.clientStatus === 'won'
-                  ? '🎉 ¡Cierre Exitoso! Convenciste al cliente (+180 XP).'
-                  : '⚠️ El cliente decidió irse con la competencia por falta de argumentos.'}
-              </div>
-              <button type="button" onclick="initClientScenario(${state.clientScenarioIdx})" class="px-4 py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold cursor-pointer">Reintentar</button>
-            </div>
-          `}
         </div>
+
+        <div class="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+          ${state.clientMessages.map(msg => {
+            const isAdv = msg.from === 'advisor';
+            return `
+              <div class="flex ${isAdv ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                  isAdv ? 'oppo-gradient text-white font-semibold' : 'elevated-surface'
+                }">
+                  ${msg.text}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${state.clientStatus === 'active' ? `
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" id="clientMicBtn" onclick="startClientVoiceInput()" class="w-11 h-11 rounded-2xl elevated-surface flex items-center justify-center text-base shrink-0 cursor-pointer" title="Responder por voz">🎤</button>
+            <input id="clientReplyInput" type="text" onkeydown="if(event.key==='Enter') sendClientReply()" placeholder="Escribe o dicta tu argumento de venta para ${mod.name}..." class="flex-1 px-4 py-3 rounded-2xl elevated-surface text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="sendClientReply()" class="px-4 py-3 rounded-2xl oppo-gradient text-white text-xs sm:text-sm font-extrabold shadow-md shrink-0 cursor-pointer">Responder</button>
+          </div>
+        ` : `
+          <div class="p-4 rounded-2xl ${state.clientStatus === 'won' ? 'bg-emerald-500/15 border border-emerald-500/40' : 'bg-rose-500/15 border border-rose-500/40'} flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold ${state.clientStatus === 'won' ? 'text-emerald-600' : 'text-rose-500'}">
+                ${state.clientStatus === 'won' ? '🎉 ¡Venta Cerrada! (+150 XP)' : '⚠️ El cliente se fue sin comprar'}
+              </div>
+              <p class="text-xs text-muted-dyn">${state.clientStatus === 'won' ? 'Lograste llevar el convencimiento al 100%.' : 'Intenta cubrir batería, cámaras, resistencia y fluidez con argumentos claros.'}</p>
+            </div>
+            <button type="button" onclick="initClientScenario(state.clientScenarioIdx)" class="px-4 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold cursor-pointer">
+              Reintentar Escenario
+            </button>
+          </div>
+        `}
       `;
     }
 
-    function toggleClientVoiceDictation() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('Tu navegador no soporta dictado de voz; escribe tu argumento directamente.');
-        return;
-      }
-      if (state.isRecordingClientVoice && window._clientRec) {
-        try { window._clientRec.stop(); } catch (e) {}
-        state.isRecordingClientVoice = false;
-        renderClientSimulator();
-        return;
-      }
-
-      try {
-        const rec = new SR();
-        window._clientRec = rec;
-        rec.lang = 'es-MX';
-        rec.continuous = true;
-        rec.interimResults = true;
-        state.isRecordingClientVoice = true;
-        renderClientSimulator();
-
-        let finalStr = (document.getElementById('clientPitchTextarea')?.value || '').trim();
-        if (finalStr) finalStr += ' ';
-
-        rec.onresult = (ev) => {
-          let interim = '';
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            const tr = ev.results[i][0].transcript;
-            if (ev.results[i].isFinal) {
-              finalStr += tr + ' ';
-            } else {
-              interim += tr;
-            }
-          }
-          const ta = document.getElementById('clientPitchTextarea');
-          if (ta) ta.value = (finalStr + interim).trim();
-        };
-
-        rec.onerror = () => {
-          state.isRecordingClientVoice = false;
-          renderClientSimulator();
-        };
-        rec.onend = () => {
-          state.isRecordingClientVoice = false;
-          renderClientSimulator();
-        };
-        rec.start();
-      } catch (e) {
-        state.isRecordingClientVoice = false;
-        renderClientSimulator();
-      }
-    }
-
-    function submitClientPitch() {
-      if (state.isRecordingClientVoice && window._clientRec) {
-        try { window._clientRec.stop(); } catch (e) {}
-        state.isRecordingClientVoice = false;
-      }
-      const ta = document.getElementById('clientPitchTextarea');
-      if (!ta) return;
-      const pitch = ta.value.trim();
-      if (pitch.length < 10) {
-        showToast('Escribe o dicta un argumento comercial más completo.');
-        return;
-      }
-
-      state.clientTurn += 1;
-      state.clientMessages.push({ from: 'user', text: pitch });
-      const low = pitch.toLowerCase();
-
-      let delta = 0;
-      const newHits = [];
-      if (/(bater[ií]a|mah|supervooc|carga|d[ií]as|8000|7500|7000|6500|6550|6100|cargador)/.test(low)) {
-        if (!state.clientPillars.battery) { state.clientPillars.battery = true; delta += 22; newHits.push('batería y carga'); }
-        else delta += 8;
-      }
-      if (/(c[aá]mara|mp|hasselblad|zoom|retrato|selfie|borrador|ia|ai|foto|video)/.test(low)) {
-        if (!state.clientPillars.camera) { state.clientPillars.camera = true; delta += 22; newHits.push('cámara e IA'); }
-        else delta += 8;
-      }
-      if (/(ip69|ip68|agua|polvo|resistencia|ca[ií]da|militar|submarina|splash|mojad|cristal)/.test(low)) {
-        if (!state.clientPillars.durability) { state.clientPillars.durability = true; delta += 22; newHits.push('resistencia IP69'); }
-        else delta += 8;
-      }
-      if (/(snapdragon|dimensity|procesador|pantalla|amoled|oled|120|hz|fluidez|coloros|linkboost|se[ñn]al)/.test(low)) {
-        if (!state.clientPillars.performance) { state.clientPillars.performance = true; delta += 22; newHits.push('pantalla y potencia'); }
-        else delta += 8;
-      }
-
-      if (delta === 0) {
-        state.clientConviction = Math.max(5, state.clientConviction - 12);
-        if (state.clientTurn >= 4 || state.clientConviction <= 8) {
-          state.clientStatus = 'lost';
-          state.clientMessages.push({
-            from: 'client',
-            text: '«La verdad no me diste datos técnicos claros sobre batería, cámara o resistencia. Mejor me voy por el equipo de la competencia.»'
-          });
-        } else {
-          state.clientMessages.push({
-            from: 'client',
-            text: '«Eso suena muy general. Dime cifras reales de batería, megapíxeles, resistencia al agua o procesador, o me voy con la otra marca.»'
-          });
-        }
-      } else {
-        state.clientConviction = Math.min(100, state.clientConviction + delta);
-        const missing = [];
-        if (!state.clientPillars.camera) missing.push('cámaras/IA');
-        if (!state.clientPillars.battery) missing.push('batería/carga rápida');
-        if (!state.clientPillars.durability) missing.push('resistencia al agua/golpes');
-        if (!state.clientPillars.performance) missing.push('pantalla/procesador');
-
-        if (state.clientConviction >= 86) {
-          state.clientStatus = 'won';
-          state.clientMessages.push({
-            from: 'client',
-            text: '«¡Excelente explicación! Con esos datos reales de batería, cámara y certificación IP69 sí me convence totalmente. Me lo llevo.»'
-          });
-          addXP(180, 'Cierre Cliente Difícil');
-        } else {
-          state.clientMessages.push({
-            from: 'client',
-            text: `«Buen punto sobre ${newHits.join(' y ')}, ya me está interesando más. Pero todavía tengo duda en <strong>${missing.slice(0, 2).join(' y ')}</strong>. ¿Qué me ofrece frente a la competencia?»`
-          });
-        }
-      }
-      renderClientSimulator();
-    }
-
     // ---------------------------------------------------------
-    // 19. MÓDULO RETO (3 NIVELES CONTRARRELOJ + PARPADEO AMARILLO/ROJO)
+    // 19. MÓDULO RETO DE 3 NIVELES (RETO 60s / RENO MÁSTER 40s / RENO LEGENDARIO 25s)
     // ---------------------------------------------------------
-    function stopRetoTimer() {
-      if (window._retoInterval) {
-        clearInterval(window._retoInterval);
-        window._retoInterval = null;
+    let retoIntervalId = null;
+
+    const RETO_MODES = {
+      reto: {
+        id: 'reto',
+        title: 'Reto',
+        subtitle: '60s • 12 Preguntas • +180 XP',
+        seconds: 60,
+        questionCount: 12,
+        xpReward: 180,
+        badgeClass: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30',
+        desc: 'Nivel estándar cronometrado. Parpadeo amarillo y rojo en los últimos 10 segundos.'
+      },
+      master: {
+        id: 'master',
+        title: 'Reno Máster',
+        subtitle: '40s • 15 Preguntas • +280 XP',
+        seconds: 40,
+        questionCount: 15,
+        xpReward: 280,
+        badgeClass: 'bg-amber-500/15 text-amber-600 border-amber-500/40',
+        desc: 'Exigencia alta: 40 segundos para 15 preguntas. Alerta parpadeante amarilla y roja en los últimos 10 segundos.'
+      },
+      legendario: {
+        id: 'legendario',
+        title: 'Reno Legendario',
+        subtitle: '25s • 18 Preguntas • +450 XP',
+        seconds: 25,
+        questionCount: 18,
+        xpReward: 450,
+        badgeClass: 'bg-rose-500/15 text-rose-500 border-rose-500/40',
+        desc: 'Máxima velocidad y precisión: 25 segundos para 18 preguntas con parpadeo amarillo y rojo desde el inicio.'
       }
-      updateChallengeFlashOverlay();
+    };
+
+    function shouldFlashChallengeScreen() {
+      if (state.activeView !== 'practice' || state.practiceTab !== 'reto') return false;
+      if (!state.retoMode || state.retoFinished) return false;
+      if (state.retoMode === 'legendario') return true;
+      return state.retoTimeLeft <= 10;
     }
 
     function updateChallengeFlashOverlay() {
       const overlay = document.getElementById('challengeFlashOverlay');
       if (!overlay) return;
-
-      const isOnRetoScreen = state.activeView === 'practice' && state.practiceTab === 'reto' && state.retoMode && !state.retoFinished;
-      if (!isOnRetoScreen) {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('screen-flash-warning');
-        return;
-      }
-
-      const shouldFlash =
-        (state.retoMode === 'legendario') ||
-        (state.retoMode === 'master' && state.retoTimeLeft <= 10);
-
-      if (shouldFlash) {
+      if (shouldFlashChallengeScreen()) {
         overlay.classList.remove('hidden');
         overlay.classList.add('screen-flash-warning');
       } else {
@@ -4004,165 +4056,227 @@
       }
     }
 
-    function startRetoLevel(mode) {
+    function stopRetoTimer() {
+      if (retoIntervalId) {
+        clearInterval(retoIntervalId);
+        retoIntervalId = null;
+      }
+      updateChallengeFlashOverlay();
+    }
+
+    function buildQuestionDeckForMode(modeId) {
+      const cfg = RETO_MODES[modeId] || RETO_MODES.reto;
+      let pool = [...RETO_QUESTIONS_BASE];
+      if (modeId === 'master' || modeId === 'legendario') {
+        pool = pool.concat(RETO_QUESTIONS_MASTER_EXTRA);
+      }
+      if (modeId === 'legendario') {
+        pool = pool.concat(RETO_QUESTIONS_LEGEND_EXTRA);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, cfg.questionCount).map(item => {
+        const indexedOpts = item.opts.map((txt, idx) => ({ txt, isCorrect: idx === item.ans }));
+        for (let i = indexedOpts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+        }
+        return {
+          q: item.q,
+          opts: indexedOpts.map(o => o.txt),
+          ans: indexedOpts.findIndex(o => o.isCorrect)
+        };
+      });
+    }
+
+    function startRetoMode(modeId) {
       stopRetoTimer();
-      state.retoMode = mode;
+      const cfg = RETO_MODES[modeId] || RETO_MODES.reto;
+      state.retoMode = cfg.id;
+      state.retoQuestions = buildQuestionDeckForMode(cfg.id);
       state.retoIndex = 0;
       state.retoScore = 0;
+      state.retoMaxTime = cfg.seconds;
+      state.retoTimeLeft = cfg.seconds;
       state.retoFinished = false;
       state.retoWin = false;
 
-      if (mode === 'normal') {
-        state.retoQuestions = [...RETO_QUESTIONS_BASE].slice(0, 25);
-        state.retoTimeLeft = 60;
-        state.retoMaxTime = 60;
-      } else if (mode === 'master') {
-        state.retoQuestions = [...RETO_QUESTIONS_BASE, ...RETO_QUESTIONS_MASTER_EXTRA].slice(0, 34);
-        state.retoTimeLeft = 40;
-        state.retoMaxTime = 40;
-      } else {
-        state.retoQuestions = [...RETO_QUESTIONS_LEGEND_EXTRA, ...RETO_QUESTIONS_MASTER_EXTRA, ...RETO_QUESTIONS_BASE].slice(0, 40);
-        state.retoTimeLeft = 30;
-        state.retoMaxTime = 30;
-      }
-
+      renderRetoModule();
       updateChallengeFlashOverlay();
-      renderRetoSection();
 
-      window._retoInterval = setInterval(() => {
-        state.retoTimeLeft -= 1;
-        if (state.retoTimeLeft <= 0) {
-          state.retoTimeLeft = 0;
-          state.retoFinished = true;
-          state.retoWin = false;
+      retoIntervalId = setInterval(() => {
+        if (state.retoFinished) {
           stopRetoTimer();
-          renderRetoSection();
           return;
         }
+        state.retoTimeLeft -= 1;
         updateChallengeFlashOverlay();
-        const timerEl = document.getElementById('retoTimerDisplay');
-        if (timerEl) timerEl.textContent = `${state.retoTimeLeft}s`;
+        if (state.retoTimeLeft <= 0) {
+          state.retoTimeLeft = 0;
+          finishRetoModule(false);
+        } else {
+          renderRetoModule();
+        }
       }, 1000);
     }
 
     function answerRetoQuestion(optIdx) {
       if (state.retoFinished || !state.retoMode) return;
-      const q = state.retoQuestions[state.retoIndex];
-      if (!q) return;
+      const curQ = state.retoQuestions[state.retoIndex];
+      if (!curQ) return;
 
-      if (optIdx === q.ans) {
+      if (optIdx === curQ.ans) {
         state.retoScore += 1;
-        state.retoIndex += 1;
-        if (state.retoIndex >= state.retoQuestions.length) {
-          state.retoFinished = true;
-          state.retoWin = true;
-          stopRetoTimer();
-          const reward = state.retoMode === 'legendario' ? 450 : (state.retoMode === 'master' ? 250 : 120);
-          addXP(reward, `Reto ${state.retoMode.toUpperCase()} Superado`);
-        }
+        showToast('¡Correcto!');
       } else {
-        state.retoTimeLeft = Math.max(0, state.retoTimeLeft - 2);
-        showToast('Respuesta incorrecta (-2 segundos). ¡Sigue rápido!');
-        if (state.retoTimeLeft <= 0) {
-          state.retoFinished = true;
-          state.retoWin = false;
-          stopRetoTimer();
-        }
+        showToast('Respuesta incorrecta, ¡sigue rápido!');
       }
-      updateChallengeFlashOverlay();
-      renderRetoSection();
+
+      state.retoIndex += 1;
+      if (state.retoIndex >= state.retoQuestions.length) {
+        finishRetoModule(true);
+      } else {
+        renderRetoModule();
+      }
     }
 
-    function exitRetoToLobby() {
+    function finishRetoModule(completedAll) {
+      stopRetoTimer();
+      state.retoFinished = true;
+      const cfg = RETO_MODES[state.retoMode] || RETO_MODES.reto;
+      const total = state.retoQuestions.length || 1;
+      const accuracy = state.retoScore / total;
+      const passed = completedAll && accuracy >= 0.65;
+      state.retoWin = passed;
+
+      if (passed) {
+        addXP(cfg.xpReward, cfg.title);
+      }
+      renderRetoModule();
+      updateChallengeFlashOverlay();
+    }
+
+    function resetRetoLobby() {
       stopRetoTimer();
       state.retoMode = null;
       state.retoFinished = false;
-      renderRetoSection();
+      renderRetoModule();
+      updateChallengeFlashOverlay();
     }
 
-    function renderRetoSection() {
-      const box = document.getElementById('retoContainer');
-      if (!box) return;
+    function renderRetoModule() {
+      const container = document.getElementById('retoContainer');
+      if (!container) return;
 
       if (!state.retoMode) {
-        box.innerHTML = `
+        container.innerHTML = `
           <div class="space-y-4">
             <div>
-              <h3 class="font-extrabold text-base sm:text-lg">🔥 Módulo Reto — Desafíos Contrarreloj OPPO México</h3>
-              <p class="text-xs text-muted-dyn">Elige tu nivel de dificultad. Al responder todas las preguntas antes de que el reloj llegue a cero ganarás recompensas masivas de XP.</p>
+              <span class="text-[10px] font-extrabold uppercase text-emerald-600">Contrarreloj Oficial OPPO México</span>
+              <h3 class="font-extrabold text-lg">🔥 Elige tu Nivel de Reto</h3>
+              <p class="text-xs text-muted-dyn">Responde antes de que se agote el reloj para ganar grandes recompensas de XP.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div class="p-4 rounded-2xl elevated-surface flex flex-col justify-between space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-2xl elevated-surface border ${RETO_MODES.reto.badgeClass} flex flex-col justify-between space-y-4">
                 <div class="space-y-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold">NIVEL 1 • +120 XP</span>
-                  <h4 class="font-extrabold text-base">⚡ Reto</h4>
-                  <p class="text-xs text-muted-dyn"><strong>25 preguntas</strong> oficiales en <strong>60 segundos</strong>. Ideal para dominar los datos clave.</p>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold">NIVEL 1</span>
+                  <h4 class="text-base font-extrabold">${RETO_MODES.reto.title}</h4>
+                  <div class="text-xs font-extrabold text-emerald-600">${RETO_MODES.reto.subtitle}</div>
+                  <p class="text-xs text-muted-dyn leading-relaxed">${RETO_MODES.reto.desc}</p>
                 </div>
-                <button type="button" onclick="startRetoLevel('normal')" class="w-full py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-sm cursor-pointer">Iniciar Reto (60s)</button>
+                <button type="button" onclick="startRetoMode('reto')" class="w-full py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+                  Iniciar Reto
+                </button>
               </div>
 
-              <div class="p-4 rounded-2xl elevated-surface border-amber-500/40 flex flex-col justify-between space-y-3">
+              <div class="p-4 rounded-2xl elevated-surface border ${RETO_MODES.master.badgeClass} flex flex-col justify-between space-y-4">
                 <div class="space-y-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-600 text-[10px] font-extrabold">NIVEL 2 • +250 XP</span>
-                  <h4 class="font-extrabold text-base">🔥 Reno Máster</h4>
-                  <p class="text-xs text-muted-dyn"><strong>34 preguntas</strong> en <strong>40 segundos</strong>. En los últimos 10 segundos la pantalla parpadea en amarillo y rojo.</p>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 text-[10px] font-extrabold">NIVEL 2</span>
+                  <h4 class="text-base font-extrabold">${RETO_MODES.master.title}</h4>
+                  <div class="text-xs font-extrabold text-amber-600">${RETO_MODES.master.subtitle}</div>
+                  <p class="text-xs text-muted-dyn leading-relaxed">${RETO_MODES.master.desc}</p>
                 </div>
-                <button type="button" onclick="startRetoLevel('master')" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer">Iniciar Reno Máster (40s)</button>
+                <button type="button" onclick="startRetoMode('master')" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shadow-md cursor-pointer">
+                  Iniciar Reno Máster
+                </button>
               </div>
 
-              <div class="p-4 rounded-2xl elevated-surface border-rose-500/50 flex flex-col justify-between space-y-3">
+              <div class="p-4 rounded-2xl elevated-surface border ${RETO_MODES.legendario.badgeClass} flex flex-col justify-between space-y-4">
                 <div class="space-y-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-500 text-[10px] font-extrabold">NIVEL 3 • +450 XP</span>
-                  <h4 class="font-extrabold text-base">👑 Reno Legendario</h4>
-                  <p class="text-xs text-muted-dyn"><strong>40 preguntas</strong> difíciles y confusas en <strong>30 segundos</strong>. Alerta amarilla y roja constante desde el inicio.</p>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[10px] font-extrabold">NIVEL 3 EXTREMO</span>
+                  <h4 class="text-base font-extrabold">${RETO_MODES.legendario.title}</h4>
+                  <div class="text-xs font-extrabold text-rose-500">${RETO_MODES.legendario.subtitle}</div>
+                  <p class="text-xs text-muted-dyn leading-relaxed">${RETO_MODES.legendario.desc}</p>
                 </div>
-                <button type="button" onclick="startRetoLevel('legendario')" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-sm cursor-pointer">Iniciar Reno Legendario (30s)</button>
+                <button type="button" onclick="startRetoMode('legendario')" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-md cursor-pointer">
+                  Iniciar Reno Legendario
+                </button>
               </div>
             </div>
           </div>
         `;
         return;
       }
+
+      const cfg = RETO_MODES[state.retoMode] || RETO_MODES.reto;
 
       if (state.retoFinished) {
-        const reward = state.retoMode === 'legendario' ? 450 : (state.retoMode === 'master' ? 250 : 120);
-        box.innerHTML = `
-          <div class="text-center py-6 space-y-4">
+        container.innerHTML = `
+          <div class="text-center py-4 space-y-4">
             <div class="text-4xl">${state.retoWin ? '🏆' : '⏱️'}</div>
-            <h3 class="text-xl font-extrabold">${state.retoWin ? '¡Desafío Completado con Éxito!' : '¡Tiempo Agotado!'}</h3>
-            <p class="text-xs sm:text-sm text-muted-dyn">
-              Respondiste <strong>${state.retoScore} de ${state.retoQuestions.length}</strong> preguntas en modo <strong>${state.retoMode.toUpperCase()}</strong>.
-              ${state.retoWin ? `<br/><span class="text-emerald-600 font-extrabold">Recompensa acreditada: +${reward} XP</span>` : ''}
-            </p>
-            <div class="flex justify-center gap-3">
-              <button type="button" onclick="startRetoLevel('${state.retoMode}')" class="px-5 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold cursor-pointer">Reintentar Nivel</button>
-              <button type="button" onclick="exitRetoToLobby()" class="px-5 py-2.5 rounded-xl elevated-surface text-xs font-extrabold cursor-pointer">Cambiar Nivel</button>
+            <div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${state.retoWin ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-500'}">
+                ${cfg.title}
+              </span>
+              <h3 class="text-xl font-extrabold mt-2">
+                ${state.retoWin ? `¡Superaste ${cfg.title}! (+${cfg.xpReward} XP)` : 'Tiempo agotado o precisión insuficiente'}
+              </h3>
+              <p class="text-xs text-muted-dyn mt-1">
+                Aciertos: <strong>${state.retoScore} / ${state.retoQuestions.length}</strong> • Tiempo restante: <strong>${state.retoTimeLeft}s</strong>
+              </p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button type="button" onclick="startRetoMode('${cfg.id}')" class="px-5 py-3 rounded-2xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+                Repetir ${cfg.title}
+              </button>
+              <button type="button" onclick="resetRetoLobby()" class="px-5 py-3 rounded-2xl elevated-surface text-xs font-extrabold cursor-pointer">
+                Cambiar Nivel
+              </button>
             </div>
           </div>
         `;
         return;
       }
 
-      const q = state.retoQuestions[state.retoIndex];
-      const titleMap = { normal: '⚡ Reto (60s)', master: '🔥 Reno Máster (40s)', legendario: '👑 Reno Legendario (30s)' };
+      const curQ = state.retoQuestions[state.retoIndex];
+      const urgent = shouldFlashChallengeScreen();
+      const pct = Math.max(0, Math.min(100, (state.retoTimeLeft / Math.max(1, state.retoMaxTime)) * 100));
 
-      box.innerHTML = `
+      container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-3 py-1 rounded-full oppo-gradient text-white text-xs font-extrabold">${titleMap[state.retoMode]}</span>
-            <div class="flex items-center gap-3">
-              <span class="text-xs font-extrabold">Pregunta ${state.retoIndex + 1} / ${state.retoQuestions.length}</span>
-              <span id="retoTimerDisplay" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-sm font-black">${state.retoTimeLeft}s</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cfg.badgeClass}">${cfg.title}</span>
+              <div class="text-xs font-bold text-muted-dyn mt-1">Pregunta ${state.retoIndex + 1} de ${state.retoQuestions.length} • Aciertos: ${state.retoScore}</div>
             </div>
+            <div class="px-4 py-2 rounded-2xl font-extrabold text-sm ${urgent ? 'bg-rose-600 text-white animate-pulse' : 'elevated-surface'}">
+              ⏱️ ${state.retoTimeLeft}s
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full elevated-surface overflow-hidden">
+            <div class="h-full transition-all duration-300 ${urgent ? 'bg-rose-500' : 'oppo-gradient'}" style="width:${pct}%"></div>
           </div>
 
           <div class="p-4 rounded-2xl elevated-surface">
-            <p class="text-sm sm:text-base font-extrabold leading-snug">${q.q}</p>
+            <p class="text-sm sm:text-base font-extrabold leading-snug">${curQ ? curQ.q : ''}</p>
           </div>
 
           <div class="space-y-2.5">
-            ${q.opts.map((opt, idx) => `
+            ${(curQ ? curQ.opts : []).map((opt, idx) => `
               <button type="button" onclick="answerRetoQuestion(${idx})" class="w-full text-left p-3.5 rounded-2xl elevated-surface hover:border-emerald-500 text-xs sm:text-sm font-bold transition cursor-pointer">
                 ${opt}
               </button>
@@ -4170,92 +4284,85 @@
           </div>
 
           <div class="pt-1 flex justify-end">
-            <button type="button" onclick="exitRetoToLobby()" class="text-xs font-bold text-muted-dyn underline cursor-pointer">Abandonar reto</button>
+            <button type="button" onclick="resetRetoLobby()" class="text-xs font-bold text-muted-dyn underline cursor-pointer">Salir del reto</button>
           </div>
         </div>
       `;
     }
 
     // ---------------------------------------------------------
-    // 20. PERFIL, COMPAÑERO OLLIE INICIAL ESTILO POKÉMON Y COLECCIÓN
+    // 20. PERFIL: COMPAÑERO INICIAL ESTILO POKÉMON + COLECCIÓN DE ROSTROS OLLIE
     // ---------------------------------------------------------
     function renderProfileSection() {
-      const mainOllie = document.getElementById('profileMainOllie');
-      const dispName = document.getElementById('profileDisplayName');
-      const dispStore = document.getElementById('profileDisplayStore');
+      const displayName = document.getElementById('profileDisplayName');
+      const displayStore = document.getElementById('profileDisplayStore');
       const xpPill = document.getElementById('profileXpPill');
       const starterPill = document.getElementById('profileStarterPill');
+      const mainOllie = document.getElementById('profileMainOllie');
       const arenaCard = document.getElementById('profileStarterArenaCard');
       const skinsGrid = document.getElementById('ollieSkinsGrid');
 
-      const starterObj = STARTER_OLLIES.find(s => s.id === state.starterOllieId);
+      if (displayName) displayName.textContent = state.userName;
+      if (displayStore) displayStore.textContent = `${state.userStore}${state.userEmail ? ' • ' + state.userEmail : ''}`;
+      if (xpPill) xpPill.textContent = `${state.xp.toLocaleString()} XP`;
 
-      if (mainOllie) mainOllie.innerHTML = buildOllieAvatarSVG(state.selectedSkin, 'w-12 h-12');
-      if (dispName) dispName.textContent = state.userName;
-      if (dispStore) dispStore.textContent = state.userEmail ? `${state.userStore} • ${state.userEmail}` : state.userStore;
-      if (xpPill) xpPill.textContent = `${state.xp} XP`;
+      const lockedStarterObj = state.starterOllieId ? STARTER_OLLIES.find(s => s.id === state.starterOllieId) : null;
       if (starterPill) {
-        starterPill.textContent = starterObj
-          ? `Compañero: ${starterObj.badge} ${starterObj.name}`
-          : 'Sin compañero Ollie (Modo Invitado)';
+        starterPill.textContent = lockedStarterObj
+          ? `Compañero: ${lockedStarterObj.badge} ${lockedStarterObj.name}`
+          : 'Sin compañero Ollie (Invitado)';
+      }
+
+      if (mainOllie) {
+        mainOllie.innerHTML = buildOllieAvatarSVG(state.selectedSkin || 'classic', 'w-14 h-14');
       }
 
       if (arenaCard) {
         if (!state.hasAccount) {
           arenaCard.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="space-y-1">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 text-[10px] font-extrabold uppercase">Modo Invitado • Selección Bloqueada</span>
-                <h4 class="font-extrabold text-base">🔒 Elige tu Compañero Ollie Inicial (Ollie vs Ollie)</h4>
-                <p class="text-xs text-muted-dyn">Para elegir permanentemente entre <strong>Ollie Rana</strong>, <strong>Ollie Llamas</strong> u <strong>Ollie Alas</strong> y preparar tus futuros duelos Ollie vs Ollie, inicia sesión creando una cuenta con correo y contraseña.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="font-extrabold text-base">🔒 Compañero Ollie Inicial (Solo Cuentas Registradas)</h4>
+                <p class="text-xs text-muted-dyn mt-0.5">Entraste como Invitado. Inicia sesión con correo electrónico y contraseña para elegir y vincular tu compañero Ollie inicial.</p>
               </div>
-              <button type="button" onclick="logoutToAuth()" class="px-4 py-2.5 rounded-xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
+              <button type="button" onclick="logoutToAuth()" class="px-4 py-2.5 rounded-2xl oppo-gradient text-white text-xs font-extrabold shadow-md cursor-pointer">
                 Crear Cuenta / Iniciar Sesión
               </button>
             </div>
           `;
-        } else if (!state.starterLocked || !starterObj) {
-          arenaCard.innerHTML = `
-            <div class="space-y-3">
-              <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold uppercase">Elección Única Permanente</span>
-                <h4 class="font-extrabold text-base mt-1">⚡ Elige tu Compañero Ollie Inicial (Solo puedes elegir 1)</h4>
-                <p class="text-xs text-muted-dyn">Una vez que elijas tu compañero, quedará vinculado definitivamente a tu perfil para futuros duelos Ollie vs Ollie.</p>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                ${STARTER_OLLIES.map(st => `
-                  <div class="p-4 rounded-2xl elevated-surface text-center space-y-2 flex flex-col items-center">
-                    ${buildOllieAvatarSVG(st.id, 'w-16 h-16')}
-                    <div class="text-sm font-extrabold">${st.badge} ${st.name}</div>
-                    <div class="text-[11px] font-bold ${st.colorClass}">${st.element}</div>
-                    <p class="text-[11px] text-muted-dyn">${st.desc}</p>
-                    <button type="button" onclick="lockStarterFromProfile('${st.id}')" class="w-full py-2 rounded-xl oppo-gradient text-white text-xs font-extrabold cursor-pointer">
-                      Elegir ${st.name}
-                    </button>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        } else {
-          const evoStage = state.xp >= 1500 ? 'Fase 3 • Maestro Legendario' : (state.xp >= 700 ? 'Fase 2 • Evolución Pro' : 'Fase 1 • Compañero Inicial');
-          const power = 120 + Math.floor(state.xp * 0.35);
+        } else if (state.starterLocked && lockedStarterObj) {
           arenaCard.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-4">
-                <div class="w-20 h-20 rounded-3xl ${starterObj.bgAccent} border-2 flex items-center justify-center shrink-0">
-                  ${buildOllieAvatarSVG(starterObj.id, 'w-16 h-16')}
+                <div class="w-16 h-16 rounded-2xl ${lockedStarterObj.bgAccent} border flex items-center justify-center shrink-0">
+                  ${buildOllieAvatarSVG(lockedStarterObj.id, 'w-14 h-14')}
                 </div>
-                <div class="space-y-1">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold uppercase">Compañero Único Vinculado • Ollie vs Ollie</span>
-                  <h4 class="text-lg font-extrabold">${starterObj.badge} ${starterObj.name}</h4>
-                  <div class="text-xs font-bold ${starterObj.colorClass}">${starterObj.element} • ${evoStage}</div>
-                  <p class="text-xs text-muted-dyn">Especialidad: <strong>${starterObj.specialty}</strong></p>
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold">COMPAÑERO VINCULADO</span>
+                  <h4 class="text-base font-extrabold mt-0.5">${lockedStarterObj.badge} ${lockedStarterObj.name}</h4>
+                  <p class="text-xs font-bold ${lockedStarterObj.colorClass}">${lockedStarterObj.element} • ${lockedStarterObj.specialty}</p>
+                  <p class="text-xs text-muted-dyn mt-0.5">${lockedStarterObj.desc}</p>
                 </div>
               </div>
-              <div class="px-4 py-3 rounded-2xl elevated-surface text-center">
-                <div class="text-lg font-black text-emerald-600">⚔️ ${power} PWR</div>
-                <div class="text-[10px] font-bold text-muted-dyn">Poder Ollie vs Ollie</div>
+              <span class="px-3 py-1.5 rounded-xl elevated-surface text-xs font-extrabold">🔒 Elección Permanente</span>
+            </div>
+          `;
+        } else {
+          arenaCard.innerHTML = `
+            <div class="space-y-3">
+              <div>
+                <h4 class="font-extrabold text-base">⚡ Elige tu Compañero Ollie Inicial</h4>
+                <p class="text-xs text-muted-dyn">Selecciona uno de los 3 compañeros. Una vez confirmado quedará vinculado a tu cuenta.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${STARTER_OLLIES.map(st => `
+                  <button type="button" onclick="lockStarterFromProfile('${st.id}')" class="p-4 rounded-2xl elevated-surface hover:border-emerald-500 text-center flex flex-col items-center space-y-2 cursor-pointer">
+                    ${buildOllieAvatarSVG(st.id, 'w-14 h-14')}
+                    <div class="text-sm font-extrabold">${st.badge} ${st.name}</div>
+                    <div class="text-[11px] font-bold ${st.colorClass}">${st.element}</div>
+                    <span class="px-3 py-1 rounded-full oppo-gradient text-white text-[10px] font-extrabold">Elegir Compañero</span>
+                  </button>
+                `).join('')}
               </div>
             </div>
           `;
@@ -4265,15 +4372,20 @@
       if (skinsGrid) {
         skinsGrid.innerHTML = OLLIE_SKINS.map(sk => {
           const unlocked = state.xp >= sk.reqXp;
-          const equipped = state.selectedSkin === sk.id;
+          const active = state.selectedSkin === sk.id;
           return `
-            <button type="button" onclick="equipOllieSkin('${sk.id}', ${sk.reqXp})" class="p-3.5 rounded-2xl text-center space-y-2 transition flex flex-col items-center cursor-pointer ${
-              equipped ? 'bg-emerald-500/15 border-2 border-emerald-500' : (unlocked ? 'elevated-surface hover:border-emerald-500' : 'elevated-surface opacity-55')
+            <button type="button" onclick="selectOllieSkin('${sk.id}', ${unlocked})" class="p-3.5 rounded-2xl text-center flex flex-col items-center space-y-2 transition ${
+              unlocked
+                ? (active ? 'bg-emerald-500/15 border-2 border-emerald-500 shadow-sm cursor-pointer' : 'elevated-surface hover:border-emerald-500 cursor-pointer')
+                : 'elevated-surface opacity-55 cursor-not-allowed'
             }">
-              ${buildOllieAvatarSVG(sk.id, 'w-14 h-14')}
+              <div class="relative">
+                ${buildOllieAvatarSVG(sk.id, 'w-14 h-14')}
+                ${!unlocked ? '<span class="absolute -top-1 -right-1 text-xs">🔒</span>' : ''}
+              </div>
               <div class="text-xs font-extrabold">${sk.badge} ${sk.name}</div>
               <div class="text-[10px] font-bold ${unlocked ? 'text-emerald-600' : 'text-muted-dyn'}">
-                ${equipped ? '✓ Equipado' : (unlocked ? 'Desbloqueado' : `🔒 ${sk.reqXp} XP`)}
+                ${unlocked ? (active ? 'Activo' : 'Desbloqueado') : `${sk.reqXp.toLocaleString()} XP`}
               </div>
             </button>
           `;
@@ -4281,69 +4393,69 @@
       }
     }
 
-    function equipOllieSkin(skinId, reqXp) {
-      if (state.xp < reqXp) {
-        showToast(`Necesitas ${reqXp} XP para desbloquear este estilo de Ollie.`);
+    function selectOllieSkin(skinId, unlocked) {
+      if (!unlocked) {
+        showToast('Sigue ganando XP en Retos y Práctica para desbloquear este estilo de Ollie.');
         return;
       }
       state.selectedSkin = skinId;
       refreshAllUI();
-      showToast('Estilo de Ollie equipado en tu perfil.');
+      showToast('Estilo de Ollie actualizado.');
     }
 
     // ---------------------------------------------------------
-    // 21. ACTUALIZACIÓN GLOBAL Y ARRANQUE SEGURO
+    // 21. SINCRONIZACIÓN GENERAL DE UI
     // ---------------------------------------------------------
     function refreshAllUI() {
-      const headerStore = document.getElementById('headerStoreSubtitle');
-      const headerXp = document.getElementById('headerXpBadge');
-      const headerName = document.getElementById('headerUserName');
-      const navOllie = document.getElementById('navOllieAvatar');
+      const xpBadge = document.getElementById('headerXpBadge');
+      const userNameEl = document.getElementById('headerUserName');
+      const storeSub = document.getElementById('headerStoreSubtitle');
+      const welcomeTitle = document.getElementById('homeWelcomeTitle');
+      const streakEl = document.getElementById('homeStreakCount');
+      const medalsEl = document.getElementById('homeMedalsCount');
+      const diamondText = document.getElementById('diamondProgressText');
+      const diamondBar = document.getElementById('diamondProgressBar');
 
-      if (headerStore) headerStore.textContent = state.userStore;
-      if (headerXp) headerXp.textContent = `${state.xp} XP`;
-      if (headerName) headerName.textContent = state.userName;
-      if (navOllie) navOllie.innerHTML = buildOllieAvatarSVG(state.selectedSkin, 'w-9 h-9');
+      if (xpBadge) xpBadge.textContent = `${state.xp.toLocaleString()} XP`;
+      if (userNameEl) userNameEl.textContent = state.userName;
+      if (storeSub) storeSub.textContent = state.userStore;
+      if (welcomeTitle) welcomeTitle.textContent = `¡Hola, ${state.userName}!`;
+      if (streakEl) streakEl.textContent = String(state.streak);
+      if (medalsEl) medalsEl.textContent = String(state.medals.length);
 
-      const welcome = document.getElementById('homeWelcomeTitle');
-      const streak = document.getElementById('homeStreakCount');
-      const dText = document.getElementById('diamondProgressText');
-      const dBar = document.getElementById('diamondProgressBar');
-      const pct = Math.min(100, Math.round((state.xp / 1000) * 100));
+      const diamondTarget = 1000;
+      const pct = Math.min(100, Math.round((state.xp / diamondTarget) * 100));
+      if (diamondText) diamondText.textContent = `${state.xp.toLocaleString()} / 1,000 XP (${pct}%)`;
+      if (diamondBar) diamondBar.style.width = `${pct}%`;
 
-      if (welcome) welcome.textContent = `¡Hola, ${state.userName}!`;
-      if (streak) streak.textContent = state.streak;
-      if (dText) dText.textContent = `${state.xp} / 1,000 XP (${pct}%)`;
-      if (dBar) dBar.style.width = `${pct}%`;
+      const navAv = document.getElementById('navOllieAvatar');
+      const chatAv = document.getElementById('ollieChatAvatar');
+      if (navAv) navAv.innerHTML = buildOllieAvatarSVG(state.selectedSkin || 'classic', 'w-10 h-10');
+      if (chatAv) chatAv.innerHTML = buildOllieAvatarSVG(state.selectedSkin || 'classic', 'w-11 h-11');
 
-      if (state.activeView === 'home') {
-        renderHomeDailyChallenge();
-        renderSpotlightCarousel();
-      } else if (state.activeView === 'learn') {
-        if (state.activeLearnTab === 'models') renderModelsCatalog();
-        else if (state.activeLearnTab === 'vs') { populateVsSelects(); renderVsComparison(); }
-        else if (state.activeLearnTab === 'coloros') renderColorOsSection();
-        else if (state.activeLearnTab === 'lab') renderLabSection();
-      } else if (state.activeView === 'ollie') {
-        renderOllieChat();
-      } else if (state.activeView === 'practice') {
-        if (state.practiceTab === 'client') renderClientSimulator();
-        else renderRetoSection();
-      } else if (state.activeView === 'profile') {
-        renderProfileSection();
-      }
+      renderHomeDailyChallenge();
+      renderSpotlightCarousel();
+      renderModelsCatalog();
+      populateVsSelects();
+      renderVsComparison();
+      renderColorOsSection();
+      renderLabSection();
+      renderOllieChat();
+      renderClientSimulator();
+      renderRetoModule();
+      renderProfileSection();
+      updateChallengeFlashOverlay();
     }
 
-    function bootApp() {
+    // ---------------------------------------------------------
+    // 22. INICIALIZACIÓN
+    // ---------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
       initSavedTheme();
+      loadStreakFromStorage();
       renderAuthStarterPicker();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
-    } else {
-      bootApp();
-    }
+      refreshAllUI();
+    });
   </script>
 </body>
 </html>
