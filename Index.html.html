@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OPPO Academy MX — Plataforma Oficial de Capacitación Comercial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    // Configuración de Tailwind CSS con soporte de tema claro/oscuro y paleta OPPO México
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            oppo: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#00A859',
+              600: '#008E4B',
+              700: '#046A38',
+              900: '#022C22'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #f3f5f8;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --border-card: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --oppo-green: #00A859;
+      --oppo-dark: #046A38;
+    }
+    html.dark {
+      --bg-page: #070b12;
+      --bg-card: #0f172a;
+      --bg-soft: #1e293b;
+      --border-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animaciones lógicas de simuladores, retos y mascotas */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes flashYellowRed {
+      0%, 100% { background-color: #f59e0b; color: #0f172a; transform: scale(1); }
+      50% { background-color: #ef4444; color: #ffffff; transform: scale(1.04); }
+    }
+    @keyframes screenFlashOverlay {
+      0%, 100% { background-color: rgba(245, 158, 11, 0.08); }
+      50% { background-color: rgba(239, 68, 68, 0.14); }
+    }
+    @keyframes swimFish {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(22px) translateY(-4px); }
+    }
+    @keyframes swayAlgae {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0px); opacity: 0.85; }
+      100% { transform: translateY(-90px); opacity: 0; }
+    }
+    @keyframes phoneDropTest {
+      0% { transform: translateY(-48px) rotate(-14deg); }
+      65% { transform: translateY(6px) rotate(4deg); }
+      82% { transform: translateY(-4px) rotate(-2deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    @keyframes sonicWave {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+    @keyframes laserScan {
+      0% { top: 4%; }
+      50% { top: 90%; }
+      100% { top: 4%; }
+    }
+    @keyframes jetSpray {
+      0%, 100% { opacity: 0.45; transform: scaleX(0.92); }
+      50% { opacity: 1; transform: scaleX(1.06); }
+    }
+    @keyframes dropEjectOut {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx, 44px), var(--dy, -26px)) scale(0.45); opacity: 0; }
+    }
+    @keyframes phoneSubmerge {
+      0% { transform: translateY(-28px) rotate(-6deg); }
+      60% { transform: translateY(8px) rotate(3deg); }
+      100% { transform: translateY(4px) rotate(-2deg); }
+    }
+    .animate-float-slow { animation: floatSlow 3s ease-in-out infinite; }
+    .animate-flash-yr { animation: flashYellowRed 0.6s infinite; }
+    .animate-overlay-yr { animation: screenFlashOverlay 0.65s infinite; }
+    .animate-swim { animation: swimFish 4.2s ease-in-out infinite; }
+    .animate-algae { transform-origin: bottom center; animation: swayAlgae 3.2s ease-in-out infinite; }
+    .animate-bubble { animation: bubbleRise 2.6s ease-in infinite; }
+    .animate-drop-phone { animation: phoneDropTest 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .animate-sonic { animation: sonicWave 0.45s ease-in-out infinite; }
+    .animate-laser { animation: laserScan 1.1s ease-in-out infinite; }
+    .animate-jet { animation: jetSpray 0.35s ease-in-out infinite; }
+    .animate-eject-drop { animation: dropEjectOut 0.85s ease-out infinite; }
+    .animate-submerge-phone { animation: phoneSubmerge 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- CAPA GLOBAL DE PARPADEO AMARILLO/ROJO PARA RETOS CONTRARRELOJ -->
+  <div id="challengeFlashOverlay" class="fixed inset-0 z-30 pointer-events-none hidden animate-overlay-yr"></div>
+
+  <!-- NOTIFICACIÓN TOAST SUPERIOR -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 max-w-[92vw]">
+    <div class="px-4 py-2.5 rounded-2xl shadow-xl bg-slate-900 dark:bg-slate-800 text-white border border-emerald-500/40 text-xs sm:text-sm font-bold flex items-center gap-2">
+      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMsg">Listo</span>
+    </div>
+  </div>
+
+  <!-- 1. PANTALLA DE ACCESO (#authScreen) -->
+  <section id="authScreen" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-b from-emerald-50 via-slate-100 to-slate-200/70 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/30">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="px-3 py-1.5 rounded-2xl bg-[#00A859] text-white font-black tracking-wider text-sm shadow-md shadow-emerald-600/20">
+            OPPO
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold leading-tight">Academy MX</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Plataforma Oficial de Capacitación Comercial</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" aria-label="Cambiar tema">
+          <span id="authThemeBtn">🌙</span>
+        </button>
+      </div>
+
+      <!-- Pestañas Inicia Sesión / Regístrate -->
+      <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-5">
+        <button type="button" id="btnTabLogin" onclick="setAuthMode('login')" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white dark:bg-slate-900 text-[#00A859] shadow-sm">
+          Inicia Sesión
+        </button>
+        <button type="button" id="btnTabRegister" onclick="setAuthMode('register')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 dark:text-slate-400">
+          Regístrate
+        </button>
+      </div>
+
+      <!-- Formulario Inicia Sesión -->
+      <form id="loginForm" onsubmit="handleExistingAccountLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Correo electrónico</label>
+          <input id="loginEmailInput" type="email" required placeholder="asesor@cadena.com.mx" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Contraseña</label>
+          <input id="loginPassInput" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+        </div>
+        <p id="loginErrorText" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hidden"></p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+          Iniciar Sesión en Academy MX
+        </button>
+      </form>
+
+      <!-- Formulario Regístrate -->
+      <form id="registerForm" onsubmit="handleProfileLogin(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nombre del Asesor</label>
+          <input id="regNameInput" type="text" required placeholder="Ej. Carlos Hernández" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Punto de Venta o Cadena</label>
+          <input id="regStoreInput" type="text" required placeholder="Ej. Telcel Plaza Satélite / Liverpool" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Correo Electrónico</label>
+          <input id="regEmailInput" type="email" required oninput="updateStarterUnlockState()" placeholder="carlos@tiendamx.com" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Contraseña</label>
+            <input id="regPassInput" type="password" required minlength="4" oninput="updateStarterUnlockState()" placeholder="Mín. 4 caracteres" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Verificar Contraseña</label>
+            <input id="regPassConfirmInput" type="password" required minlength="4" oninput="updateStarterUnlockState()" placeholder="Repite contraseña" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+          </div>
+        </div>
+
+        <!-- Selección Única de Compañero Ollie Inicial -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Compañero Ollie Inicial (Elige 1)</label>
+            <span id="starterLockBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              🔒 Llena correo y contraseña
+            </span>
+          </div>
+          <div id="starterOllieGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <p id="regErrorText" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hidden"></p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+          Crear Cuenta con mi Compañero Ollie
+        </button>
+      </form>
+
+      <!-- Entrar como Invitado -->
+      <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" onclick="handleGuestLogin()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
+          Entrar como Invitado (Sin compañero Ollie)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL (#mainApp) -->
+  <div id="mainApp" class="hidden min-h-screen pb-28">
+    <!-- HEADER STICKY COMPACTO -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-4xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2.5 py-1 rounded-xl bg-[#00A859] text-white font-black text-xs tracking-wider shrink-0">OPPO</span>
+          <div class="truncate">
+            <div class="font-extrabold text-sm sm:text-base leading-none truncate">Academy MX</div>
+            <div id="headerSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Modo Invitado · OPPO México</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="px-2.5 py-1.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 font-extrabold text-xs flex items-center gap-1">
+            <span>🔥</span>
+            <span id="headerStreak">1d</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-[#00A859] dark:text-emerald-400 font-extrabold text-xs flex items-center gap-1">
+            <span>⚡</span>
+            <span id="headerXp">0 XP</span>
+          </div>
+          <button type="button" onclick="switchMainTab('profile')" class="px-2.5 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <span>👤</span>
+            <span id="headerUserName" class="max-w-[78px] truncate">Asesor</span>
+          </button>
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" aria-label="Tema">
+            <span id="headerThemeBtn">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENIDO DE LAS 5 VISTAS -->
+    <main class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-5 space-y-5">
+      <!-- VISTA 1: INICIO (#view-home) -->
+      <section id="view-home" class="view-section space-y-5"></section>
+
+      <!-- VISTA 2: APRENDER (#view-learn) -->
+      <section id="view-learn" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button type="button" data-learntab="models" onclick="setLearnTab('models')" class="learn-tab-btn py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition bg-[#00A859] text-white">
+            📱 Modelos &amp; Tips
+          </button>
+          <button type="button" data-learntab="vs" onclick="setLearnTab('vs')" class="learn-tab-btn py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 dark:text-slate-400">
+            ⚔️ Vs 1 vs 1
+          </button>
+          <button type="button" data-learntab="coloros" onclick="setLearnTab('coloros')" class="learn-tab-btn py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 dark:text-slate-400">
+            🎨 ColorOS
+          </button>
+          <button type="button" data-learntab="lab" onclick="setLearnTab('lab')" class="learn-tab-btn py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 dark:text-slate-400">
+            🔬 Lab Tech &amp; IA
+          </button>
+        </div>
+        <div id="learn-content" class="space-y-5"></div>
+      </section>
+
+      <!-- VISTA 3: OLLIE IA (#view-ollie) -->
+      <section id="view-ollie" class="view-section hidden space-y-5"></section>
+
+      <!-- VISTA 4: PRÁCTICA (#view-practice) -->
+      <section id="view-practice" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button type="button" data-practab="client" onclick="setPracticeTab('client')" class="prac-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#00A859] text-white">
+            🎭 Modo Cliente Difícil
+          </button>
+          <button type="button" data-practab="reto" onclick="setPracticeTab('reto')" class="prac-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400">
+            ⏱️ Reto Contrarreloj
+          </button>
+        </div>
+        <div id="practice-content" class="space-y-5"></div>
+      </section>
+
+      <!-- VISTA 5: PERFIL (#view-profile) -->
+      <section id="view-profile" class="view-section hidden space-y-5"></section>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA DE 5 BOTONES -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+      <div class="max-w-lg mx-auto px-2 h-16 grid grid-cols-5 items-center">
+        <button type="button" data-mainnav="home" onclick="switchMainTab('home')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-[#00A859] font-extrabold text-[11px]">
+          <span class="text-lg leading-none">🏠</span>
+          <span>Inicio</span>
+        </button>
+
+        <button type="button" data-mainnav="learn" onclick="switchMainTab('learn')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+          <span class="text-lg leading-none">📘</span>
+          <span>Aprender</span>
+        </button>
+
+        <!-- Botón central elevado Ollie IA -->
+        <div class="flex flex-col items-center justify-center -mt-6">
+          <button type="button" data-mainnav="ollie" onclick="switchMainTab('ollie')" class="w-14 h-14 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] shadow-lg shadow-emerald-600/35 border-4 border-white dark:border-slate-900 flex items-center justify-center transition active:scale-95" aria-label="Ollie IA">
+            <div id="navOllieMini"></div>
+          </button>
+          <span class="text-[11px] font-extrabold text-[#00A859] mt-0.5">Ollie IA</span>
+        </div>
+
+        <button type="button" data-mainnav="practice" onclick="switchMainTab('practice')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+          <span class="text-lg leading-none">🎯</span>
+          <span>Práctica</span>
+        </button>
+
+        <button type="button" data-mainnav="profile" onclick="switchMainTab('profile')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+          <span class="text-lg leading-none">🏅</span>
+          <span>Perfil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL FICHA COMPLETA DE MODELO -->
+  <div id="deviceModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="if(event.target===this) closeDeviceModal()">
+    <div id="deviceModalBody" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl"></div>
+  </div>
+
+  <!-- MODAL DE PERFIL (#profileModal) -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="if(event.target===this) closeProfileModal()">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Editar Perfil de Asesor</h3>
+        <button type="button" onclick="closeProfileModal()" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">Cerrar</button>
+      </div>
+      <form onsubmit="saveEditedProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Nombre del Asesor</label>
+          <input id="editNameInput" type="text" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Punto de Venta o Cadena</label>
+          <input id="editStoreInput" type="text" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-[#00A859] text-white font-extrabold text-sm">Guardar Cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. UTILIDADES DE FECHA LOCAL YYYY-MM-DD, TOAST Y TEMA
+    // =========================================================================
+    function getLocalDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, tone = 'ok') {
+      const box = document.getElementById('toastBanner');
+      const dot = document.getElementById('toastDot');
+      const text = document.getElementById('toastMsg');
+      if (!box || !text) return;
+      text.textContent = msg;
+      dot.className = tone === 'warn'
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0'
+        : tone === 'err'
+        ? 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+      box.classList.remove('opacity-0', '-translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-4');
+      }, 2800);
+    }
+
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      if (mode === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+      localStorage.setItem('oppo_mx_theme', mode);
+      const icon = mode === 'dark' ? '☀️' : '🌙';
+      const b1 = document.getElementById('authThemeBtn');
+      const b2 = document.getElementById('headerThemeBtn');
+      if (b1) b1.textContent = icon;
+      if (b2) b2.textContent = icon;
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 2. ILUSTRACIONES SVG DE LOS 8 EQUIPOS OPPO, 29 RIVALES Y OLLIE 3D
+    // =========================================================================
+    let svgUid = 0;
+    function nextUid(prefix) {
+      svgUid += 1;
+      return `${prefix}-${svgUid}`;
+    }
+
+    function buildDeviceSVG(modelId, widthPx = 112, heightPx = 214) {
+      const uid = nextUid(modelId);
+      const id = String(modelId || '').toLowerCase();
+
+      if (id === 'find-x10') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="60%" stop-color="#f1f5f9"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-bg)" stroke="#cbd5e1" stroke-width="2.5"/>
+            <rect x="18" y="12" width="18" height="246" rx="10" fill="#ffffff" opacity="0.65"/>
+            <rect x="24" y="20" width="62" height="68" rx="16" fill="#18181b" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="42" cy="38" r="10" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+            <circle cx="42" cy="38" r="4" fill="#1d4ed8" opacity="0.75"/>
+            <circle cx="68" cy="38" r="10" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+            <circle cx="68" cy="38" r="4" fill="#0ea5e9" opacity="0.7"/>
+            <rect x="33" y="57" width="18" height="18" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+            <circle cx="42" cy="66" r="4.5" fill="#2563eb" opacity="0.8"/>
+            <rect x="93" y="22" width="22" height="62" rx="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.2"/>
+            <circle cx="104" cy="36" r="6.5" fill="#18181b"/>
+            <circle cx="104" cy="66" r="5" fill="#fef3c7" stroke="#cbd5e1" stroke-width="1"/>
+            <text x="30" y="224" transform="rotate(-90 30 224)" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#64748b" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      if (id === 'find-x9-pro') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-ti" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8b8682"/>
+                <stop offset="50%" stop-color="#6b6663"/>
+                <stop offset="100%" stop-color="#4a4644"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-ti)" stroke="#a8a29e" stroke-width="2.2"/>
+            <rect x="23" y="20" width="72" height="72" rx="18" fill="#78736f" stroke="#d6d3d1" stroke-width="1.8"/>
+            <circle cx="43" cy="40" r="12" fill="#0f172a" stroke="#d6d3d1" stroke-width="1.5"/>
+            <circle cx="43" cy="40" r="5" fill="#1e3a8a"/>
+            <rect x="31" y="60" width="24" height="22" rx="6" fill="#0f172a" stroke="#d6d3d1" stroke-width="1.5"/>
+            <rect x="37" y="65" width="12" height="12" rx="3" fill="#2563eb" opacity="0.8"/>
+            <rect x="65" y="28" width="20" height="32" rx="10" fill="#09090b"/>
+            <circle cx="75" cy="37" r="4.5" fill="#1e293b"/>
+            <circle cx="75" cy="51" r="4" fill="#1e293b"/>
+            <circle cx="75" cy="72" r="9" fill="#57534e" stroke="#a8a29e" stroke-width="1"/>
+            <text x="75" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="9" fill="#e7e5e4">H</text>
+            <rect x="103" y="34" width="7" height="18" rx="3.5" fill="#fef9c3"/>
+            <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#292524" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      if (id === 'reno16-5g') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-purp" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4a3154"/>
+                <stop offset="55%" stop-color="#382240"/>
+                <stop offset="100%" stop-color="#27162e"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-purp)" stroke="#6b4c78" stroke-width="2.2"/>
+            <rect x="23" y="20" width="66" height="66" rx="17" fill="#3f2848" stroke="#7e5b8c" stroke-width="1.6"/>
+            <circle cx="42" cy="39" r="11.5" fill="#09090b" stroke="#9d7bb0" stroke-width="1.4"/>
+            <circle cx="42" cy="39" r="4.5" fill="#1e3a8a"/>
+            <circle cx="42" cy="67" r="11.5" fill="#09090b" stroke="#9d7bb0" stroke-width="1.4"/>
+            <circle cx="42" cy="67" r="4.5" fill="#0f766e"/>
+            <circle cx="71" cy="39" r="8" fill="#09090b" stroke="#9d7bb0" stroke-width="1.2"/>
+            <circle cx="71" cy="67" r="5.5" fill="#fef3c7"/>
+            <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#c4b5fd" opacity="0.75" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      if (id === 'reno16-f-5g') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-pearl" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="60%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-pearl)" stroke="#cbd5e1" stroke-width="2.2"/>
+            <rect x="23" y="20" width="66" height="66" rx="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+            <circle cx="42" cy="39" r="11.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+            <circle cx="42" cy="39" r="4.5" fill="#1e40af"/>
+            <circle cx="42" cy="67" r="11.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+            <circle cx="42" cy="67" r="4.5" fill="#047857"/>
+            <circle cx="71" cy="39" r="8" fill="#09090b" stroke="#94a3b8" stroke-width="1.2"/>
+            <circle cx="71" cy="67" r="5.5" fill="#fef9c3" stroke="#e2e8f0" stroke-width="1"/>
+            <ellipse cx="74" cy="184" rx="44" ry="20" transform="rotate(-36 74 184)" fill="none" stroke="#cbd5e1" stroke-width="1.8"/>
+            <circle cx="84" cy="176" r="24" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+            <polygon points="94,114 96,119 101,121 96,123 94,128 92,123 87,121 92,119" fill="#cbd5e1"/>
+            <polygon points="62,174 64,179 69,181 64,183 62,188 60,183 55,181 60,179" fill="#94a3b8"/>
+            <text x="70" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#94a3b8" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      if (id === 'a7-pro-5g') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-sky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0f9ff"/>
+                <stop offset="55%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-sky)" stroke="#93c5fd" stroke-width="2.2"/>
+            <path d="M16,210 Q55,165 95,185 T124,150 L124,242 Q124,260 104,260 L34,260 Q16,260 16,242 Z" fill="#7dd3fc" opacity="0.45"/>
+            <path d="M16,232 Q65,182 124,205 L124,244 Q124,260 104,260 L34,260 Q16,260 16,244 Z" fill="#ffffff" opacity="0.55"/>
+            <rect x="22" y="20" width="96" height="36" rx="18" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1.5"/>
+            <circle cx="40" cy="38" r="11.5" fill="#09090b" stroke="#64748b" stroke-width="1.3"/>
+            <circle cx="70" cy="38" r="11.5" fill="#09090b" stroke="#64748b" stroke-width="1.3"/>
+            <circle cx="100" cy="38" r="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+            <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#0369a1" opacity="0.7" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      if (id === 'oppo-a6') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-petrol" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2c4c57"/>
+                <stop offset="50%" stop-color="#1e3842"/>
+                <stop offset="100%" stop-color="#11232b"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-petrol)" stroke="#476c78" stroke-width="2.2"/>
+            <rect x="23" y="20" width="58" height="62" rx="16" fill="#325561" stroke="#628a96" stroke-width="1.5"/>
+            <circle cx="41" cy="38" r="10.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.3"/>
+            <circle cx="41" cy="64" r="10.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.3"/>
+            <circle cx="67" cy="38" r="5" fill="#fef3c7"/>
+            <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#94a3b8" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      if (id === 'oppo-a6k') {
+        return `
+          <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="${uid}-lilac" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e0e7ff"/>
+                <stop offset="55%" stop-color="#c7d2fe"/>
+                <stop offset="100%" stop-color="#a5b4fc"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-lilac)" stroke="#93c5fd" stroke-width="2.2"/>
+            <polygon points="16,155 72,130 58,195" fill="#ffffff" opacity="0.32"/>
+            <polygon points="72,130 124,150 96,205" fill="#818cf8" opacity="0.22"/>
+            <polygon points="16,195 58,195 45,258 16,245" fill="#6366f1" opacity="0.16"/>
+            <polygon points="58,195 124,195 102,258" fill="#ffffff" opacity="0.28"/>
+            <rect x="24" y="20" width="32" height="62" rx="16" fill="#eef2ff" stroke="#94a3b8" stroke-width="1.6"/>
+            <circle cx="40" cy="37" r="10.5" fill="#09090b"/>
+            <circle cx="40" cy="65" r="10.5" fill="#09090b"/>
+            <rect x="64" y="28" width="7" height="14" rx="3.5" fill="#ffffff"/>
+            <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#4f46e5" opacity="0.7" letter-spacing="1.5">oppo</text>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="${uid}-olive" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6b7465"/>
+              <stop offset="55%" stop-color="#555e4f"/>
+              <stop offset="100%" stop-color="#3f473a"/>
+            </linearGradient>
+          </defs>
+          <rect x="14" y="8" width="112" height="254" rx="24" fill="url(#${uid}-olive)" stroke="#8c9685" stroke-width="2.2"/>
+          <rect x="24" y="20" width="32" height="62" rx="16" fill="#4a5245" stroke="#a3ad9c" stroke-width="1.6"/>
+          <circle cx="40" cy="37" r="10.5" fill="#09090b"/>
+          <circle cx="40" cy="65" r="10.5" fill="#09090b"/>
+          <rect x="64" y="28" width="7" height="14" rx="3.5" fill="#fef9c3"/>
+          <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#d6dfd0" opacity="0.75" letter-spacing="1.5">oppo</text>
+        </svg>
+      `;
+    }
+
+    function buildRivalRearSVG(comp, widthPx = 104, heightPx = 198) {
+      const b = String(comp?.brand || '').toLowerCase();
+      const layout = comp?.layout || 'vertical';
+      const bg = b.includes('apple') ? '#334155' : b.includes('samsung') ? '#1e293b' : b.includes('xiaomi') ? '#27272a' : b.includes('motorola') ? '#1e3a5f' : b.includes('honor') ? '#1f2937' : '#312e81';
+
+      let camBlock = '';
+      if (layout === 'apple-tri') {
+        camBlock = `
+          <rect x="23" y="20" width="62" height="62" rx="16" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="40" cy="37" r="11" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+          <circle cx="40" cy="65" r="11" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+          <circle cx="66" cy="51" r="11" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+        `;
+      } else if (layout === 'apple-diag') {
+        camBlock = `
+          <rect x="23" y="20" width="58" height="58" rx="15" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="40" cy="37" r="10.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+          <circle cx="64" cy="61" r="10.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.4"/>
+        `;
+      } else if (layout === 'samsung-float') {
+        camBlock = `
+          <circle cx="38" cy="34" r="9.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.6"/>
+          <circle cx="38" cy="58" r="9.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.6"/>
+          <circle cx="38" cy="82" r="9.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.6"/>
+          <circle cx="58" cy="46" r="4" fill="#fef9c3"/>
+        `;
+      } else if (layout === 'circle') {
+        camBlock = `
+          <circle cx="70" cy="58" r="30" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+          <circle cx="58" cy="48" r="8" fill="#09090b" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="82" cy="48" r="8" fill="#09090b" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="70" cy="70" r="8" fill="#09090b" stroke="#94a3b8" stroke-width="1.2"/>
+        `;
+      } else {
+        camBlock = `
+          <rect x="23" y="20" width="54" height="64" rx="15" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="41" cy="38" r="9.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.3"/>
+          <circle cx="41" cy="64" r="9.5" fill="#09090b" stroke="#94a3b8" stroke-width="1.3"/>
+          <circle cx="63" cy="51" r="6" fill="#09090b" stroke="#94a3b8" stroke-width="1.2"/>
+        `;
+      }
+
+      return `
+        <svg width="${widthPx}" height="${heightPx}" viewBox="0 0 140 270" class="mx-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+          <rect x="14" y="8" width="112" height="254" rx="24" fill="${bg}" stroke="#64748b" stroke-width="2"/>
+          ${camBlock}
+          <text x="70" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#cbd5e1">${esc(comp?.brand || 'Rival')}</text>
+        </svg>
+      `;
+    }
+
+    function buildOllieAvatarSVG(styleId = 'clasico', sizePx = 76) {
+      const uid = nextUid('ollie');
+      const s = String(styleId || 'clasico');
+
+      let hatOrEars = `<path d="M58,16 Q72,8 82,15 Q74,22 68,24 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>`;
+      let shirtColor = '#00A859';
+      let extraFace = '';
+
+      if (s === 'rana') {
+        hatOrEars = `
+          <circle cx="34" cy="18" r="9" fill="#10b981"/><circle cx="34" cy="18" r="4" fill="#ffffff"/><circle cx="34" cy="18" r="2" fill="#0f172a"/>
+          <circle cx="66" cy="18" r="9" fill="#10b981"/><circle cx="66" cy="18" r="4" fill="#ffffff"/><circle cx="66" cy="18" r="2" fill="#0f172a"/>
+        `;
+      } else if (s === 'llamas') {
+        hatOrEars = `
+          <path d="M36,20 Q42,4 50,15 Q56,2 64,19 Z" fill="#f97316"/>
+          <path d="M42,20 Q48,10 52,17 Q56,9 60,20 Z" fill="#facc15"/>
+        `;
+        shirtColor = '#ea580c';
+      } else if (s === 'alas') {
+        hatOrEars = `
+          <path d="M16,44 Q2,30 18,28 Q22,38 24,46 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.2"/>
+          <path d="M84,44 Q98,30 82,28 Q78,38 76,46 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.2"/>
+        `;
+        shirtColor = '#0284c7';
+      } else if (s === 'ejecutiva') {
+        extraFace = `<rect x="33" y="34" width="13" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/><rect x="54" y="34" width="13" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/><line x1="46" y1="38" x2="54" y2="38" stroke="#0f172a" stroke-width="1.8"/>`;
+        shirtColor = '#1e293b';
+      } else if (s === 'gamer') {
+        hatOrEars = `<path d="M24,36 A26,24 0 0,1 76,36" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>`;
+        shirtColor = '#6d28d9';
+      } else if (s === 'explorador') {
+        hatOrEars = `<ellipse cx="50" cy="20" rx="28" ry="6" fill="#d97706"/><path d="M32,20 Q50,6 68,20 Z" fill="#b45309"/>`;
+      } else if (s === 'dorado') {
+        hatOrEars = `<polygon points="34,20 40,8 50,16 60,8 66,20" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/>`;
+        shirtColor = '#ca8a04';
+      } else if (s === 'futbolista') {
+        hatOrEars = `<circle cx="78" cy="76" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>`;
+      } else if (s === 'dragon') {
+        hatOrEars = `<polygon points="34,20 28,8 42,16" fill="#ef4444"/><polygon points="66,20 72,8 58,16" fill="#ef4444"/>`;
+        shirtColor = '#dc2626';
+      } else if (s === 'astronauta') {
+        hatOrEars = `<circle cx="50" cy="40" r="30" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 2"/>`;
+        shirtColor = '#0369a1';
+      } else if (s === 'hipopotamo') {
+        hatOrEars = `<circle cx="32" cy="18" r="6" fill="#8b5cf6"/><circle cx="68" cy="18" r="6" fill="#8b5cf6"/>`;
+        extraFace = `<ellipse cx="50" cy="48" rx="13" ry="7" fill="#ddd6fe"/><circle cx="45" cy="47" r="1.5" fill="#5b21b6"/><circle cx="55" cy="47" r="1.5" fill="#5b21b6"/>`;
+      } else if (s === 'panda') {
+        hatOrEars = `<circle cx="31" cy="18" r="7" fill="#0f172a"/><circle cx="69" cy="18" r="7" fill="#0f172a"/>`;
+        extraFace = `<ellipse cx="39" cy="38" rx="7" ry="6" fill="#1e293b" opacity="0.85"/><ellipse cx="61" cy="38" rx="7" ry="6" fill="#1e293b" opacity="0.85"/>`;
+      } else if (s === 'navideno') {
+        hatOrEars = `<path d="M30,22 Q50,2 72,22 Z" fill="#dc2626"/><rect x="28" y="19" width="44" height="5" rx="2.5" fill="#ffffff"/><circle cx="73" cy="21" r="4" fill="#ffffff"/>`;
+        shirtColor = '#dc2626';
+      } else if (s === 'fin-de-ano') {
+        hatOrEars = `<rect x="35" y="6" width="30" height="14" rx="2" fill="#0f172a"/><rect x="28" y="18" width="44" height="4" rx="2" fill="#facc15"/>`;
+        shirtColor = '#1e293b';
+      }
+
+      return `
+        <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 100 100" class="shrink-0" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="${uid}-head" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="75%" stop-color="#f1f5f9"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </radialGradient>
+          </defs>
+          ${hatOrEars}
+          <rect x="19" y="32" width="8" height="18" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="24" y="33" width="3" height="16" rx="1.5" fill="#00A859"/>
+          <rect x="73" y="32" width="8" height="18" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="73" y="33" width="3" height="16" rx="1.5" fill="#00A859"/>
+          <rect x="25" y="16" width="50" height="44" rx="22" fill="url(#${uid}-head)" stroke="#cbd5e1" stroke-width="1.5"/>
+          ${extraFace}
+          <rect x="37" y="33" width="5.5" height="10" rx="2.7" fill="#0f172a"/>
+          <rect x="57.5" y="33" width="5.5" height="10" rx="2.7" fill="#0f172a"/>
+          <circle cx="39" cy="35.5" r="1" fill="#ffffff"/>
+          <circle cx="59.5" cy="35.5" r="1" fill="#ffffff"/>
+          <line x1="47" y1="49" x2="53" y2="49" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M31,66 Q16,58 14,48" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+          <path d="M69,66 Q82,74 84,84" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+          <path d="M31,61 Q50,65 69,61 L73,90 Q50,94 27,90 Z" fill="${shirtColor}"/>
+          <text x="50" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10.5" fill="#ffffff" letter-spacing="0.5">oppo</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 3. CATÁLOGO OFICIAL OPPO MÉXICO (8 EQUIPOS CON CARACTERÍSTICAS Y TIPS)
+    // =========================================================================
+    const OPPO_MODELS = [
+      {
+        id: 'find-x10',
+        name: 'OPPO Find X10',
+        segment: 'Ultra Flagship',
+        tagline: 'Telefoto Periscópico AI, SUPERVOOC y Resistencia IP69',
+        heroBenefit: 'Captura retratos y detalles lejanos con claridad de cámara profesional sin cargar equipo pesado.',
+        vsMetrics: {
+          cam: 'Telefoto Periscópico AI + Retrato de estudio',
+          bat: 'Alta autonomía + carga rápida SUPERVOOC',
+          res: 'Certificación IP69 contra agua a presión y polvo',
+          ia: 'Estudio AI Fotos, Borrador AI 2.0 y AI LinkBoost',
+          val: 'Experiencia Ultra Flagship con fluidez garantizada'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'AMOLED LTPO 6.78" 1.5K, 1–120Hz adaptativos, alto brillo HDR',
+            tip: 'Enfoca lo fácil que se lee bajo el sol o luces de tienda y cómo ahorra batería en lectura estática.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Arquitectura insignia de alto rendimiento con Trinity Engine',
+            tip: 'Explícale que abre juegos pesados, edición de video y multitarea sin tirones ni calentamientos molestos.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'RAM LPDDR5X de alta velocidad + almacenamiento UFS espacioso',
+            tip: 'Dale la tranquilidad de guardar miles de fotos en alta resolución y videos 4K sin borrar recuerdos.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Sistema principal de alta resolución + Telefoto Periscópico AI + Gran Angular',
+            tip: 'Apunta a un letrero lejano en piso para que vea cómo acerca sin pixelarse.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería de larga duración + carga ultrarrápida SUPERVOOC',
+            tip: 'Hazle ver que en lo que se alista para salir obtiene carga para horas de uso continuo.'
+          },
+          {
+            feature: 'Resistencia & Sistema',
+            spec: 'Certificación IP69 contra agua a presión/polvo + ColorOS con IA',
+            tip: 'Le da paz mental ante lluvia intensa, salpicaduras o polvo y mantiene la fluidez por años.'
+          }
+        ]
+      },
+      {
+        id: 'find-x9-pro',
+        name: 'OPPO Find X9 Pro',
+        segment: 'Flagship Pro',
+        tagline: 'Retrato Hasselblad, Rendimiento Fluido e IP69',
+        heroBenefit: 'Retratos con iluminación natural de estudio listos para publicar sin perder tiempo editando.',
+        vsMetrics: {
+          cam: 'Sistema de Cámara Co-desarrollado con Hasselblad',
+          bat: 'Batería de gran capacidad + carga SUPERVOOC',
+          res: 'Protección IP69 + cristal de alta resistencia',
+          ia: 'Borrador AI, Quitar Reflejos AI y Claridad Ultra AI',
+          val: 'Fotografía profesional de bolsillo sin accesorios extra'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'AMOLED 120Hz con calibración de color precisa y alto brillo',
+            tip: 'Muéstrale cómo ve sus fotos exactamente como salen, sin colores exagerados ni reflejos molestos.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Chipset de alto desempeño optimizado con ColorOS',
+            tip: 'Ideal para quien edita fotos, graba video y cambia entre apps de trabajo sin esperas.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'Alta capacidad de memoria y almacenamiento rápido',
+            tip: 'Evita el mensaje de "almacenamiento lleno" justo cuando quiere grabar un momento importante.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Cámara principal y retrato calibrados con Hasselblad + zoom óptico/AI',
+            tip: 'Tómale un retrato en mostrador y enséñale el desenfoque natural sin bordes falsos.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería de gran autonomía + SUPERVOOC',
+            tip: 'Acompaña jornadas largas de oficina, viajes o grabaciones sin depender de un cargador portátil.'
+          },
+          {
+            feature: 'Resistencia & Sistema',
+            spec: 'Protección IP69 + Estudio AI Fotos en ColorOS',
+            tip: 'Borra personas o reflejos en segundos y resiste salpicaduras o polvo sin drama.'
+          }
+        ]
+      },
+      {
+        id: 'reno16-5g',
+        name: 'OPPO Reno16 5G',
+        segment: 'Gama Media Premium 5G',
+        tagline: 'Retrato AI, Diseño Ultraligero y Conectividad 5G',
+        heroBenefit: 'Diseño delgado y ligero con Retrato AI y velocidad 5G estable incluso en plazas o conciertos.',
+        vsMetrics: {
+          cam: 'Retrato AI natural + modo nocturno nítido',
+          bat: 'Batería todo el día + carga veloz SUPERVOOC',
+          res: 'Construcción sólida resistente a salpicaduras',
+          ia: 'AI Eraser 2.0, AI LinkBoost 5G y BeaconLink',
+          val: 'Balance ideal entre diseño ultraligero, cámara e IA'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'AMOLED fluida de 120Hz con marcos estilizados',
+            tip: 'Desliza su feed en tienda para que sienta la suavidad y la vista limpia al ver videos.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Procesador 5G eficiente con optimización Trinity Engine',
+            tip: 'Mantiene rápidas sus redes, cámara y juegos casuales sin trabarse a lo largo del día.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'Configuración amplia de memoria para multitarea fluida',
+            tip: 'Puede tener abiertas redes, mapas, música y cámara sin que se cierren las apps.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Retrato AI con tonos naturales + captura nocturna inteligente',
+            tip: 'Resalta rostros nítidos y piel natural tanto de día como en reuniones de noche.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería para todo el día + carga rápida SUPERVOOC',
+            tip: 'Conecta unos minutos antes de salir y olvídate de andar cargando cable a todas partes.'
+          },
+          {
+            feature: 'Resistencia & Sistema',
+            spec: 'Diseño ligero resistente + ColorOS con AI Eraser y AI LinkBoost',
+            tip: 'Elimina intrusos de sus fotos y recupera señal 5G rápido en lugares concurridos.'
+          }
+        ]
+      },
+      {
+        id: 'reno16-f-5g',
+        name: 'OPPO Reno16 F 5G',
+        segment: 'Gama Media 5G',
+        tagline: 'Estilo Orbital Perlado, Fluidez 120Hz y 5G',
+        heroBenefit: 'Da el salto a 5G con diseño llamativo, pantalla fluida y batería para todo el día sin gastar de más.',
+        vsMetrics: {
+          cam: 'Cámara principal AI versátil + Retrato optimizado',
+          bat: 'Batería de larga duración + carga rápida SUPERVOOC',
+          res: 'Diseño orbital resistente para el ritmo diario',
+          ia: 'Herramientas de edición IA + Trinity Engine',
+          val: 'Estética premium y 5G sin pagar precio de flagship'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'Pantalla fluida de 120Hz con colores vivos',
+            tip: 'Hace que desplazarse por redes, chats y videos se sienta ágil desde el primer toque.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Conectividad 5G con administración inteligente de recursos',
+            tip: 'Descargas rápidas, videollamadas fluidas y buen ritmo para el uso diario.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'Espacio cómodo para fotos, apps y archivos cotidianos',
+            tip: 'Permite guardar recuerdos y aplicaciones sin estar borrando cosas cada semana.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Cámara principal AI + modo Retrato optimizado',
+            tip: 'Saca fotos listas para subir sin perder tiempo ajustando parámetros complicados.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería duradera + SUPERVOOC',
+            tip: 'Llega con energía de la mañana a la noche y recarga rápido cuando lo necesita.'
+          },
+          {
+            feature: 'Resistencia & Sistema',
+            spec: 'Acabado orbital perlado + ColorOS intuitivo',
+            tip: 'Luce un diseño único y moderno con un sistema fácil de usar y bien organizado.'
+          }
+        ]
+      },
+      {
+        id: 'a7-pro-5g',
+        name: 'OPPO A7 Pro 5G',
+        segment: 'Serie A · Resistencia & 5G',
+        tagline: 'Batería de 8,000 mAh, 50 MP Frontal/Trasera e IP69K',
+        heroBenefit: 'Autonomía de 8,000 mAh, 50 MP de doble cámara y resistencia IP69K con grado militar para jornadas exigentes en 5G.',
+        vsMetrics: {
+          cam: '50 MP principal + 50 MP frontal ultra gran angular (100°)',
+          bat: '8,000 mAh + carga rápida SUPERVOOC de 45 W (hasta 6 años)',
+          res: 'Certificación IP69K + grado militar + Splash Touch',
+          ia: 'NetworkBoost Chip S1 / AI LinkBoost 5G',
+          val: 'Gran batería de 8,000 mAh y resistencia IP69K en equipo 5G'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'AMOLED 6.57" FHD+ (2372 × 1080), 120 Hz, hasta 1,400 nits y biseles de 1.67 mm',
+            tip: 'Véndela mostrando la nitidez en exteriores con 1,400 nits y los 120 Hz para desplazarse sin tirones.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'MediaTek Dimensity 6360 MAX con conectividad 5G y Android 16',
+            tip: 'Destaca que ofrece velocidad 5G y respuesta ágil para mapas, apps de trabajo y redes todo el día.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: '6 GB de RAM + 256 GB de almacenamiento expandible con microSD',
+            tip: 'Argumenta los 256 GB más microSD para guardar videos, rutas y fotos sin borrar archivos cada mes.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Trasera principal de 50 MP + monocromo 2 MP; frontal ultra gran angular de 50 MP (100°)',
+            tip: 'Presume los 50 MP frontales de 100° para selfies grupales o videollamadas donde caben todos sin estirar el brazo.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería de 8,000 mAh con carga rápida SUPERVOOC de 45 W y hasta 6 años de vida útil',
+            tip: 'Ideal para quien trabaja todo el día fuera: 8,000 mAh de respaldo con 45 W SUPERVOOC y durabilidad proyectada a 6 años.'
+          },
+          {
+            feature: 'Resistencia & Conectividad',
+            spec: 'IP69K, resistencia de grado militar, NetworkBoost Chip S1 / AI LinkBoost, huella bajo pantalla y Dual Nano-SIM',
+            tip: 'Cierra enfatizando la protección IP69K y grado militar ante lluvia, polvo y golpes, más señal estable con AI LinkBoost.'
+          }
+        ]
+      },
+      {
+        id: 'oppo-a6',
+        name: 'OPPO A6',
+        segment: 'Serie A · Esencial Confiable',
+        tagline: 'Autonomía Continua, Fluidez Diaria y Diseño Resistente',
+        heroBenefit: 'Energía para toda la jornada y manejo sencillo en un diseño azul petróleo sólido para estar siempre conectado.',
+        vsMetrics: {
+          cam: 'Cámara AI clara para documentos, familia y día a día',
+          bat: 'Gran autonomía para jornada completa + carga ágil',
+          res: 'Acabado azul petróleo resistente con respaldo OPPO México',
+          ia: 'Optimización ColorOS para apps diarias fluidas',
+          val: 'Confiabilidad diaria pagando solo lo necesario'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'Pantalla amplia de alta legibilidad con modo confort visual',
+            tip: 'Destaca lo cómodo que resulta leer mensajes, facturas o videos sin forzar la vista.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Procesador eficiente optimizado para uso cotidiano fluido',
+            tip: 'Explícale que abre WhatsApp, banca móvil, mapas y redes sin esperas frustrantes.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'Configuración equilibrada con almacenamiento amplio para apps y fotos',
+            tip: 'Permite conservar fotos familiares y aplicaciones esenciales sin estar borrando cosas cada semana.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Sistema de cámara dual con IA para retratos, notas y recuerdos',
+            tip: 'Muéstrale lo rápido que captura fotos nítidas para recuerdos familiares o comprobantes al instante.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería de larga duración con gestión inteligente de energía',
+            tip: 'Enfoca que aguanta toda la jornada diaria sin andar buscando enchufe a media tarde.'
+          },
+          {
+            feature: 'Diseño & Sistema',
+            spec: 'Chasis azul petróleo sobrio y resistente + ColorOS intuitivo',
+            tip: 'Véndelo como un equipo serio, fácil de manejar desde el primer día y respaldado en México.'
+          }
+        ]
+      },
+      {
+        id: 'oppo-a6k',
+        name: 'OPPO A6k',
+        segment: 'Serie A · Entrada Ligero',
+        tagline: 'Acabado Cristalino Facetado, Ligereza y Ahorro Inteligente',
+        heroBenefit: 'Cómodo en una mano, ligero en el bolsillo y rendidor para el día a día con un acabado cristalino facetado único.',
+        vsMetrics: {
+          cam: 'Cámara dual AI ágil para redes y momentos cotidianos',
+          bat: 'Autonomía eficiente de la mañana a la noche',
+          res: 'Acabado cristalino facetado azul hielo que disimula huellas',
+          ia: 'ColorOS ágil sin procesos pesados innecesarios',
+          val: 'Diseño moderno y respaldo OPPO a precio accesible'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'Pantalla nítida de gran formato con ajuste automático de brillo',
+            tip: 'Ideal para clases, videos o redes con buena visibilidad sin complicaciones.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Arquitectura ágil para tareas diarias, chat y navegación',
+            tip: 'Cumple con soltura en videollamadas, redes sociales y navegación cotidiana.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'Espacio práctico para aplicaciones, fotos y archivos del día a día',
+            tip: 'Dale confianza al cliente de que puede llevar sus apps favoritas y recuerdos sin saturarse rápido.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Cámara dual AI con enfoque rápido para uso social',
+            tip: 'Perfecto para tomar fotos rápidas y compartirlas al instante sin ajustar menús complejos.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería optimizada para acompañar la rutina diaria',
+            tip: 'Cuida el consumo de energía para que el cliente llegue con respaldo durante su día.'
+          },
+          {
+            feature: 'Diseño & Sistema',
+            spec: 'Acabado cristalino facetado azul hielo/lavanda + ColorOS fluido',
+            tip: 'Haz que lo sostenga: su diseño facetado luce distinto y se siente ligero y cómodo al tacto.'
+          }
+        ]
+      },
+      {
+        id: 'oppo-a6t',
+        name: 'OPPO A6t',
+        segment: 'Serie A · Entretenimiento & Valor',
+        tagline: 'Acabado Verde Oliva Mate, Gran Autonomía y Valor-Precio',
+        heroBenefit: 'Disfruta horas de video, redes y comunicación con acabado verde oliva antihuellas y excelente valor-precio.',
+        vsMetrics: {
+          cam: 'Cámara dual AI equilibrada para fotos sociales y notas',
+          bat: 'Gran autonomía continua para largas horas de uso',
+          res: 'Acabado verde oliva satinado mate resistente a huellas',
+          ia: 'Confort visual y optimización energética en ColorOS',
+          val: 'Más horas de entretenimiento y respaldo por un presupuesto accesible'
+        },
+        specs: [
+          {
+            feature: 'Pantalla',
+            spec: 'Pantalla amplia con confort visual para series, videos y lectura',
+            tip: 'Ideal para quien ve videos o lee de noche y busca comodidad sin cansancio visual.'
+          },
+          {
+            feature: 'Procesador',
+            spec: 'Desempeño estable para entretenimiento, redes y llamadas diarias',
+            tip: 'Mantiene un ritmo constante para cambiar entre apps de entretenimiento y mensajería.'
+          },
+          {
+            feature: 'Memoria / Almacenamiento',
+            spec: 'Almacenamiento cómodo para fotos, música y apps cotidianas',
+            tip: 'Permite guardar fotos y descargar sus apps principales con tranquilidad.'
+          },
+          {
+            feature: 'Cámaras',
+            spec: 'Cámara dual AI clara para capturas cotidianas',
+            tip: 'Resuelve fotos casuales, reuniones familiares o notas rápidas de forma sencilla.'
+          },
+          {
+            feature: 'Batería & Carga',
+            spec: 'Batería de gran duración pensada para jornadas prolongadas',
+            tip: 'Destaca que rinde horas de video y chat para que el cliente no ande pendiente del cargador.'
+          },
+          {
+            feature: 'Diseño & Sistema',
+            spec: 'Acabado verde oliva mate con marco plano + ColorOS amigable',
+            tip: 'Resalta su tono verde oliva elegante y antihuellas que se mantiene limpio y seguro en mano.'
+          }
+        ]
+      }
+    ];
+
+    const FOCUS_IDS = ['reno16-5g', 'reno16-f-5g', 'a7-pro-5g'];
+
+    // Los 29 modelos rivales de Motorola, Xiaomi, Honor, Samsung, vivo y Apple
+    const COMPETITORS = [
+      { brand: 'Motorola', name: 'Moto g37 5G', layout: 'vertical', cam: 'Cámara diurna básica', bat: 'Carga estándar moderada', res: 'Repelente básico', ia: 'Funciones IA limitadas', val: 'Enfoque de entrada 5G', win: 'OPPO entrega mejor procesamiento de retrato, mayor fluidez sostenida con Trinity Engine y resistencia superior.' },
+      { brand: 'Motorola', name: 'Moto g17', layout: 'vertical', cam: 'Sensor básico de entrada', bat: 'Carga lenta tradicional', res: 'Construcción plástica básica', ia: 'Sin estudio AI avanzado', val: 'Segmento económico básico', win: 'OPPO ofrece acabados más refinados, carga más ágil y una experiencia ColorOS mucho más completa.' },
+      { brand: 'Motorola', name: 'Edge 70 Fusion', layout: 'vertical', cam: 'Buen gran angular diurno', bat: 'Carga rápida competitiva', res: 'Protección contra agua diaria', ia: 'Moto AI básico en pantalla', val: 'Diseño curvo ligero', win: 'OPPO destaca con retratos más naturales, AI Eraser 2.0 en vivo y mejor recuperación de señal AI LinkBoost.' },
+      { brand: 'Motorola', name: 'Edge 70', layout: 'vertical', cam: 'Cámara versátil equilibrada', bat: 'Autonomía de jornada', res: 'Resistencia cotidiana', ia: 'Herramientas IA estándar', val: 'Gama media alta', win: 'OPPO supera en velocidad de carga SUPERVOOC, fluidez a largo plazo y funciones prácticas como BeaconLink.' },
+      { brand: 'Motorola', name: 'Edge 70 Pro', layout: 'vertical', cam: 'Telefoto 3x con buen detalle', bat: 'Carga rápida alta', res: 'Protección contra inmersión', ia: 'Edición IA en nube', val: 'Flagship accesible', win: 'OPPO ofrece retrato de nivel estudio, estudio AI integrado en galería y mayor estabilidad térmica en uso continuo.' },
+      { brand: 'Motorola', name: 'Edge 60', layout: 'vertical', cam: 'Retrato correcto con buena luz', bat: 'Carga rápida estándar', res: 'Acabado vegano delicado', ia: 'IA básica de cámara', val: 'Generación previa', win: 'OPPO brinda hardware más reciente, mejor manejo táctil bajo lluvia (Splash Touch) y soporte actualizado.' },
+      { brand: 'Motorola', name: 'Edge 60 Pro', layout: 'vertical', cam: 'Buen zoom óptico', bat: 'Buena capacidad diaria', res: 'Sellado contra agua', ia: 'Funciones IA iniciales', val: 'Modelo de generación anterior', win: 'OPPO entrega mayor brillo sostenido, carga SUPERVOOC más cuidada para la salud de batería y mejor retrato AI.' },
+      { brand: 'Xiaomi', name: 'Redmi 17', layout: 'vertical', cam: 'Sensor principal básico', bat: 'Carga moderada', res: 'Resistencia básica a polvo', ia: 'Sin herramientas IA avanzadas', val: 'Gama de entrada', win: 'OPPO ofrece un sistema limpio sin anuncios invasivos, mayor ligereza y mejor autonomía real diaria.' },
+      { brand: 'Xiaomi', name: 'Redmi Note 17', layout: 'vertical', cam: 'Alta resolución diurna', bat: 'Buena batería diaria', res: 'Salpicaduras leves', ia: 'Filtros básicos de galería', val: 'Popular en gama media', win: 'OPPO sobresale con retratos de piel mucho más naturales, diseño más delgado y ColorOS sin publicidad en apps del sistema.' },
+      { brand: 'Xiaomi', name: 'Redmi Note 17 Pro 5G', layout: 'circle', cam: 'Sensor grande pero procesado saturado', bat: 'Carga rápida', res: 'Protección diaria', ia: 'Edición IA requiere descarga', val: 'Fuerte en especificaciones en papel', win: 'OPPO gana en ergonomía ligera, tonos de piel reales en Retrato AI y resistencia todo terreno.' },
+      { brand: 'Xiaomi', name: 'Redmi Note 17 Pro Max 5G', layout: 'circle', cam: 'Buen detalle en exteriores', bat: 'Batería amplia', res: 'Sellado intermedio', ia: 'Funciones IA en HyperOS', val: 'Equipo grande y pesado', win: 'OPPO ofrece mejor comodidad en mano, mayor estabilidad de señal 5G con AI LinkBoost y experiencia fotográfica más consistente.' },
+      { brand: 'Honor', name: 'HONOR X7e', layout: 'vertical', cam: 'Cámara básica cotidiana', bat: 'Buena batería', res: 'Resistencia básica', ia: 'IA mínima', val: 'Entrada económica', win: 'OPPO entrega mejor calidad de pantalla, fluidez sostenida y acabados más resistentes al desgaste diario.' },
+      { brand: 'Honor', name: 'HONOR X6e', layout: 'vertical', cam: 'Enfoque básico', bat: 'Carga estándar', res: 'Construcción sencilla', ia: 'Sin suite IA de fotos', val: 'Primer smartphone', win: 'OPPO ofrece mayor facilidad de uso con ColorOS y mejor aprovechamiento de batería a lo largo de los años.' },
+      { brand: 'Honor', name: 'HONOR 600e / 600 Elite', layout: 'circle', cam: 'Retratos con contraste alto', bat: 'Carga rápida', res: 'Cuidado cotidiano', ia: 'Magic Portal básico', val: 'Diseño llamativo', win: 'OPPO brinda colores más fieles en retrato, Borrador AI más preciso y respuesta táctil superior con manos mojadas.' },
+      { brand: 'Honor', name: 'HONOR 600', layout: 'circle', cam: 'Buen modo retrato', bat: 'Autonomía de día completo', res: 'Resistencia estándar', ia: 'Funciones IA en MagicOS', val: 'Gama media estética', win: 'OPPO supera en velocidad de recuperación de señal en interiores y protección contra chorros y lluvia.' },
+      { brand: 'Samsung', name: 'Galaxy A37 5G 6/128', layout: 'samsung-float', cam: 'Video estable de día', bat: 'Carga lenta de 25W', res: 'Resistencia básica', ia: 'Circle to Search básico', val: 'Marca tradicional', win: 'OPPO entrega carga mucho más veloz SUPERVOOC, mayor fluidez con memoria optimizada y mejor experiencia de retrato.' },
+      { brand: 'Samsung', name: 'Galaxy A37 5G 8/256', layout: 'samsung-float', cam: 'Buen color diurno', bat: 'Carga lenta', res: 'Protección estándar', ia: 'Edición IA limitada en serie A', val: 'Buena capacidad de memoria', win: 'OPPO te carga en una fracción del tiempo, incluye funciones IA avanzadas en galería y ofrece diseño más ligero.' },
+      { brand: 'Samsung', name: 'Galaxy A57 5G 8/128', layout: 'samsung-float', cam: 'Cámara principal sólida', bat: 'Carga lenta frente a SUPERVOOC', res: 'Marco metálico', ia: 'Awesome Intelligence básica', val: 'Referente tradicional gama media', win: 'OPPO supera en velocidad de carga, Retrato AI nocturno más luminoso y señal estable en zonas saturadas.' },
+      { brand: 'Samsung', name: 'Galaxy A57 5G 8/256', layout: 'samsung-float', cam: 'Buen video 4K diurno', bat: 'Tiempos de carga largos', res: 'Buena construcción', ia: 'Herramientas IA parciales', val: 'Versión alta de serie A', win: 'OPPO ofrece mejor relación beneficio-precio, carga ultrarrápida y herramientas completas de Estudio AI Fotos.' },
+      { brand: 'vivo', name: 'vivo V70', layout: 'vertical', cam: 'Luz Aura para retrato', bat: 'Carga rápida', res: 'Diseño delgado', ia: 'Borrado básico', val: 'Enfoque en retrato', win: 'OPPO entrega retratos más naturales sin luz artificial invasiva, mayor resistencia IP69 y ColorOS más fluido.' },
+      { brand: 'vivo', name: 'vivo V70 FE', layout: 'vertical', cam: 'Cámara equilibrada de día', bat: 'Autonomía estándar', res: 'Resistencia ligera', ia: 'IA básica', val: 'Edición Fan', win: 'OPPO brinda mayor brillo en exteriores, carga más rápida y mejor durabilidad de batería a 4-6 años.' },
+      { brand: 'vivo', name: 'vivo V80', layout: 'vertical', cam: 'Retrato nocturno con aro LED', bat: 'Buena autonomía', res: 'Protección cotidiana', ia: 'Funciones IA en Funtouch', val: 'Gama media estética', win: 'OPPO destaca con acabado más ergonómico, Trinity Engine sin tirones y mejor conectividad AI LinkBoost.' },
+      { brand: 'vivo', name: 'vivo V80 Lite 5G', layout: 'vertical', cam: 'Cámara diaria versátil', bat: 'Carga moderada', res: 'Salpicaduras leves', ia: 'IA esencial', val: 'Entrada 5G', win: 'OPPO ofrece pantalla más fluida, carga más ágil y mayor respaldo de servicio en México.' },
+      { brand: 'Apple', name: 'iPhone 14', layout: 'apple-diag', cam: 'Sin telefoto ni modo macro dedicado', bat: 'Carga lenta y generación previa', res: 'Pantalla 60Hz', ia: 'Sin Apple Intelligence', val: 'Generación antigua a precio alto', win: 'OPPO ofrece pantalla 120Hz mucho más fluida, carga ultrarrápida SUPERVOOC, USB-C y suite completa de IA por mucho menos dinero.' },
+      { brand: 'Apple', name: 'iPhone 15', layout: 'apple-diag', cam: 'Sin lente telefoto dedicado', bat: 'Carga lenta de ~20W', res: 'Pantalla limitada a 60Hz', ia: 'Sin funciones avanzadas de Apple Intelligence', val: 'Entrada actual al ecosistema Apple', win: 'OPPO supera en fluidez de 120Hz, velocidad de carga, zoom telescópico y herramientas IA de edición al instante.' },
+      { brand: 'Apple', name: 'iPhone 17 Pro', layout: 'apple-tri', cam: 'Video ProRes de alto peso', bat: 'Carga más lenta que SUPERVOOC', res: 'Costo elevado de reparación', ia: 'Funciones IA sujetas a región', val: 'Flagship compacto de alto precio', win: 'OPPO entrega carga en minutos, Borrador AI más versátil, resistencia IP69 y un ahorro significativo para el cliente.' },
+      { brand: 'Apple', name: 'iPhone 17 Pro Max', layout: 'apple-tri', cam: 'Gran sistema de video', bat: 'Tiempos de carga largos', res: 'Equipo pesado en mano', ia: 'Ecosistema cerrado', val: 'Tope de gama de precio muy alto', win: 'OPPO ofrece ligereza superior, carga ultrarrápida SUPERVOOC, libertad total en Android/ColorOS y mejor relación valor.' },
+      { brand: 'Apple', name: 'iPhone 18 Pro', layout: 'apple-tri', cam: 'Enfoque en ecosistema Apple', bat: 'Velocidad de carga conservadora', res: 'Accesorios y reparaciones costosas', ia: 'IA restringida al ecosistema', val: 'Gama ultra alta', win: 'OPPO brinda mayor velocidad de carga, compatibilidad universal y herramientas prácticas como BeaconLink sin señal.' },
+      { brand: 'Apple', name: 'iPhone 18 Pro Max', layout: 'apple-tri', cam: 'Zoom óptico Pro', bat: 'Carga lenta frente a SUPERVOOC', res: 'Peso y tamaño elevados', ia: 'Funciones IA cerradas', val: 'Precio muy elevado', win: 'OPPO demuestra que puedes tener zoom periscópico AI, retrato de estudio, IP69 y carga ultrarrápida cuidando tu inversión.' }
+    ];
+
+    const COLOROS_FUNCTIONS = [
+      { id: 'trinity', name: 'Trinity Engine', badge: 'Fluidez Sostenida', desc: 'Gestiona memoria, caché y procesador para que el teléfono mantenga fluidez de fábrica hasta por 4 a 6 años.', tip: 'Úsalo cuando el cliente tema que el equipo se vuelva lento después del primer año.' },
+      { id: 'eraser', name: 'AI Eraser', badge: 'Borrador Interactivo', desc: 'Identifica y elimina personas, cables u objetos no deseados reconstruyendo el fondo de forma natural.', tip: 'Toca los elementos en la foto simulada para mostrar al cliente cómo desaparecen en segundos.' },
+      { id: 'beaconlink', name: 'BeaconLink', badge: 'Llamada Sin Señal', desc: 'Permite realizar llamadas de voz por Bluetooth de largo alcance cuando no hay cobertura celular ni Wi-Fi.', tip: 'Ideal para conciertos, carreteras, senderismo o sótanos donde otras marcas pierden comunicación.' },
+      { id: 'smarttouch', name: 'Smart Touch', badge: 'Agua y Guantes', desc: 'Mantiene respuesta táctil precisa bajo lluvia o usando guantes y permite extraer texto o imágenes con un gesto.', tip: 'Activa las gotas de agua o guantes y desliza sobre el pad para demostrar su precisión.' },
+      { id: 'airgestures', name: 'Air Gestures', badge: 'Control Sin Tocar', desc: 'Desplaza pantalla o contesta llamadas con un movimiento de mano en el aire sin tocar el cristal.', tip: 'Demuéstralo diciendo: "Cuando estás cocinando o comiendo, contestas sin ensuciar la pantalla".' },
+      { id: 'linkboost', name: 'AI LinkBoost', badge: 'Recuperación de Red', desc: 'Antena envolvente 360° con IA que recupera datos al instante al salir de elevadores, metro o plazas llenas.', tip: 'Gran argumento para usuarios que trabajan con apps de transporte, entregas o videollamadas.' },
+      { id: 'minicapsule', name: 'Mini Capsule', badge: 'Cápsula Dinámica', desc: 'Integra notificaciones vivas de carga SUPERVOOC, temporizador y música alrededor de la cámara frontal.', tip: 'Toca la cápsula superior en el simulador para ver cómo se expande sin interrumpir lo que haces.' }
+    ];
+
+    const OLLIE_FAQS = [
+      { q: 'Dual SIM y eSIM', keys: ['sim', 'esim', 'dual', 'chip'], a: 'La compatibilidad con Dual SIM física o eSIM depende del modelo y canal/operador en México. Revisa siempre la charola SIM o ficha exacta de la SKU en mostrador antes de confirmarlo al cliente.' },
+      { q: 'Contenido de caja', keys: ['caja', 'cargador', 'incluye', 'funda'], a: 'El contenido de caja en México varía según el modelo y versión comercial (cable USB, herramienta SIM y, en modelos aplicables, cargador o funda). Verifica siempre la etiqueta de la caja sellada en tienda.' },
+      { q: 'NFC, Infrarrojo y MicroSD', keys: ['nfc', 'infrarrojo', 'ir', 'microsd', 'sd', 'memoria'], a: 'NFC, sensor infrarrojo (IR) y ranura MicroSD varían según cada modelo de la familia OPPO. Confirma la ficha técnica del equipo específico que el cliente está cotizando para dar certeza total.' }
+    ];
+
+    const CLIENT_CASES = [
+      {
+        title: 'Cliente indeciso con Samsung Galaxy A57 5G',
+        persona: 'Sofía (29 años, creadora de contenido)',
+        quote: '«Vengo viendo el Samsung Galaxy A57 5G porque siempre he usado esa marca. Sinceramente no me convence cambiarme a OPPO; siento que voy a perder cámara, batería o resistencia. ¿Por qué tendría que llevarme este equipo?»',
+        keywords: ['camara', 'retrato', 'bateria', 'carga', 'supervooc', 'resistencia', 'ip69', 'ia', 'fluidez', '5g', 'dia']
+      },
+      {
+        title: 'Repartidor preocupado por batería y lluvia',
+        persona: 'Jorge (34 años, trabajo en calle)',
+        quote: '«Paso 12 horas en la moto con el GPS prendido y a veces me agarra el aguacero. Todos los teléfonos me dejan sin pila a media tarde o les falla el táctil con agua.»',
+        keywords: ['bateria', 'carga', 'supervooc', 'lluvia', 'agua', 'ip69', 'splash', 'tactil', 'calle', '5g', 'aguanta']
+      },
+      {
+        title: 'Compradora que busca ahorro y foto nocturna',
+        persona: 'Mariana (26 años, diseñadora)',
+        quote: '«No quiero gastar una fortuna, pero sí quiero que mis fotos de noche o en fiestas salgan nítidas y poder borrar gente que se atraviesa atrás.»',
+        keywords: ['foto', 'noche', 'retrato', 'eraser', 'borrar', 'ia', 'precio', 'ahorro', 'luz', 'nitida']
+      }
+    ];
+
+    const RETO_LEVELS = [
+      { id: 'reto', name: 'Nivel 1: Reto', count: 25, secs: 60, xp: 120, flash: 'none' },
+      { id: 'master', name: 'Nivel 2: Reno Máster', count: 34, secs: 40, xp: 250, flash: 'last10' },
+      { id: 'legend', name: 'Nivel 3: Reno Legendario', count: 40, secs: 30, xp: 450, flash: 'always' }
+    ];
+
+    const RETO_BANK = [
+      { q: '¿Qué equipo pertenece al carrusel de Dispositivos Foco OPPO México?', opts: ['OPPO Reno16 5G', 'OPPO Find X10', 'OPPO A6k', 'OPPO A6t'], ans: 0 },
+      { q: '¿Qué función de ColorOS elimina personas u objetos del fondo de una foto?', opts: ['AI Eraser', 'BeaconLink', 'Mini Capsule', 'Air Gestures'], ans: 0 },
+      { q: '¿Qué tecnología permite llamadas por Bluetooth sin señal celular?', opts: ['BeaconLink', 'Trinity Engine', 'Smart Touch', 'AI LinkBoost'], ans: 0 },
+      { q: '¿Cuál es el máximo nivel de convicción en Modo Cliente Difícil?', opts: ['85%', '100%', '60%', '70%'], ans: 0 },
+      { q: '¿Qué capacidad de batería y carga tiene el OPPO A7 Pro 5G?', opts: ['8,000 mAh y 45 W SUPERVOOC', '3,500 mAh y 10 W', '4,000 mAh y 15 W', '5,000 mAh sin carga rápida'], ans: 0 },
+      { q: '¿Qué función mantiene la respuesta táctil cuando hay gotas de agua en pantalla?', opts: ['Smart Touch / Splash Touch', 'Mini Capsule', 'AI Eraser', 'BeaconLink'], ans: 0 },
+      { q: '¿Qué motor de ColorOS conserva la fluidez sostenida por años?', opts: ['Trinity Engine', 'Air Gestures', 'Zoom AI', 'SUPERVOOC'], ans: 0 },
+      { q: '¿Cómo se ganan las medallas oficiales por equipo en tu Perfil?', opts: ['Convenciendo clientes en Modo Cliente Difícil', 'Cambiando de tema', 'Cerrando sesión', 'Viendo el inicio'], ans: 0 }
+    ];
+
+    const STARTER_OLLIES = [
+      { id: 'rana', name: 'Ollie Rana', tag: 'Agilidad' },
+      { id: 'llamas', name: 'Ollie Llamas', tag: 'Cierre' },
+      { id: 'alas', name: 'Ollie Alas', tag: 'Visión' }
+    ];
+
+    const OLLIE_COLLECTION = [
+      { id: 'clasico', name: 'Ollie Clásico', xp: 0 },
+      { id: 'ejecutiva', name: 'Ollie Ejecutiva', xp: 350 },
+      { id: 'gamer', name: 'Ollie Gamer', xp: 600 },
+      { id: 'explorador', name: 'Ollie Explorador', xp: 900 },
+      { id: 'dorado', name: 'Ollie Dorado', xp: 1300 },
+      { id: 'futbolista', name: 'Ollie Futbolista', xp: 1700 },
+      { id: 'dragon', name: 'Ollie Dragón', xp: 2100 },
+      { id: 'astronauta', name: 'Ollie Astronauta', xp: 2500 },
+      { id: 'hipopotamo', name: 'Ollie Hipopótamo', xp: 3000 },
+      { id: 'panda', name: 'Ollie Panda', xp: 3500 },
+      { id: 'navideno', name: 'Ollie Navideño', xp: 4000 },
+      { id: 'fin-de-ano', name: 'Ollie Fin de Año', xp: 4500 }
+    ];
+
+    // =========================================================================
+    // 4. ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    const KEYS = {
+      ACCOUNTS: 'oppo_acad_accounts_v2',
+      SESSION: 'oppo_acad_session_v2',
+      GUEST: 'oppo_acad_guest_v2'
+    };
+
+    function defaultUserData(meta = {}) {
+      const today = getLocalDateKey(0);
+      return {
+        name: meta.name || 'Asesor Invitado',
+        store: meta.store || 'Modo Invitado · OPPO México',
+        email: meta.email || '',
+        isGuest: Boolean(meta.isGuest),
+        starterOllie: meta.starterOllie || null,
+        activeOllie: meta.starterOllie || 'clasico',
+        xp: 0,
+        streakDays: 1,
+        lastStreakDate: today,
+        dailyDoneDate: null,
+        medals: [],
+        voiceOn: true
+      };
+    }
+
+    let state = {
+      user: defaultUserData({ isGuest: true }),
+      selectedStarter: 'rana',
+      mainTab: 'home',
+      learnTab: 'models',
+      practiceTab: 'client',
+      focusIdx: 0,
+      selectedModelId: 'reno16-5g',
+      vsOppoId: 'reno16-5g',
+      vsCompIdx: 0,
+      colorOsId: 'trinity',
+      colorOsSim: {
+        trinityMode: 'Carga Equilibrada',
+        trinityAdaptive: true,
+        erasedItems: [],
+        laserScanning: false,
+        beaconMeters: 120,
+        beaconCalling: false,
+        waterDrops: true,
+        glovesMode: false,
+        touchX: 50,
+        touchY: 50,
+        touchTaps: 0,
+        airCardIdx: 0,
+        airCallState: 'Entrante',
+        linkBoostLowZone: false,
+        capsuleMode: 'Carga'
+      },
+      lab: {
+        zoomModelId: 'find-x10',
+        zoom: 10,
+        zoomAi: true,
+        shutterFlash: false,
+        studioTool: 'Borrador AI 2.0',
+        studioApplied: false,
+        studioScanning: false,
+        submerged: false,
+        ejecting: false,
+        underwaterShots: 0,
+        drops: 0,
+        dropImpact: false,
+        jetActive: false,
+        wetSwipes: 0,
+        wetPoints: [],
+        linkPulse: true,
+        batYears: 6,
+        svPercent: 92,
+        svCharging: false,
+        hbLumoActive: true,
+        hbSplit: 62
+      },
+      ollieChat: [
+        { from: 'ollie', text: '¡Hola! Soy Ollie IA. Pregúntame sobre Dual SIM / eSIM, contenido de caja, NFC, sensor infrarrojo o MicroSD para apoyar tu venta en piso.' }
+      ],
+      clientSim: {
+        caseIdx: 0,
+        modelId: 'reno16-5g',
+        conviction: 20,
+        coveredPillars: [],
+        messages: [{ from: 'client', text: CLIENT_CASES[0].quote }]
+      },
+      reto: {
+        levelId: 'reto',
+        running: false,
+        timeLeft: 60,
+        qIdx: 0,
+        score: 0,
+        questions: [],
+        summary: null,
+        intervalId: null
+      }
+    };
+
+    function syncRealDailyStreak(u) {
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      if (!u.lastStreakDate) {
+        u.streakDays = 1;
+        u.lastStreakDate = today;
+      } else if (u.lastStreakDate === today) {
+        u.streakDays = Math.max(1, u.streakDays || 1);
+      } else if (u.lastStreakDate === yesterday) {
+        u.streakDays = (u.streakDays || 1) + 1;
+        u.lastStreakDate = today;
+      } else {
+        u.streakDays = 1;
+        u.lastStreakDate = today;
+      }
+      return u;
+    }
+
+    function saveUserProgress() {
+      state.user = syncRealDailyStreak(state.user);
+      if (state.user.isGuest) {
+        localStorage.setItem(KEYS.GUEST, JSON.stringify(state.user));
+      } else if (state.user.email) {
+        const all = JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || '{}');
+        if (all[state.user.email]) {
+          all[state.user.email].progress = state.user;
+          localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(all));
+        }
+      }
+      refreshHeaderUI();
+    }
+
+    function addXp(pts, label = '') {
+      state.user.xp = (state.user.xp || 0) + pts;
+      saveUserProgress();
+      showToast(`+${pts} XP${label ? ' · ' + label : ''}`, 'ok');
+    }
+
+    function refreshHeaderUI() {
+      const u = state.user;
+      const sub = document.getElementById('headerSubtitle');
+      const st = document.getElementById('headerStreak');
+      const xp = document.getElementById('headerXp');
+      const uname = document.getElementById('headerUserName');
+      const navOllie = document.getElementById('navOllieMini');
+      if (sub) sub.textContent = u.isGuest ? 'Modo Invitado · OPPO México' : `${u.store}`;
+      if (st) st.textContent = `${u.streakDays || 1}d`;
+      if (xp) xp.textContent = `${(u.xp || 0).toLocaleString('es-MX')} XP`;
+      if (uname) uname.textContent = u.name.split(' ')[0] || 'Asesor';
+      if (navOllie) navOllie.innerHTML = buildOllieAvatarSVG(u.activeOllie || 'clasico', 38);
+    }
+
+    // =========================================================================
+    // 5. ACCESO: INICIA SESIÓN, REGÍSTRATE E INVITADO
+    // =========================================================================
+    function isStarterUnlocked() {
+      const em = document.getElementById('regEmailInput')?.value.trim() || '';
+      const p1 = document.getElementById('regPassInput')?.value || '';
+      const p2 = document.getElementById('regPassConfirmInput')?.value || '';
+      return em.includes('@') && p1.length >= 4 && p1 === p2;
+    }
+
+    function updateStarterUnlockState() {
+      const badge = document.getElementById('starterLockBadge');
+      const unlocked = isStarterUnlocked();
+      if (badge) {
+        badge.textContent = unlocked ? '🔓 Elige 1 compañero inicial' : '🔒 Llena correo y contraseña';
+        badge.className = unlocked
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859]'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300';
+      }
+      renderStarterOllies();
+    }
+
+    function selectStarterOllie(id) {
+      if (!isStarterUnlocked()) {
+        showToast('Primero ingresa tu correo y confirma tu contraseña para elegir tu Ollie.', 'warn');
+        return;
+      }
+      state.selectedStarter = id;
+      renderStarterOllies();
+    }
+
+    function renderStarterOllies() {
+      const box = document.getElementById('starterOllieGrid');
+      if (!box) return;
+      const unlocked = isStarterUnlocked();
+      box.innerHTML = STARTER_OLLIES.map((o) => {
+        const active = state.selectedStarter === o.id && unlocked;
+        return `
+          <button type="button" onclick="selectStarterOllie('${o.id}')" class="p-2.5 rounded-2xl border text-center transition flex flex-col items-center gap-1 ${!unlocked ? 'opacity-55 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800' : active ? 'border-[#00A859] bg-emerald-500/10 ring-2 ring-emerald-500/30' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#00A859]'}">
+            ${buildOllieAvatarSVG(o.id, 46)}
+            <span class="text-[11px] font-extrabold leading-tight">${o.name}</span>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">${o.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setAuthMode(mode) {
+      const btnL = document.getElementById('btnTabLogin');
+      const btnR = document.getElementById('btnTabRegister');
+      const formL = document.getElementById('loginForm');
+      const formR = document.getElementById('registerForm');
+      document.getElementById('loginErrorText').classList.add('hidden');
+      document.getElementById('regErrorText').classList.add('hidden');
+
+      if (mode === 'login') {
+        btnL.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white dark:bg-slate-900 text-[#00A859] shadow-sm';
+        btnR.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 dark:text-slate-400';
+        formL.classList.remove('hidden');
+        formR.classList.add('hidden');
+      } else {
+        btnR.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white dark:bg-slate-900 text-[#00A859] shadow-sm';
+        btnL.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 dark:text-slate-400';
+        formR.classList.remove('hidden');
+        formL.classList.add('hidden');
+        updateStarterUnlockState();
+      }
+    }
+
+    function handleExistingAccountLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassInput').value;
+      const err = document.getElementById('loginErrorText');
+      const accounts = JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || '{}');
+      const found = accounts[email];
+
+      if (!found || found.password !== pass) {
+        err.textContent = 'Correo o contraseña incorrectos. Verifica tus datos o crea tu cuenta en Regístrate.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      state.user = syncRealDailyStreak({
+        ...defaultUserData({ name: found.name, store: found.store, email: found.email, isGuest: false, starterOllie: found.starterOllie }),
+        ...(found.progress || {}),
+        name: found.name,
+        store: found.store,
+        email: found.email,
+        isGuest: false
+      });
+      localStorage.setItem(KEYS.SESSION, JSON.stringify({ mode: 'account', email }));
+      saveUserProgress();
+      openMainApp(`¡Hola de nuevo, ${state.user.name}!`);
+    }
+
+    function handleProfileLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('regNameInput').value.trim();
+      const store = document.getElementById('regStoreInput').value.trim();
+      const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
+      const pass = document.getElementById('regPassInput').value;
+      const confirm = document.getElementById('regPassConfirmInput').value;
+      const err = document.getElementById('regErrorText');
+
+      if (pass !== confirm) {
+        err.textContent = 'Las contraseñas no coinciden.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const accounts = JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || '{}');
+      if (accounts[email]) {
+        err.textContent = 'Este correo ya está registrado. Inicia sesión.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      const starter = state.selectedStarter || 'rana';
+      const u = syncRealDailyStreak(defaultUserData({ name, store, email, isGuest: false, starterOllie: starter }));
+      accounts[email] = { name, store, email, password: pass, starterOllie: starter, progress: u };
+      localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(accounts));
+      localStorage.setItem(KEYS.SESSION, JSON.stringify({ mode: 'account', email }));
+
+      state.user = u;
+      openMainApp(`¡Cuenta creada con ${STARTER_OLLIES.find(x => x.id === starter)?.name || 'Ollie'}!`);
+    }
+
+    function handleGuestLogin() {
+      const savedGuest = JSON.parse(localStorage.getItem(KEYS.GUEST) || 'null');
+      state.user = syncRealDailyStreak({
+        ...defaultUserData({ isGuest: true }),
+        ...(savedGuest || {}),
+        name: 'Asesor Invitado',
+        store: 'Modo Invitado · OPPO México',
+        isGuest: true,
+        starterOllie: null
+      });
+      localStorage.setItem(KEYS.SESSION, JSON.stringify({ mode: 'guest' }));
+      saveUserProgress();
+      openMainApp('Entraste en Modo Invitado');
+    }
+
+    function handleLogout() {
+      if (state.reto.intervalId) {
+        clearInterval(state.reto.intervalId);
+        state.reto.intervalId = null;
+        state.reto.running = false;
+      }
+      updateChallengeFlashOverlay(false);
+      localStorage.removeItem(KEYS.SESSION);
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      setAuthMode('login');
+      showToast('Sesión cerrada', 'warn');
+    }
+
+    function openMainApp(toastMsg = '') {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      refreshHeaderUI();
+      switchMainTab('home');
+      if (toastMsg) showToast(toastMsg, 'ok');
+    }
+
+    // =========================================================================
+    // 6. NAVEGACIÓN PRINCIPAL (5 VISTAS)
+    // =========================================================================
+    function switchMainTab(tab) {
+      state.mainTab = tab;
+      document.querySelectorAll('.main-nav-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-mainnav') === tab;
+        btn.className = active
+          ? 'main-nav-btn flex flex-col items-center justify-center gap-0.5 text-[#00A859] font-extrabold text-[11px]'
+          : 'main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]';
+      });
+
+      ['home', 'learn', 'ollie', 'practice', 'profile'].forEach((id) => {
+        const el = document.getElementById(`view-${id}`);
+        if (!el) return;
+        if (id === tab) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      if (tab === 'home') renderHomeView();
+      else if (tab === 'learn') setLearnTab(state.learnTab);
+      else if (tab === 'ollie') renderOllieChat();
+      else if (tab === 'practice') setPracticeTab(state.practiceTab);
+      else if (tab === 'profile') renderProfileSection();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. VISTA INICIO (#view-home)
+    // =========================================================================
+    function completeDailyChallenge() {
+      const today = getLocalDateKey(0);
+      if (state.user.dailyDoneDate === today) {
+        showToast('Ya completaste el Reto Diario de hoy.', 'warn');
+        return;
+      }
+      state.user.dailyDoneDate = today;
+      state.user.lastStreakDate = today;
+      state.user.streakDays = Math.max(1, state.user.streakDays || 1);
+      addXp(100, 'Reto Diario de Piso');
+      renderHomeView();
+    }
+
+    function renderHomeView() {
+      const el = document.getElementById('view-home');
+      if (!el) return;
+      const u = state.user;
+      const xp = u.xp || 0;
+      const diamondGoal = 1000;
+      const pct = Math.min(100, Math.round((xp / diamondGoal) * 100));
+      const dailyDone = u.dailyDoneDate === getLocalDateKey(0);
+      const focusModel = OPPO_MODELS.find((m) => m.id === FOCUS_IDS[state.focusIdx]) || OPPO_MODELS[2];
+
+      el.innerHTML = `
+        <div class="rounded-3xl bg-gradient-to-br from-[#00A859] via-[#008E4B] to-[#046A38] text-white p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">
+                ${xp >= 1000 ? 'Categoría Diamante Alcanzada 💎' : 'Rumbo a Categoría Diamante · 1,000 XP'}
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black mt-1.5">¡Hola, ${esc(u.name)}!</h2>
+              <p class="text-xs text-emerald-100">${esc(u.store)}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <div class="px-3 py-2 rounded-2xl bg-white/15 text-center">
+                <div class="text-base sm:text-lg font-black">🔥 ${u.streakDays || 1}</div>
+                <div class="text-[10px] text-emerald-100 font-bold">${(u.streakDays || 1) === 1 ? 'Día racha' : 'Días racha'}</div>
+              </div>
+              <div class="px-3 py-2 rounded-2xl bg-white/15 text-center">
+                <div class="text-base sm:text-lg font-black">🏅 ${(u.medals || []).length}/8</div>
+                <div class="text-[10px] text-emerald-100 font-bold">Medallas</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold text-emerald-100 mb-1">
+              <span>Progreso Categoría Diamante</span>
+              <span>${xp.toLocaleString('es-MX')} / 1,000 XP (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden">
+              <div class="h-full rounded-full bg-amber-300 transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" onclick="switchMainTab('learn'); setLearnTab('models');" class="p-3.5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00A859] text-left shadow-sm transition">
+            <div class="text-xl mb-1">📱</div>
+            <div class="text-xs font-extrabold">Catálogo OPPO</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">8 modelos MX</div>
+          </button>
+          <button type="button" onclick="switchMainTab('learn'); setLearnTab('vs');" class="p-3.5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00A859] text-left shadow-sm transition">
+            <div class="text-xl mb-1">⚔️</div>
+            <div class="text-xs font-extrabold">Vs Competencia</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">29 rivales 1 vs 1</div>
+          </button>
+          <button type="button" onclick="switchMainTab('learn'); setLearnTab('lab');" class="p-3.5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00A859] text-left shadow-sm transition">
+            <div class="text-xl mb-1">🌊</div>
+            <div class="text-xs font-extrabold">Submarino &amp; Zoom</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Demos Lab Tech</div>
+          </button>
+          <button type="button" onclick="switchMainTab('practice'); setPracticeTab('reto');" class="p-3.5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00A859] text-left shadow-sm transition">
+            <div class="text-xl mb-1">⏱️</div>
+            <div class="text-xs font-extrabold">Retos XP</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">3 niveles</div>
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              Reto Diario de Piso de Venta · +100 XP
+            </span>
+            <h3 class="text-base font-extrabold">Cierra con beneficios cotidianos</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Demuestra en mostrador cómo AI Eraser o la carga SUPERVOOC ahorran tiempo real al cliente.
+            </p>
+          </div>
+          <button type="button" onclick="completeDailyChallenge()" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold shrink-0 transition ${dailyDone ? 'bg-emerald-500/15 text-[#00A859]' : 'bg-[#00A859] hover:bg-[#008E4B] text-white shadow-md shadow-emerald-600/20'}">
+            ${dailyDone ? '✓ Completado hoy' : 'Completar (+100 XP)'}
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Prioridad Comercial</span>
+              <h3 class="text-base sm:text-lg font-extrabold">Dispositivos Foco OPPO México – Equipos Estrella</h3>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="state.focusIdx=(state.focusIdx+2)%3; renderHomeView();" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">‹</button>
+              <button type="button" onclick="state.focusIdx=(state.focusIdx+1)%3; renderHomeView();" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">›</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4">
+            <div class="flex justify-center">
+              ${buildDeviceSVG(focusModel.id, 102, 195)}
+            </div>
+            <div class="sm:col-span-2 space-y-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#00A859] dark:text-emerald-300">
+                ${focusModel.segment}
+              </span>
+              <h4 class="text-xl font-black">${focusModel.name}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium">${focusModel.heroBenefit}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="openDeviceModal('${focusModel.id}')" class="px-4 py-2 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white text-xs font-extrabold transition">
+                  Ver ficha y tips
+                </button>
+                <button type="button" onclick="launchPracticeForModel('${focusModel.id}')" class="px-4 py-2 rounded-xl border border-[#00A859] text-[#00A859] dark:text-emerald-400 text-xs font-extrabold hover:bg-emerald-500/10 transition">
+                  Probar experiencia
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-center gap-2">
+            ${FOCUS_IDS.map((fid, i) => {
+              const fm = OPPO_MODELS.find(x => x.id === fid);
+              return `<button type="button" onclick="state.focusIdx=${i}; renderHomeView();" class="px-3 py-1 rounded-full text-[11px] font-bold transition ${i === state.focusIdx ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${fm.name}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MÓDULO APRENDER (#view-learn) COMPLETO CON SUS 4 SUBPESTAÑAS
+    // =========================================================================
+    function setLearnTab(tab) {
+      state.learnTab = tab;
+      document.querySelectorAll('.learn-tab-btn').forEach((b) => {
+        const act = b.getAttribute('data-learntab') === tab;
+        b.className = act
+          ? 'learn-tab-btn py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition bg-[#00A859] text-white'
+          : 'learn-tab-btn py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-slate-600 dark:text-slate-400';
+      });
+      if (tab === 'models') renderLearnModels();
+      else if (tab === 'vs') renderLearnVs();
+      else if (tab === 'coloros') renderLearnColorOS();
+      else if (tab === 'lab') renderLearnLab();
+    }
+
+    // SUBPESTAÑA 1: 📱 Modelos & Tips (8 equipos con características y tip de venta por cada una)
+    function renderLearnModels() {
+      const box = document.getElementById('learn-content');
+      const m = OPPO_MODELS.find((x) => x.id === state.selectedModelId) || OPPO_MODELS[2];
+
+      box.innerHTML = `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${OPPO_MODELS.map((item) => {
+            const sel = item.id === m.id;
+            return `<button type="button" onclick="state.selectedModelId='${item.id}'; renderLearnModels();" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap border transition ${sel ? 'bg-[#00A859] text-white border-[#00A859] shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">${item.name}</button>`;
+          }).join('')}
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-3xl p-5 flex flex-col items-center text-center space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#00A859] dark:text-emerald-300">${m.segment}</span>
+              <div class="py-1">
+                ${buildDeviceSVG(m.id, 120, 228)}
+              </div>
+              <div>
+                <h2 class="text-xl font-black">${m.name}</h2>
+                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${m.tagline}</p>
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl leading-relaxed">
+                <strong class="text-[#00A859]">Beneficio clave:</strong> ${m.heroBenefit}
+              </p>
+              <div class="w-full space-y-2 pt-1">
+                <button type="button" onclick="state.vsOppoId='${m.id}'; setLearnTab('vs');" class="w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+                  ⚔️ Comparar 1 vs 1
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="openDeviceModal('${m.id}')" class="py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold">Ficha completa</button>
+                  <button type="button" onclick="launchPracticeForModel('${m.id}')" class="py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">Practicar cierre</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Características &amp; Tip de Venta por Rubro</h3>
+                <span class="text-[11px] font-bold text-[#00A859]">6 rubros clave</span>
+              </div>
+              <div class="space-y-2.5">
+                ${m.specs.map((item, idx) => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-[#00A859]">0${idx + 1} · ${item.feature}</span>
+                      <button type="button" onclick="addXp(15, 'Tip ${item.feature}')" class="text-[10px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:border-[#00A859] shrink-0">+15 XP</button>
+                    </div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      ${esc(item.spec)}
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-white/80 dark:bg-slate-900/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+                      <strong class="text-[#00A859]">Tip de venta:</strong> ${esc(item.tip)}
+                    </p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDeviceModal(modelId) {
+      const m = OPPO_MODELS.find((x) => x.id === modelId);
+      if (!m) return;
+      const body = document.getElementById('deviceModalBody');
+
+      body.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs font-bold text-[#00A859]">${m.segment}</span>
+            <h3 class="text-xl font-black">${m.name}</h3>
+          </div>
+          <button type="button" onclick="closeDeviceModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕ Cerrar</button>
+        </div>
+        <div class="flex justify-center bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 mb-4">
+          ${buildDeviceSVG(m.id, 120, 230)}
+        </div>
+        <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 mb-4">${m.heroBenefit}</p>
+        <div class="space-y-2.5 mb-4">
+          ${m.specs.map((item, i) => `
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs space-y-1">
+              <div class="font-extrabold text-[#00A859]">${i + 1}. ${item.feature}: <span class="text-slate-900 dark:text-slate-100">${item.spec}</span></div>
+              <div class="text-slate-600 dark:text-slate-300"><strong>Tip de venta:</strong> ${item.tip}</div>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" onclick="closeDeviceModal(); launchPracticeForModel('${m.id}');" class="w-full py-3 rounded-2xl bg-[#00A859] text-white font-extrabold text-sm">
+          Ir a convencer cliente con ${m.name}
+        </button>
+      `;
+      document.getElementById('deviceModal').classList.remove('hidden');
+    }
+
+    function closeDeviceModal() {
+      document.getElementById('deviceModal').classList.add('hidden');
+    }
+
+    // SUBPESTAÑA 2: ⚔️ Vs Competencia 1 vs 1
+    function renderLearnVs() {
+      const box = document.getElementById('learn-content');
+      const oppo = OPPO_MODELS.find((x) => x.id === state.vsOppoId) || OPPO_MODELS[2];
+      const comp = COMPETITORS[state.vsCompIdx] || COMPETITORS[0];
+
+      const brands = ['Motorola', 'Xiaomi', 'Honor', 'Samsung', 'vivo', 'Apple'];
+      const groupedOptions = brands.map((br) => {
+        const items = COMPETITORS
+          .map((c, idx) => ({ ...c, idx }))
+          .filter((c) => c.brand === br);
+        return `<optgroup label="${br} (${items.length})">${items.map((c) => `<option value="${c.idx}" ${c.idx === state.vsCompIdx ? 'selected' : ''}>${c.brand} ${c.name}</option>`).join('')}</optgroup>`;
+      }).join('');
+
+      const rows = [
+        { label: '📸 Cámara & Retrato', oVal: oppo.vsMetrics.cam, cVal: comp.cam },
+        { label: '⚡ Batería & Carga', oVal: oppo.vsMetrics.bat, cVal: comp.bat },
+        { label: '🛡️ Resistencia & Diseño', oVal: oppo.vsMetrics.res, cVal: comp.res },
+        { label: '✨ Inteligencia Artificial', oVal: oppo.vsMetrics.ia, cVal: comp.ia },
+        { label: '💎 Valor & Beneficio', oVal: oppo.vsMetrics.val, cVal: comp.val }
+      ];
+
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Batalla Comercial en Mostrador</span>
+            <h2 class="text-lg sm:text-xl font-black">Vs Competencia 1 vs 1 (8 OPPO vs 29 Rivales)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-[#00A859] mb-1">Equipo OPPO México</label>
+              <select onchange="state.vsOppoId=this.value; renderLearnVs();" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-extrabold">
+                ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${m.id === oppo.id ? 'selected' : ''}>${m.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Rival en México (29 modelos)</label>
+              <select onchange="state.vsCompIdx=Number(this.value); renderLearnVs();" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-extrabold">
+                ${groupedOptions}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-3xl border-2 border-[#00A859]/45 bg-emerald-500/5 p-4 text-center space-y-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#00A859] text-white text-[10px] font-extrabold">OPPO MÉXICO</span>
+              ${buildDeviceSVG(oppo.id, 94, 180)}
+              <div class="font-black text-xs sm:text-sm">${oppo.name}</div>
+              <div class="text-[10px] font-bold text-[#00A859]">${oppo.segment}</div>
+            </div>
+            <div class="rounded-3xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4 text-center space-y-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-700 text-white text-[10px] font-extrabold">${comp.brand.toUpperCase()}</span>
+              ${buildRivalRearSVG(comp, 94, 180)}
+              <div class="font-black text-xs sm:text-sm">${comp.brand} ${comp.name}</div>
+              <div class="text-[10px] font-bold text-slate-500">Competidor</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comparativa Directa por 5 Rubros</h3>
+            ${rows.map((r) => `
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div class="px-3.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-[11px] font-extrabold">${r.label}</div>
+                <div class="grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-800 text-xs">
+                  <div class="p-3 bg-emerald-500/5 font-semibold text-slate-800 dark:text-slate-100">
+                    <span class="text-[#00A859] font-extrabold block text-[10px] mb-0.5">✓ ${oppo.name}</span>
+                    ${r.oVal}
+                  </div>
+                  <div class="p-3 text-slate-500 dark:text-slate-400">
+                    <span class="font-bold block text-[10px] mb-0.5">${comp.name}</span>
+                    ${r.cVal}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+            <div class="text-xs font-black text-[#00A859] uppercase">🏆 Argumento Ganador en Piso de Venta</div>
+            <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">${comp.win}</p>
+          </div>
+
+          <button type="button" onclick="addXp(25, 'Duelo ${oppo.name} vs ${comp.name}')" class="w-full py-3.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition">
+            Registrar Duelo 1 vs 1 Dominado (+25 XP)
+          </button>
+        </div>
+      `;
+    }
+
+    // SUBPESTAÑA 3: 🎨 ColorOS
+    function triggerEraserItem(itemId) {
+      const sim = state.colorOsSim;
+      if (sim.erasedItems.includes(itemId)) return;
+      sim.laserScanning = true;
+      renderLearnColorOS();
+      setTimeout(() => {
+        sim.laserScanning = false;
+        sim.erasedItems.push(itemId);
+        addXp(10, 'AI Eraser Láser');
+        renderLearnColorOS();
+      }, 650);
+    }
+
+    function moveSmartTouchPad(ev) {
+      const pad = document.getElementById('smartTouchPad');
+      if (!pad) return;
+      const rect = pad.getBoundingClientRect();
+      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      const x = Math.max(8, Math.min(92, Math.round(((clientX - rect.left) / rect.width) * 100)));
+      const y = Math.max(12, Math.min(88, Math.round(((clientY - rect.top) / rect.height) * 100)));
+      state.colorOsSim.touchX = x;
+      state.colorOsSim.touchY = y;
+      state.colorOsSim.touchTaps += 1;
+      renderLearnColorOS();
+    }
+
+    function renderLearnColorOS() {
+      const box = document.getElementById('learn-content');
+      const feat = COLOROS_FUNCTIONS.find((f) => f.id === state.colorOsId) || COLOROS_FUNCTIONS[0];
+      const sim = state.colorOsSim;
+
+      const capsuleLabel =
+        sim.capsuleMode === 'Carga'
+          ? '⚡ SUPERVOOC 88% · 4m'
+          : sim.capsuleMode === 'Timer'
+          ? '⏱️ Reto 00:45 activo'
+          : '🎵 Música · Audio HD';
+
+      let phoneScreenHTML = '';
+      let controlPanelHTML = '';
+
+      if (feat.id === 'trinity') {
+        const modes = ['Carga Equilibrada', 'Multitarea', 'Gaming'];
+        const fps = sim.trinityMode === 'Gaming' ? '120 FPS estables' : sim.trinityMode === 'Multitarea' ? '18 apps en RAM' : 'Ahorro inteligente';
+        phoneScreenHTML = `
+          <div class="space-y-2.5 text-center">
+            <div class="text-[11px] font-extrabold text-emerald-300">${sim.trinityMode}</div>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-emerald-400/30">
+              <div class="text-lg font-black text-white">${fps}</div>
+              <div class="text-[10px] text-emerald-300 mt-0.5">${sim.trinityAdaptive ? '✓ Fluidez Adaptativa ON' : 'Fluidez estándar'}</div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+              <div class="h-full bg-emerald-400 transition-all" style="width:${sim.trinityAdaptive ? '96%' : '68%'}"></div>
+            </div>
+          </div>
+        `;
+        controlPanelHTML = `
+          <div class="space-y-2.5">
+            <label class="block text-xs font-extrabold">Perfil de rendimiento Trinity Engine:</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${modes.map((md) => `<button type="button" onclick="state.colorOsSim.trinityMode='${md}'; addXp(10, '${md}'); renderLearnColorOS();" class="py-2 px-1.5 rounded-xl text-[11px] font-bold transition ${sim.trinityMode === md ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">${md}</button>`).join('')}
+            </div>
+            <button type="button" onclick="state.colorOsSim.trinityAdaptive=!state.colorOsSim.trinityAdaptive; renderLearnColorOS();" class="w-full py-2.5 rounded-xl text-xs font-extrabold border ${sim.trinityAdaptive ? 'border-[#00A859] bg-emerald-500/10 text-[#00A859]' : 'border-slate-300 dark:border-slate-700'}">
+              ${sim.trinityAdaptive ? '✓ Fluidez Adaptativa 4-6 Años Activada' : 'Activar Fluidez Adaptativa'}
+            </button>
+          </div>
+        `;
+      } else if (feat.id === 'eraser') {
+        const objs = [
+          { id: 'persona', icon: '🧍', name: 'Persona' },
+          { id: 'cono', icon: '🚧', name: 'Cono' },
+          { id: 'mochila', icon: '🎒', name: 'Mochila' }
+        ];
+        phoneScreenHTML = `
+          <div class="relative rounded-xl bg-gradient-to-b from-sky-500/30 to-emerald-500/20 border border-white/15 p-3 overflow-hidden space-y-2">
+            ${sim.laserScanning ? '<div class="absolute inset-x-0 h-1 bg-emerald-300 shadow-[0_0_12px_#34d399] animate-laser"></div>' : ''}
+            <div class="text-[10px] font-bold text-emerald-200 text-center">Toca un intruso para pasar el láser IA:</div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              ${objs.map((o) => {
+                const gone = sim.erasedItems.includes(o.id);
+                return `<button type="button" onclick="triggerEraserItem('${o.id}')" class="p-2 rounded-xl text-center transition ${gone ? 'bg-emerald-500/20 text-emerald-300 opacity-50' : 'bg-rose-500/80 text-white shadow'}">
+                  <div class="text-base">${gone ? '✨' : o.icon}</div>
+                  <div class="text-[9px] font-extrabold">${gone ? 'Listo' : o.name}</div>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        controlPanelHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold">Elementos eliminados: ${sim.erasedItems.length}/3</span>
+            <button type="button" onclick="state.colorOsSim.erasedItems=[]; renderLearnColorOS();" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Restaurar escena</button>
+          </div>
+        `;
+      } else if (feat.id === 'beaconlink') {
+        phoneScreenHTML = `
+          <div class="space-y-2 text-center">
+            <div class="inline-block px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 text-[10px] font-bold">📵 Sin Red Celular ni Wi-Fi</div>
+            <div class="text-xl font-black text-emerald-300">${sim.beaconMeters} m</div>
+            <div class="text-[10px] text-slate-300">Enlace directo Bluetooth de largo alcance</div>
+            <button type="button" onclick="state.colorOsSim.beaconCalling=!state.colorOsSim.beaconCalling; addXp(15, 'BeaconLink'); renderLearnColorOS();" class="w-full py-2 rounded-xl text-xs font-extrabold ${sim.beaconCalling ? 'bg-rose-600 text-white animate-pulse' : 'bg-[#00A859] text-white'}">
+              ${sim.beaconCalling ? '📞 En llamada sin señal (Colgar)' : '📡 Iniciar llamada sin señal'}
+            </button>
+          </div>
+        `;
+        controlPanelHTML = `
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Distancia entre equipos OPPO:</span>
+              <span class="text-[#00A859]">${sim.beaconMeters} metros (hasta 450m)</span>
+            </div>
+            <input type="range" min="15" max="450" step="15" value="${sim.beaconMeters}" onchange="state.colorOsSim.beaconMeters=Number(this.value); renderLearnColorOS();" class="w-full accent-[#00A859]" />
+          </div>
+        `;
+      } else if (feat.id === 'smarttouch') {
+        phoneScreenHTML = `
+          <div id="smartTouchPad" onclick="moveSmartTouchPad(event)" ontouchmove="moveSmartTouchPad(event)" class="relative h-28 rounded-xl bg-slate-950/70 border border-cyan-400/40 overflow-hidden cursor-pointer flex items-center justify-center">
+            ${sim.waterDrops ? '<span class="absolute top-2 left-3 text-xs opacity-70">💧</span><span class="absolute bottom-3 right-4 text-xs opacity-70">💧</span><span class="absolute top-3 right-6 text-xs opacity-70">💦</span>' : ''}
+            <div class="w-6 h-6 rounded-full bg-emerald-400/40 border-2 border-emerald-300 absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left:${sim.touchX}%; top:${sim.touchY}%;"></div>
+            <span class="text-[10px] font-bold text-cyan-200 px-2 text-center pointer-events-none">Toca o arrastra aquí (${sim.touchTaps} toques precisos)</span>
+          </div>
+        `;
+        controlPanelHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="state.colorOsSim.waterDrops=!state.colorOsSim.waterDrops; renderLearnColorOS();" class="py-2 rounded-xl text-xs font-extrabold ${sim.waterDrops ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">💧 Gotas de agua: ${sim.waterDrops ? 'ON' : 'OFF'}</button>
+            <button type="button" onclick="state.colorOsSim.glovesMode=!state.colorOsSim.glovesMode; renderLearnColorOS();" class="py-2 rounded-xl text-xs font-extrabold ${sim.glovesMode ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">🧤 Modo guantes: ${sim.glovesMode ? 'ON' : 'OFF'}</button>
+          </div>
+        `;
+      } else if (feat.id === 'airgestures') {
+        const cards = ['Tarjeta 1: Catálogo Reno16', 'Tarjeta 2: Retrato AI', 'Tarjeta 3: SUPERVOOC'];
+        phoneScreenHTML = `
+          <div class="space-y-2 text-center">
+            <div class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-extrabold">${cards[sim.airCardIdx]}</div>
+            <div class="text-[11px] text-emerald-300 font-bold">Llamada: ${sim.airCallState}</div>
+          </div>
+        `;
+        controlPanelHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="state.colorOsSim.airCardIdx=(state.colorOsSim.airCardIdx+1)%3; addXp(10, 'Air Gestures'); renderLearnColorOS();" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✋ Deslizar tarjeta</button>
+            <button type="button" onclick="state.colorOsSim.airCallState=state.colorOsSim.airCallState==='Contestada sin tocar'?'Silenciada':'Contestada sin tocar'; addXp(10, 'Gesto llamada'); renderLearnColorOS();" class="py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">👋 Contestar / Silenciar</button>
+          </div>
+        `;
+      } else if (feat.id === 'linkboost') {
+        phoneScreenHTML = `
+          <div class="space-y-2 text-center">
+            <div class="text-xs font-extrabold ${sim.linkBoostLowZone ? 'text-amber-300' : 'text-emerald-300'}">
+              ${sim.linkBoostLowZone ? '🏢 Sótano / Elevador · Recuperando...' : '📶 Señal 5G Optimizada 360°'}
+            </div>
+            <div class="flex justify-center items-end gap-1 h-8">
+              <div class="w-2 h-3 rounded bg-emerald-400"></div>
+              <div class="w-2 h-5 rounded bg-emerald-400"></div>
+              <div class="w-2 h-7 rounded ${sim.linkBoostLowZone ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}"></div>
+              <div class="w-2 h-8 rounded ${sim.linkBoostLowZone ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}"></div>
+            </div>
+          </div>
+        `;
+        controlPanelHTML = `
+          <button type="button" onclick="state.colorOsSim.linkBoostLowZone=!state.colorOsSim.linkBoostLowZone; addXp(10, 'AI LinkBoost'); renderLearnColorOS();" class="w-full py-2.5 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">
+            Alternar: ${sim.linkBoostLowZone ? 'Salir a Señal Optimizada' : 'Entrar a Zona de Baja Cobertura'}
+          </button>
+        `;
+      } else {
+        phoneScreenHTML = `
+          <div class="space-y-2 text-center">
+            <div class="p-2.5 rounded-xl bg-black border border-emerald-400/50 text-xs font-extrabold text-emerald-300">
+              ${capsuleLabel}
+            </div>
+            <p class="text-[10px] text-slate-300">Cambia el estado superior sin salir de tu app.</p>
+          </div>
+        `;
+        controlPanelHTML = `
+          <div class="grid grid-cols-3 gap-1.5">
+            ${['Carga', 'Timer', 'Música'].map((cm) => `<button type="button" onclick="state.colorOsSim.capsuleMode='${cm}'; addXp(10, 'Mini Capsule ${cm}'); renderLearnColorOS();" class="py-2 rounded-xl text-xs font-extrabold ${sim.capsuleMode === cm ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">${cm}</button>`).join('')}
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${COLOROS_FUNCTIONS.map((f) => {
+              const act = f.id === feat.id;
+              return `<button type="button" onclick="state.colorOsId='${f.id}'; renderLearnColorOS();" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${act ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">${f.name}</button>`;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-5 flex justify-center">
+              <div class="w-64 rounded-[36px] border-4 border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900 to-emerald-950 text-white p-4 shadow-2xl space-y-3">
+                <div class="flex justify-between items-center text-[10px] text-slate-400">
+                  <span>9:41</span>
+                  <button type="button" onclick="state.colorOsSim.capsuleMode=state.colorOsSim.capsuleMode==='Carga'?'Timer':state.colorOsSim.capsuleMode==='Timer'?'Música':'Carga'; renderLearnColorOS();" class="px-2.5 py-0.5 rounded-full bg-black border border-emerald-500/40 text-emerald-300 font-bold truncate max-w-[130px]">
+                    ${capsuleLabel}
+                  </button>
+                  <span>5G</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/10 border border-white/10 space-y-2">
+                  <div class="text-xs font-black text-center text-white">${feat.name}</div>
+                  ${phoneScreenHTML}
+                </div>
+                <div class="h-1 w-20 rounded-full bg-white/40 mx-auto"></div>
+              </div>
+            </div>
+
+            <div class="md:col-span-7 space-y-3">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-[#00A859]">${feat.badge}</span>
+                <h3 class="text-base font-black">${feat.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${feat.desc}</p>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="text-[11px] font-extrabold uppercase text-slate-500">Controles del Simulador en Vivo</div>
+                ${controlPanelHTML}
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                <div class="text-xs font-extrabold text-[#00A859] uppercase mb-1">💡 Nota Práctica en Piso de Venta</div>
+                <p class="text-xs sm:text-sm font-medium">${feat.tip}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // SUBPESTAÑA 4: 🔬 Lab Tech & IA
+    function playAcousticEjectSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.65);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.15);
+      } catch (e) {}
+    }
+
+    function triggerZoomShutter() {
+      state.lab.shutterFlash = true;
+      addXp(15, `Captura ${state.lab.zoom}x Zoom AI`);
+      renderLearnLab();
+      setTimeout(() => {
+        state.lab.shutterFlash = false;
+        if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
+      }, 450);
+    }
+
+    function applyStudioTool(toolName) {
+      state.lab.studioTool = toolName;
+      state.lab.studioScanning = true;
+      state.lab.studioApplied = false;
+      renderLearnLab();
+      setTimeout(() => {
+        state.lab.studioScanning = false;
+        state.lab.studioApplied = true;
+        addXp(15, toolName);
+        renderLearnLab();
+      }, 650);
+    }
+
+    function toggleLabUnderwater(submerge) {
+      if (submerge) {
+        state.lab.submerged = true;
+        state.lab.ejecting = false;
+        addXp(15, 'Inmersión Submarina IP69');
+        renderLearnLab();
+      } else {
+        state.lab.submerged = false;
+        state.lab.ejecting = true;
+        playAcousticEjectSound();
+        addXp(15, 'Expulsión de agua acústica');
+        renderLearnLab();
+        setTimeout(() => {
+          state.lab.ejecting = false;
+          if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
+        }, 2300);
+      }
+    }
+
+    function triggerDropTest() {
+      state.lab.drops += 1;
+      state.lab.dropImpact = false;
+      renderLearnLab();
+      setTimeout(() => {
+        state.lab.dropImpact = true;
+        addXp(15, 'Prueba Caída Militar');
+        if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
+      }, 420);
+    }
+
+    function registerWetSwipe(ev) {
+      const pad = document.getElementById('wetTouchPad');
+      if (!pad) return;
+      const rect = pad.getBoundingClientRect();
+      const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      const x = Math.max(10, Math.min(90, Math.round(((cx - rect.left) / rect.width) * 100)));
+      const y = Math.max(15, Math.min(85, Math.round(((cy - rect.top) / rect.height) * 100)));
+      state.lab.wetSwipes += 1;
+      state.lab.wetPoints = [...state.lab.wetPoints.slice(-4), { x, y }];
+      addXp(15, 'Splash Touch');
+      renderLearnLab();
+    }
+
+    function runSupervoocCharge() {
+      if (state.lab.svCharging) return;
+      state.lab.svCharging = true;
+      state.lab.svPercent = state.lab.svPercent >= 96 ? 24 : state.lab.svPercent;
+      addXp(15, 'SUPERVOOC');
+      const timer = setInterval(() => {
+        state.lab.svPercent = Math.min(100, state.lab.svPercent + 19);
+        if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
+        if (state.lab.svPercent >= 100) {
+          clearInterval(timer);
+          state.lab.svCharging = false;
+          if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
+        }
+      }, 220);
+      renderLearnLab();
+    }
+
+    function renderLearnLab() {
+      const box = document.getElementById('learn-content');
+      const lab = state.lab;
+      const zoomScale = 0.55 + (lab.zoom / 120) * 2.1;
+
+      const ejectDrops = [
+        { dx: '46px', dy: '-30px', top: '54%', left: '54%', delay: '0s' },
+        { dx: '58px', dy: '-6px', top: '60%', left: '56%', delay: '0.12s' },
+        { dx: '42px', dy: '22px', top: '66%', left: '54%', delay: '0.22s' },
+        { dx: '-46px', dy: '-26px', top: '55%', left: '44%', delay: '0.08s' },
+        { dx: '-54px', dy: '14px', top: '64%', left: '44%', delay: '0.18s' }
+      ];
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 1) Zoom Cámara Telescópico AI (intacto) -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+            <div class="flex justify-between items-center gap-2">
+              <span class="font-extrabold text-sm">1. Zoom Cámara Telescópico AI</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500/15 text-[#00A859]">${lab.zoom}x</span>
+            </div>
+
+            <select onchange="state.lab.zoomModelId=this.value; renderLearnLab();" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+              ${OPPO_MODELS.slice(0, 4).map(m => `<option value="${m.id}" ${m.id === lab.zoomModelId ? 'selected' : ''}>${m.name}</option>`).join('')}
+            </select>
+
+            <div class="relative h-40 rounded-2xl overflow-hidden bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-200 dark:from-slate-800 dark:to-slate-900">
+              <svg viewBox="0 0 320 145" class="w-full h-full transition-transform duration-200" style="transform: scale(${zoomScale}); transform-origin: 50% 68%;">
+                <polygon points="0,105 75,32 150,105" fill="#475569"/>
+                <polygon points="58,48 75,32 92,48 80,45 75,52 68,45" fill="#ffffff"/>
+                <polygon points="110,105 205,22 300,105" fill="#334155"/>
+                <polygon points="184,41 205,22 226,41 212,38 205,45 196,38" fill="#ffffff"/>
+                <rect x="0" y="96" width="320" height="49" fill="#15803d"/>
+                <ellipse cx="160" cy="106" rx="115" ry="10" fill="#0284c7" opacity="0.8"/>
+                <polygon points="62,102 68,82 74,102" fill="#064e3b"/>
+                <polygon points="242,102 248,80 254,102" fill="#064e3b"/>
+                <g transform="translate(144, 91)">
+                  <polygon points="0,16 16,2 32,16" fill="#f97316"/>
+                  <polygon points="11,16 16,8 21,16" fill="#0f172a"/>
+                </g>
+              </svg>
+              ${lab.shutterFlash ? '<div class="absolute inset-0 bg-white/85"></div>' : ''}
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-bold">
+                ${lab.zoomAi ? '✨ Arreglo IA Nítido' : '⚠️ Sin Arreglo IA (Pixelado)'}
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <input type="range" min="1" max="120" value="${lab.zoom}" onchange="state.lab.zoom=Number(this.value); renderLearnLab();" class="w-full accent-[#00A859]" />
+              <div class="flex justify-between items-center gap-1">
+                <div class="flex gap-1">
+                  ${[1, 10, 30, 60, 120].map(z => `<button type="button" onclick="state.lab.zoom=${z}; renderLearnLab();" class="px-2 py-1 rounded-lg text-[11px] font-bold ${lab.zoom===z?'bg-[#00A859] text-white':'bg-slate-100 dark:bg-slate-800'}">${z}x</button>`).join('')}
+                </div>
+                <button type="button" onclick="state.lab.zoomAi=!state.lab.zoomAi; renderLearnLab();" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-[#00A859] text-[#00A859]">${lab.zoomAi?'IA ON':'IA OFF'}</button>
+              </div>
+              <button type="button" onclick="triggerZoomShutter()" class="w-full py-2.5 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">📸 Obturador Virtual (+15 XP)</button>
+            </div>
+          </div>
+
+          <!-- 2) Estudio AI Fotos -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">2. Estudio AI Fotos</span>
+              <span class="text-xs font-bold text-[#00A859]">${lab.studioTool}</span>
+            </div>
+
+            <div class="relative h-40 rounded-2xl overflow-hidden border border-slate-700/40 select-none">
+              <div class="absolute inset-0 bg-gradient-to-br from-slate-700 via-slate-600 to-amber-900/60 p-3 flex flex-col justify-between text-white">
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-black/50">ANTES · Sin IA</span>
+                  <span class="text-amber-200">${lab.studioTool}</span>
+                </div>
+                <div class="flex items-center justify-around py-1">
+                  <div class="w-11 h-11 rounded-xl bg-amber-300/80 blur-[2px] flex items-center justify-center text-lg">🏔️</div>
+                  <div class="w-10 h-10 rounded-xl bg-rose-500/85 blur-[1.5px] flex items-center justify-center text-base">🚧</div>
+                  <div class="w-10 h-10 rounded-xl bg-sky-400/80 blur-[2px] flex items-center justify-center text-base">✨</div>
+                </div>
+                <div class="text-[10px] text-slate-200 font-semibold">Objetos / desenfoque presentes en toma base</div>
+              </div>
+
+              <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 via-emerald-900 to-teal-800 p-3 flex flex-col justify-between text-white transition-all duration-500" style="clip-path: inset(0 ${lab.studioApplied ? '0%' : '100%'} 0 0);">
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">DESPUÉS · ${lab.studioTool}</span>
+                  <span class="text-emerald-300">✓ Limpio</span>
+                </div>
+                <div class="flex items-center justify-around py-1">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-400/25 border border-emerald-300/50 flex items-center justify-center text-2xl shadow-lg">🏔️</div>
+                  <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-300/40 text-[11px] font-extrabold text-emerald-200">
+                    ${lab.studioTool === 'Borrador AI 2.0' ? 'Fondo reconstruido sin intrusos' : lab.studioTool === 'Enfoque AI' ? 'Nitidez recuperada al 100%' : lab.studioTool === 'Quitar Reflejos AI' ? 'Cristal limpio sin destellos' : 'Detalle ultra nítido AI'}
+                  </div>
+                </div>
+                <div class="text-[10px] text-emerald-200 font-bold">Resultado listo para compartir</div>
+              </div>
+
+              ${lab.studioScanning ? '<div class="absolute inset-x-0 h-1 bg-emerald-300 shadow-[0_0_12px_#34d399] animate-laser"></div>' : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              ${['Borrador AI 2.0', 'Enfoque AI', 'Quitar Reflejos AI', 'Claridad Ultra AI'].map(t => `
+                <button type="button" onclick="applyStudioTool('${t}')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${lab.studioTool===t && lab.studioApplied ?'bg-[#00A859] text-white':'bg-slate-100 dark:bg-slate-800 hover:border-[#00A859]'}">${t}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 3) Cámara Submarina IP69 -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">3. Cámara Submarina IP69</span>
+              <span class="text-[11px] font-bold text-cyan-600">${lab.submerged ? '🌊 Sumergido · Botón físico' : lab.ejecting ? '💧 Expulsando gotas' : `📸 Fotos: ${lab.underwaterShots}`}</span>
+            </div>
+
+            <div class="relative h-44 rounded-2xl overflow-hidden ${lab.submerged ? 'bg-gradient-to-b from-cyan-500 via-sky-700 to-blue-950' : 'bg-gradient-to-b from-sky-100 to-cyan-200 dark:from-slate-800 dark:to-cyan-950'}">
+              <svg viewBox="0 0 320 156" class="w-full h-full">
+                <polygon points="35,0 72,0 108,156 52,156" fill="#ffffff" opacity="${lab.submerged ? '0.18' : '0.1'}"/>
+                <polygon points="165,0 205,0 245,156 192,156" fill="#ffffff" opacity="${lab.submerged ? '0.14' : '0.08'}"/>
+                <path d="M24,156 Q16,120 26,92" stroke="#10b981" stroke-width="5" fill="none" class="animate-algae"/>
+                <path d="M294,156 Q302,118 292,90" stroke="#059669" stroke-width="5" fill="none" class="animate-algae"/>
+                <circle cx="88" cy="128" r="3" fill="#ffffff" class="animate-bubble"/>
+                <circle cx="232" cy="134" r="3.5" fill="#ffffff" class="animate-bubble"/>
+                <g class="animate-swim">
+                  <ellipse cx="78" cy="48" rx="13" ry="6.5" fill="#facc15"/>
+                  <polygon points="65,48 56,42 56,54" fill="#f59e0b"/>
+                </g>
+              </svg>
+
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="relative ${lab.submerged ? 'animate-submerge-phone' : 'transition-transform duration-300'}">
+                  <div class="w-20 h-32 rounded-2xl border-2 ${lab.submerged ? 'border-cyan-200 bg-slate-900/90 shadow-[0_0_24px_rgba(34,211,238,0.45)]' : 'border-slate-700 bg-slate-900 shadow-lg'} flex flex-col items-center justify-between py-2.5 px-2">
+                    <div class="w-7 h-1 rounded-full bg-slate-600"></div>
+                    <div class="text-center">
+                      <div class="text-[9px] font-black text-emerald-400">OPPO IP69</div>
+                      <div class="text-sm mt-0.5">${lab.submerged ? '🐠' : lab.ejecting ? '🔊' : '📱'}</div>
+                    </div>
+                    <div class="flex gap-1 items-center">
+                      <span class="w-1.5 h-1.5 rounded-full bg-cyan-300"></span>
+                      <span class="w-3 h-1 rounded-full bg-slate-500"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-cyan-300"></span>
+                    </div>
+                  </div>
+
+                  ${lab.ejecting ? ejectDrops.map(d => `
+                    <span class="absolute text-sm font-bold animate-eject-drop" style="top:${d.top}; left:${d.left}; --dx:${d.dx}; --dy:${d.dy}; animation-delay:${d.delay};">💧</span>
+                  `).join('') : ''}
+                </div>
+              </div>
+
+              ${lab.submerged ? `<button type="button" onclick="state.lab.underwaterShots++; addXp(10, 'Foto Submarina'); renderLearnLab();" class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-white text-slate-950 text-[11px] font-black shadow">🔘 Botón Físico Foto</button>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="toggleLabUnderwater(true)" class="py-2 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">🌊 Sumergir equipo</button>
+              <button type="button" onclick="toggleLabUnderwater(false)" class="py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">💧 Sacar y expulsar agua</button>
+            </div>
+          </div>
+
+          <!-- 4) Caída Militar -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">4. Caída Grado Militar 360°</span>
+              <span class="text-xs font-bold text-slate-400">Pruebas: ${lab.drops}</span>
+            </div>
+            <div class="h-40 rounded-2xl bg-slate-100 dark:bg-slate-800 grid grid-cols-2 gap-3 p-3 items-center">
+              <div class="h-full rounded-xl bg-emerald-500/10 border-2 border-[#00A859] flex flex-col items-center justify-center text-center p-2 ${lab.drops > 0 ? 'animate-drop-phone' : ''}">
+                <span class="text-xl">${lab.dropImpact ? '✅' : '🛡️'}</span>
+                <span class="text-[11px] font-black text-[#00A859]">OPPO Militar</span>
+                <span class="text-[10px] text-slate-600 dark:text-slate-300 font-semibold">${lab.dropImpact ? `Impacto #${lab.drops} sin grietas` : 'Listo para prueba'}</span>
+              </div>
+              <div class="h-full rounded-xl bg-rose-500/10 border border-rose-400/50 flex flex-col items-center justify-center text-center p-2 ${lab.dropImpact ? 'translate-y-1' : ''}">
+                <span class="text-xl">${lab.dropImpact ? '💥' : '📱'}</span>
+                <span class="text-[11px] font-black text-rose-500">Convencional</span>
+                <span class="text-[10px] text-slate-500">${lab.dropImpact ? 'Pantalla agrietada' : 'Sin amortiguación'}</span>
+              </div>
+            </div>
+            <button type="button" onclick="triggerDropTest()" class="w-full py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">Simular caída 1.5m (+15 XP)</button>
+          </div>
+
+          <!-- 5) Chorros IP69 -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">5. Chorros a Presión IP69</span>
+              <span class="text-[11px] font-bold text-cyan-600">${lab.jetActive ? '💦 Rociando a presión' : '80°C · Alta presión'}</span>
+            </div>
+            <div class="h-24 rounded-2xl bg-cyan-950/90 text-white flex items-center justify-between px-4 overflow-hidden relative">
+              <span class="text-xs font-bold text-cyan-300 ${lab.jetActive ? 'animate-jet' : 'opacity-50'}">🚿💧💧━━▶</span>
+              <div class="px-3 py-2 rounded-xl border-2 ${lab.jetActive ? 'border-cyan-300 bg-cyan-500/25 shadow-[0_0_16px_rgba(34,211,238,0.4)]' : 'border-emerald-400/60 bg-emerald-500/15'} text-[11px] font-black">
+                ${lab.jetActive ? '🛡️ 0% Filtración' : 'OPPO IP69 Sellado'}
+              </div>
+              <span class="text-xs font-bold text-cyan-300 ${lab.jetActive ? 'animate-jet' : 'opacity-50'}">◀━━💧💧🚿</span>
+            </div>
+            <button type="button" onclick="state.lab.jetActive=!state.lab.jetActive; if(state.lab.jetActive) addXp(15, 'Chorros IP69'); renderLearnLab();" class="w-full py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">${lab.jetActive ? '💦 Detener chorros IP69' : 'Activar chorros IP69 (+15 XP)'}</button>
+          </div>
+
+          <!-- 6) Manos Mojadas (Splash Touch) -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">6. Manos Mojadas (Splash Touch)</span>
+              <span class="text-[11px] font-bold text-[#00A859]">Toques: ${lab.wetSwipes}</span>
+            </div>
+            <div id="wetTouchPad" onclick="registerWetSwipe(event)" class="relative h-24 rounded-2xl bg-gradient-to-br from-sky-900 to-slate-900 border border-cyan-400/30 p-3 flex flex-col justify-center items-center text-center cursor-pointer overflow-hidden">
+              <span class="text-xs opacity-65">💧 💦 💧</span>
+              ${lab.wetPoints.map(pt => `<span class="absolute w-5 h-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/35 border border-emerald-300 pointer-events-none" style="left:${pt.x}%; top:${pt.y}%;"></span>`).join('')}
+              <p class="text-[11px] text-cyan-100 font-semibold pointer-events-none">Toca aquí con gotas en pantalla para probar respuesta</p>
+            </div>
+            <button type="button" onclick="state.lab.wetSwipes++; state.lab.wetPoints=[...state.lab.wetPoints.slice(-4),{x:30+((state.lab.wetSwipes*17)%45),y:35+((state.lab.wetSwipes*23)%35)}]; addXp(15, 'Splash Touch'); renderLearnLab();" class="w-full py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">👆 Probar toque húmedo (+15 XP)</button>
+          </div>
+
+          <!-- 7) AI LinkBoost -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">7. AI LinkBoost 360°</span>
+              <span class="text-[11px] font-bold text-[#00A859]">${lab.linkPulse ? '5G Estable · -82 dBm' : 'Escaneando antena'}</span>
+            </div>
+            <div class="h-24 rounded-2xl bg-emerald-950 text-white flex items-center justify-center gap-4 px-4">
+              <div class="flex items-end gap-1 h-9">
+                <span class="w-2 h-3 rounded-sm bg-emerald-400"></span>
+                <span class="w-2 h-5 rounded-sm bg-emerald-400"></span>
+                <span class="w-2 h-7 rounded-sm ${lab.linkPulse ? 'bg-emerald-400' : 'bg-emerald-800'}"></span>
+                <span class="w-2 h-9 rounded-sm ${lab.linkPulse ? 'bg-emerald-300 animate-pulse' : 'bg-emerald-800'}"></span>
+              </div>
+              <div class="px-3.5 py-1.5 rounded-full border border-emerald-400/70 text-xs font-black ${lab.linkPulse ? 'animate-sonic' : ''}">📡 Antena AI 360°</div>
+            </div>
+            <button type="button" onclick="state.lab.linkPulse=!state.lab.linkPulse; addXp(15, 'AI LinkBoost'); renderLearnLab();" class="w-full py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">Emitir pulso de antena AI (+15 XP)</button>
+          </div>
+
+          <!-- 8-9) Batería & SUPERVOOC -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 shadow-sm">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-sm">8-9. Batería (${lab.batYears} Años) &amp; SUPERVOOC</span>
+              <span class="text-xs font-black text-amber-500">⚡ ${lab.svPercent}%</span>
+            </div>
+            <div class="space-y-1.5 text-[11px]">
+              <div>
+                <div class="flex justify-between font-bold"><span>Carga SUPERVOOC en vivo</span><span class="text-[#00A859]">${lab.svPercent}% · ${lab.batYears} años vida útil</span></div>
+                <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-[#00A859] to-emerald-400 transition-all duration-200" style="width:${lab.svPercent}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-500"><span>Batería convencional</span><span>58% salud retenida</span></div>
+                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-rose-400" style="width:58%"></div></div>
+              </div>
+            </div>
+            <div class="flex gap-1.5 pt-1">
+              <button type="button" onclick="state.lab.batYears=4; renderLearnLab();" class="flex-1 py-1.5 rounded-xl text-xs font-bold ${lab.batYears===4?'bg-[#00A859] text-white':'bg-slate-100 dark:bg-slate-800'}">4 Años</button>
+              <button type="button" onclick="state.lab.batYears=6; renderLearnLab();" class="flex-1 py-1.5 rounded-xl text-xs font-bold ${lab.batYears===6?'bg-[#00A859] text-white':'bg-slate-100 dark:bg-slate-800'}">6 Años</button>
+              <button type="button" onclick="runSupervoocCharge()" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950">${lab.svCharging ? '⚡ Cargando...' : '⚡ SUPERVOOC'}</button>
+            </div>
+          </div>
+
+          <!-- 10) Hasselblad & LUMO (Antes y Después) -->
+          <div class="md:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-500">Certificación Óptica &amp; Motor de Retrato</span>
+                <h3 class="font-extrabold text-sm sm:text-base">10. Hasselblad &amp; LUMO — Antes y Después</h3>
+              </div>
+              <button type="button" onclick="state.lab.hbLumoActive=!state.lab.hbLumoActive; addXp(15, 'Hasselblad + LUMO'); renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${lab.hbLumoActive ? 'bg-orange-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                ${lab.hbLumoActive ? '📷 Certificación Hasselblad + LUMO: ACTIVA' : 'Activar Hasselblad + LUMO'}
+              </button>
+            </div>
+
+            <div class="relative h-44 rounded-2xl overflow-hidden border border-slate-700/40 select-none">
+              <div class="absolute inset-0 bg-gradient-to-br from-stone-500 via-stone-600 to-slate-700 p-4 flex items-center justify-between text-white">
+                <div class="space-y-1 max-w-[46%]">
+                  <span class="px-2 py-0.5 rounded bg-black/55 text-[10px] font-bold">ANTES · Sin Hasselblad / LUMO</span>
+                  <div class="text-xs font-extrabold text-stone-200">Tonos planos y sombras duras</div>
+                  <p class="text-[11px] text-stone-300">Recorte de retrato irregular y color frío sin calibración óptica.</p>
+                </div>
+                <div class="w-20 h-20 rounded-full bg-stone-400/35 border border-stone-300/40 flex items-center justify-center text-3xl grayscale">
+                  🧑
+                </div>
+              </div>
+
+              <div class="absolute inset-0 bg-gradient-to-br from-amber-900/90 via-orange-950/90 to-emerald-950 p-4 flex items-center justify-between text-white transition-all duration-200" style="clip-path: inset(0 ${100 - lab.hbSplit}% 0 0);">
+                <div class="space-y-1 max-w-[48%]">
+                  <span class="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-black">DESPUÉS · Hasselblad + LUMO</span>
+                  <div class="text-xs font-extrabold text-amber-200">Color natural &amp; bokeh de estudio</div>
+                  <p class="text-[11px] text-orange-100">Transición suave de luz, tonos de piel fieles y profundidad precisa con LUMO.</p>
+                </div>
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-orange-400/30 via-amber-200/25 to-emerald-300/25 border-2 border-orange-300/70 shadow-[0_0_24px_rgba(251,146,60,0.45)] flex flex-col items-center justify-center">
+                  <span class="text-4xl">🧑</span>
+                  <span class="text-[9px] font-black tracking-wider text-orange-200 bg-black/50 px-1.5 rounded">LUMO AI</span>
+                </div>
+              </div>
+
+              <div class="absolute inset-y-0 w-0.5 bg-white shadow-[0_0_8px_#fff] pointer-events-none" style="left:${lab.hbSplit}%;"></div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] font-bold text-slate-500 shrink-0">Desliza Antes / Después:</span>
+              <input type="range" min="10" max="95" value="${lab.hbSplit}" onchange="state.lab.hbSplit=Number(this.value); renderLearnLab();" class="w-full accent-orange-500" />
+              <span class="text-xs font-black text-orange-500 w-10 text-right">${lab.hbSplit}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VISTA OLLIE IA (#view-ollie)
+    // =========================================================================
+    function renderOllieChat() {
+      const box = document.getElementById('view-ollie');
+      if (!box) return;
+      const u = state.user;
+      const voiceOn = u.voiceOn !== false;
+
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="animate-float-slow">
+                ${buildOllieAvatarSVG(u.activeOllie || 'clasico', 62)}
+              </div>
+              <div>
+                <h2 class="text-lg font-black">Pregúntale a Ollie IA</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Asistente técnico extra en piso de venta</p>
+              </div>
+            </div>
+            <button type="button" onclick="state.user.voiceOn=!voiceOn; saveUserProgress(); renderOllieChat();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${voiceOn ? 'border-[#00A859] text-[#00A859] bg-emerald-500/10' : 'border-slate-300 dark:border-slate-700 text-slate-500'}">
+              ${voiceOn ? '🔊 Voz Activa' : '🔇 Silenciado'}
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${OLLIE_FAQS.map(f => `<button type="button" onclick="askOllie('${f.q}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 text-xs font-bold transition">${f.q}</button>`).join('')}
+          </div>
+
+          <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            ${state.ollieChat.map(m => `
+              <div class="flex ${m.from === 'ollie' ? 'justify-start' : 'justify-end'}">
+                <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm ${m.from === 'ollie' ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100' : 'bg-[#00A859] text-white font-medium'}">
+                  ${esc(m.text)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <form onsubmit="submitOllieInput(event)" class="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="dictateToField('olliePromptInput')" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm shrink-0" aria-label="Micrófono">🎤</button>
+            <input id="olliePromptInput" type="text" placeholder="Ej. ¿Tiene Dual SIM, eSIM o NFC?" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#00A859] text-white font-extrabold text-xs sm:text-sm shrink-0">Enviar</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function askOllie(qText) {
+      const clean = String(qText || '').trim();
+      if (!clean) return;
+      state.ollieChat.push({ from: 'user', text: clean });
+      const low = clean.toLowerCase();
+      const match = OLLIE_FAQS.find((f) => f.keys.some((k) => low.includes(k)));
+      const answer = match
+        ? match.a
+        : 'Confirma siempre la ficha exacta del modelo OPPO México en exhibición (Dual SIM/eSIM, contenido de caja, NFC, IR o MicroSD) para dar información precisa al cliente.';
+      state.ollieChat.push({ from: 'ollie', text: answer });
+      addXp(10, 'Consulta Ollie IA');
+      renderOllieChat();
+      if (state.user.voiceOn !== false && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(answer);
+          u.lang = 'es-MX';
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    }
+
+    function submitOllieInput(e) {
+      e.preventDefault();
+      const inp = document.getElementById('olliePromptInput');
+      if (!inp || !inp.value.trim()) return;
+      const val = inp.value.trim();
+      inp.value = '';
+      askOllie(val);
+    }
+
+    function dictateToField(fieldId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Dictado por voz no soportado en este navegador.', 'warn');
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'es-MX';
+        showToast('Escuchando voz en español...', 'ok');
+        rec.onresult = (ev) => {
+          const txt = ev.results?.[0]?.[0]?.transcript || '';
+          const field = document.getElementById(fieldId);
+          if (field && txt) field.value = field.value ? `${field.value} ${txt}` : txt;
+        };
+        rec.start();
+      } catch (e) {
+        showToast('No se pudo activar el micrófono.', 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 10. VISTA PRÁCTICA: MODO CLIENTE DIFÍCIL Y RETO CONTRARRELOJ
+    // =========================================================================
+    function updateChallengeFlashOverlay(active) {
+      const ov = document.getElementById('challengeFlashOverlay');
+      if (!ov) return;
+      if (active) ov.classList.remove('hidden');
+      else ov.classList.add('hidden');
+    }
+
+    function setPracticeTab(tab) {
+      state.practiceTab = tab;
+      document.querySelectorAll('.prac-tab-btn').forEach((b) => {
+        const act = b.getAttribute('data-practab') === tab;
+        b.className = act
+          ? 'prac-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#00A859] text-white'
+          : 'prac-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400';
+      });
+      if (tab === 'client') {
+        updateChallengeFlashOverlay(false);
+        renderClientSimulator();
+      } else {
+        renderRetoSection();
+      }
+    }
+
+    function launchPracticeForModel(modelId) {
+      state.clientSim.modelId = modelId;
+      state.clientSim.conviction = 20;
+      state.clientSim.coveredPillars = [];
+      state.clientSim.messages = [{ from: 'client', text: CLIENT_CASES[state.clientSim.caseIdx].quote }];
+      switchMainTab('practice');
+      setPracticeTab('client');
+    }
+
+    function selectClientCase(idx) {
+      state.clientSim.caseIdx = idx;
+      state.clientSim.conviction = 20;
+      state.clientSim.coveredPillars = [];
+      state.clientSim.messages = [{ from: 'client', text: CLIENT_CASES[idx].quote }];
+      renderClientSimulator();
+    }
+
+    function renderClientSimulator() {
+      const box = document.getElementById('practice-content');
+      if (!box) return;
+      const sim = state.clientSim;
+      const c = CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0];
+      const model = OPPO_MODELS.find((m) => m.id === sim.modelId) || OPPO_MODELS[2];
+      const conv = Math.min(85, sim.conviction);
+      const wonMedal = (state.user.medals || []).includes(model.id);
+
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300">🎭 Roleplay en Mostrador</span>
+            <h2 class="text-lg sm:text-xl font-black mt-1">${c.title}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${c.persona}</p>
+          </div>
+
+          <div class="flex gap-2">
+            ${CLIENT_CASES.map((_, idx) => `
+              <button type="button" onclick="selectClientCase(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${idx === sim.caseIdx ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                Caso ${idx + 1}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
+            <label class="block text-xs font-extrabold">📱 Equipo recomendado en mostrador:</label>
+            <select onchange="state.clientSim.modelId=this.value; renderClientSimulator();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-extrabold">
+              ${OPPO_MODELS.map(m => `<option value="${m.id}" ${m.id === model.id ? 'selected' : ''}>${m.name}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span>Nivel de Convicción del Cliente</span>
+              <span class="text-[#00A859]">${conv}% (Meta: 85%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-[#00A859] transition-all duration-300" style="width:${Math.round((conv/85)*100)}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-1 pt-1">
+              ${['Cámara/IA', 'Batería/Carga', 'Resistencia'].map(pil => {
+                const ok = sim.coveredPillars.includes(pil);
+                return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${ok ? 'bg-emerald-500/15 text-[#00A859]' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">${ok ? '✓' : '○'} ${pil}</span>`;
+              }).join('')}
+              ${wonMedal ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-500/15 text-amber-600">🏅 Medalla ${model.name}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            ${sim.messages.map(m => `
+              <div class="flex ${m.from === 'client' ? 'justify-start' : 'justify-end'}">
+                <div class="max-w-[88%] px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed ${m.from === 'client' ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100' : 'bg-[#00A859] text-white font-medium'}">
+                  ${esc(m.text)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <form onsubmit="submitClientArgument(event)" class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="dictateToField('clientArgInput')" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-base shrink-0" aria-label="Dictar argumento">🎤</button>
+              <input id="clientArgInput" type="text" placeholder="Argumenta con beneficios, batería, cámara IA, IP69..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition">
+              Enviar Argumento
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitClientArgument(e) {
+      e.preventDefault();
+      const inp = document.getElementById('clientArgInput');
+      if (!inp || !inp.value.trim()) {
+        showToast('Escribe o dicta un argumento primero.', 'warn');
+        return;
+      }
+      const text = inp.value.trim();
+      inp.value = '';
+      const sim = state.clientSim;
+      const c = CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0];
+      const model = OPPO_MODELS.find((m) => m.id === sim.modelId) || OPPO_MODELS[2];
+
+      sim.messages.push({ from: 'advisor', text });
+      const norm = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      if (norm.includes('camara') || norm.includes('foto') || norm.includes('retrato') || norm.includes('ia')) {
+        if (!sim.coveredPillars.includes('Cámara/IA')) sim.coveredPillars.push('Cámara/IA');
+      }
+      if (norm.includes('bateria') || norm.includes('carga') || norm.includes('supervooc') || norm.includes('pila')) {
+        if (!sim.coveredPillars.includes('Batería/Carga')) sim.coveredPillars.push('Batería/Carga');
+      }
+      if (norm.includes('agua') || norm.includes('ip69') || norm.includes('resistencia') || norm.includes('lluvia')) {
+        if (!sim.coveredPillars.includes('Resistencia')) sim.coveredPillars.push('Resistencia');
+      }
+
+      const hits = c.keywords.filter((k) => norm.includes(k)).length;
+      const delta = Math.min(35, 14 + hits * 7 + (text.length > 40 ? 10 : 4));
+      sim.conviction = Math.min(85, sim.conviction + delta);
+
+      if (sim.conviction >= 85) {
+        sim.messages.push({
+          from: 'client',
+          text: `¡Me convenciste! Con esos beneficios reales me llevo el ${model.name} hoy mismo.`
+        });
+        const medals = state.user.medals || [];
+        if (!medals.includes(model.id)) {
+          medals.push(model.id);
+          state.user.medals = medals;
+          showToast(`🏅 ¡Medalla ${model.name} desbloqueada!`, 'ok');
+        }
+        addXp(180, `Cliente convencido (${model.name})`);
+      } else {
+        sim.messages.push({
+          from: 'client',
+          text: `Suena bien en el ${model.name}, ¿qué otro beneficio práctico me daría en mi rutina diaria?`
+        });
+        addXp(20, 'Argumento comercial');
+      }
+
+      renderClientSimulator();
+    }
+
+    function startRetoLevel(levelId) {
+      const lvl = RETO_LEVELS.find((l) => l.id === levelId) || RETO_LEVELS[0];
+      if (state.reto.intervalId) clearInterval(state.reto.intervalId);
+      const qs = [];
+      for (let i = 0; i < lvl.count; i++) qs.push(RETO_BANK[i % RETO_BANK.length]);
+
+      state.reto = {
+        levelId: lvl.id,
+        running: true,
+        timeLeft: lvl.secs,
+        qIdx: 0,
+        score: 0,
+        questions: qs,
+        summary: null,
+        intervalId: setInterval(() => {
+          state.reto.timeLeft -= 1;
+          if (state.reto.timeLeft <= 0) {
+            finishRetoLevel();
+          } else if (state.mainTab === 'practice' && state.practiceTab === 'reto') {
+            renderRetoSection();
+          }
+        }, 1000)
+      };
+      renderRetoSection();
+    }
+
+    function answerReto(idx) {
+      const r = state.reto;
+      if (!r.running) return;
+      if (r.questions[r.qIdx]?.ans === idx) r.score += 1;
+      if (r.qIdx + 1 >= r.questions.length) finishRetoLevel();
+      else {
+        r.qIdx += 1;
+        renderRetoSection();
+      }
+    }
+
+    function finishRetoLevel() {
+      const r = state.reto;
+      r.running = false;
+      updateChallengeFlashOverlay(false);
+      if (r.intervalId) {
+        clearInterval(r.intervalId);
+        r.intervalId = null;
+      }
+      const lvl = RETO_LEVELS.find((l) => l.id === r.levelId) || RETO_LEVELS[0];
+      const earned = r.score > 0 ? lvl.xp : 25;
+      r.summary = { name: lvl.name, score: r.score, total: r.questions.length, xp: earned };
+      addXp(earned, lvl.name);
+      renderRetoSection();
+    }
+
+    function renderRetoSection() {
+      const box = document.getElementById('practice-content');
+      if (!box) return;
+      const r = state.reto;
+      const lvl = RETO_LEVELS.find((l) => l.id === r.levelId) || RETO_LEVELS[0];
+      const shouldFlash = r.running && (lvl.flash === 'always' || (lvl.flash === 'last10' && r.timeLeft <= 10));
+      updateChallengeFlashOverlay(shouldFlash);
+
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-black">Reto Contrarreloj</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">3 niveles de velocidad comercial</p>
+            </div>
+            <div class="px-4 py-2 rounded-2xl font-black text-sm ${shouldFlash ? 'animate-flash-yr' : 'bg-slate-900 text-white dark:bg-slate-800'}">
+              ⏱️ ${r.timeLeft}s
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${RETO_LEVELS.map(l => `
+              <button type="button" onclick="state.reto.levelId='${l.id}'; state.reto.timeLeft=${l.secs}; state.reto.running=false; state.reto.summary=null; updateChallengeFlashOverlay(false); renderRetoSection();" class="p-3 rounded-2xl border text-left transition ${l.id === lvl.id ? 'border-[#00A859] bg-emerald-500/10' : 'border-slate-200 dark:border-slate-800'}">
+                <div class="text-xs font-extrabold">${l.name}</div>
+                <div class="text-[11px] text-slate-500">${l.count} preg · ${l.secs}s · +${l.xp} XP</div>
+              </button>
+            `).join('')}
+          </div>
+
+          ${
+            r.running
+              ? `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-3">
+                  <div class="text-xs font-bold text-slate-500">Pregunta ${r.qIdx + 1} de ${r.questions.length} · Aciertos: ${r.score}</div>
+                  <div class="font-extrabold text-sm sm:text-base">${r.questions[r.qIdx].q}</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${r.questions[r.qIdx].opts.map((opt, idx) => `
+                      <button type="button" onclick="answerReto(${idx})" class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00A859] text-left text-xs font-bold transition">${opt}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              `
+              : r.summary
+              ? `
+                <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
+                  <div class="font-black text-base text-[#00A859]">${r.summary.name} Finalizado</div>
+                  <p class="text-xs sm:text-sm">Aciertos: <strong>${r.summary.score}/${r.summary.total}</strong> · Ganaste <strong>+${r.summary.xp} XP</strong></p>
+                  <button type="button" onclick="startRetoLevel('${lvl.id}')" class="px-5 py-2.5 rounded-2xl bg-[#00A859] text-white text-xs font-extrabold">Repetir Nivel</button>
+                </div>
+              `
+              : `
+                <button type="button" onclick="startRetoLevel('${lvl.id}')" class="w-full py-3.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20">
+                  Iniciar ${lvl.name} (+${lvl.xp} XP)
+                </button>
+              `
+          }
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. VISTA PERFIL (#view-profile)
+    // =========================================================================
+    function openProfileModal() {
+      document.getElementById('editNameInput').value = state.user.name;
+      document.getElementById('editStoreInput').value = state.user.store;
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function saveEditedProfile(e) {
+      e.preventDefault();
+      state.user.name = document.getElementById('editNameInput').value.trim() || state.user.name;
+      state.user.store = document.getElementById('editStoreInput').value.trim() || state.user.store;
+      saveUserProgress();
+      closeProfileModal();
+      renderProfileSection();
+      showToast('Perfil actualizado', 'ok');
+    }
+
+    function selectOllieStyle(id, reqXp) {
+      if ((state.user.xp || 0) < reqXp) {
+        showToast(`Acumula ${reqXp.toLocaleString('es-MX')} XP para desbloquearlo`, 'warn');
+        return;
+      }
+      state.user.activeOllie = id;
+      saveUserProgress();
+      renderProfileSection();
+      showToast('Estilo de Ollie equipado', 'ok');
+    }
+
+    function renderProfileSection() {
+      const box = document.getElementById('view-profile');
+      if (!box) return;
+      const u = state.user;
+      const xp = u.xp || 0;
+      const medals = u.medals || [];
+      const starter = STARTER_OLLIES.find((s) => s.id === u.starterOllie);
+
+      box.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="p-2 rounded-3xl bg-emerald-500/10 border border-emerald-500/25 shrink-0">
+                ${buildOllieAvatarSVG(u.activeOllie || 'clasico', 76)}
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h2 class="text-lg sm:text-xl font-black">${esc(u.name)}</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-[#00A859]">${u.isGuest ? 'Invitado' : 'Asesor'}</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${esc(u.store)}</p>
+
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${
+                    medals.length === 0
+                      ? '<span class="text-[11px] text-slate-400 font-medium">Sin medallas aún (convence clientes para ganarlas)</span>'
+                      : medals.map(mid => {
+                          const mod = OPPO_MODELS.find(x => x.id === mid);
+                          return mod ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">🏅 ${mod.name}</span>` : '';
+                        }).join('')
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="openProfileModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Editar</button>
+              <button type="button" onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-extrabold">Salir</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+            ${starter ? buildOllieAvatarSVG(starter.id, 46) : '<div class="w-11 h-11 rounded-2xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[10px] font-bold">MX</div>'}
+            <div>
+              <div class="text-[11px] font-bold text-slate-500">Compañero Ollie Inicial</div>
+              <div class="text-xs sm:text-sm font-extrabold">${starter ? `${starter.name} (${starter.tag})` : 'Modo Invitado (Regístrate para elegir compañero inicial)'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-black">Medallero Oficial OPPO México (${medals.length}/8)</h3>
+            <span class="text-xs font-bold text-[#00A859]">1 por cliente convencido</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${OPPO_MODELS.map(m => {
+              const won = medals.includes(m.id);
+              return `
+                <button type="button" onclick="launchPracticeForModel('${m.id}')" class="p-3 rounded-2xl border text-left transition ${won ? 'border-amber-400 bg-amber-500/10' : 'border-slate-200 dark:border-slate-800 opacity-65'}">
+                  <div class="text-base">${won ? '🏅' : '🔒'}</div>
+                  <div class="text-xs font-extrabold mt-1">${m.name}</div>
+                  <div class="text-[10px] font-bold ${won ? 'text-amber-600 dark:text-amber-300' : 'text-slate-400'}">${won ? 'Conquistada' : 'Convencer cliente'}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-black">Colección Oficial Ollie 3D (Hasta 4,500 XP)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Acumula experiencia en retos y ventas para equipar nuevos estilos de Ollie.</p>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+            ${OLLIE_COLLECTION.map(o => {
+              const unlocked = xp >= o.xp;
+              const equipped = (u.activeOllie || 'clasico') === o.id;
+              return `
+                <button type="button" onclick="selectOllieStyle('${o.id}', ${o.xp})" class="p-3 rounded-2xl border text-center flex flex-col items-center gap-1 transition ${equipped ? 'border-[#00A859] bg-emerald-500/15 ring-2 ring-emerald-500/25' : unlocked ? 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60' : 'border-slate-200 dark:border-slate-800 opacity-55'}">
+                  ${buildOllieAvatarSVG(o.id, 54)}
+                  <div class="text-[11px] font-extrabold leading-tight">${o.name}</div>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${equipped ? 'bg-[#00A859] text-white' : unlocked ? 'bg-emerald-500/15 text-[#00A859]' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">
+                    ${equipped ? 'Equipado' : unlocked ? 'Listo' : `${o.xp.toLocaleString('es-MX')} XP`}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem('oppo_mx_theme') || 'light');
+      renderStarterOllies();
+
+      try {
+        const raw = localStorage.getItem(KEYS.SESSION);
+        if (raw) {
+          const sess = JSON.parse(raw);
+          if (sess?.mode === 'guest') {
+            handleGuestLogin();
+            return;
+          }
+          if (sess?.mode === 'account' && sess.email) {
+            const all = JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || '{}');
+            const acc = all[sess.email];
+            if (acc) {
+              state.user = syncRealDailyStreak({
+                ...defaultUserData({ name: acc.name, store: acc.store, email: acc.email, isGuest: false, starterOllie: acc.starterOllie }),
+                ...(acc.progress || {}),
+                name: acc.name,
+                store: acc.store,
+                email: acc.email,
+                isGuest: false
+              });
+              saveUserProgress();
+              openMainApp();
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+
+      setAuthMode('login');
+    });
+  </script>
+</body>
+</html>
