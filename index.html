@@ -236,7 +236,7 @@
           ⚡ Acceso Rápido Demo (Con Ollie Rana)
         </button>
         <button id="btnGuestLogin" type="button" onclick="handleGuestLogin()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
-          Entrar como Invitado (Sin compañero Ollie)
+          Entrar como Invitado (Ollie Clásico)
         </button>
       </div>
     </div>
@@ -257,11 +257,11 @@
           </div>
 
           <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-            <button type="button" onclick="switchMainTab('profile')" class="px-2.5 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-              <span>👤</span>
+            <button type="button" onclick="switchMainTab('profile')" class="px-2.5 py-1 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+              <span id="headerOllieMiniMobile" class="inline-flex items-center"></span>
               <span id="headerUserName" class="max-w-[84px] truncate">Asesor</span>
             </button>
-            <button type="button" onclick="toggleTheme()" class="p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" aria-label="Tema">
+            <button type="button" onclick="toggleTheme()" class="p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" aria-label="Cambiar tema">
               <span id="headerThemeBtn">🌙</span>
             </button>
           </div>
@@ -280,11 +280,11 @@
           </div>
 
           <div class="hidden sm:flex items-center gap-2">
-            <button type="button" onclick="switchMainTab('profile')" class="px-2.5 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-              <span>👤</span>
+            <button type="button" onclick="switchMainTab('profile')" class="px-2.5 py-1 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+              <span id="headerOllieMiniDesktop" class="inline-flex items-center"></span>
               <span class="max-w-[96px] truncate" data-mirror-username>Asesor</span>
             </button>
-            <button type="button" onclick="toggleTheme()" class="p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" aria-label="Tema">
+            <button type="button" onclick="toggleTheme()" class="p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" aria-label="Cambiar tema">
               <span data-mirror-themebtn>🌙</span>
             </button>
           </div>
@@ -373,6 +373,11 @@
   <!-- MODAL FICHA COMPLETA DE MODELO -->
   <div id="deviceModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="if(event.target===this) closeDeviceModal()">
     <div id="deviceModalBody" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl"></div>
+  </div>
+
+  <!-- MODAL VISTA PREVIA DE COMPAÑERO OLLIE -->
+  <div id="olliePreviewModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="if(event.target===this) closeOlliePreviewModal()">
+    <div id="olliePreviewBody" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4"></div>
   </div>
 
   <!-- MODAL DE PERFIL (#profileModal) -->
@@ -488,7 +493,7 @@
     }
 
     // =========================================================================
-    // 2. ILUSTRACIONES SVG DE LOS 8 EQUIPOS OPPO, RIVALES Y OLLIE 3D
+    // 2. ILUSTRACIONES SVG DE LOS 8 EQUIPOS OPPO, RIVALES Y 17 OLLIES VECTORIZADOS
     // =========================================================================
     let svgUid = 0;
     function nextUid(prefix) {
@@ -740,95 +745,316 @@
       `;
     }
 
+    // -------------------------------------------------------------------------
+    // 17 AVATARES OLLIE VECTORIZADOS EN SVG LIMPIO (viewBox="0 0 100 100")
+    // -------------------------------------------------------------------------
     function buildOllieAvatarSVG(styleId = 'clasico', sizePx = 76) {
-      const uid = nextUid('ollie');
+      const uid = nextUid(`ollie-${String(styleId || 'clasico').replace(/[^a-zA-Z0-9_-]/g, '')}`);
       const s = String(styleId || 'clasico');
 
-      let hatOrEars = `<path d="M58,16 Q72,8 82,15 Q74,22 68,24 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>`;
-      let shirtColor = '#00A859';
-      let extraFace = '';
+      const baseHeadAndEars = (headFill = `url(#${uid}-head)`, strokeCol = '#cbd5e1') => `
+        <rect x="19" y="33" width="8" height="17" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+        <rect x="24" y="34" width="3" height="15" rx="1.5" fill="#00A859"/>
+        <rect x="73" y="33" width="8" height="17" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+        <rect x="73" y="34" width="3" height="15" rx="1.5" fill="#00A859"/>
+        <rect x="25" y="18" width="50" height="42" rx="21" fill="${headFill}" stroke="${strokeCol}" stroke-width="1.5"/>
+        <rect x="37" y="34" width="5.5" height="9.5" rx="2.7" fill="#0f172a"/>
+        <rect x="57.5" y="34" width="5.5" height="9.5" rx="2.7" fill="#0f172a"/>
+        <circle cx="39" cy="36.5" r="1.1" fill="#ffffff"/>
+        <circle cx="59.5" cy="36.5" r="1.1" fill="#ffffff"/>
+        <path d="M46.5,48.5 Q50,51.5 53.5,48.5" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+      `;
 
-      if (s === 'rana') {
-        hatOrEars = `
-          <circle cx="34" cy="18" r="9" fill="#10b981"/><circle cx="34" cy="18" r="4" fill="#ffffff"/><circle cx="34" cy="18" r="2" fill="#0f172a"/>
-          <circle cx="66" cy="18" r="9" fill="#10b981"/><circle cx="66" cy="18" r="4" fill="#ffffff"/><circle cx="66" cy="18" r="2" fill="#0f172a"/>
+      const defs = `
+        <defs>
+          <radialGradient id="${uid}-head" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="72%" stop-color="#f1f5f9"/>
+            <stop offset="100%" stop-color="#cbd5e1"/>
+          </radialGradient>
+          <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="48%" stop-color="#eab308"/>
+            <stop offset="100%" stop-color="#a16207"/>
+          </linearGradient>
+          <linearGradient id="${uid}-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="55%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+        </defs>
+      `;
+
+      let art = '';
+
+      if (s === 'alas') {
+        art = `
+          <path d="M26,46 L6,22 L15,36 L8,34 L19,46 L11,48 L26,53 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M74,46 L94,18 L85,34 L92,33 L81,46 L89,48 L74,53 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M56,18 Q71,9 81,16 Q73,23 67,25 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+          ${baseHeadAndEars()}
+          <path d="M27,63 L11,56 L13,61 L31,68 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M73,63 L89,56 L87,61 L69,68 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M34,61 Q50,64 66,61 L60,86 Q50,90 42,84 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+        `;
+      } else if (s === 'rana') {
+        art = `
+          <circle cx="34" cy="18" r="8.5" fill="#65a30d" stroke="#4d7c0f" stroke-width="1.2"/>
+          <circle cx="34" cy="18" r="4.5" fill="#ffffff"/><circle cx="34" cy="18" r="2.2" fill="#1e293b"/>
+          <circle cx="66" cy="18" r="8.5" fill="#65a30d" stroke="#4d7c0f" stroke-width="1.2"/>
+          <circle cx="66" cy="18" r="4.5" fill="#ffffff"/><circle cx="66" cy="18" r="2.2" fill="#1e293b"/>
+          <path d="M22,38 A28,24 0 0,1 78,38 L75,58 L25,58 Z" fill="#65a30d" stroke="#4d7c0f" stroke-width="1.4"/>
+          <rect x="30" y="26" width="40" height="31" rx="15" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.1"/>
+          <rect x="38" y="35" width="5.2" height="9" rx="2.6" fill="#0f172a"/>
+          <rect x="56.8" y="35" width="5.2" height="9" rx="2.6" fill="#0f172a"/>
+          <path d="M46.5,48.5 Q50,51.5 53.5,48.5" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="34" y="59" width="32" height="26" rx="10" fill="#65a30d" stroke="#4d7c0f" stroke-width="1.2"/>
+          <ellipse cx="50" cy="73" rx="9" ry="11" fill="#ecfccb"/>
+          <path d="M35,62 L32,83 L38,83" fill="none" stroke="#65a30d" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M65,62 L68,83 L62,83" fill="none" stroke="#65a30d" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="32" cy="87" rx="11" ry="4.5" fill="#65a30d"/><ellipse cx="68" cy="87" rx="11" ry="4.5" fill="#65a30d"/>
+        `;
+      } else if (s === 'agua-burbuja') {
+        art = `
+          <rect x="18" y="33" width="8" height="17" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+          <rect x="23" y="34" width="3" height="15" rx="1.5" fill="#00A859"/>
+          <rect x="74" y="33" width="8" height="17" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+          <rect x="74" y="34" width="3" height="15" rx="1.5" fill="#00A859"/>
+          <path d="M25,38 A25,23 0 0,1 75,38 C75,52 65,60 50,60 C35,60 25,52 25,38 Z" fill="url(#${uid}-water)" stroke="#bae6fd" stroke-width="1.8"/>
+          <path d="M56,18 Q68,11 75,16 Q68,21 63,22 Z" fill="#7dd3fc" stroke="#bae6fd" stroke-width="1"/>
+          <polygon points="35,35 46,38 35,41" fill="#ffffff"/>
+          <polygon points="65,35 54,38 65,41" fill="#ffffff"/>
+          <circle cx="41" cy="38.5" r="2.6" fill="#dc2626"/>
+          <circle cx="59" cy="38.5" r="2.6" fill="#dc2626"/>
+          <path d="M37,47 Q50,56 63,47 Q50,51 37,47 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+          <circle cx="22" cy="24" r="2.2" fill="none" stroke="#bae6fd" stroke-width="1.2"/><circle cx="78" cy="26" r="2.6" fill="none" stroke="#bae6fd" stroke-width="1.2"/>
+          <path d="M31,61 L69,61 L71,89 L29,89 Z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.2"/>
+          <circle cx="50" cy="72" r="7" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+          <path d="M46,72 Q50,68 54,72 Q50,76 46,72" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+          <rect x="20" y="64" width="11" height="8" rx="4" fill="#38bdf8"/><rect x="69" y="64" width="11" height="8" rx="4" fill="#38bdf8"/>
+        `;
+      } else if (s === 'hipopotamo') {
+        art = `
+          <circle cx="33" cy="18" r="7.5" fill="#8b5cf6" stroke="#7c3aed" stroke-width="1.2"/><circle cx="33" cy="18" r="3.5" fill="#f9a8d4"/>
+          <circle cx="67" cy="18" r="7.5" fill="#8b5cf6" stroke="#7c3aed" stroke-width="1.2"/><circle cx="67" cy="18" r="3.5" fill="#f9a8d4"/>
+          <path d="M23,38 A27,23 0 0,1 77,38 L75,58 L25,58 Z" fill="#8b5cf6" stroke="#7c3aed" stroke-width="1.3"/>
+          <rect x="30" y="27" width="40" height="30" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.1"/>
+          <circle cx="42" cy="24" r="2.5" fill="#1e293b"/><circle cx="58" cy="24" r="2.5" fill="#1e293b"/>
+          <rect x="38" y="35" width="5" height="8.5" rx="2.5" fill="#0f172a"/>
+          <rect x="57" y="35" width="5" height="8.5" rx="2.5" fill="#0f172a"/>
+          <ellipse cx="50" cy="38" rx="13" ry="6.5" fill="#a78bfa" stroke="#7c3aed" stroke-width="1"/>
+          <circle cx="45" cy="37.5" r="1.8" fill="#1e1b4b"/><circle cx="55" cy="37.5" r="1.8" fill="#1e1b4b"/>
+          <rect x="39" y="42.5" width="4.5" height="4" rx="1" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+          <rect x="56.5" y="42.5" width="4.5" height="4" rx="1" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+          <path d="M47,50 Q50,52.5 53,50" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="34" y="60" width="32" height="29" rx="10" fill="#8b5cf6" stroke="#7c3aed" stroke-width="1.2"/>
+          <ellipse cx="50" cy="74" rx="9" ry="12" fill="#fbcfe8"/>
+          <rect x="14" y="63" width="20" height="8" rx="4" fill="#8b5cf6"/><rect x="66" y="63" width="20" height="8" rx="4" fill="#8b5cf6"/>
+          <rect x="11" y="63" width="5" height="8" rx="2" fill="#f8fafc"/><rect x="84" y="63" width="5" height="8" rx="2" fill="#f8fafc"/>
+          <rect x="36" y="84" width="10" height="8" rx="4" fill="#8b5cf6"/><rect x="54" y="84" width="10" height="8" rx="4" fill="#8b5cf6"/>
         `;
       } else if (s === 'llamas') {
-        hatOrEars = `
-          <path d="M36,20 Q42,4 50,15 Q56,2 64,19 Z" fill="#f97316"/>
-          <path d="M42,20 Q48,10 52,17 Q56,9 60,20 Z" fill="#facc15"/>
+        art = `
+          <path d="M56,18 Q71,9 81,16 Q73,23 67,25 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+          ${baseHeadAndEars()}
+          <line x1="36" y1="31" x2="45" y2="34" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          <line x1="64" y1="31" x2="55" y2="34" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="40.5" cy="38.5" r="2.2" fill="#dc2626"/><circle cx="59.5" cy="38.5" r="2.2" fill="#dc2626"/>
+          <path d="M38,47 Q50,55 62,47 Q50,51 38,47 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+          <path d="M31,61 L69,61 L71,89 L29,89 Z" fill="#334155" stroke="#f97316" stroke-width="1.2"/>
+          <path d="M50,65 Q55,70 53,77 Q50,79 47,77 Q45,71 50,65 Z" fill="#f97316" stroke="#facc15" stroke-width="1"/>
+          <path d="M16,60 Q13,52 18,48 Q20,54 23,52 Q24,58 20,62 Z" fill="#f97316"/>
+          <path d="M80,55 Q77,47 82,43 Q84,49 87,47 Q88,53 84,57 Z" fill="#f97316"/>
         `;
-        shirtColor = '#ea580c';
-      } else if (s === 'alas') {
-        hatOrEars = `
-          <path d="M16,44 Q2,30 18,28 Q22,38 24,46 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.2"/>
-          <path d="M84,44 Q98,30 82,28 Q78,38 76,46 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.2"/>
+      } else if (s === 'marea') {
+        art = `
+          <rect x="18" y="33" width="8" height="17" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+          <rect x="23" y="34" width="3" height="15" rx="1.5" fill="#00A859"/>
+          <rect x="74" y="33" width="8" height="17" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+          <rect x="74" y="34" width="3" height="15" rx="1.5" fill="#00A859"/>
+          <rect x="25" y="18" width="50" height="42" rx="21" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+          <polygon points="35,35 46,38 35,41" fill="#ffffff"/>
+          <polygon points="65,35 54,38 65,41" fill="#ffffff"/>
+          <circle cx="41" cy="38.5" r="2.2" fill="#dc2626"/>
+          <circle cx="59" cy="38.5" r="2.2" fill="#dc2626"/>
+          <path d="M37,47 Q50,55 63,47 Q50,51 37,47 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+          <path d="M31,61 L69,61 L71,89 L29,89 Z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.2"/>
+          <circle cx="50" cy="72" r="7" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+          <path d="M46,72 Q50,68 54,72 Q50,76 46,72" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
         `;
-        shirtColor = '#0284c7';
-      } else if (s === 'ejecutiva') {
-        extraFace = `<rect x="33" y="34" width="13" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/><rect x="54" y="34" width="13" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/><line x1="46" y1="38" x2="54" y2="38" stroke="#0f172a" stroke-width="1.8"/>`;
-        shirtColor = '#1e293b';
-      } else if (s === 'gamer') {
-        hatOrEars = `<path d="M24,36 A26,24 0 0,1 76,36" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>`;
-        shirtColor = '#6d28d9';
-      } else if (s === 'explorador') {
-        hatOrEars = `<ellipse cx="50" cy="20" rx="28" ry="6" fill="#d97706"/><path d="M32,20 Q50,6 68,20 Z" fill="#b45309"/>`;
-      } else if (s === 'dorado') {
-        hatOrEars = `<polygon points="34,20 40,8 50,16 60,8 66,20" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/>`;
-        shirtColor = '#ca8a04';
-      } else if (s === 'futbolista') {
-        hatOrEars = `<circle cx="78" cy="76" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>`;
-      } else if (s === 'dragon') {
-        hatOrEars = `<polygon points="34,20 28,8 42,16" fill="#ef4444"/><polygon points="66,20 72,8 58,16" fill="#ef4444"/>`;
-        shirtColor = '#dc2626';
-      } else if (s === 'astronauta') {
-        hatOrEars = `<circle cx="50" cy="40" r="30" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 2"/>`;
-        shirtColor = '#0369a1';
-      } else if (s === 'hipopotamo') {
-        hatOrEars = `<circle cx="32" cy="18" r="6" fill="#8b5cf6"/><circle cx="68" cy="18" r="6" fill="#8b5cf6"/>`;
-        extraFace = `<ellipse cx="50" cy="48" rx="13" ry="7" fill="#ddd6fe"/><circle cx="45" cy="47" r="1.5" fill="#5b21b6"/><circle cx="55" cy="47" r="1.5" fill="#5b21b6"/>`;
-      } else if (s === 'panda') {
-        hatOrEars = `<circle cx="31" cy="18" r="7" fill="#0f172a"/><circle cx="69" cy="18" r="7" fill="#0f172a"/>`;
-        extraFace = `<ellipse cx="39" cy="38" rx="7" ry="6" fill="#1e293b" opacity="0.85"/><ellipse cx="61" cy="38" rx="7" ry="6" fill="#1e293b" opacity="0.85"/>`;
-      } else if (s === 'navideno') {
-        hatOrEars = `<path d="M30,22 Q50,2 72,22 Z" fill="#dc2626"/><rect x="28" y="19" width="44" height="5" rx="2.5" fill="#ffffff"/><circle cx="73" cy="21" r="4" fill="#ffffff"/>`;
-        shirtColor = '#dc2626';
       } else if (s === 'fin-de-ano') {
-        hatOrEars = `<rect x="35" y="6" width="30" height="14" rx="2" fill="#0f172a"/><rect x="28" y="18" width="44" height="4" rx="2" fill="#facc15"/>`;
-        shirtColor = '#1e293b';
+        art = `
+          <path d="M44,18 Q50,8 55,15 Q52,18 49,19 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M35,17 L50,7 L65,17 L63,21 L37,21 Z" fill="#1e293b" stroke="#facc15" stroke-width="1.2"/>
+          <text x="50" y="18" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="6.2" fill="#f8fafc">2026</text>
+          ${baseHeadAndEars()}
+          <path d="M27,63 L14,47 L19,43 L32,58 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M73,63 L86,47 L81,43 L68,58 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <rect x="33" y="61" width="34" height="28" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+          <rect x="11" y="34" width="7" height="15" rx="2" fill="#14532d"/><rect x="12.5" y="30" width="4" height="4" rx="1" fill="#facc15"/>
+          <polygon points="81,43 92,33 95,38 84,47" fill="#facc15" stroke="#b45309" stroke-width="0.9"/>
+          <circle cx="93" cy="31" r="1.6" fill="#00A859"/><circle cx="96" cy="34" r="1.4" fill="#3b82f6"/><circle cx="89" cy="29" r="1.4" fill="#f59e0b"/>
+        `;
+      } else if (s === 'navideno') {
+        art = `
+          ${baseHeadAndEars()}
+          <path d="M42,21 Q54,4 73,16 L67,22 Q54,14 46,22 Z" fill="#dc2626"/>
+          <rect x="40" y="18" width="28" height="5.5" rx="2.7" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+          <circle cx="74" cy="17" r="3.6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+          <path d="M27,63 L14,49 L19,45 L32,58 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M73,63 L86,50 L82,46 L68,58 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <rect x="33" y="61" width="34" height="28" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M84,47 L84,36 A4,4 0 0,1 92,36" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <path d="M84,47 L84,36 A4,4 0 0,1 92,36" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+          <path d="M22,55 Q50,72 78,55" fill="none" stroke="#334155" stroke-width="1.2"/>
+          <circle cx="34" cy="61" r="1.8" fill="#facc15"/><circle cx="50" cy="65" r="1.8" fill="#ef4444"/><circle cx="66" cy="61" r="1.8" fill="#38bdf8"/>
+        `;
+      } else if (s === 'panda') {
+        art = `
+          <circle cx="31" cy="19" r="7.5" fill="#1e293b"/>
+          <circle cx="69" cy="19" r="7.5" fill="#1e293b"/>
+          <path d="M24,38 A26,24 0 0,1 76,38 L74,56 L26,56 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <rect x="29" y="25" width="42" height="33" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+          <ellipse cx="40.5" cy="38" rx="6.5" ry="7.5" fill="#1e293b"/>
+          <ellipse cx="59.5" cy="38" rx="6.5" ry="7.5" fill="#1e293b"/>
+          <circle cx="40.5" cy="37" r="3" fill="#0f172a"/><circle cx="41.5" cy="35.8" r="1.1" fill="#ffffff"/>
+          <circle cx="59.5" cy="37" r="3" fill="#0f172a"/><circle cx="60.5" cy="35.8" r="1.1" fill="#ffffff"/>
+          <ellipse cx="50" cy="45.5" rx="3.2" ry="2.2" fill="#1e293b"/>
+          <path d="M46.5,49.5 Q50,52.5 53.5,49.5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="33" y="60" width="34" height="27" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <ellipse cx="26" cy="68" rx="8" ry="6.5" transform="rotate(-22 26 68)" fill="#1e293b"/>
+          <ellipse cx="74" cy="68" rx="8" ry="6.5" transform="rotate(22 74 68)" fill="#1e293b"/>
+          <ellipse cx="38" cy="85" rx="8.5" ry="6" fill="#1e293b"/>
+          <ellipse cx="62" cy="85" rx="8.5" ry="6" fill="#1e293b"/>
+          <line x1="34" y1="73" x2="68" y2="41" stroke="#65a30d" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M54,55 Q61,51 66,54 Q60,57 54,55 Z" fill="#84cc16"/>
+          <path d="M62,47 Q68,42 73,45 Q67,48 62,47 Z" fill="#65a30d"/>
+        `;
+      } else if (s === 'astronauta') {
+        art = `
+          <circle cx="50" cy="39" r="24.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+          <rect x="29" y="21" width="42" height="34" rx="17" fill="#0f172a" opacity="0.14"/>
+          <rect x="32" y="23" width="36" height="30" rx="14" fill="url(#${uid}-head)" stroke="#cbd5e1" stroke-width="1.2"/>
+          <rect x="40" y="34" width="5" height="9" rx="2.5" fill="#0f172a"/>
+          <rect x="55" y="34" width="5" height="9" rx="2.5" fill="#0f172a"/>
+          <path d="M47,47.5 Q50,50 53,47.5" fill="none" stroke="#334155" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M35,17 Q50,12 65,17" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="34" y="62" width="32" height="25" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+          <rect x="38" y="67" width="10" height="6" rx="1.5" fill="#00A859"/>
+          <text x="43" y="71.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="4.2" fill="#ffffff">oppo</text>
+          <rect x="51" y="67" width="11" height="6" rx="1.5" fill="#1e293b"/>
+          <circle cx="42" cy="78" r="2.3" fill="#2563eb"/><circle cx="58" cy="78" r="2.3" fill="#dc2626"/>
+          <rect x="16" y="62" width="16" height="9" rx="4.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <rect x="68" y="54" width="15" height="9" rx="4.5" transform="rotate(-25 75 58)" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <rect x="80" y="34" width="14" height="16" rx="2.5" fill="#1e3a8a" stroke="#e2e8f0" stroke-width="1.5"/>
+          <circle cx="88" cy="40" r="3" fill="#38bdf8"/>
+          <rect x="37" y="84" width="10" height="9" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+          <rect x="53" y="84" width="10" height="9" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+        `;
+      } else if (s === 'dragon') {
+        art = `
+          <path d="M18,66 Q12,50 28,46 Q42,44 48,56 Q56,42 74,46 Q88,50 82,66 Q70,74 50,72 Q30,74 18,66 Z" fill="#dc2626" stroke="#facc15" stroke-width="1.4"/>
+          <rect x="27" y="21" width="46" height="39" rx="19" fill="url(#${uid}-head)" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M43,21 Q47,29 50,23 Q53,30 57,21" fill="#eab308"/>
+          <rect x="38" y="35" width="5" height="9" rx="2.5" fill="#0f172a"/>
+          <rect x="57" y="35" width="5" height="9" rx="2.5" fill="#0f172a"/>
+          <path d="M47,48.5 Q50,51 53,48.5" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M31,23 Q50,6 69,23 L65,27 Q50,15 35,27 Z" fill="#b91c1c" stroke="#facc15" stroke-width="1.4"/>
+          <path d="M41,13 L37,5 M59,13 L63,5" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="50" cy="14" r="5" fill="#dc2626" stroke="#facc15" stroke-width="1.4"/>
+          <path d="M31,61 L69,61 L73,88 L27,88 Z" fill="#b91c1c" stroke="#facc15" stroke-width="1.3"/>
+          <path d="M42,61 L50,72 L58,61" fill="none" stroke="#facc15" stroke-width="2"/>
+          <circle cx="81" cy="48" r="5.5" fill="#facc15" stroke="#b91c1c" stroke-width="1.3"/>
+        `;
+      } else if (s === 'futbolista') {
+        art = `
+          ${baseHeadAndEars()}
+          <path d="M27,63 L13,48 L18,44 L32,58 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M73,63 L87,48 L82,44 L68,58 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M31,61 L69,61 L71,76 L29,76 Z" fill="#1e3a8a"/>
+          <rect x="37" y="61" width="5" height="15" fill="#00A859"/>
+          <rect x="48" y="61" width="5" height="15" fill="#00A859"/>
+          <rect x="59" y="61" width="5" height="15" fill="#00A859"/>
+          <text x="50" y="71.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="6.8" fill="#ffffff">oppo</text>
+          <rect x="31" y="76" width="38" height="9" rx="3" fill="#1e3a8a"/>
+          <text x="61" y="83" font-family="Inter, sans-serif" font-weight="900" font-size="6.5" fill="#ffffff">1</text>
+          <rect x="35" y="84" width="8" height="8" rx="2" fill="#f1f5f9"/>
+          <rect x="54" y="78" width="9" height="13" rx="3" fill="#1e3a8a"/>
+          <ellipse cx="25" cy="86" rx="7.5" ry="7.5" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+          <ellipse cx="39" cy="92" rx="7" ry="3.2" fill="#475569"/>
+          <ellipse cx="59" cy="92" rx="7" ry="3.2" fill="#475569"/>
+        `;
+      } else if (s === 'dorado') {
+        art = `
+          ${baseHeadAndEars(`url(#${uid}-gold)`, '#ca8a04')}
+          <line x1="57" y1="31" x2="64" y2="29" stroke="#854d0e" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="50" cy="21" rx="31" ry="4.5" fill="url(#${uid}-gold)" stroke="#a16207" stroke-width="1"/>
+          <path d="M32,20 Q34,9 50,9 Q66,9 68,20 Z" fill="url(#${uid}-gold)" stroke="#a16207" stroke-width="1.1"/>
+          <rect x="31" y="17" width="38" height="3.5" fill="#854d0e"/>
+          <path d="M31,61 L69,61 L71,89 L29,89 Z" fill="url(#${uid}-gold)" stroke="#a16207" stroke-width="1.2"/>
+          <rect x="31" y="74" width="38" height="4" fill="#854d0e"/>
+          <rect x="46" y="73" width="8" height="6" rx="1.5" fill="url(#${uid}-gold)" stroke="#854d0e" stroke-width="1"/>
+        `;
+      } else if (s === 'explorador') {
+        art = `
+          ${baseHeadAndEars()}
+          <line x1="57" y1="31" x2="64" y2="29" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="50" cy="21" rx="31" ry="4.5" fill="#d6c7a8" stroke="#a89878" stroke-width="1"/>
+          <path d="M32,20 Q34,9 50,9 Q66,9 68,20 Z" fill="#d6c7a8" stroke="#a89878" stroke-width="1.1"/>
+          <rect x="32" y="17" width="36" height="3.5" fill="#78350f"/>
+          <path d="M31,61 L69,61 L71,89 L29,89 Z" fill="#c2b291" stroke="#8c7d5f" stroke-width="1.2"/>
+          <rect x="35" y="66" width="11" height="10" rx="2" fill="#d6c7a8" stroke="#8c7d5f" stroke-width="1"/>
+          <rect x="54" y="66" width="11" height="10" rx="2" fill="#d6c7a8" stroke="#8c7d5f" stroke-width="1"/>
+          <rect x="55" y="64" width="9" height="5" rx="2" fill="#00A859"/>
+          <text x="59.5" y="67.8" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="3.8" fill="#ffffff">oppo</text>
+          <circle cx="80" cy="49" r="6.5" fill="#eab308" stroke="#854d0e" stroke-width="1.4"/>
+          <circle cx="80" cy="49" r="4.5" fill="#fef9c3"/>
+          <line x1="80" y1="46" x2="80" y2="52" stroke="#dc2626" stroke-width="1.5"/>
+        `;
+      } else if (s === 'gamer') {
+        art = `
+          ${baseHeadAndEars()}
+          <path d="M24,41 A26,25 0 0,1 76,41" fill="none" stroke="#00A859" stroke-width="4.2" stroke-linecap="round"/>
+          <rect x="17" y="32" width="9" height="18" rx="4" fill="#1e293b" stroke="#00A859" stroke-width="1.4"/>
+          <rect x="74" y="32" width="9" height="18" rx="4" fill="#1e293b" stroke="#00A859" stroke-width="1.4"/>
+          <path d="M31,61 L69,61 L72,89 L28,89 Z" fill="#0f172a" stroke="#00A859" stroke-width="1.3"/>
+          <polygon points="50,65 57,70 54,77 46,77 43,70" fill="#0284c7" stroke="#00A859" stroke-width="1.2"/>
+          <text x="50" y="85" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="5.5" fill="#ffffff">O-SPORTS</text>
+          <path d="M63,46 L77,43" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="78" cy="43" rx="3.2" ry="2.2" fill="#0f172a"/>
+        `;
+      } else if (s === 'ejecutiva') {
+        art = `
+          ${baseHeadAndEars()}
+          <path d="M24,41 A26,25 0 0,1 76,41" fill="none" stroke="#00A859" stroke-width="3.6" stroke-linecap="round"/>
+          <rect x="17" y="32" width="9" height="18" rx="4" fill="#475569" stroke="#00A859" stroke-width="1.3"/>
+          <rect x="74" y="32" width="9" height="18" rx="4" fill="#475569" stroke="#00A859" stroke-width="1.3"/>
+          <path d="M31,61 L69,61 L72,89 L28,89 Z" fill="#334155"/>
+          <polygon points="44,61 56,61 50,74" fill="#ffffff"/>
+          <polygon points="48.5,63 51.5,63 52.5,77 50,80 47.5,77" fill="#1d4ed8"/>
+          <line x1="31" y1="61" x2="43" y2="89" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="69" y1="61" x2="57" y2="89" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="76" y1="64" x2="88" y2="48" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round"/>
+        `;
+      } else {
+        art = `
+          <path d="M56,18 Q71,9 81,16 Q73,23 67,25 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+          ${baseHeadAndEars()}
+          <path d="M31,61 Q50,65 69,61 L72,89 L28,89 Z" fill="#00A859"/>
+          <text x="50" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10.5" fill="#ffffff" letter-spacing="0.5">oppo</text>
+        `;
       }
 
       return `
         <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 100 100" class="shrink-0" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <radialGradient id="${uid}-head" cx="40%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="75%" stop-color="#f1f5f9"/>
-              <stop offset="100%" stop-color="#cbd5e1"/>
-            </radialGradient>
-          </defs>
-          ${hatOrEars}
-          <rect x="19" y="32" width="8" height="18" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-          <rect x="24" y="33" width="3" height="16" rx="1.5" fill="#00A859"/>
-          <rect x="73" y="32" width="8" height="18" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-          <rect x="73" y="33" width="3" height="16" rx="1.5" fill="#00A859"/>
-          <rect x="25" y="16" width="50" height="44" rx="22" fill="url(#${uid}-head)" stroke="#cbd5e1" stroke-width="1.5"/>
-          ${extraFace}
-          <rect x="37" y="33" width="5.5" height="10" rx="2.7" fill="#0f172a"/>
-          <rect x="57.5" y="33" width="5.5" height="10" rx="2.7" fill="#0f172a"/>
-          <circle cx="39" cy="35.5" r="1" fill="#ffffff"/>
-          <circle cx="59.5" cy="35.5" r="1" fill="#ffffff"/>
-          <line x1="47" y1="49" x2="53" y2="49" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M31,66 Q16,58 14,48" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
-          <path d="M69,66 Q82,74 84,84" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
-          <path d="M31,61 Q50,65 69,61 L73,90 Q50,94 27,90 Z" fill="${shirtColor}"/>
-          <text x="50" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10.5" fill="#ffffff" letter-spacing="0.5">oppo</text>
+          ${defs}
+          ${art}
         </svg>
       `;
     }
 
     // =========================================================================
-    // 3. CATÁLOGO OFICIAL OPPO MÉXICO (8 EQUIPOS CON ESPECIFICACIONES CORREGIDAS)
+    // 3. CATÁLOGO OFICIAL OPPO MÉXICO (8 EQUIPOS)
     // =========================================================================
     const OPPO_MODELS = [
       {
@@ -1448,6 +1674,9 @@
       ]
     };
 
+    // =========================================================================
+    // 5. CATÁLOGO COMPLETO DE 17 COMPAÑEROS OLLIE VECTORIZADOS
+    // =========================================================================
     const STARTER_OLLIES = [
       { id: 'rana', name: 'Ollie Rana', desc: 'Ágil y siempre alerta en piso' },
       { id: 'llamas', name: 'Ollie Llamas', desc: 'Energía SUPERVOOC al máximo' },
@@ -1455,18 +1684,23 @@
     ];
 
     const OLLIE_COLLECTION = [
-      { id: 'clasico', name: 'Ollie Clásico', xp: 0 },
-      { id: 'ejecutiva', name: 'Ollie Ejecutiva', xp: 200 },
-      { id: 'gamer', name: 'Ollie Gamer', xp: 450 },
-      { id: 'explorador', name: 'Ollie Explorador', xp: 750 },
-      { id: 'dorado', name: 'Ollie Dorado', xp: 1100 },
-      { id: 'futbolista', name: 'Ollie Futbolista', xp: 1500 },
-      { id: 'dragon', name: 'Ollie Dragón', xp: 2000 },
-      { id: 'astronauta', name: 'Ollie Astronauta', xp: 2600 },
-      { id: 'hipopotamo', name: 'Ollie Hipopótamo', xp: 3300 },
-      { id: 'panda', name: 'Ollie Panda', xp: 4100 },
-      { id: 'navideno', name: 'Ollie Navideño', xp: 5000 },
-      { id: 'fin-de-ano', name: 'Ollie Fin de Año', xp: 6000 }
+      { id: 'clasico', name: 'Ollie Clásico', xp: 0, lore: 'El emblema oficial de OPPO México, siempre listo para acompañarte en mostrador.' },
+      { id: 'rana', name: 'Ollie Rana', xp: 120, lore: 'Traje de felpa verde con reflejos ágiles para responder cada duda del cliente al instante.' },
+      { id: 'ejecutiva', name: 'Ollie Ejecutiva', xp: 250, lore: 'Traje sastre gris, corbata azul y stylus de precisión para cerrar ventas de gama alta.' },
+      { id: 'explorador', name: 'Ollie Explorador', xp: 450, lore: 'Sombrero safari, chaleco caqui y brújula en mano para guiar al cliente al equipo ideal.' },
+      { id: 'alas', name: 'Ollie Alas', xp: 700, lore: 'Alas blancas desplegadas en vuelo que representan la velocidad 5G y AI LinkBoost.' },
+      { id: 'gamer', name: 'Ollie Gamer', xp: 1000, lore: 'Audífonos verdes, jersey O-SPORTS y micrófono pro para dominar el rendimiento gaming.' },
+      { id: 'futbolista', name: 'Ollie Futbolista', xp: 1400, lore: 'Uniforme azul y verde OPPO #1 con balón listo para anotar cada cierre comercial.' },
+      { id: 'dorado', name: 'Ollie Dorado', xp: 1900, lore: 'Edición metálica dorada de prestigio para asesores top en ventas y conocimiento técnico.' },
+      { id: 'hipopotamo', name: 'Ollie Hipopótamo', xp: 2500, lore: 'Traje de felpa lila resistente y carismático, símbolo de baterías de gran capacidad.' },
+      { id: 'astronauta', name: 'Ollie Astronauta', xp: 3200, lore: 'Traje espacial blanco con visor e insignia OPPO explorando la innovación del futuro.' },
+      { id: 'dragon', name: 'Ollie Dragón', xp: 4000, lore: 'Atuendo ceremonial rojo y dorado con tocado de dragón de máxima potencia flagship.' },
+      { id: 'panda', name: 'Ollie Panda', xp: 4900, lore: 'Disfraz de panda con tallo de bambú fresco, uno de los favoritos más coleccionables.' },
+      { id: 'agua-burbuja', name: 'Ollie Agua Burbuja', xp: 5800, lore: 'Cabeza de burbuja translúcida y traje de olas que celebra la certificación IP69 / IP69K.' },
+      { id: 'marea', name: 'Ollie Marea Azul', xp: 6700, lore: 'Versión elemental azul marino de resistencia extrema bajo lluvia y Splash Touch.' },
+      { id: 'llamas', name: 'Ollie Llamas', xp: 7600, lore: 'Traje oscuro con emblema de llama y fuego en las manos: potencia SUPERVOOC pura.' },
+      { id: 'navideno', name: 'Ollie Navideño', xp: 8500, lore: 'Gorro navideño rojo, serie de luces festivas y bastón de caramelo de temporada.' },
+      { id: 'fin-de-ano', name: 'Ollie Fin de Año', xp: 9500, lore: 'Corona 2026, brindis y cañón de confeti para celebrar tus metas anuales cumplidas.' }
     ];
 
     // =========================================================================
@@ -1575,6 +1809,7 @@
         isGuest: Boolean(isGuest),
         starterOllie: isGuest ? null : (starterOllie || 'rana'),
         activeOllie: isGuest ? 'clasico' : (starterOllie || 'rana'),
+        demoUnlockedOllies: [],
         xp: 0,
         streakDays: 1,
         lastActiveDate: getLocalDateKey(0),
@@ -1598,7 +1833,17 @@
         u.streakDays = 1;
         u.lastActiveDate = today;
       }
+      if (!Array.isArray(u.demoUnlockedOllies)) u.demoUnlockedOllies = [];
       return u;
+    }
+
+    function isOllieUnlockedForUser(u, ollieItem) {
+      if (!u || !ollieItem) return false;
+      if (ollieItem.id === 'clasico') return true;
+      if (u.starterOllie && ollieItem.id === u.starterOllie) return true;
+      if (Array.isArray(u.demoUnlockedOllies) && u.demoUnlockedOllies.includes(ollieItem.id)) return true;
+      if (!u.isGuest && (u.xp || 0) >= ollieItem.xp) return true;
+      return false;
     }
 
     function saveUserProgress() {
@@ -1699,7 +1944,7 @@
         const selected = state.selectedStarterOllie === o.id;
         return `
           <button type="button" onclick="selectStarterOllie('${o.id}')" class="p-2.5 rounded-2xl border text-center transition flex flex-col items-center gap-1 ${!unlocked ? 'opacity-50 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60' : selected ? 'border-[#00A859] bg-emerald-500/10 ring-2 ring-[#00A859]/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#00A859]'}">
-            ${buildOllieAvatarSVG(o.id, 46)}
+            ${buildOllieAvatarSVG(o.id, 48)}
             <span class="text-[11px] font-extrabold leading-tight">${o.name}</span>
             <span class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight">${unlocked ? (selected ? '✓ Seleccionado' : 'Disponible') : '🔒 Bloqueado'}</span>
           </button>
@@ -1846,7 +2091,7 @@
         ...(savedGuest || {}),
         isGuest: true,
         starterOllie: null,
-        activeOllie: 'clasico'
+        activeOllie: savedGuest?.activeOllie || 'clasico'
       });
       saveUserProgress();
       openMainApp();
@@ -1879,6 +2124,7 @@
     function updateHeaderUI() {
       if (!state.user) return;
       const u = state.user;
+      const activeId = u.activeOllie || 'clasico';
       document.getElementById('headerUserName').textContent = u.name;
       document.querySelectorAll('[data-mirror-username]').forEach((el) => {
         el.textContent = u.name;
@@ -1886,8 +2132,14 @@
       document.getElementById('headerSubtitle').textContent = `${u.store} · OPPO México`;
       document.getElementById('headerStreak').textContent = `${u.streakDays || 1}d`;
       document.getElementById('headerXp').textContent = `${(u.xp || 0).toLocaleString('es-MX')} XP`;
-      const mini = document.getElementById('navOllieMini');
-      if (mini) mini.innerHTML = buildOllieAvatarSVG(u.activeOllie || 'clasico', 40);
+
+      const mobileMini = document.getElementById('headerOllieMiniMobile');
+      if (mobileMini) mobileMini.innerHTML = buildOllieAvatarSVG(activeId, 24);
+      const desktopMini = document.getElementById('headerOllieMiniDesktop');
+      if (desktopMini) desktopMini.innerHTML = buildOllieAvatarSVG(activeId, 26);
+
+      const navMini = document.getElementById('navOllieMini');
+      if (navMini) navMini.innerHTML = buildOllieAvatarSVG(activeId, 40);
     }
 
     // =========================================================================
@@ -1931,6 +2183,7 @@
       if (!el || !state.user) return;
       const u = state.user;
       const focusModels = OPPO_MODELS.filter((m) => FOCUS_IDS.includes(m.id));
+      const unlockedCount = OLLIE_COLLECTION.filter((o) => isOllieUnlockedForUser(u, o)).length;
 
       el.innerHTML = `
         <div class="rounded-3xl bg-gradient-to-br from-[#046A38] via-[#00A859] to-emerald-600 text-white p-5 sm:p-6 shadow-xl relative overflow-hidden">
@@ -1952,9 +2205,12 @@
                 </button>
               </div>
             </div>
-            <div class="hidden sm:block animate-float-slow">
-              ${buildOllieAvatarSVG(u.activeOllie || 'clasico', 102)}
-            </div>
+            <button type="button" onclick="switchMainTab('profile')" class="hidden sm:flex flex-col items-center gap-1 animate-float-slow shrink-0" title="Ver mis compañeros Ollie">
+              ${buildOllieAvatarSVG(u.activeOllie || 'clasico', 100)}
+              <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-extrabold">
+                ${unlockedCount}/${OLLIE_COLLECTION.length} Ollies
+              </span>
+            </button>
           </div>
         </div>
 
@@ -2016,7 +2272,7 @@
           <button type="button" onclick="switchMainTab('profile');" class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00A859] text-left transition shadow-sm">
             <div class="text-2xl mb-1.5">🏅</div>
             <div class="font-extrabold text-xs sm:text-sm">Medallero &amp; Ollie</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${u.medals.length}/${OPPO_MODELS.length} medallas</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${unlockedCount}/${OLLIE_COLLECTION.length} Ollies</div>
           </button>
         </div>
       `;
@@ -2548,39 +2804,45 @@
         screenContent = `
           <div class="space-y-2.5">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-extrabold text-emerald-400">Clonador de Apps Dual</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${d.clonedApps.length} clonadas</span>
+              <span class="font-extrabold text-emerald-400">Clonador de Apps · Dual</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">${d.clonedApps.length} clonadas</span>
             </div>
 
-            <div class="space-y-1.5">
+            <div class="p-2.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="text-[10px] text-slate-400 font-bold">Activa el interruptor para crear 2ª cuenta independiente:</div>
               ${cloneableCatalog.map((app) => {
-                const isCloned = d.clonedApps.includes(app.id);
+                const active = d.clonedApps.includes(app.id);
                 return `
-                  <div class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2 text-xs font-extrabold">
-                      <span>${app.icon}</span>
-                      <span>${app.name}</span>
-                    </div>
-                    <button type="button" onclick="toggleColorOsClonedApp('${app.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${isCloned ? 'bg-[#00A859] text-white' : 'bg-slate-700 text-slate-300'}">
-                      ${isCloned ? '● ON · Dual' : '○ OFF'}
+                  <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700/70">
+                    <span class="text-[11px] font-bold">${app.icon} ${app.name}</span>
+                    <button type="button" onclick="toggleColorOsClonedApp('${app.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${active ? 'bg-[#00A859] text-white' : 'bg-slate-700 text-slate-300'}">
+                      ${active ? '● ON · Clonada' : '○ OFF'}
                     </button>
                   </div>
                 `;
               }).join('')}
             </div>
 
-            <div class="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-1.5">
-              <div class="text-[10px] font-bold text-slate-400">Cajón de Apps (Personal + Trabajo):</div>
+            <div class="p-2.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="text-[10px] font-bold text-amber-300">Cajón de Aplicaciones (Original + Dual):</div>
               <div class="grid grid-cols-2 gap-1.5">
                 ${cloneableCatalog.map((app) => {
-                  const isCloned = d.clonedApps.includes(app.id);
+                  const active = d.clonedApps.includes(app.id);
                   return `
-                    <div class="p-1.5 rounded-xl bg-slate-800/90 flex items-center justify-between text-[10px]">
-                      <span class="font-bold">${app.icon} ${app.name}</span>
-                      ${isCloned
-                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[9px]">+ Dual</span>`
-                        : `<span class="text-slate-500 text-[9px]">1 cuenta</span>`}
+                    <div class="p-1.5 rounded-xl bg-slate-800/80 text-[10px] font-bold flex items-center justify-between">
+                      <span>${app.icon} ${app.name}</span>
+                      <span class="text-[9px] text-slate-400">Personal</span>
                     </div>
+                    ${active ? `
+                      <div class="p-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-[10px] font-extrabold text-emerald-200 flex items-center justify-between">
+                        <span>${app.icon} ${app.name}</span>
+                        <span class="px-1.5 py-0.2 rounded bg-[#00A859] text-white text-[8px] font-black">DUAL</span>
+                      </div>
+                    ` : `
+                      <div class="p-1.5 rounded-xl border border-dashed border-slate-700 text-[9px] text-slate-500 text-center">
+                        Sin clon
+                      </div>
+                    `}
                   `;
                 }).join('')}
               </div>
@@ -2588,91 +2850,78 @@
           </div>
         `;
       } else if (fn.id === 'clonephone') {
-        const categories = [
-          { id: 'photos', label: 'Fotos y Videos (18 GB)', icon: '🖼️' },
-          { id: 'contacts', label: 'Contactos (840)', icon: '📇' },
-          { id: 'chats', label: 'Chats y Notas', icon: '💬' },
-          { id: 'apps', label: 'Apps (42)', icon: '📲' }
+        const dataCategories = [
+          { id: 'photos', label: '📸 2,480 Fotos y Videos (18 GB)' },
+          { id: 'contacts', label: '👥 640 Contactos y Llamadas' },
+          { id: 'chats', label: '💬 Historial y Multimedia Chats' },
+          { id: 'apps', label: '📲 42 Apps y Ajustes' }
         ];
-        const isTransferring = d.cloneStatus === 'transferring';
         const isDone = d.cloneStatus === 'done';
+        const isTransferring = d.cloneStatus === 'transferring';
 
         screenContent = `
           <div class="space-y-2.5">
             <div class="flex items-center justify-between text-[11px]">
               <span class="font-extrabold text-emerald-400">Clone Phone OPPO</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">0 MB Datos Móviles</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/10 text-sky-300 font-bold">Sin gastar datos</span>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="state.colorOsDemo.cloneSourceType='Android'; renderLearnColorOS();" class="py-1.5 rounded-xl text-[10px] font-extrabold ${d.cloneSourceType === 'Android' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">🤖 Desde Android</button>
-              <button type="button" onclick="state.colorOsDemo.cloneSourceType='iPhone'; renderLearnColorOS();" class="py-1.5 rounded-xl text-[10px] font-extrabold ${d.cloneSourceType === 'iPhone' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">🍎 Desde iPhone</button>
+              <button type="button" onclick="state.colorOsDemo.cloneSourceType='Android'; renderLearnColorOS();" class="py-1.5 rounded-xl text-[10px] font-extrabold transition ${d.cloneSourceType === 'Android' ? 'bg-[#00A859] text-white' : 'bg-slate-800 text-slate-300'}">🤖 Desde Android</button>
+              <button type="button" onclick="state.colorOsDemo.cloneSourceType='iPhone'; renderLearnColorOS();" class="py-1.5 rounded-xl text-[10px] font-extrabold transition ${d.cloneSourceType === 'iPhone' ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">🍎 Desde iPhone</button>
             </div>
 
-            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2">
-              <div class="flex-1 p-2 rounded-xl bg-slate-800 border border-slate-600 text-center">
-                <div class="text-base">${d.cloneSourceType === 'Android' ? '📱' : '🍏'}</div>
-                <div class="text-[9px] font-extrabold text-slate-300">${d.cloneSourceType} Anterior</div>
+            <div class="p-2.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-300">${esc(d.cloneSourceType)} Anterior</span>
+                <span class="text-emerald-400 font-black">${isDone ? '✓ 100% Migrado' : isTransferring ? `⚡ ${d.cloneProgress}%` : 'QR Vinculado'}</span>
+                <span class="text-emerald-300">Nuevo OPPO</span>
               </div>
-
-              <div class="flex flex-col items-center justify-center px-1">
-                <span class="text-[9px] font-black text-amber-300 mb-0.5">${isDone ? '✓ LISTO' : isTransferring ? '⚡ Wi-Fi Direct' : '📷 QR'}</span>
-                <div class="text-xs font-black text-emerald-400 ${isTransferring ? 'animate-pulse' : ''}">
-                  ${isDone ? '════✓' : isTransferring ? '▶▶▶▶' : '──▶'}
-                </div>
+              <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-[#00A859] transition-all duration-300" style="width:${d.cloneProgress}%"></div>
               </div>
-
-              <div class="flex-1 p-2 rounded-xl bg-emerald-500/15 border border-[#00A859] text-center">
-                <div class="text-base">✨📱</div>
-                <div class="text-[9px] font-extrabold text-emerald-300">Nuevo OPPO</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5">
-              ${categories.map((cat) => {
-                const checked = d.cloneCategories.includes(cat.id);
-                return `
-                  <button type="button" onclick="toggleColorOsCloneCategory('${cat.id}')" class="p-1.5 rounded-xl border text-left text-[10px] font-bold flex items-center gap-1.5 transition ${checked ? 'bg-emerald-500/15 border-[#00A859] text-white' : 'bg-slate-900 border-slate-800 text-slate-400'}">
-                    <span>${checked ? '☑️' : '⬜'}</span>
-                    <span class="truncate">${cat.icon} ${cat.label}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex justify-between text-[10px] font-extrabold">
-                <span class="text-slate-300">${isDone ? '✓ ¡Migración 100% completada!' : isTransferring ? 'Transfiriendo por Wi-Fi local...' : 'Listo para escanear QR'}</span>
-                <span class="text-emerald-400">${d.cloneProgress}%</span>
-              </div>
-              <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full bg-[#00A859] transition-all duration-300" style="width:${d.cloneProgress}%"></div>
+              <div class="space-y-1 pt-1">
+                ${dataCategories.map((cat) => {
+                  const checked = d.cloneCategories.includes(cat.id);
+                  return `
+                    <button type="button" onclick="toggleColorOsCloneCategory('${cat.id}')" class="w-full px-2.5 py-1.5 rounded-xl border text-left text-[10px] font-bold flex items-center justify-between transition ${checked ? 'bg-emerald-500/15 border-emerald-400/50 text-white' : 'bg-slate-800/70 border-slate-700 text-slate-400'}">
+                      <span>${cat.label}</span>
+                      <span>${checked ? '☑' : '☐'}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
 
-            <button type="button" onclick="startColorOsCloneTransfer()" class="w-full py-2 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-[11px] transition">
-              ${isDone ? '🔄 Repetir Transferencia' : isTransferring ? 'Transfiriendo archivos...' : '🚀 Iniciar Transferencia QR'}
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="startColorOsCloneTransfer()" class="py-2 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-[11px]">
+                ${isDone ? '🔄 Repetir Paso' : isTransferring ? 'Transfiriendo...' : '🚀 Iniciar Transferencia'}
+              </button>
+              <button type="button" onclick="state.colorOsDemo.cloneProgress=0; state.colorOsDemo.cloneStatus='idle'; renderLearnColorOS();" class="py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-[11px]">
+                Reiniciar
+              </button>
+            </div>
           </div>
         `;
       } else {
         screenContent = `
           <div class="space-y-3 text-center">
-            <div class="text-[11px] font-extrabold text-emerald-400">Mini Capsule Dinámica</div>
-            <button type="button" onclick="state.colorOsDemo.capsuleExpanded=!state.colorOsDemo.capsuleExpanded; renderLearnColorOS();" class="w-full p-3 rounded-2xl bg-black border border-emerald-500/60 text-xs font-extrabold text-white shadow-lg">
-              ${d.capsuleExpanded ? '⚡ SUPERVOOC 80 W · 85% en 18 min · 🎵 Música Activa (Toca para contraer)' : '⚡ SUPERVOOC 80 W · Toca para expandir cápsula'}
+            <button type="button" onclick="state.colorOsDemo.capsuleExpanded=!state.colorOsDemo.capsuleExpanded; renderLearnColorOS();" class="mx-auto px-4 py-2 rounded-full bg-black border border-emerald-400/60 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#00A859] animate-ping"></span>
+              <span>${d.capsuleExpanded ? '⚡ 80 W SUPERVOOC · 94% · 4 min restantes' : '⚡ SUPERVOOC 80 W · Toca para expandir'}</span>
             </button>
+            <p class="text-[11px] text-slate-300">Toca la píldora superior alrededor de la cámara frontal para alternar vista compacta y expandida.</p>
           </div>
         `;
       }
 
       return `
-        <div class="max-w-xs mx-auto rounded-[2.2rem] p-2.5 bg-slate-800 border-2 border-slate-700 shadow-xl">
-          <div class="rounded-[1.75rem] bg-slate-950 p-3.5 text-white space-y-2.5">
+        <div class="mx-auto max-w-[320px] rounded-[38px] bg-slate-950 p-3 border-[4px] border-slate-700 shadow-2xl text-white">
+          <div class="rounded-[28px] bg-slate-900 p-3.5 space-y-3 border border-slate-800">
             <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
-              <span class="font-bold">ColorOS 15</span>
-              <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700"></span>
-              <span class="font-bold text-emerald-400">5G · 100%</span>
+              <span class="font-bold">ColorOS</span>
+              <span class="w-16 h-3.5 rounded-full bg-black border border-slate-800"></span>
+              <span class="font-bold text-emerald-400">5G · 94%</span>
             </div>
             ${screenContent}
           </div>
@@ -2681,11 +2930,11 @@
     }
 
     function toggleColorOsHiddenApp(appId) {
-      const d = state.colorOsDemo;
-      if (d.hiddenApps.includes(appId)) {
-        d.hiddenApps = d.hiddenApps.filter((x) => x !== appId);
+      const arr = state.colorOsDemo.hiddenApps;
+      if (arr.includes(appId)) {
+        state.colorOsDemo.hiddenApps = arr.filter((x) => x !== appId);
       } else {
-        d.hiddenApps.push(appId);
+        arr.push(appId);
       }
       renderLearnColorOS();
     }
@@ -2700,7 +2949,7 @@
           d.hideVaultUnlocked = true;
         } else {
           d.hideDialError = true;
-          d.hideVaultUnlocked = false;
+          showToast('Código incorrecto · Prueba marcando #1234#', 'warn');
         }
       } else if (d.hideDialCode.length < 8) {
         d.hideDialCode += key;
@@ -2712,735 +2961,572 @@
     }
 
     function toggleColorOsClonedApp(appId) {
-      const d = state.colorOsDemo;
-      if (d.clonedApps.includes(appId)) {
-        d.clonedApps = d.clonedApps.filter((x) => x !== appId);
+      const arr = state.colorOsDemo.clonedApps;
+      if (arr.includes(appId)) {
+        state.colorOsDemo.clonedApps = arr.filter((x) => x !== appId);
       } else {
-        d.clonedApps.push(appId);
+        arr.push(appId);
       }
       renderLearnColorOS();
     }
 
+    let colorOsCloneInterval = null;
     function toggleColorOsCloneCategory(catId) {
-      const d = state.colorOsDemo;
-      if (d.cloneCategories.includes(catId)) {
-        if (d.cloneCategories.length > 1) {
-          d.cloneCategories = d.cloneCategories.filter((x) => x !== catId);
-        }
+      const arr = state.colorOsDemo.cloneCategories;
+      if (arr.includes(catId)) {
+        if (arr.length > 1) state.colorOsDemo.cloneCategories = arr.filter((x) => x !== catId);
       } else {
-        d.cloneCategories.push(catId);
+        arr.push(catId);
       }
       renderLearnColorOS();
     }
 
-    let cloneTransferTimer = null;
     function startColorOsCloneTransfer() {
-      const d = state.colorOsDemo;
-      if (cloneTransferTimer) {
-        clearInterval(cloneTransferTimer);
-        cloneTransferTimer = null;
+      if (colorOsCloneInterval) {
+        clearInterval(colorOsCloneInterval);
+        colorOsCloneInterval = null;
       }
-      d.cloneProgress = 12;
-      d.cloneStatus = 'transferring';
+      state.colorOsDemo.cloneProgress = 12;
+      state.colorOsDemo.cloneStatus = 'transferring';
       renderLearnColorOS();
 
-      cloneTransferTimer = setInterval(() => {
+      colorOsCloneInterval = setInterval(() => {
         if (state.colorOsDemo.cloneProgress >= 100) {
-          clearInterval(cloneTransferTimer);
-          cloneTransferTimer = null;
+          clearInterval(colorOsCloneInterval);
+          colorOsCloneInterval = null;
           state.colorOsDemo.cloneProgress = 100;
           state.colorOsDemo.cloneStatus = 'done';
-        } else {
-          state.colorOsDemo.cloneProgress = Math.min(100, state.colorOsDemo.cloneProgress + 22);
+          if (state.mainTab === 'learn' && state.learnTab === 'coloros') renderLearnColorOS();
+          return;
         }
-        if (state.mainTab === 'learn' && state.learnTab === 'coloros') {
-          renderLearnColorOS();
+        state.colorOsDemo.cloneProgress = Math.min(100, state.colorOsDemo.cloneProgress + 22);
+        if (state.colorOsDemo.cloneProgress === 100) {
+          state.colorOsDemo.cloneStatus = 'done';
+          clearInterval(colorOsCloneInterval);
+          colorOsCloneInterval = null;
         }
-      }, 320);
+        if (state.mainTab === 'learn' && state.learnTab === 'coloros') renderLearnColorOS();
+      }, 280);
     }
 
     function renderLearnColorOS() {
       const box = document.getElementById('learn-content');
-      const existingStrip = document.getElementById('colorOsFuncCarousel');
-      const prevScrollLeft = existingStrip ? existingStrip.scrollLeft : 0;
       const fn = COLOROS_FUNCTIONS[state.colorOsIdx] || COLOROS_FUNCTIONS[0];
 
       box.innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Sistema Inteligente OPPO</span>
-            <h2 class="text-lg sm:text-xl font-black">Funciones Clave de ColorOS</h2>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Demo Interactivo en Smartphone</span>
+            <h2 class="text-lg sm:text-xl font-black">Funciones Estrella de ColorOS</h2>
           </div>
 
           <div id="colorOsFuncCarousel" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             ${COLOROS_FUNCTIONS.map((item, idx) => `
-              <button type="button" onclick="selectColorOsFunc(${idx})" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-extrabold border transition ${idx === state.colorOsIdx ? 'bg-[#00A859] text-white border-[#00A859]' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+              <button type="button" onclick="selectColorOsFunc(${idx})" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-extrabold border transition ${idx === state.colorOsIdx ? 'bg-[#00A859] text-white border-[#00A859]' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">
                 ${esc(item.name)}
               </button>
             `).join('')}
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-base font-black">${esc(fn.name)}</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-[#00A859]">${esc(fn.badge)}</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+            <div>${renderColorOsSimulator(fn)}</div>
+            <div class="space-y-3">
+              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-[#00A859]">${esc(fn.badge)}</span>
+              <h3 class="text-xl font-black">${esc(fn.name)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${esc(fn.desc)}</p>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+                💡 <strong>Cómo demostrarlo en tienda:</strong> ${esc(fn.tip)}
+              </div>
             </div>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${esc(fn.desc)}</p>
-          </div>
-
-          ${renderColorOsSimulator(fn)}
-
-          <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
-            💡 <strong>Cómo demostrarlo en tienda:</strong> ${esc(fn.tip)}
           </div>
         </div>
       `;
-
-      const restoredStrip = document.getElementById('colorOsFuncCarousel');
-      if (restoredStrip) restoredStrip.scrollLeft = prevScrollLeft;
     }
 
-    // SUB-PESTAÑA 4: LAB TECH & IA (7 MÓDULOS INTERACTIVOS EN SMARTPHONES OPPO)
+    // SUB-PESTAÑA 4: LAB TECH & IA
     function updateLabFocusSlider(val) {
-      state.labFocusSlider = Math.max(0, Math.min(100, Number(val)));
-      const clip = document.getElementById('labFocusBeforeClip');
-      const line = document.getElementById('labFocusDivider');
-      if (clip) clip.style.clipPath = `inset(0 ${100 - state.labFocusSlider}% 0 0)`;
-      if (line) line.style.left = `${state.labFocusSlider}%`;
+      state.labFocusSlider = Number(val);
+      const sharpLayer = document.getElementById('labSharpLayer');
+      const divider = document.getElementById('labFocusDivider');
+      const pctText = document.getElementById('labFocusPctText');
+      if (sharpLayer) sharpLayer.style.clipPath = `inset(0 ${100 - state.labFocusSlider}% 0 0)`;
+      if (divider) divider.style.left = `${state.labFocusSlider}%`;
+      if (pctText) pctText.textContent = `${state.labFocusSlider}%`;
     }
 
-    function handleLabFocusPointer(clientX, el) {
-      const rect = el.getBoundingClientRect();
-      if (!rect.width) return;
-      const pct = Math.round(((clientX - rect.left) / rect.width) * 100);
-      updateLabFocusSlider(pct);
-      const inp = document.getElementById('labFocusRange');
-      if (inp) inp.value = String(state.labFocusSlider);
-    }
-
-    function handleLabSplashAction(actionLabel) {
-      if (!state.labSplashOn) {
-        state.labSplashBlocked = true;
-        state.labSplashActionMsg = `✕ Las gotas de agua bloquearon "${actionLabel}" (Enciende Splash Touch ON)`;
-        renderLearnLab();
-        setTimeout(() => {
-          state.labSplashBlocked = false;
-          if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
-        }, 380);
-        return;
-      }
-      state.labSplashTaps += 1;
-      state.labSplashActionMsg = `✓ ¡"${actionLabel}" ejecutado con éxito bajo lluvia!`;
+    function triggerLabDropTest(mode) {
+      state.labDropMode = mode;
+      state.labDropCount += 1;
       renderLearnLab();
     }
 
-    const BIRD_ZOOM_TIERS = {
-      serieA: { label: 'Serie A', max: 10, steps: [1, 2, 5, 10] },
-      reno16f: { label: 'OPPO Reno16 F', max: 60, steps: [1, 5, 20, 60] },
-      find: { label: 'Reno16 5G / Serie Find', max: 120, steps: [1, 10, 60, 120] }
-    };
-
-    function setLabBirdZoomTier(tierKey) {
-      const cfg = BIRD_ZOOM_TIERS[tierKey] || BIRD_ZOOM_TIERS.find;
-      state.labBirdZoomTier = tierKey;
-      if (state.labBirdZoomLevel > cfg.max) {
-        state.labBirdZoomLevel = cfg.max;
-      }
-      state.labBirdCaptured = false;
-      state.labBirdProcessing = false;
-      state.labBirdShowRaw = false;
+    let sonicTimer = null;
+    function triggerSonicWaterEject() {
+      if (state.labSonicActive) return;
+      state.labSonicActive = true;
+      state.labSonicDroplets = 5;
       renderLearnLab();
+      let step = 0;
+      if (sonicTimer) clearInterval(sonicTimer);
+      sonicTimer = setInterval(() => {
+        step += 1;
+        state.labSonicDroplets = Math.max(0, 5 - step);
+        if (step >= 5) {
+          clearInterval(sonicTimer);
+          sonicTimer = null;
+          state.labSonicActive = false;
+          if (state.mainTab === 'learn' && state.learnTab === 'lab') {
+            renderLearnLab();
+            showToast('🔊 ¡Agua expulsada por vibración sónica de altavoz!', 'ok');
+          }
+        } else if (state.mainTab === 'learn' && state.learnTab === 'lab') {
+          renderLearnLab();
+        }
+      }, 420);
     }
 
-    function updateLabBirdZoom(val) {
-      const cfg = BIRD_ZOOM_TIERS[state.labBirdZoomTier] || BIRD_ZOOM_TIERS.find;
-      const z = Math.max(1, Math.min(cfg.max, Number(val) || 1));
-      state.labBirdZoomLevel = z;
-      state.labBirdCaptured = false;
-      state.labBirdProcessing = false;
-      state.labBirdShowRaw = false;
-      renderLearnLab();
-    }
-
-    let birdAiTimer = null;
-    function captureLabBirdPhoto() {
-      if (birdAiTimer) {
-        clearTimeout(birdAiTimer);
-        birdAiTimer = null;
-      }
+    let birdShutterTimer = null;
+    function triggerBirdZoomShutter() {
+      if (birdShutterTimer) clearTimeout(birdShutterTimer);
       state.labBirdCaptured = true;
       state.labBirdProcessing = true;
       state.labBirdShowRaw = false;
       renderLearnLab();
-
-      birdAiTimer = setTimeout(() => {
+      birdShutterTimer = setTimeout(() => {
         state.labBirdProcessing = false;
-        birdAiTimer = null;
-        if (state.mainTab === 'learn' && state.learnTab === 'lab') {
-          renderLearnLab();
-        }
-      }, 850);
+        if (state.mainTab === 'learn' && state.learnTab === 'lab') renderLearnLab();
+      }, 450);
     }
 
     function renderLearnLab() {
       const box = document.getElementById('learn-content');
-      const isNight = state.labFocusScene === 'night';
-      const pct = state.labFocusSlider;
-      const zoom = state.labHasselbladZoom;
-      const isNaturalTone = state.labHasselbladTone === 'natural';
-      const zoomScale = zoom === 1 ? 'scale(1)' : zoom === 3.5 ? 'scale(2.1)' : 'scale(3.6)';
-      const isJetMode = state.labIp69Mode === 'jet';
-      const birdCfg = BIRD_ZOOM_TIERS[state.labBirdZoomTier] || BIRD_ZOOM_TIERS.find;
-      const birdZoom = Math.min(birdCfg.max, Math.max(1, state.labBirdZoomLevel));
-      const birdVisualScale = (1 + (Math.log(birdZoom) / Math.log(120)) * 5.4).toFixed(2);
-      const rawBlurPx = birdZoom <= 5 ? 0.6 : birdZoom <= 20 ? 1.8 : birdZoom <= 60 ? 3.2 : 4.4;
+      const sceneLabel = state.labFocusScene === 'night' ? 'Retrato Nocturno Neón' : state.labFocusScene === 'action' ? 'Mascota en Movimiento' : 'Texto Lejano';
 
       box.innerHTML = `
-        <div class="space-y-4">
+        <div class="space-y-5">
+          <!-- MÓDULO A: ENFOQUE AI -->
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">1 · Estudio AI Fotos</span>
-                <h2 class="text-lg font-black">Enfoque IA &amp; Nitidez en Movimiento</h2>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 1 · Fotografía Computacional</span>
+                <h3 class="text-lg font-black">Enfoque AI (AI Unblur / Nitidez)</h3>
               </div>
               <div class="flex gap-1.5">
-                <button type="button" onclick="state.labFocusScene='night'; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${isNight ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🌃 Retrato Nocturno</button>
-                <button type="button" onclick="state.labFocusScene='motion'; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${!isNight ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🏃 Movimiento</button>
+                <button type="button" onclick="state.labFocusScene='night'; renderLearnLab();" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${state.labFocusScene==='night' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🌃 Nocturno</button>
+                <button type="button" onclick="state.labFocusScene='action'; renderLearnLab();" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${state.labFocusScene==='action' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🐕 Movimiento</button>
+                <button type="button" onclick="state.labFocusScene='text'; renderLearnLab();" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${state.labFocusScene==='text' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🪧 Texto</button>
               </div>
             </div>
 
-            <div class="max-w-sm mx-auto rounded-[2.2rem] p-2.5 bg-slate-800 border-2 border-slate-700 shadow-xl">
-              <div class="rounded-[1.75rem] bg-slate-950 p-3 space-y-2.5">
-                <div class="flex justify-between text-[10px] text-slate-400 px-1">
-                  <span class="font-bold text-emerald-400">Visor Cámara AI</span>
-                  <span>Arrastra la línea ↔</span>
+            <div class="relative rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 h-52 select-none bg-slate-900">
+              <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center" style="filter: blur(5.5px) contrast(0.82); opacity: 0.85;">
+                <div class="text-4xl mb-1">${state.labFocusScene === 'night' ? '🌃👩‍🎤✨' : state.labFocusScene === 'action' ? '🐕💨🎾' : '🪧 OPPO 5G'}</div>
+                <div class="text-base font-black text-amber-300">${sceneLabel} · Toma Original Movida</div>
+                <div class="text-xs text-slate-300">Contornos difusos por movimiento o poca luz</div>
+              </div>
+
+              <div id="labSharpLayer" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-emerald-950 via-slate-900 to-sky-950" style="clip-path: inset(0 ${100 - state.labFocusSlider}% 0 0);">
+                <div class="text-4xl mb-1">${state.labFocusScene === 'night' ? '🌃👩‍🎤✨' : state.labFocusScene === 'action' ? '🐕💨🎾' : '🪧 OPPO 5G'}</div>
+                <div class="text-base font-black text-emerald-400">✓ ${sceneLabel} · Restaurado con Enfoque AI</div>
+                <div class="text-xs text-white font-semibold">Bordes definidos, textura natural y cero trepidación</div>
+              </div>
+
+              <div id="labFocusDivider" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_12px_#00A859]" style="left: ${state.labFocusSlider}%;">
+                <span class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-full bg-[#00A859] text-white text-[10px] font-black shadow">↔</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-extrabold">
+                <span class="text-slate-500">Original Borroso</span>
+                <span class="text-[#00A859]">Enfoque AI: <span id="labFocusPctText">${state.labFocusSlider}%</span></span>
+              </div>
+              <input type="range" min="0" max="100" value="${state.labFocusSlider}" oninput="updateLabFocusSlider(this.value)" class="w-full accent-[#00A859] cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- MÓDULO B: ARQUITECTURA ANTICAÍDAS ARMOUR BODY -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 2 · Ingeniería Estructural</span>
+              <h3 class="text-lg font-black">Arquitectura Anticaídas Armour Body 360°</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center space-y-2">
+                <div key="${state.labDropCount}" class="inline-block ${state.labDropCount > 0 ? 'animate-drop-phone' : ''}">
+                  ${buildDeviceSVG('a7-pro-5g', 66, 124)}
                 </div>
-
-                <div id="labFocusStage"
-                  onmousemove="if(event.buttons===1) handleLabFocusPointer(event.clientX, this)"
-                  onclick="handleLabFocusPointer(event.clientX, this)"
-                  ontouchmove="if(event.touches[0]) handleLabFocusPointer(event.touches[0].clientX, this)"
-                  class="relative w-full h-52 rounded-2xl overflow-hidden select-none cursor-ew-resize border border-slate-700">
-                  <div class="absolute inset-0">
-                    ${isNight ? `
-                      <svg viewBox="0 0 320 200" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-                        <rect width="320" height="200" fill="#0f172a"/>
-                        <circle cx="48" cy="40" r="16" fill="#f59e0b" opacity="0.8"/>
-                        <circle cx="272" cy="45" r="20" fill="#38bdf8" opacity="0.7"/>
-                        <circle cx="160" cy="82" r="28" fill="#fde68a"/>
-                        <path d="M132,78 Q160,44 188,78 Q188,60 160,52 Q132,60 132,78 Z" fill="#1e293b"/>
-                        <circle cx="151" cy="80" r="3" fill="#0f172a"/>
-                        <circle cx="169" cy="80" r="3" fill="#0f172a"/>
-                        <path d="M152,92 Q160,99 168,92" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M114,200 Q122,122 160,122 Q198,122 206,200 Z" fill="#00A859"/>
-                      </svg>
-                    ` : `
-                      <svg viewBox="0 0 320 200" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-                        <rect width="320" height="200" fill="#38bdf8"/>
-                        <rect x="0" y="135" width="320" height="65" fill="#16a34a"/>
-                        <ellipse cx="160" cy="124" rx="44" ry="28" fill="#d97706"/>
-                        <circle cx="160" cy="90" r="26" fill="#f59e0b"/>
-                        <circle cx="151" cy="86" r="3.5" fill="#0f172a"/>
-                        <circle cx="169" cy="86" r="3.5" fill="#0f172a"/>
-                        <ellipse cx="160" cy="96" rx="5" ry="3.5" fill="#0f172a"/>
-                      </svg>
-                    `}
-                  </div>
-
-                  <div id="labFocusBeforeClip" class="absolute inset-0" style="clip-path: inset(0 ${100 - pct}% 0 0); filter: blur(5px) brightness(0.8);">
-                    ${isNight ? `
-                      <svg viewBox="0 0 320 200" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-                        <rect width="320" height="200" fill="#0f172a"/>
-                        <circle cx="48" cy="40" r="16" fill="#f59e0b"/>
-                        <circle cx="272" cy="45" r="20" fill="#38bdf8"/>
-                        <circle cx="160" cy="82" r="28" fill="#fde68a"/>
-                        <path d="M114,200 Q122,122 160,122 Q198,122 206,200 Z" fill="#00A859"/>
-                      </svg>
-                    ` : `
-                      <svg viewBox="0 0 320 200" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-                        <rect width="320" height="200" fill="#38bdf8"/>
-                        <rect x="0" y="135" width="320" height="65" fill="#16a34a"/>
-                        <ellipse cx="160" cy="124" rx="44" ry="28" fill="#d97706"/>
-                        <circle cx="160" cy="90" r="26" fill="#f59e0b"/>
-                      </svg>
-                    `}
-                  </div>
-
-                  <div id="labFocusDivider" class="absolute top-0 bottom-0 w-1 bg-white pointer-events-none" style="left:${pct}%;">
-                    <div class="w-7 h-7 rounded-full bg-[#00A859] text-white border-2 border-white flex items-center justify-center text-[11px] font-black -ml-[12px] mt-20">⇄</div>
-                  </div>
-                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] font-extrabold">Antes (Borrosa)</span>
-                  <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#00A859] text-white text-[9px] font-extrabold">Después IA Nítida</span>
+                <div class="text-xs font-black text-[#00A859]">
+                  ${state.labDropMode === 'corner' ? '🛡️ Amortiguación interna tipo airbag en las 4 esquinas' : '💎 Marco de aleación de alta resistencia + cristal reforzado'}
                 </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="updateLabFocusSlider(88); const i=document.getElementById('labFocusRange'); if(i) i.value='88';" class="py-1.5 rounded-xl bg-slate-800 text-slate-200 text-[11px] font-bold">Ver Antes (Borrosa)</button>
-                  <button type="button" onclick="updateLabFocusSlider(12); const i=document.getElementById('labFocusRange'); if(i) i.value='12';" class="py-1.5 rounded-xl bg-[#00A859] text-white text-[11px] font-extrabold">✨ Aplicar Nitidez AI</button>
+                <div class="flex justify-center gap-2">
+                  <button type="button" onclick="triggerLabDropTest('corner')" class="px-3 py-2 rounded-xl bg-[#00A859] text-white text-xs font-extrabold">Probar Caída Esquina</button>
+                  <button type="button" onclick="triggerLabDropTest('frame')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-extrabold">Probar Impacto Marco</button>
                 </div>
-                <input id="labFocusRange" type="range" min="0" max="100" value="${pct}" oninput="updateLabFocusSlider(this.value)" class="w-full accent-[#00A859]" />
+              </div>
+              <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 font-bold text-slate-900 dark:text-slate-100">
+                  ✓ Inspirado en esponja biónica: absorbe golpes antes de que lleguen a la placa base o pantalla.
+                </div>
+                <p>Ideal para demostrar en equipos como <strong>OPPO A7 Pro 5G</strong> (certificación grado militar) frente a carcasas rígidas sin absorción interna.</p>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- 2. Certificación Militar -->
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-black text-sm">2 · 🛡️ Certificación Militar</h3>
-                <span class="text-[11px] font-extrabold text-[#00A859]">Caídas: ${state.labDropCount}</span>
-              </div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="state.labDropMode='corner'; renderLearnLab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold ${state.labDropMode==='corner' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">Impacto Esquina</button>
-                <button type="button" onclick="state.labDropMode='flat'; renderLearnLab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold ${state.labDropMode==='flat' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">Caída Plana 1.8m</button>
-              </div>
-              <div class="py-4 rounded-2xl bg-slate-900 text-center relative overflow-hidden">
-                <div class="inline-block relative ${state.labDropCount > 0 ? 'animate-drop-phone' : ''}">
-                  ${buildDeviceSVG('a7-pro-5g', 58, 110)}
-                  <span class="absolute -top-1 -left-1 w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-                  <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-                </div>
-                <div class="text-[10px] font-bold text-emerald-400 mt-1">Amortiguación Biónica · Chasis Intacto</div>
-              </div>
-              <button type="button" onclick="state.labDropCount++; renderLearnLab();" class="w-full py-2.5 rounded-2xl bg-[#00A859] text-white font-extrabold text-xs">
-                Soltar Equipo en Concreto (1.8 m)
-              </button>
-            </div>
-
-            <!-- 3. Limpieza Sónica de Altavoces -->
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-black text-sm">3 · 🔊 Limpieza Sónica de Altavoces</h3>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${state.labSonicActive ? 'bg-emerald-500/15 text-[#00A859]' : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'}">
-                  ${state.labSonicActive ? '● Drenaje Activo 165Hz' : '💧 Humedad en rejilla'}
-                </span>
-              </div>
-
-              <div class="py-3.5 px-3 rounded-2xl bg-slate-950 border border-slate-800 text-white text-center relative overflow-hidden">
-                <div class="max-w-[190px] mx-auto rounded-[1.5rem] p-2 bg-slate-800 border border-slate-600 shadow-lg ${state.labSonicActive ? 'animate-phone-vibrate' : ''}">
-                  <div class="rounded-[1.15rem] bg-slate-900 p-2.5 space-y-2">
-                    <div class="text-[10px] font-extrabold text-sky-300">ColorOS · Drenaje Acústico</div>
-                    <div class="relative mx-auto w-14 h-14 rounded-full bg-sky-500/15 border border-sky-400/50 flex items-center justify-center">
-                      ${state.labSonicActive ? `<span class="absolute inset-0 rounded-full border-2 border-emerald-400/60 animate-ping"></span>` : ''}
-                      <span class="text-xl ${state.labSonicActive ? 'animate-sonic' : ''}">${state.labSonicActive ? '🔊' : '🔈'}</span>
-                    </div>
-                    <div class="pt-1 border-t border-slate-700/80 flex items-center justify-center gap-1.5">
-                      <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                      <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                      <span class="w-5 h-2 rounded-full bg-slate-700 border border-slate-500"></span>
-                      <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                      <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="h-9 flex items-center justify-center gap-3 mt-1">
-                  ${state.labSonicActive ? `
-                    <span class="text-sm animate-eject-droplet" style="--dx:-18px;">💧</span>
-                    <span class="text-sm animate-eject-droplet" style="--dx:-6px; animation-delay:0.15s;">💦</span>
-                    <span class="text-sm animate-eject-droplet" style="--dx:6px; animation-delay:0.25s;">💧</span>
-                    <span class="text-sm animate-eject-droplet" style="--dx:18px; animation-delay:0.1s;">💦</span>
-                  ` : `
-                    <span class="text-[11px] font-bold text-sky-300">💧 💧 💧 💧 💧 (5 gotas atrapadas)</span>
-                  `}
-                </div>
-              </div>
-
-              <button type="button" onclick="state.labSonicActive=!state.labSonicActive; renderLearnLab();" class="w-full py-2.5 rounded-2xl ${state.labSonicActive ? 'bg-rose-600' : 'bg-sky-600 hover:bg-sky-500'} text-white font-extrabold text-xs transition">
-                ${state.labSonicActive ? 'Detener Pulso Sónico' : '🔊 Activar Limpieza Sónica de Altavoces'}
-              </button>
-            </div>
-
-            <!-- 4. Certificación IP69 e IP69K -->
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-black text-sm">4 · 🌊 Certificación IP69 e IP69K</h3>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-[#00A859]">✓ Hermético</span>
-              </div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="state.labIp69Mode='jet'; renderLearnLab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold ${isJetMode ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🚿 Chorro 80°C (IP69K)</button>
-                <button type="button" onclick="state.labIp69Mode='sub'; renderLearnLab();" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold ${!isJetMode ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🤿 Inmersión 2m (IP69)</button>
-              </div>
-
-              ${isJetMode ? `
-                <div class="py-4 px-3 rounded-2xl bg-gradient-to-b from-slate-900 to-sky-950 border border-sky-800/60 text-white flex items-center justify-center gap-2 relative overflow-hidden">
-                  <div class="flex flex-col gap-2 text-right animate-water-jet">
-                    <span class="text-xs font-black text-sky-300">80°C ━━💦▶</span>
-                    <span class="text-xs font-black text-cyan-200">100 bar ━💦▶</span>
-                  </div>
-                  <div class="relative shrink-0">
-                    ${buildDeviceSVG('reno16-5g', 54, 102)}
-                    <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#00A859] text-[8px] font-black whitespace-nowrap">IP69K SELLADO</span>
-                  </div>
-                  <div class="flex flex-col gap-2 text-left animate-water-jet" style="animation-delay:0.25s;">
-                    <span class="text-xs font-black text-sky-300">◀💦━━ 80°C</span>
-                    <span class="text-xs font-black text-cyan-200">◀💦━ 100 bar</span>
-                  </div>
-                </div>
-              ` : `
-                <div class="h-36 rounded-2xl bg-slate-900 border border-sky-700/60 relative overflow-hidden flex items-center justify-center">
-                  <div class="absolute inset-x-0 bottom-0 h-[78%] bg-gradient-to-t from-sky-600/75 via-sky-500/45 to-cyan-400/30 border-t-2 border-cyan-300/80"></div>
-                  <span class="absolute top-1.5 right-2.5 text-[10px] font-extrabold text-cyan-200">Profundidad: 2.0 m · 30 min</span>
-                  <span class="absolute bottom-3 left-8 text-xs animate-bubble-rise">🫧</span>
-                  <span class="absolute bottom-2 right-9 text-xs animate-bubble-rise" style="animation-delay:0.7s;">🫧</span>
-                  <span class="absolute bottom-4 left-1/3 text-[10px] animate-bubble-rise" style="animation-delay:1.2s;">🫧</span>
-                  <div class="relative z-10 animate-submerge-phone">
-                    ${buildDeviceSVG('reno16-5g', 52, 98)}
-                  </div>
-                  <span class="absolute bottom-1.5 inset-x-0 text-center text-[10px] font-black text-white z-20 drop-shadow">
-                    ✓ Sin filtración en puertos ni altavoces
-                  </span>
-                </div>
-              `}
-            </div>
-
-            <!-- 5. Splash Touch (Interruptor OFF/ON dentro de teléfono OPPO) -->
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-black text-sm">5 · 💧 Splash Touch</h3>
-                <button type="button" onclick="state.labSplashOn=!state.labSplashOn; state.labSplashTaps=0; state.labSplashActionMsg=''; renderLearnLab();" class="px-3 py-1 rounded-full text-[11px] font-black transition ${state.labSplashOn ? 'bg-[#00A859] text-white' : 'bg-rose-600 text-white'}">
-                  ${state.labSplashOn ? '● ON (Activo)' : '○ OFF (Apagado)'}
-                </button>
-              </div>
-
-              <div class="max-w-[240px] mx-auto rounded-[1.8rem] p-2 bg-slate-800 border-2 border-slate-600 shadow-lg">
-                <div class="rounded-[1.35rem] bg-slate-950 p-3 text-white space-y-2.5 relative overflow-hidden ${state.labSplashBlocked ? 'animate-shake' : ''}">
-                  <div class="flex items-center justify-between text-[9px] text-slate-400">
-                    <span class="font-extrabold text-sky-300">🌧️ Pantalla con Gotas</span>
-                    <span class="font-bold ${state.labSplashOn ? 'text-emerald-400' : 'text-rose-400'}">${state.labSplashOn ? 'Splash Touch ON' : 'Táctil Estándar'}</span>
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-1.5 relative z-10">
-                    <button type="button" onclick="handleLabSplashAction('Contestar Llamada')" class="py-2.5 px-2 rounded-xl border text-[10px] font-extrabold transition flex flex-col items-center gap-0.5 ${state.labSplashOn ? 'bg-emerald-500/20 border-[#00A859] text-white hover:bg-emerald-500/30' : 'bg-rose-950/50 border-rose-500/50 text-rose-200'}">
-                      <span>📞</span>
-                      <span>Contestar</span>
-                    </button>
-                    <button type="button" onclick="handleLabSplashAction('Enviar WhatsApp')" class="py-2.5 px-2 rounded-xl border text-[10px] font-extrabold transition flex flex-col items-center gap-0.5 ${state.labSplashOn ? 'bg-sky-500/20 border-sky-400 text-white hover:bg-sky-500/30' : 'bg-rose-950/50 border-rose-500/50 text-rose-200'}">
-                      <span>💬</span>
-                      <span>WhatsApp</span>
-                    </button>
-                  </div>
-
-                  <div class="flex justify-around text-xs opacity-75 pointer-events-none select-none">
-                    <span>💧</span><span>💦</span><span>💧</span><span>💦</span><span>💧</span>
-                  </div>
-
-                  <div class="text-center text-[10px] font-bold px-2 py-1 rounded-lg ${state.labSplashOn ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
-                    ${state.labSplashActionMsg || (state.labSplashOn ? `✓ ${state.labSplashTaps} toques precisos bajo lluvia` : 'Toca un botón arriba para probar sin Splash Touch')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 6. Hasselblad & Zoom Telefoto Periscópico -->
-          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <!-- MÓDULO C: EXPULSIÓN DE AGUA DE ALTAVOZ POR SONIDO -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">6 · Óptica Flagship</span>
-                <h3 class="text-lg font-black">Hasselblad &amp; Zoom Telefoto Periscópico</h3>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 3 · Drenaje Acústico</span>
+                <h3 class="text-lg font-black">Expulsión de Agua de Altavoz por Sonido</h3>
               </div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="state.labHasselbladTone='natural'; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${isNaturalTone ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">🎨 Color Hasselblad</button>
-                <button type="button" onclick="state.labHasselbladTone='xpano'; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${!isNaturalTone ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">🎞️ XPAN Panorámico</button>
-              </div>
-            </div>
-
-            <div class="max-w-md mx-auto rounded-[2.2rem] p-2.5 bg-slate-800 border-2 border-slate-700 shadow-xl">
-              <div class="rounded-[1.75rem] bg-slate-950 p-3 space-y-2.5">
-                <div class="flex justify-between text-[10px] text-amber-300 font-bold px-1">
-                  <span>HASSELBLAD · 200 MP Periscópico</span>
-                  <span>${zoom}x ${zoom === 3.5 ? 'Óptico' : zoom === 30 ? 'AI Zoom' : 'Gran Angular'}</span>
-                </div>
-
-                <div class="relative h-48 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900">
-                  <div class="w-full h-full transition-transform duration-300" style="transform: ${zoomScale}; filter: ${isNaturalTone ? 'saturate(1.12) contrast(1.06)' : 'grayscale(0.85) contrast(1.25)'};">
-                    <svg viewBox="0 0 360 180" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-                      <defs>
-                        <linearGradient id="hassSky" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#1e1b4b"/>
-                          <stop offset="60%" stop-color="#ea580c"/>
-                          <stop offset="100%" stop-color="#facc15"/>
-                        </linearGradient>
-                      </defs>
-                      <rect width="360" height="180" fill="url(#hassSky)"/>
-                      <circle cx="180" cy="96" r="24" fill="#fef08a"/>
-                      <polygon points="0,145 95,62 185,145" fill="#1e293b"/>
-                      <polygon points="145,145 245,54 360,145" fill="#0f172a"/>
-                      <rect x="166" y="74" width="28" height="14" rx="3" fill="#00A859"/>
-                      <text x="180" y="83" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="6" fill="#ffffff">OPPO 200MP</text>
-                      <rect x="0" y="145" width="360" height="35" fill="#020617"/>
-                    </svg>
-                  </div>
-                  ${!isNaturalTone ? `<div class="absolute inset-x-0 top-0 h-5 bg-black"></div><div class="absolute inset-x-0 bottom-0 h-5 bg-black"></div>` : ''}
-                  <div class="absolute bottom-2 inset-x-0 flex justify-center gap-2">
-                    ${[1, 3.5, 30].map((z) => `
-                      <button type="button" onclick="state.labHasselbladZoom=${z}; renderLearnLab();" class="px-3 py-1 rounded-full text-[11px] font-black transition ${zoom === z ? 'bg-amber-400 text-slate-950 scale-105' : 'bg-black/70 text-white border border-white/25'}">
-                        ${z}x
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 7. Zoom Telescópico AI (Ave Volando en el Cielo: 10x / 60x / 120x) -->
-          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">7 · Teleobjetivo AI de Largo Alcance</span>
-                <h3 class="text-lg font-black">Zoom Telescópico AI (Ave en el Cielo)</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Acerca el ave volando según el rango de cada serie y toma la foto para ver cómo la IA reconstruye y acomoda la nitidez.</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-[#00A859]">
-                Máx. ${birdCfg.max}x
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${state.labSonicDroplets === 0 ? 'bg-emerald-500/15 text-[#00A859]' : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'}">
+                ${state.labSonicDroplets === 0 ? '✓ Altavoz 100% Seco' : `💧 ${state.labSonicDroplets} gotas en rejilla`}
               </span>
             </div>
 
-            <!-- Selector de Rango por Serie -->
-            <div class="grid grid-cols-3 gap-1.5">
-              ${Object.entries(BIRD_ZOOM_TIERS).map(([key, cfg]) => `
-                <button type="button" onclick="setLabBirdZoomTier('${key}')" class="py-2 px-2 rounded-2xl text-[11px] font-extrabold border transition ${state.labBirdZoomTier === key ? 'bg-[#00A859] text-white border-[#00A859]' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                  <div>${cfg.label}</div>
-                  <div class="text-[10px] opacity-85">Hasta ${cfg.max}x</div>
+            <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl ${state.labSonicActive ? 'animate-sonic border-[#00A859]' : ''}">
+                  🔊
+                </div>
+                <div>
+                  <div class="text-xs font-black">${state.labSonicActive ? 'Emitiendo frecuencia sónica de expulsión...' : 'Rejilla inferior del altavoz OPPO'}</div>
+                  <div class="text-sm mt-1 tracking-widest">
+                    ${state.labSonicDroplets > 0 ? '💧'.repeat(state.labSonicDroplets) : '✨ Audio nítido sin obstrucción'}
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button type="button" onclick="triggerSonicWaterEject()" class="px-4 py-2.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs">
+                  🔊 Activar Vibración Sónica
                 </button>
-              `).join('')}
+                <button type="button" onclick="state.labSonicDroplets=5; renderLearnLab();" class="px-3 py-2.5 rounded-2xl bg-slate-800 text-xs font-bold">
+                  💧 Mojar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÓDULO D: RESISTENCIA EXTREMA IP69 / IP69K -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 4 · Hermeticidad Total</span>
+                <h3 class="text-lg font-black">Resistencia Extrema IP69 / IP69K</h3>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="state.labIp69Mode='jet'; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.labIp69Mode==='jet' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🚿 Chorro a Presión</button>
+                <button type="button" onclick="state.labIp69Mode='submerge'; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.labIp69Mode==='submerge' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">🌊 Inmersión 1.5m</button>
+              </div>
             </div>
 
-            <!-- Teléfono Interactivo con Visor de Ave en el Cielo y Obturador -->
-            <div class="max-w-md mx-auto rounded-[2.2rem] p-2.5 bg-slate-800 border-2 border-slate-700 shadow-xl">
-              <div class="rounded-[1.75rem] bg-slate-950 p-3 space-y-2.5">
-                <div class="flex items-center justify-between text-[10px] px-1">
-                  <span class="font-extrabold text-emerald-400">Teleobjetivo AI · ${birdCfg.label}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-white/10 text-amber-300 font-black">${birdZoom}x / ${birdCfg.max}x</span>
-                </div>
-
-                <!-- Visor de Cámara -->
-                <div class="relative h-56 rounded-2xl overflow-hidden border border-slate-700 bg-sky-700">
-                  <!-- Escena Cielo + Ave -->
-                  <div class="w-full h-full transition-all duration-300 flex items-center justify-center" style="transform: scale(${birdVisualScale}); filter: ${state.labBirdCaptured && !state.labBirdProcessing && !state.labBirdShowRaw ? 'contrast(1.12) saturate(1.18) brightness(1.04)' : `blur(${rawBlurPx}px)`};">
-                    <svg viewBox="0 0 360 220" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-                      <defs>
-                        <linearGradient id="birdSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#0369a1"/>
-                          <stop offset="55%" stop-color="#38bdf8"/>
-                          <stop offset="100%" stop-color="#bae6fd"/>
-                        </linearGradient>
-                      </defs>
-                      <rect width="360" height="220" fill="url(#birdSkyGrad)"/>
-                      <circle cx="305" cy="42" r="22" fill="#fef9c3" opacity="0.9"/>
-                      <!-- Nubes -->
-                      <ellipse cx="78" cy="58" rx="44" ry="14" fill="#ffffff" opacity="0.65"/>
-                      <ellipse cx="105" cy="54" rx="30" ry="12" fill="#ffffff" opacity="0.75"/>
-                      <ellipse cx="268" cy="144" rx="52" ry="15" fill="#ffffff" opacity="0.55"/>
-                      <!-- Montañas lejanas abajo -->
-                      <polygon points="0,220 90,178 190,220" fill="#0284c7" opacity="0.55"/>
-                      <polygon points="150,220 265,172 360,220" fill="#0369a1" opacity="0.55"/>
-
-                      <!-- Ave detallada en el centro del cielo -->
-                      <g class="${state.labBirdCaptured && !state.labBirdShowRaw ? '' : 'animate-bird-glide'}">
-                        <!-- Ala trasera -->
-                        <path d="M174,104 Q158,76 138,74 Q154,94 168,108 Z" fill="#92400e"/>
-                        <!-- Cuerpo y plumaje -->
-                        <ellipse cx="180" cy="110" rx="16" ry="7.5" transform="rotate(-12 180 110)" fill="#78350f"/>
-                        <path d="M167,112 Q180,118 192,109 Q181,115 167,112 Z" fill="#fef3c7"/>
-                        <!-- Cola -->
-                        <polygon points="164,113 150,119 154,111" fill="#451a03"/>
-                        <!-- Cabeza blanca tipo águila/halcón -->
-                        <circle cx="196" cy="105" r="5.5" fill="#ffffff"/>
-                        <circle cx="197.5" cy="104" r="1.3" fill="#0f172a"/>
-                        <!-- Pico dorado -->
-                        <polygon points="201,104 208,106.5 201,108" fill="#f59e0b"/>
-                        <!-- Ala delantera extendida con plumas -->
-                        <path d="M177,108 Q166,134 146,142 Q164,126 172,110 Z" fill="#b45309"/>
-                        <path d="M175,112 Q165,130 150,138" fill="none" stroke="#fef3c7" stroke-width="1.2"/>
-                      </g>
-                    </svg>
-                  </div>
-
-                  <!-- Retícula de encuadre IA -->
-                  <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-                    <div class="w-24 h-20 rounded-xl border ${state.labBirdCaptured && !state.labBirdProcessing ? 'border-[#00A859]' : 'border-amber-300/80 border-dashed'} flex items-start justify-between p-1">
-                      <span class="text-[8px] font-black px-1 rounded ${state.labBirdCaptured && !state.labBirdProcessing ? 'bg-[#00A859] text-white' : 'bg-black/60 text-amber-300'}">
-                        ${state.labBirdCaptured && !state.labBirdProcessing ? '✓ AI NITIDEZ' : '🎯 AVE'}
-                      </span>
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-950 via-slate-900 to-emerald-950 text-white grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div class="relative overflow-hidden rounded-2xl border border-sky-400/30 bg-slate-950/60 p-4 flex flex-col items-center justify-center min-h-[210px]">
+                ${state.labIp69Mode === 'jet' ? `
+                  <div class="w-full flex items-center justify-between gap-2">
+                    <div class="flex flex-col items-center shrink-0">
+                      <span class="text-2xl">🚿</span>
+                      <span class="text-[9px] font-black text-sky-300 mt-0.5">80°C · 100 bar</span>
+                    </div>
+                    <div class="flex-1 space-y-1.5 animate-water-jet">
+                      <div class="h-1.5 rounded-full bg-gradient-to-r from-sky-400 via-cyan-200 to-white"></div>
+                      <div class="h-1 rounded-full bg-gradient-to-r from-sky-300 to-cyan-100 opacity-90"></div>
+                      <div class="h-1.5 rounded-full bg-gradient-to-r from-sky-400 via-cyan-200 to-white"></div>
+                    </div>
+                    <div class="relative shrink-0">
+                      ${buildDeviceSVG('reno16-5g', 62, 118)}
+                      <span class="absolute -bottom-1 inset-x-0 text-center px-1.5 py-0.5 rounded-full bg-[#00A859] text-[9px] font-black">🛡️ Sellado</span>
                     </div>
                   </div>
-
-                  <!-- Flash de obturador / Procesando IA -->
-                  ${state.labBirdProcessing ? `
-                    <div class="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-1.5 text-white animate-shutter-flash">
-                      <span class="text-xl animate-spin">✨</span>
-                      <span class="text-xs font-black text-emerald-400">Reconstruyendo y acomodando con IA...</span>
+                ` : `
+                  <div class="relative w-full h-44 rounded-xl overflow-hidden bg-gradient-to-b from-sky-900/40 via-sky-700/60 to-sky-950 flex flex-col items-center justify-center">
+                    <div class="absolute top-6 inset-x-0 h-0.5 bg-cyan-300/80 shadow-[0_0_10px_#67e8f9]"></div>
+                    <span class="absolute top-1.5 right-2 px-2 py-0.5 rounded-full bg-sky-500/30 text-[9px] font-black text-cyan-200">🌊 1.5 m · 30 min</span>
+                    <span class="absolute bottom-3 left-6 text-xs animate-bubble-rise" style="animation-delay:0.1s">🫧</span>
+                    <span class="absolute bottom-2 right-8 text-sm animate-bubble-rise" style="animation-delay:0.8s">🫧</span>
+                    <span class="absolute bottom-4 left-1/2 text-xs animate-bubble-rise" style="animation-delay:1.4s">🫧</span>
+                    <div class="animate-submerge-phone mt-3">
+                      ${buildDeviceSVG('reno16-5g', 62, 118)}
                     </div>
-                  ` : ''}
-
-                  <!-- Etiqueta de resultado tras captura -->
-                  ${state.labBirdCaptured && !state.labBirdProcessing ? `
-                    <div class="absolute top-2 inset-x-2 flex items-center justify-between gap-1">
-                      <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${state.labBirdShowRaw ? 'bg-amber-500 text-slate-950' : 'bg-[#00A859] text-white'} shadow">
-                        ${state.labBirdShowRaw ? `Captura Raw (${birdZoom}x sin IA)` : `✨ Foto Acomodada por IA (${birdZoom}x)`}
-                      </span>
-                      <button type="button" onclick="state.labBirdShowRaw=!state.labBirdShowRaw; renderLearnLab();" class="px-2 py-1 rounded-full bg-black/80 text-white border border-white/25 text-[9px] font-extrabold">
-                        ${state.labBirdShowRaw ? 'Ver con IA' : 'Comparar sin IA'}
-                      </button>
-                    </div>
-                  ` : ''}
-
-                  <!-- Pasos rápidos de Zoom -->
-                  <div class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
-                    ${birdCfg.steps.map((z) => `
-                      <button type="button" onclick="updateLabBirdZoom(${z})" class="px-2.5 py-1 rounded-full text-[10px] font-black transition ${birdZoom === z ? 'bg-[#00A859] text-white scale-105' : 'bg-black/75 text-white border border-white/25'}">
-                        ${z}x
-                      </button>
-                    `).join('')}
                   </div>
+                `}
+                <div class="mt-2.5 text-[11px] font-black text-emerald-300 text-center">
+                  ${state.labIp69Mode === 'jet' ? '✓ Agua a alta presión y 80 °C bloqueada por juntas de precisión' : '✓ Equipo sumergido operando con sellado IP68 / IP69'}
                 </div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="font-black text-emerald-400 text-sm">Más allá del IP68 tradicional</div>
+                <p class="text-slate-200 leading-relaxed">
+                  Mientras muchos rivales se quedan en IP64 o IP68 (inmersión estática), equipos como <strong>Find X10, Find X9 Pro, Reno16 5G, Reno16 F 5G, A7 Pro 5G y OPPO A6</strong> alcanzan <strong>IP69 / IP69K</strong> contra chorros de agua a alta presión y temperatura.
+                </p>
+              </div>
+            </div>
+          </div>
 
-                <!-- Control deslizante continuo de zoom -->
-                <div class="px-1 space-y-1">
-                  <div class="flex justify-between text-[10px] text-slate-400 font-bold">
-                    <span>1x Gran Angular</span>
-                    <span>Desliza hasta ${birdCfg.max}x</span>
-                  </div>
-                  <input type="range" min="1" max="${birdCfg.max}" value="${birdZoom}" oninput="updateLabBirdZoom(this.value)" class="w-full accent-[#00A859]" />
+          <!-- MÓDULO E: SPLASH TOUCH (FUNCIONAMIENTO TÁCTIL MOJADO) -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 5 · Pantalla Bajo Lluvia</span>
+                <h3 class="text-lg font-black">Splash Touch (Táctil Preciso Mojado)</h3>
+              </div>
+              <button type="button" onclick="state.labSplashOn=!state.labSplashOn; state.labSplashTaps=0; state.labSplashActionMsg=''; renderLearnLab();" class="px-3.5 py-1.5 rounded-full text-xs font-black ${state.labSplashOn ? 'bg-[#00A859] text-white' : 'bg-rose-600 text-white'}">
+                ${state.labSplashOn ? '● Splash Touch ON' : '○ Splash Touch OFF'}
+              </button>
+            </div>
+            <div class="mx-auto max-w-sm rounded-[30px] bg-slate-950 p-3 border-4 border-slate-700 text-white space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] text-sky-300 px-1">
+                <span>🌧️ Cristal con gotas de lluvia</span>
+                <span class="font-black">${state.labSplashOn ? '✓ Activo' : '✕ Bloqueado'}</span>
+              </div>
+              <div class="relative rounded-2xl p-3.5 border-2 transition ${state.labSplashBlocked ? 'animate-shake' : ''} ${state.labSplashOn ? 'border-[#00A859] bg-gradient-to-b from-slate-900 to-emerald-950/60' : 'border-rose-500/60 bg-rose-950/30'}">
+                <div class="flex justify-between text-xs opacity-75 mb-2">
+                  <span>💧</span><span>💦</span><span>💧</span><span>💦</span>
                 </div>
-
-                <!-- Botón Obturador Virtual -->
-                <div class="flex items-center justify-between gap-2 pt-1">
-                  <button type="button" onclick="updateLabBirdZoom(1)" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-[11px] font-bold">
-                    ↺ Reiniciar 1x
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="if(!state.labSplashOn){state.labSplashBlocked=true;state.labSplashActionMsg='✕ El agua bloqueó el toque. Enciende ON arriba.';renderLearnLab();setTimeout(()=>{state.labSplashBlocked=false;if(state.mainTab==='learn'&&state.learnTab==='lab')renderLearnLab();},320);return;}state.labSplashTaps++;state.labSplashActionMsg='📞 Llamada contestada bajo lluvia (Toque #'+state.labSplashTaps+')';renderLearnLab();" class="py-2.5 px-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-[11px] font-extrabold text-white">
+                    📞 Contestar Llamada
                   </button>
-                  <button type="button" onclick="captureLabBirdPhoto()" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-black text-xs shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition active:scale-95">
-                    <span class="w-4 h-4 rounded-full bg-white border-2 border-emerald-900 inline-block"></span>
-                    <span>Tomar Foto y Acomodar con IA</span>
+                  <button type="button" onclick="if(!state.labSplashOn){state.labSplashBlocked=true;state.labSplashActionMsg='✕ Pantalla mojada sin respuesta. Enciende ON arriba.';renderLearnLab();setTimeout(()=>{state.labSplashBlocked=false;if(state.mainTab==='learn'&&state.learnTab==='lab')renderLearnLab();},320);return;}state.labSplashTaps++;state.labSplashActionMsg='💬 Mensaje enviado sin errores (Toque #'+state.labSplashTaps+')';renderLearnLab();" class="py-2.5 px-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-[11px] font-extrabold text-white">
+                    💬 Enviar Mensaje
                   </button>
+                </div>
+                <div class="mt-2.5 text-center text-[11px] font-black ${state.labSplashOn ? 'text-emerald-300' : 'text-rose-300'}">
+                  ${esc(state.labSplashActionMsg || (state.labSplashOn ? '👆 Toca los botones dentro de la pantalla mojada' : 'Toca un botón para comprobar cómo falla sin Splash Touch'))}
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- MÓDULO F: RETRATO HASSELBLAD -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 6 · Óptica Flagship</span>
+                <h3 class="text-lg font-black">Modo Retrato Hasselblad (Find X9 Pro)</h3>
+              </div>
+              <div class="flex gap-1.5">
+                ${[1, 2, 3].map((z) => `
+                  <button type="button" onclick="state.labHasselbladZoom=${z}; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-black ${state.labHasselbladZoom===z ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">${z}x</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div class="p-5 rounded-2xl bg-gradient-to-br ${state.labHasselbladTone==='natural' ? 'from-amber-900 via-stone-900 to-slate-950' : 'from-slate-800 via-zinc-900 to-black'} text-white text-center space-y-2 border border-amber-500/30">
+                <div class="inline-block transition-transform duration-300" style="transform: scale(${0.85 + state.labHasselbladZoom * 0.16});">
+                  <div class="text-4xl">👤✨</div>
+                </div>
+                <div class="text-xs font-black text-amber-300">Óptica Hasselblad ${state.labHasselbladZoom}x · Bokeh Óptico Natural</div>
+                <div class="flex justify-center gap-2 pt-1">
+                  <button type="button" onclick="state.labHasselbladTone='natural'; renderLearnLab();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${state.labHasselbladTone==='natural' ? 'bg-amber-400 text-slate-950' : 'bg-white/10'}">Color Natural</button>
+                  <button type="button" onclick="state.labHasselbladTone='mono'; renderLearnLab();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${state.labHasselbladTone==='mono' ? 'bg-white text-slate-950' : 'bg-white/10'}">Blanco y Negro</button>
+                </div>
+              </div>
+              <div class="text-xs text-slate-600 dark:text-slate-300 space-y-2">
+                <p><strong>Diferencial clave en mostrador:</strong> El recorte de cabello y desenfoque progresivo imitan lentes Hasselblad reales, evitando el recorte artificial alrededor de orejas o lentes.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÓDULO G: ZOOM TELESCOPIO AI EN MOVIMIENTO -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Laboratorio 7 · Telefoto Periscópico AI</span>
+                <h3 class="text-lg font-black">Zoom Telescopio AI en Movimiento</h3>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="state.labBirdZoomTier='find'; state.labBirdZoomLevel=100; state.labBirdCaptured=false; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.labBirdZoomTier==='find' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">Find X10 / X9 Pro (100x–120x)</button>
+                <button type="button" onclick="state.labBirdZoomTier='reno'; state.labBirdZoomLevel=30; state.labBirdCaptured=false; renderLearnLab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.labBirdZoomTier==='reno' ? 'bg-[#00A859] text-white' : 'bg-slate-100 dark:bg-slate-800'}">Reno16 5G (3.5x–30x)</button>
+              </div>
+            </div>
+
+            ${(() => {
+              const isFind = state.labBirdZoomTier === 'find';
+              const levels = isFind ? [1, 3.5, 30, 100, 120] : [1, 3.5, 10, 30];
+              const z = levels.includes(state.labBirdZoomLevel) ? state.labBirdZoomLevel : levels[0];
+              const scaleVal = z === 1 ? 1 : z === 3.5 ? 1.55 : z === 10 ? 2.1 : z === 30 ? 2.75 : z === 100 ? 3.45 : 3.9;
+              const isAiTier = z >= 30;
+              return `
+                <div class="rounded-2xl overflow-hidden border border-slate-700 bg-gradient-to-b from-sky-800 via-sky-600 to-amber-200 p-4 text-white space-y-3">
+                  <div class="relative h-56 rounded-2xl overflow-hidden bg-gradient-to-b from-sky-900 via-sky-600 to-sky-300 border border-white/25 flex items-center justify-center">
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 text-[10px] font-black text-emerald-300 z-10">
+                      🔭 ${z}x ${isAiTier ? '· Zoom Telescopio AI Activo' : '· Óptico / Híbrido'}
+                    </span>
+                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/75 text-[10px] font-bold text-amber-300 z-10">
+                      ${isFind ? 'Periscópico 200 MP OIS' : 'Telefoto 50 MP 3.5x'}
+                    </span>
+
+                    <div class="transition-transform duration-300 flex items-center justify-center ${state.labBirdCaptured ? '' : 'animate-bird-glide'}" style="transform: scale(${scaleVal});">
+                      <svg viewBox="0 0 120 80" class="w-28 h-20">
+                        <ellipse cx="60" cy="44" rx="18" ry="8" fill="#1e293b"/>
+                        <path d="M56,40 Q42,14 24,26 Q42,32 52,42 Z" fill="#0f172a"/>
+                        <path d="M64,40 Q82,12 98,25 Q80,32 68,42 Z" fill="#334155"/>
+                        <circle cx="78" cy="41" r="5" fill="#f8fafc"/>
+                        <polygon points="83,40 91,42 83,44" fill="#f59e0b"/>
+                        <polygon points="42,43 31,39 33,47" fill="#0f172a"/>
+                      </svg>
+                    </div>
+
+                    <div class="absolute inset-x-10 inset-y-8 border border-amber-300/60 rounded-xl pointer-events-none"></div>
+
+                    ${state.labBirdProcessing ? `<div class="absolute inset-0 bg-white animate-shutter-flash pointer-events-none z-20"></div>` : ''}
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex gap-1.5">
+                      ${levels.map((lv) => `
+                        <button type="button" onclick="state.labBirdZoomLevel=${lv}; state.labBirdCaptured=false; renderLearnLab();" class="px-2.5 py-1.5 rounded-xl text-xs font-black ${z===lv ? 'bg-[#00A859] text-white' : 'bg-slate-950/60 text-white hover:bg-slate-950'}">
+                          ${lv}x
+                        </button>
+                      `).join('')}
+                    </div>
+                    <button type="button" onclick="triggerBirdZoomShutter()" class="px-4 py-2 rounded-2xl bg-white text-slate-950 font-black text-xs shadow-lg hover:bg-emerald-50">
+                      📸 Capturar Ave en Vuelo (${z}x)
+                    </button>
+                  </div>
+
+                  ${state.labBirdCaptured ? `
+                    <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-emerald-400/50 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-emerald-400">
+                          ✓ Captura a ${z}x · ${state.labBirdShowRaw ? 'Sin reconstrucción AI (pixelado)' : 'Plumas y contorno reconstruidos con Zoom Telescopio AI'}
+                        </span>
+                        <button type="button" onclick="state.labBirdShowRaw=!state.labBirdShowRaw; renderLearnLab();" class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-extrabold">
+                          ${state.labBirdShowRaw ? '✨ Ver con IA OPPO' : '👁️ Comparar sin IA'}
+                        </button>
+                      </div>
+                      <div class="rounded-xl p-3 bg-sky-950 flex items-center justify-around border border-white/10">
+                        <div class="text-center" style="${state.labBirdShowRaw ? 'filter: blur(2.5px) contrast(0.75);' : ''}">
+                          <div class="text-3xl">🦅✨</div>
+                          <div class="text-[11px] font-black mt-1 ${state.labBirdShowRaw ? 'text-rose-300' : 'text-emerald-300'}">
+                            ${state.labBirdShowRaw ? 'Toma cruda movida y pixelada' : 'Plumaje definido y congelado en movimiento'}
+                          </div>
+                        </div>
+                        <div class="text-[11px] text-slate-300 max-w-[220px]">
+                          ${isFind ? 'Find X10 y Find X9 Pro combinan periscópico de 200 MP con Zoom Telescopio AI hasta 120x.' : 'Reno16 5G usa su telefoto óptico de 50 MP 3.5x + IA hasta 30x para sujetos en movimiento.'}
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            })()}
           </div>
         </div>
       `;
     }
 
     // =========================================================================
-    // 11. VISTA OLLIE IA (#view-ollie): DUDAS DENTRO/FUERA DE FICHA Y VS RIVALES
+    // 11. VISTA OLLIE IA (#view-ollie)
     // =========================================================================
-    function generateOllieAnswer(rawQuestion) {
-      const q = String(rawQuestion || '').trim();
-      const lower = q.toLowerCase();
+    function generateOllieReply(rawText) {
+      const q = String(rawText || '').trim();
+      const ql = q.toLowerCase();
+      if (!q) return 'Escribe tu consulta sobre algún equipo OPPO, especificaciones fuera de ficha o rival de piso.';
 
-      // 1. Buscar coincidencia en dudas fuera de infografía (Dual SIM/eSIM, NFC, MicroSD, caja, garantía)
       for (const faq of OLLIE_FAQS) {
-        if (faq.keys.some((k) => lower.includes(k))) {
+        if (faq.keys.some((k) => ql.includes(k))) {
           return faq.a;
         }
       }
 
-      // 2. Detectar si menciona un rival para dar argumento directo 1 vs 1
-      const matchedRival = COMPETITORS.find((c) => lower.includes(c.name.toLowerCase()) || lower.includes(c.brand.toLowerCase()));
-      const selectedModel = state.ollieFocusModelId !== 'auto'
-        ? OPPO_MODELS.find((m) => m.id === state.ollieFocusModelId)
-        : OPPO_MODELS.find((m) => lower.includes(m.name.toLowerCase().replace('oppo ', ''))) || OPPO_MODELS[2];
+      const compMatch = COMPETITORS.find((c) => ql.includes(c.name.toLowerCase()) || (ql.includes(c.brand.toLowerCase()) && c.name.toLowerCase().split(' ').some((w) => w.length > 2 && ql.includes(w))));
+      const modelMatch = OPPO_MODELS.find((m) => ql.includes(m.name.toLowerCase().replace('oppo ', '')) || ql.includes(m.id.replace(/-/g, ' ')))
+        || (state.ollieFocusModelId !== 'auto' ? OPPO_MODELS.find((m) => m.id === state.ollieFocusModelId) : null);
 
-      if (matchedRival && selectedModel) {
-        const compKey = `${matchedRival.brand}|${matchedRival.name}`;
-        return `⚔️ Cómo ganar con ${selectedModel.name} frente a ${matchedRival.brand} ${matchedRival.name}:\n• ${buildDynamicWhyOppoWins(selectedModel.id, compKey, selectedModel, matchedRival)}\n• Pantalla y chip ${selectedModel.name}: ${selectedModel.vsMetrics.val}.\n• Batería y carga: ${selectedModel.vsMetrics.bat}.\n• Tip de cierre en mostrador: Enséñale la diferencia de mAh (${selectedModel.mah.toLocaleString('es-MX')} mAh vs ${matchedRival.mah.toLocaleString('es-MX')} mAh) y la certificación ${selectedModel.ip}.`;
+      if (compMatch) {
+        const recommended = modelMatch || OPPO_MODELS.reduce((best, cur) => (Math.abs(cur.tier - compMatch.tier) < Math.abs(best.tier - compMatch.tier) ? cur : best), OPPO_MODELS[2]);
+        return `⚔️ Duelo directo: ${recommended.name} vs ${compMatch.brand} ${compMatch.name}\n• ${buildDynamicWhyOppoWins(recommended.id, `${compMatch.brand}|${compMatch.name}`, recommended, compMatch)}\n• Tip de cierre: Invita al cliente a sostener el ${recommended.name} y comparar su fluidez a 120 Hz y su batería de ${recommended.mah.toLocaleString('es-MX')} mAh.`;
       }
 
-      // 3. Responder sobre el modelo OPPO seleccionado
-      if (selectedModel) {
-        const specSummary = selectedModel.specs.map((s) => `• ${s.feature}: ${s.spec}`).join('\n');
-        return `📱 Guía rápida de ${selectedModel.name} (${selectedModel.segment}):\n${specSummary}\n\n💡 Argumento estrella: ${selectedModel.heroBenefit}`;
+      if (modelMatch) {
+        const top3 = modelMatch.specs.slice(0, 3).map((s) => `• ${s.feature}: ${s.spec} → 💡 ${s.tip}`).join('\n');
+        return `📱 Argumentario rápido de ${modelMatch.name} (${modelMatch.segment}):\n${top3}`;
       }
 
-      return 'Pregúntame por cualquier modelo OPPO México (Find X10, Find X9 Pro, Reno16 5G, Reno16 F 5G, A7 Pro 5G, A6, A6k, A6t), dudas de Dual SIM/eSIM, NFC, MicroSD o dime contra qué rival compites hoy.';
+      return `🤖 Para cerrar con éxito en mostrador, recuerda nuestros 3 pilares OPPO México:\n1️⃣ Autonomía superior con baterías de 6,100 mAh hasta 8,000 mAh y carga rápida SUPERVOOC.\n2️⃣ Resistencia real IP69 / IP69K con Splash Touch para lluvia y polvo.\n3️⃣ Fluidez sostenida con ColorOS, Trinity Engine y herramientas de Estudio AI Fotos.\nPregúntame por cualquier modelo (ej. "Reno16 5G vs Edge 70" o "eSIM y MicroSD").`;
     }
 
-    function askOllieQuick(presetText) {
-      const inp = document.getElementById('olliePromptInput');
-      if (inp) inp.value = presetText;
-      submitOlliePrompt();
-    }
-
-    function submitOlliePrompt(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      const inp = document.getElementById('olliePromptInput');
-      const text = (inp?.value || '').trim();
-      if (!text || state.ollieIsThinking) return;
+    function sendOllieQuestion(preset = null) {
+      if (state.ollieIsThinking) return;
+      const input = document.getElementById('ollieChatInput');
+      const text = preset !== null ? preset : (input ? input.value.trim() : '');
+      if (!text) return;
+      if (input) input.value = '';
 
       state.ollieMessages.push({ from: 'user', text });
-      inp.value = '';
       state.ollieIsThinking = true;
       renderOllieView();
 
       setTimeout(() => {
-        const reply = generateOllieAnswer(text);
+        const reply = generateOllieReply(text);
         state.ollieMessages.push({ from: 'ollie', text: reply });
         state.ollieIsThinking = false;
-        addXp(10, 'Consulta comercial con Ollie IA');
+        addXp(10, 'Consulta con Ollie IA');
         renderOllieView();
-        const chatBox = document.getElementById('ollieChatScroll');
-        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-      }, 280);
+      }, 320);
     }
 
     function renderOllieView() {
       const el = document.getElementById('view-ollie');
       if (!el || !state.user) return;
+      const activeOllieId = state.user.activeOllie || 'clasico';
 
       el.innerHTML = `
         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              ${buildOllieAvatarSVG(state.user.activeOllie || 'clasico', 52)}
+              <div class="animate-float-slow">${buildOllieAvatarSVG(activeOllieId, 58)}</div>
               <div>
-                <h2 class="text-lg font-black leading-tight">Pregúntale a Ollie IA</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Fichas, extras (eSIM, NFC, MicroSD, caja) y cierres vs competencia</p>
+                <span class="text-[11px] font-extrabold text-[#00A859] uppercase">Coach Comercial en Tiempo Real</span>
+                <h2 class="text-lg font-black">Ollie IA · Asistente de Piso</h2>
               </div>
             </div>
-            <select onchange="state.ollieFocusModelId=this.value;" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold">
-              <option value="auto" ${state.ollieFocusModelId === 'auto' ? 'selected' : ''}>Detectar modelo automático</option>
-              ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${state.ollieFocusModelId === m.id ? 'selected' : ''}>${m.name}</option>`).join('')}
+            <select onchange="state.ollieFocusModelId=this.value;" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold max-w-[165px]">
+              <option value="auto" ${state.ollieFocusModelId==='auto'?'selected':''}>Equipo: Auto</option>
+              ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${state.ollieFocusModelId===m.id?'selected':''}>${m.name}</option>`).join('')}
             </select>
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             ${OLLIE_FAQS.map((f) => `
-              <button type="button" onclick="askOllieQuick('${esc(f.q)}')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[#00A859] text-[11px] font-extrabold transition">
+              <button type="button" onclick="sendOllieQuestion('${esc(f.q)}')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[#00A859] text-[11px] font-extrabold transition">
                 ${esc(f.q)}
               </button>
             `).join('')}
-            <button type="button" onclick="askOllieQuick('¿Cómo le gano al Galaxy A57 5G con Reno16 5G?')" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">
-              ⚔️ Vencer Galaxy A57 5G
-            </button>
           </div>
 
-          <div id="ollieChatScroll" class="h-80 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <div id="ollieChatScroll" class="space-y-3 max-h-[360px] overflow-y-auto p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
             ${state.ollieMessages.map((msg) => `
               <div class="flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}">
-                <div class="max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${msg.from === 'user' ? 'bg-[#00A859] text-white font-semibold' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'}">
+                <div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${msg.from === 'user' ? 'bg-[#00A859] text-white font-semibold' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'}">
                   ${esc(msg.text)}
                 </div>
               </div>
             `).join('')}
-            ${state.ollieIsThinking ? `<div class="text-xs font-bold text-[#00A859] animate-pulse px-2">Ollie IA está redactando tu argumento...</div>` : ''}
+            ${state.ollieIsThinking ? `<div class="text-xs font-bold text-[#00A859] animate-pulse">Ollie está analizando fichas y comparativas...</div>` : ''}
           </div>
 
-          <form onsubmit="submitOlliePrompt(event)" class="flex gap-2">
-            <input id="olliePromptInput" type="text" placeholder="Ej. ¿Qué modelos tienen eSIM o NFC? o ¿Cómo venzo al Moto g47?" class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-            <button type="submit" class="px-5 py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs sm:text-sm shadow-md transition">
-              Enviar
+          <form onsubmit="event.preventDefault(); sendOllieQuestion();" class="flex gap-2">
+            <input id="ollieChatInput" type="text" placeholder="Ej. ¿Cómo venzo al Galaxy A57 5G con Reno16 5G?" class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+            <button type="submit" class="px-5 py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs sm:text-sm shrink-0">
+              Preguntar
             </button>
           </form>
         </div>
       `;
+      const scroll = document.getElementById('ollieChatScroll');
+      if (scroll) scroll.scrollTop = scroll.scrollHeight;
     }
 
     // =========================================================================
-    // 12. VISTA PRÁCTICA (#view-practice): CLIENTE DIFÍCIL CON VOZ + RETO CONTRARRELOJ
+    // 12. VISTA PRÁCTICA (#view-practice): MODO CLIENTE DIFÍCIL & RETO
     // =========================================================================
     function setPracticeTab(sub) {
+      if (sub !== 'client') stopClientVoiceDictation(false);
+      if (sub !== 'reto') updateChallengeFlashOverlay(false);
       state.practiceTab = sub;
       document.querySelectorAll('.prac-tab-btn').forEach((btn) => {
         const active = btn.getAttribute('data-practab') === sub;
@@ -3448,13 +3534,8 @@
           ? 'prac-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#00A859] text-white'
           : 'prac-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400';
       });
-      if (sub === 'client') {
-        updateChallengeFlashOverlay(false);
-        renderPracticeClient();
-      } else {
-        stopClientVoiceDictation(false);
-        renderPracticeReto();
-      }
+      if (sub === 'client') renderPracticeClient();
+      else renderPracticeReto();
     }
 
     function launchPracticeForModel(modelId) {
@@ -3463,14 +3544,14 @@
       setPracticeTab('client');
     }
 
-    function resetClientCase(caseIdx = 0, rerender = true) {
+    function resetClientCase(idx = null, rerender = true) {
       stopClientVoiceDictation(false);
-      const c = CLIENT_CASES[caseIdx] || CLIENT_CASES[0];
-      state.clientSim.caseIdx = caseIdx;
+      const nextIdx = idx !== null ? Number(idx) : state.clientSim.caseIdx;
+      const c = CLIENT_CASES[nextIdx] || CLIENT_CASES[0];
+      state.clientSim.caseIdx = nextIdx;
       state.clientSim.currentRivalName = c.rivalName;
       state.clientSim.conviction = 20;
       state.clientSim.coveredPillars = [];
-      state.clientSim.isThinking = false;
       state.clientSim.coachFeedback = '';
       state.clientSim.messages = [
         { from: 'client', text: c.quote }
@@ -3478,239 +3559,208 @@
       if (rerender) renderPracticeClient();
     }
 
+    function stopClientVoiceDictation(rerender = true) {
+      if (state.clientSim.recognition) {
+        try {
+          state.clientSim.recognition.stop();
+        } catch (e) {}
+        state.clientSim.recognition = null;
+      }
+      state.clientSim.isRecording = false;
+      if (rerender && state.mainTab === 'practice' && state.practiceTab === 'client') {
+        renderPracticeClient();
+      }
+    }
+
     function toggleClientVoiceDictation() {
-      const sim = state.clientSim;
-      if (sim.isRecording) {
+      if (state.clientSim.isRecording) {
         stopClientVoiceDictation(true);
         return;
       }
-
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Tu navegador no soporta dictado por voz; escribe tu respuesta abajo.', 'warn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Tu navegador no soporta dictado de voz; escribe tu argumento abajo.', 'warn');
         return;
       }
-
-      const inp = document.getElementById('clientPitchInput');
-      sim.baseTranscript = inp ? inp.value.trim() : '';
-
-      const rec = new SpeechRecognition();
+      const inputEl = document.getElementById('clientArgInput');
+      state.clientSim.baseTranscript = inputEl ? inputEl.value.trim() : '';
+      const rec = new SpeechRec();
       rec.lang = 'es-MX';
       rec.continuous = true;
       rec.interimResults = true;
-
-      rec.onstart = () => {
-        sim.isRecording = true;
-        renderPracticeClient();
-      };
-
-      rec.onresult = (event) => {
-        let finalSeg = '';
-        let interimSeg = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalSeg += transcript + ' ';
-          else interimSeg += transcript;
+      rec.onresult = (ev) => {
+        let spoken = '';
+        for (let i = 0; i < ev.results.length; i += 1) {
+          spoken += ev.results[i][0].transcript;
         }
-        if (finalSeg) {
-          sim.baseTranscript = `${sim.baseTranscript} ${finalSeg}`.trim();
-        }
-        const liveField = document.getElementById('clientPitchInput');
-        if (liveField) {
-          liveField.value = `${sim.baseTranscript} ${interimSeg}`.trim();
+        const liveInput = document.getElementById('clientArgInput');
+        if (liveInput) {
+          liveInput.value = `${state.clientSim.baseTranscript ? state.clientSim.baseTranscript + ' ' : ''}${spoken.trim()}`;
         }
       };
-
       rec.onerror = () => {
-        sim.isRecording = false;
-        sim.recognition = null;
-        renderPracticeClient();
+        state.clientSim.isRecording = false;
+        state.clientSim.recognition = null;
+        if (state.mainTab === 'practice' && state.practiceTab === 'client') renderPracticeClient();
       };
-
       rec.onend = () => {
-        sim.isRecording = false;
-        sim.recognition = null;
-        if (state.mainTab === 'practice' && state.practiceTab === 'client') {
-          renderPracticeClient();
-        }
+        state.clientSim.isRecording = false;
+        state.clientSim.recognition = null;
+        if (state.mainTab === 'practice' && state.practiceTab === 'client') renderPracticeClient();
       };
-
-      sim.recognition = rec;
       try {
         rec.start();
+        state.clientSim.recognition = rec;
+        state.clientSim.isRecording = true;
+        renderPracticeClient();
       } catch (e) {
-        sim.isRecording = false;
+        showToast('No se pudo activar el micrófono. Escribe tu respuesta en el campo.', 'warn');
       }
     }
 
-    function stopClientVoiceDictation(rerender = true) {
-      const sim = state.clientSim;
-      if (sim.recognition) {
-        try {
-          sim.recognition.stop();
-        } catch (e) {}
-        sim.recognition = null;
-      }
-      sim.isRecording = false;
-      if (rerender) renderPracticeClient();
-    }
-
-    function submitClientPitch(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      stopClientVoiceDictation(false);
-      const inp = document.getElementById('clientPitchInput');
-      const pitch = (inp?.value || '').trim();
-      if (!pitch || state.clientSim.isThinking) return;
-
+    function evaluateClientArgument(rawPitch) {
+      const pitch = String(rawPitch || '').trim();
+      const pl = pitch.toLowerCase();
       const sim = state.clientSim;
       const model = OPPO_MODELS.find((m) => m.id === sim.modelId) || OPPO_MODELS[2];
-      const lower = pitch.toLowerCase();
+      const currentCase = CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0];
 
-      sim.messages.push({ from: 'user', text: pitch });
-      inp.value = '';
+      const pillarRules = [
+        { id: 'Batería y Carga', keys: ['mah', 'bateria', 'batería', 'carga', 'supervooc', '80w', '45w', 'pila', 'autonomia', 'autonomía'] },
+        { id: 'Cámara y Retrato', keys: ['camara', 'cámara', 'mp', 'telefoto', 'zoom', 'ois', 'retrato', 'hasselblad', 'foto', 'selfie', '200', '50'] },
+        { id: 'Resistencia y Diseño', keys: ['ip69', 'ip68', 'ip64', 'agua', 'lluvia', 'polvo', 'militar', 'splash', 'ligero', 'delgado', 'resistencia'] },
+        { id: 'Pantalla y Fluidez', keys: ['amoled', '120', 'hz', 'nits', 'pantalla', 'brillo', 'snapdragon', 'dimensity', 'ram', '256', 'gb', 'trinity'] },
+        { id: 'IA y ColorOS', keys: ['ia', 'ai', 'borrador', 'eraser', 'coloros', 'beaconlink', 'linkboost', 'smart touch'] }
+      ];
+
+      let newlyHit = 0;
+      pillarRules.forEach((p) => {
+        if (p.keys.some((k) => pl.includes(k)) && !sim.coveredPillars.includes(p.id)) {
+          sim.coveredPillars.push(p.id);
+          newlyHit += 1;
+        }
+      });
+
+      const mentionsModelOrBrand = pl.includes('oppo') || pl.includes(model.name.toLowerCase().replace('oppo ', '')) || pl.includes('reno') || pl.includes('find') || pl.includes('a7') || pl.includes('a6');
+      const mentionsRival = pl.includes(currentCase.rivalName.toLowerCase().split(' ')[0].toLowerCase()) || pl.includes('competencia') || pl.includes('frente') || pl.includes('diferencia');
+      const hasClosure = pl.includes('llevas') || pl.includes('estrenar') || pl.includes('garantia') || pl.includes('garantía') || pl.includes('demuestro') || pl.includes('prueba') || pl.includes('color');
+
+      let gain = newlyHit * 22 + (mentionsModelOrBrand ? 10 : 0) + (mentionsRival ? 10 : 0) + (hasClosure ? 12 : 0);
+      if (gain === 0 && pitch.length >= 18) gain = 12;
+      sim.conviction = Math.min(100, sim.conviction + gain);
+
+      if (sim.conviction >= 100) {
+        addXp(60, `Cierre de venta exitoso (${model.name})`);
+        sim.coachFeedback = `🏆 ¡Venta cerrada al 100%! Argumentaste ${sim.coveredPillars.join(', ')} con seguridad frente a ${currentCase.rivalName}.`;
+        return `«¡Me convenciste por completo! Entre la batería de ${model.mah.toLocaleString('es-MX')} mAh, la resistencia y todo lo que me explicaste del ${model.name}, me lo llevo hoy mismo.»`;
+      }
+
+      const missing = pillarRules.filter((p) => !sim.coveredPillars.includes(p.id)).map((p) => p.id);
+      const nextHint = missing[0] || 'Cierre de compra';
+      sim.coachFeedback = `💡 Vas al ${sim.conviction}%. Refuerza ahora el pilar de ${nextHint} del ${model.name} (ej. ${model.mah.toLocaleString('es-MX')} mAh, ${model.ip} o su pantalla de 120 Hz) para cerrar al 100%.`;
+      return `«Suena interesante lo del ${model.name}, pero todavía tengo duda sobre ${nextHint.toLowerCase()} comparado con el ${currentCase.rivalName}. ¿Cómo me aseguras que conviene más?»`;
+    }
+
+    function submitClientPitch() {
+      const sim = state.clientSim;
+      if (sim.isThinking) return;
+      stopClientVoiceDictation(false);
+      const input = document.getElementById('clientArgInput');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      input.value = '';
+
+      sim.messages.push({ from: 'advisor', text });
       sim.isThinking = true;
       renderPracticeClient();
 
       setTimeout(() => {
-        let gained = 14;
-        const hits = [];
-
-        if (/bater|mah|carga|supervooc|watts|80\s*w|45\s*w|pila|autonom/.test(lower)) {
-          gained += 18;
-          if (!sim.coveredPillars.includes('Batería & SUPERVOOC')) sim.coveredPillars.push('Batería & SUPERVOOC');
-          hits.push('autonomía y carga rápida');
-        }
-        if (/camara|cámara|mp|telefoto|zoom|retrato|hasselblad|ois|selfie|foto/.test(lower)) {
-          gained += 18;
-          if (!sim.coveredPillars.includes('Cámara & Retrato')) sim.coveredPillars.push('Cámara & Retrato');
-          hits.push('calidad fotográfica');
-        }
-        if (/ip69|ip68|agua|lluvia|militar|resist|splash|caid|caíd/.test(lower)) {
-          gained += 18;
-          if (!sim.coveredPillars.includes('Resistencia IP69 / Militar')) sim.coveredPillars.push('Resistencia IP69 / Militar');
-          hits.push('protección contra agua e impactos');
-        }
-        if (/pantalla|amoled|120\s*hz|nits|procesador|snapdragon|dimensity|ram|256|ia|eraser|coloros|trinity/.test(lower)) {
-          gained += 16;
-          if (!sim.coveredPillars.includes('Pantalla, Chip & IA')) sim.coveredPillars.push('Pantalla, Chip & IA');
-          hits.push('fluidez y funciones inteligentes');
-        }
-
-        // Detectar si el asesor menciona un rival para contraargumentar con datos reales
-        const mentionedRival = COMPETITORS.find((c) => lower.includes(c.name.toLowerCase()) || lower.includes(c.brand.toLowerCase()));
-        if (mentionedRival) {
-          sim.currentRivalName = `${mentionedRival.brand} ${mentionedRival.name}`;
-          gained += 10;
-        }
-
-        sim.conviction = Math.min(100, sim.conviction + gained);
+        const reply = evaluateClientArgument(text);
+        sim.messages.push({ from: 'client', text: reply });
         sim.isThinking = false;
-
-        let clientReply = '';
-        if (sim.conviction >= 85) {
-          clientReply = `«¡Me convenciste por completo! Con todo lo que me explicas del ${model.name} (${model.tagline}), supera por mucho lo que buscaba${mentionedRival ? ` frente al ${mentionedRival.brand} ${mentionedRival.name}` : ''}. Me lo llevo hoy mismo.»`;
-          if (state.user && !state.user.medals.includes(model.id)) {
-            state.user.medals.push(model.id);
-            addXp(80, `¡Medalla desbloqueada: ${model.name}!`);
-          } else {
-            addXp(30, `Venta cerrada con ${model.name}`);
-          }
-        } else {
-          const activeRival = mentionedRival || COMPETITORS.find((c) => `${c.brand} ${c.name}`.toLowerCase().includes(sim.currentRivalName.toLowerCase()));
-          const rivalRef = activeRival
-            ? `El ${activeRival.brand} ${activeRival.name} ofrece ${activeRival.bat.split('·')[0].trim()} y ${activeRival.cam.split(';')[0].trim()}.`
-            : 'Todavía comparo especificaciones clave.';
-          clientReply = `«Buen punto sobre ${hits.length ? hits.join(' y ') : 'el equipo'}, pero aún tengo duda: ${rivalRef} ¿Qué ventaja extra tiene el ${model.name} para decidirme ya?»`;
-        }
-
-        sim.messages.push({ from: 'client', text: clientReply });
-        sim.coachFeedback = hits.length
-          ? `✓ Bien argumentado (${hits.join(', ')}). ${sim.conviction < 85 ? 'Refuerza otro pilar de la ficha para llegar al 85% y cerrar la venta.' : '¡Cierre comercial exitoso!'}`
-          : `💡 Tip de Ollie: Menciona datos concretos del ${model.name} (ej. ${model.mah.toLocaleString('es-MX')} mAh, ${model.watt} W SUPERVOOC o ${model.ip}) para subir rápido la convicción.`;
-
         renderPracticeClient();
-        const scrollBox = document.getElementById('clientChatScroll');
-        if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
-      }, 320);
+      }, 340);
     }
 
     function renderPracticeClient() {
       const box = document.getElementById('practice-content');
       const sim = state.clientSim;
-      const curCase = CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0];
+      const c = CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0];
       const model = OPPO_MODELS.find((m) => m.id === sim.modelId) || OPPO_MODELS[2];
-      const isClosed = sim.conviction >= 85;
 
       box.innerHTML = `
         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Simulador de Objeciones</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Simulador de Objeciones · Voz o Texto</span>
               <h2 class="text-lg font-black">Modo Cliente Difícil</h2>
             </div>
-            <button type="button" onclick="resetClientCase((state.clientSim.caseIdx + 1) % CLIENT_CASES.length)" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">
-              🔄 Otro Cliente
+            <button type="button" onclick="resetClientCase((state.clientSim.caseIdx + 1) % CLIENT_CASES.length)" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold">
+              🔄 Siguiente Cliente
             </button>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-black text-sm">👤 ${esc(curCase.persona)}</div>
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[11px] font-extrabold">
-                Compara vs: ${esc(sim.currentRivalName)}
-              </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Escenario de Cliente</label>
+              <select onchange="resetClientCase(this.value)" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                ${CLIENT_CASES.map((item, i) => `<option value="${i}" ${i===sim.caseIdx?'selected':''}>${item.persona}</option>`).join('')}
+              </select>
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(curCase.needDescription)}</p>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1">Equipo OPPO que estás recomendando</label>
-            <select onchange="state.clientSim.modelId=this.value; renderPracticeClient();" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-extrabold">
-              ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${m.id === model.id ? 'selected' : ''}>${m.name}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-extrabold">
-              <span>Nivel de Convicción del Cliente</span>
-              <span class="${isClosed ? 'text-[#00A859]' : 'text-amber-600 dark:text-amber-400'}">${sim.conviction}% ${isClosed ? '· ¡VENTA CERRADA!' : '(Meta: 85%)'}</span>
-            </div>
-            <div class="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full transition-all duration-300 ${isClosed ? 'bg-[#00A859]' : 'bg-amber-500'}" style="width:${sim.conviction}%"></div>
+            <div>
+              <label class="block text-xs font-bold mb-1 text-[#00A859]">Tu Equipo OPPO a Vender</label>
+              <select onchange="state.clientSim.modelId=this.value; renderPracticeClient();" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${m.id===sim.modelId?'selected':''}>${m.name}</option>`).join('')}
+              </select>
             </div>
           </div>
 
-          <div id="clientChatScroll" class="h-64 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold">Nivel de Convicción del Cliente</span>
+              <span class="font-black ${sim.conviction >= 100 ? 'text-[#00A859]' : 'text-amber-600 dark:text-amber-400'}">${sim.conviction}%</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-500 to-[#00A859] transition-all duration-300" style="width:${sim.conviction}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">
+              <strong>Perfil:</strong> ${esc(c.needDescription)} · <strong>Rival en mente:</strong> ${esc(c.rivalName)}
+            </div>
+          </div>
+
+          <div id="clientChatScroll" class="space-y-2.5 max-h-64 overflow-y-auto p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
             ${sim.messages.map((m) => `
-              <div class="flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}">
-                <div class="max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${m.from === 'user' ? 'bg-[#00A859] text-white font-semibold' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'}">
+              <div class="flex ${m.from === 'advisor' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${m.from === 'advisor' ? 'bg-[#00A859] text-white font-semibold' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">
+                  <span class="block text-[10px] font-black uppercase opacity-75 mb-0.5">${m.from === 'advisor' ? `Tú (${model.name})` : 'Cliente en Mostrador'}</span>
                   ${esc(m.text)}
                 </div>
               </div>
             `).join('')}
-            ${sim.isThinking ? `<div class="text-xs font-bold text-[#00A859] animate-pulse">El cliente está evaluando tus argumentos...</div>` : ''}
           </div>
 
           ${sim.coachFeedback ? `
-            <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold">
+            <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-slate-800 dark:text-slate-100">
               ${esc(sim.coachFeedback)}
             </div>
           ` : ''}
 
-          <form onsubmit="submitClientPitch(event)" class="flex gap-2">
-            <input id="clientPitchInput" type="text" placeholder="Argumenta beneficios del ${esc(model.name)} o dicta con el micrófono..." class="flex-1 px-3.5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-            <button type="button" onclick="toggleClientVoiceDictation()" class="px-3.5 py-3 rounded-2xl font-extrabold text-xs transition shrink-0 ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Hablar argumento por voz">
+          <form onsubmit="event.preventDefault(); submitClientPitch();" class="flex gap-2">
+            <button type="button" onclick="toggleClientVoiceDictation()" class="px-3.5 py-3 rounded-2xl border font-extrabold text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white border-rose-600 animate-pulse' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}" title="Hablar argumento con micrófono">
               ${sim.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
             </button>
+            <input id="clientArgInput" type="text" placeholder="Argumenta por qué ${esc(model.name)} supera al ${esc(c.rivalName)}..." class="flex-1 px-3.5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
             <button type="submit" class="px-4 py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs sm:text-sm shrink-0">
               Responder
             </button>
           </form>
         </div>
       `;
+      const sc = document.getElementById('clientChatScroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
     }
 
-    // SUB-PESTAÑA 2: RETO CONTRARRELOJ
+    // RETO CONTRARRELOJ (3 NIVELES)
     function updateChallengeFlashOverlay(active) {
       const ov = document.getElementById('challengeFlashOverlay');
       if (!ov) return;
@@ -3718,73 +3768,78 @@
       else ov.classList.add('hidden');
     }
 
-    function buildRetoQuestionSet(levelId, count) {
-      const basePool = [
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRetoQuestionPool(levelId, count) {
+      const all = [
         ...(RETO_BANKS[levelId] || []),
         ...RETO_BANKS.reto,
         ...RETO_BANKS.master,
         ...RETO_BANKS.legend
       ];
-      const out = [];
-      for (let i = 0; i < count; i++) {
-        const raw = basePool[i % basePool.length];
-        const correctOpt = raw.opts[raw.ans];
-        const shuffled = [...raw.opts].sort(() => Math.random() - 0.5);
-        out.push({
-          cat: raw.cat,
-          q: raw.q,
-          opts: shuffled,
-          ans: shuffled.indexOf(correctOpt)
-        });
+      const pool = [];
+      while (pool.length < count) {
+        pool.push(...shuffleArray(all));
       }
-      return out.sort(() => Math.random() - 0.5);
+      return pool.slice(0, count).map((q) => {
+        const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+        const mixed = shuffleArray(indexed);
+        return {
+          cat: q.cat,
+          q: q.q,
+          opts: mixed.map((x) => x.text),
+          ans: mixed.findIndex((x) => x.isCorrect)
+        };
+      });
     }
 
     function startRetoLevel(levelId) {
-      if (state.reto.intervalId) {
-        clearInterval(state.reto.intervalId);
-        state.reto.intervalId = null;
-      }
-      const cfg = RETO_LEVELS.find((l) => l.id === levelId) || RETO_LEVELS[0];
+      const lvl = RETO_LEVELS.find((l) => l.id === levelId) || RETO_LEVELS[0];
+      if (state.reto.intervalId) clearInterval(state.reto.intervalId);
       state.reto = {
-        levelId: cfg.id,
+        levelId: lvl.id,
         running: true,
-        timeLeft: cfg.secs,
+        timeLeft: lvl.secs,
         qIdx: 0,
         score: 0,
         lastFeedback: null,
-        questions: buildRetoQuestionSet(cfg.id, cfg.count),
+        questions: buildRetoQuestionPool(lvl.id, lvl.count),
         summary: null,
         intervalId: null
       };
 
-      updateChallengeFlashOverlay(cfg.flash === 'always');
-      renderPracticeReto();
+      const shouldFlashNow = lvl.flash === 'always' || (lvl.flash === 'last10' && state.reto.timeLeft <= 10);
+      updateChallengeFlashOverlay(shouldFlashNow);
 
       state.reto.intervalId = setInterval(() => {
-        if (!state.reto.running) return;
         state.reto.timeLeft -= 1;
-        if (cfg.flash === 'always' || (cfg.flash === 'last10' && state.reto.timeLeft <= 10)) {
-          updateChallengeFlashOverlay(true);
-        }
+        const flashOn = lvl.flash === 'always' || (lvl.flash === 'last10' && state.reto.timeLeft <= 10);
+        updateChallengeFlashOverlay(flashOn && state.mainTab === 'practice' && state.practiceTab === 'reto');
         if (state.reto.timeLeft <= 0) {
           finishRetoRun();
         } else if (state.mainTab === 'practice' && state.practiceTab === 'reto') {
-          renderPracticeReto();
+          const timerBadge = document.getElementById('retoTimerBadge');
+          if (timerBadge) timerBadge.textContent = `${state.reto.timeLeft}s`;
         }
       }, 1000);
+
+      renderPracticeReto();
     }
 
     function answerRetoQuestion(optIdx) {
       if (!state.reto.running) return;
-      const q = state.reto.questions[state.reto.qIdx];
-      if (!q) return;
-      if (optIdx === q.ans) {
-        state.reto.score += 1;
-        state.reto.lastFeedback = { ok: true, text: '✓ ¡Correcto!' };
-      } else {
-        state.reto.lastFeedback = { ok: false, text: `✕ Respuesta: ${q.opts[q.ans]}` };
-      }
+      const cur = state.reto.questions[state.reto.qIdx];
+      if (!cur) return;
+      const ok = optIdx === cur.ans;
+      if (ok) state.reto.score += 1;
+      state.reto.lastFeedback = ok ? '✓ ¡Correcto!' : `✕ Respuesta: ${cur.opts[cur.ans]}`;
       state.reto.qIdx += 1;
       if (state.reto.qIdx >= state.reto.questions.length) {
         finishRetoRun();
@@ -3801,49 +3856,49 @@
       state.reto.running = false;
       updateChallengeFlashOverlay(false);
 
-      const cfg = RETO_LEVELS.find((l) => l.id === state.reto.levelId) || RETO_LEVELS[0];
-      const total = state.reto.questions.length || cfg.count;
-      const pct = Math.round((state.reto.score / total) * 100);
-      const earnedXp = Math.max(20, Math.round((pct / 100) * cfg.xp));
-      state.reto.summary = { levelName: cfg.name, score: state.reto.score, total, pct, earnedXp };
-      addXp(earnedXp, `${cfg.name} (${pct}%)`);
+      const lvl = RETO_LEVELS.find((l) => l.id === state.reto.levelId) || RETO_LEVELS[0];
+      const total = state.reto.questions.length || lvl.count;
+      const earnedXp = Math.round((state.reto.score / total) * lvl.xp) + (state.reto.score > 0 ? 15 : 0);
+      state.reto.summary = {
+        levelName: lvl.name,
+        score: state.reto.score,
+        total,
+        earnedXp
+      };
+      if (state.user && earnedXp > 0) {
+        if (!state.user.completedTests.includes(lvl.id) && state.reto.score >= Math.ceil(total * 0.6)) {
+          state.user.completedTests.push(lvl.id);
+        }
+        addXp(earnedXp, `${lvl.name} (${state.reto.score}/${total})`);
+      }
       renderPracticeReto();
     }
 
     function renderPracticeReto() {
       const box = document.getElementById('practice-content');
       const r = state.reto;
+      const lvl = RETO_LEVELS.find((l) => l.id === r.levelId) || RETO_LEVELS[0];
 
       if (r.running) {
-        const cfg = RETO_LEVELS.find((l) => l.id === r.levelId) || RETO_LEVELS[0];
         const q = r.questions[r.qIdx];
-        const shouldFlashBadge = cfg.flash === 'always' || (cfg.flash === 'last10' && r.timeLeft <= 10);
-
+        const isFlashing = lvl.flash === 'always' || (lvl.flash === 'last10' && r.timeLeft <= 10);
         box.innerHTML = `
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-[#00A859] text-xs font-black">
-                ${esc(cfg.name)} · Pregunta ${r.qIdx + 1}/${r.questions.length}
-              </span>
-              <span class="px-3.5 py-1.5 rounded-full text-xs font-black ${shouldFlashBadge ? 'animate-flash-yr' : 'bg-slate-900 text-white'}">
-                ⏱️ ${r.timeLeft}s
-              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-[#00A859]">${esc(lvl.name)} · ${r.qIdx + 1}/${r.questions.length}</span>
+              <span id="retoTimerBadge" class="px-3.5 py-1 rounded-full text-xs font-black ${isFlashing ? 'animate-flash-yr' : 'bg-slate-900 text-white'}">${r.timeLeft}s</span>
             </div>
 
-            ${r.lastFeedback ? `
-              <div class="px-3 py-2 rounded-xl text-xs font-extrabold ${r.lastFeedback.ok ? 'bg-emerald-500/15 text-[#00A859]' : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'}">
-                ${esc(r.lastFeedback.text)}
-              </div>
-            ` : ''}
+            ${r.lastFeedback ? `<div class="text-xs font-extrabold text-[#00A859]">${esc(r.lastFeedback)}</div>` : ''}
 
             <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 space-y-1">
               <span class="text-[10px] font-extrabold uppercase text-[#00A859]">${esc(q.cat)}</span>
-              <h3 class="text-base sm:text-lg font-black leading-snug">${esc(q.q)}</h3>
+              <h3 class="text-base sm:text-lg font-black">${esc(q.q)}</h3>
             </div>
 
-            <div class="space-y-2">
-              ${q.opts.map((opt, idx) => `
-                <button type="button" onclick="answerRetoQuestion(${idx})" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#00A859] hover:bg-emerald-500/5 text-left text-xs sm:text-sm font-bold transition">
+            <div class="grid grid-cols-1 gap-2.5">
+              ${q.opts.map((opt, i) => `
+                <button type="button" onclick="answerRetoQuestion(${i})" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-[#00A859] hover:bg-emerald-500/10 text-left text-xs sm:text-sm font-bold transition">
                   ${esc(opt)}
                 </button>
               `).join('')}
@@ -3856,32 +3911,27 @@
       box.innerHTML = `
         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Agilidad Mental en Piso</span>
-            <h2 class="text-lg sm:text-xl font-black">Reto Contrarreloj OPPO MX</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Elige tu nivel de intensidad para ganar XP y desbloquear compañeros Ollie.</p>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Evaluación Rápida de Conocimiento</span>
+            <h2 class="text-lg font-black">Reto Contrarreloj OPPO MX</h2>
           </div>
 
           ${r.summary ? `
             <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-              <div class="text-sm font-black text-[#00A859]">🏁 Resultado · ${esc(r.summary.levelName)}</div>
-              <div class="text-xs font-bold">Aciertos: ${r.summary.score}/${r.summary.total} (${r.summary.pct}%) · Ganaste +${r.summary.earnedXp} XP</div>
+              <div class="text-sm font-black text-[#00A859]">🏁 Resultado ${esc(r.summary.levelName)}: ${r.summary.score}/${r.summary.total} aciertos</div>
+              <div class="text-xs font-bold">Ganaste +${r.summary.earnedXp} XP para desbloquear medallas y compañeros Ollie.</div>
             </div>
           ` : ''}
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            ${RETO_LEVELS.map((lvl) => `
-              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex flex-col justify-between gap-3">
-                <div class="space-y-1">
-                  <div class="font-black text-sm">${esc(lvl.name)}</div>
-                  <div class="text-[11px] font-bold text-[#00A859]">${esc(lvl.subtitle)}</div>
-                  <div class="text-xs text-slate-600 dark:text-slate-300 pt-1">
-                    • ${lvl.count} preguntas<br/>
-                    • ${lvl.secs} segundos<br/>
-                    • Hasta +${lvl.xp} XP
-                  </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${RETO_LEVELS.map((l) => `
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between space-y-3">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase text-[#00A859]">${esc(l.subtitle)}</span>
+                  <h3 class="font-black text-base mt-0.5">${esc(l.name)}</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${l.count} preguntas · ${l.secs} seg · hasta +${l.xp} XP</p>
                 </div>
-                <button type="button" onclick="startRetoLevel('${lvl.id}')" class="w-full py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs transition">
-                  Iniciar Nivel
+                <button type="button" onclick="startRetoLevel('${l.id}')" class="w-full py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs transition">
+                  Iniciar ${esc(l.name)}
                 </button>
               </div>
             `).join('')}
@@ -3891,20 +3941,8 @@
     }
 
     // =========================================================================
-    // 13. VISTA PERFIL (#view-profile): RACHA REAL, MEDALLERO Y COLECCIÓN OLLIE
+    // 13. VISTA PERFIL (#view-profile), EQUIPAMIENTO DE OLLIE Y GALERÍA COMPLETA
     // =========================================================================
-    function equipOllieAvatar(id) {
-      if (!state.user) return;
-      if (state.user.isGuest && id !== 'clasico') {
-        showToast('Regístrate para coleccionar y equipar compañeros Ollie', 'warn');
-        return;
-      }
-      state.user.activeOllie = id;
-      saveUserProgress();
-      renderProfileSection();
-      showToast('Compañero Ollie equipado', 'ok');
-    }
-
     function openProfileModal() {
       if (!state.user) return;
       document.getElementById('editNameInput').value = state.user.name;
@@ -3927,129 +3965,211 @@
       showToast('Perfil actualizado', 'ok');
     }
 
+    function equipOllieAvatar(ollieId) {
+      if (!state.user) return;
+      const item = OLLIE_COLLECTION.find((o) => o.id === ollieId);
+      if (!item) return;
+      if (!isOllieUnlockedForUser(state.user, item)) {
+        openOlliePreviewModal(ollieId);
+        return;
+      }
+      state.user.activeOllie = ollieId;
+      saveUserProgress();
+      renderProfileSection();
+      showToast(`✨ Equipaste a ${item.name}`, 'ok');
+    }
+
+    function demoUnlockOllie(ollieId) {
+      if (!state.user) return;
+      const item = OLLIE_COLLECTION.find((o) => o.id === ollieId);
+      if (!item) return;
+      if (!Array.isArray(state.user.demoUnlockedOllies)) state.user.demoUnlockedOllies = [];
+      if (!state.user.demoUnlockedOllies.includes(ollieId)) {
+        state.user.demoUnlockedOllies.push(ollieId);
+      }
+      state.user.activeOllie = ollieId;
+      saveUserProgress();
+      closeOlliePreviewModal();
+      renderProfileSection();
+      showToast(`🔓 Vista previa desbloqueada: ${item.name}`, 'ok');
+    }
+
+    function openOlliePreviewModal(ollieId) {
+      if (!state.user) return;
+      const item = OLLIE_COLLECTION.find((o) => o.id === ollieId) || OLLIE_COLLECTION[0];
+      const unlocked = isOllieUnlockedForUser(state.user, item);
+      const isActive = (state.user.activeOllie || 'clasico') === item.id;
+      const missingXp = Math.max(0, item.xp - (state.user.xp || 0));
+
+      const modal = document.getElementById('olliePreviewModal');
+      const body = document.getElementById('olliePreviewBody');
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Compañero Ollie Coleccionable</span>
+            <h3 class="text-xl font-black">${esc(item.name)}</h3>
+          </div>
+          <button type="button" onclick="closeOlliePreviewModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">✕</button>
+        </div>
+
+        <div class="py-5 rounded-3xl bg-gradient-to-b from-emerald-500/10 to-slate-100 dark:from-emerald-500/15 dark:to-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center">
+          <div class="animate-float-slow">${buildOllieAvatarSVG(item.id, 132)}</div>
+          <span class="mt-2 px-3 py-1 rounded-full text-[11px] font-extrabold ${unlocked ? 'bg-emerald-500/20 text-[#00A859]' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'}">
+            ${unlocked ? (isActive ? '✓ Equipado actualmente' : '🔓 Desbloqueado') : `🔒 Requiere ${item.xp.toLocaleString('es-MX')} XP (Faltan ${missingXp.toLocaleString('es-MX')} XP)`}
+          </span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed text-center">
+          ${esc(item.lore || '')}
+        </p>
+
+        <div class="space-y-2 pt-1">
+          ${unlocked ? `
+            <button type="button" onclick="equipOllieAvatar('${item.id}'); closeOlliePreviewModal();" class="w-full py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition">
+              ${isActive ? '✓ Ya es tu Avatar Principal' : `✨ Equipar a ${esc(item.name)}`}
+            </button>
+          ` : `
+            <button type="button" onclick="demoUnlockOllie('${item.id}')" class="w-full py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition">
+              🔓 Vista Previa / Desbloquear Demo
+            </button>
+          `}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeOlliePreviewModal() {
+      document.getElementById('olliePreviewModal').classList.add('hidden');
+    }
+
     function renderProfileSection() {
       const el = document.getElementById('view-profile');
       if (!el || !state.user) return;
       const u = state.user;
+      const activeOllieId = u.activeOllie || 'clasico';
+      const activeOllieObj = OLLIE_COLLECTION.find((o) => o.id === activeOllieId) || OLLIE_COLLECTION[0];
+      const unlockedCount = OLLIE_COLLECTION.filter((o) => isOllieUnlockedForUser(u, o)).length;
+      const level = Math.floor((u.xp || 0) / 500) + 1;
 
-      const fullGallery = [
-        ...(u.starterOllie ? [{
-          id: u.starterOllie,
-          name: STARTER_OLLIES.find((s) => s.id === u.starterOllie)?.name || 'Ollie Inicial',
-          xp: 0,
-          badge: 'Inicial Elegido'
-        }] : []),
-        ...OLLIE_COLLECTION
+      const medals = [
+        { name: 'Primer Paso OPPO', desc: 'Inicia tu capacitación comercial', ok: true },
+        { name: 'Racha Constante', desc: 'Mantén racha activa por días', ok: (u.streakDays || 1) >= 1 },
+        { name: 'Especialista Reno16', desc: 'Supera 250 XP en práctica', ok: (u.xp || 0) >= 250 },
+        { name: 'Maestro Cierre 1v1', desc: 'Supera 1,000 XP acumulados', ok: (u.xp || 0) >= 1000 }
       ];
 
       el.innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-              ${buildOllieAvatarSVG(u.activeOllie || 'clasico', 72)}
+              <div class="p-2 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 animate-float-slow shrink-0">
+                ${buildOllieAvatarSVG(activeOllieId, 76)}
+              </div>
               <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${u.isGuest ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-emerald-500/15 text-[#00A859]'}">
-                  ${u.isGuest ? 'Sesión Invitado' : 'Asesor Certificado OPPO MX'}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${u.isGuest ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-emerald-500/15 text-[#00A859]'}">
+                    ${u.isGuest ? 'Modo Invitado' : `Nivel ${level} · Cuenta Oficial`}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    ${esc(activeOllieObj.name)}
+                  </span>
+                </div>
                 <h2 class="text-xl font-black mt-1">${esc(u.name)}</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">${esc(u.store)}</p>
               </div>
             </div>
+
             <div class="flex gap-2">
-              <button type="button" onclick="openProfileModal()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
+              <button type="button" onclick="openProfileModal()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold">
                 ✏️ Editar
               </button>
-              <button type="button" onclick="handleLogout()" class="px-3.5 py-2 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-extrabold">
+              <button type="button" onclick="handleLogout()" class="px-3.5 py-2 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold">
                 Salir
               </button>
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-              <div class="text-lg font-black text-amber-600 dark:text-amber-300">🔥 ${u.streakDays || 1}d</div>
-              <div class="text-[11px] font-bold text-slate-500">Racha Diaria</div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-lg font-black text-[#00A859]">${(u.xp || 0).toLocaleString('es-MX')}</div>
+              <div class="text-[11px] text-slate-500 font-bold">XP Totales</div>
             </div>
-            <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-              <div class="text-lg font-black text-[#00A859]">⚡ ${(u.xp || 0).toLocaleString('es-MX')}</div>
-              <div class="text-[11px] font-bold text-slate-500">Experiencia XP</div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-lg font-black text-amber-500">🔥 ${u.streakDays || 1}d</div>
+              <div class="text-[11px] text-slate-500 font-bold">Racha Real</div>
             </div>
-            <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20">
-              <div class="text-lg font-black text-sky-600 dark:text-sky-300">🏅 ${u.medals.length}/${OPPO_MODELS.length}</div>
-              <div class="text-[11px] font-bold text-slate-500">Medallas</div>
-            </div>
-          </div>
-
-          <!-- Medallero por Modelo OPPO -->
-          <div class="space-y-2.5">
-            <h3 class="text-sm font-black uppercase tracking-wider text-slate-500">Medallero por Equipo OPPO México</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              ${OPPO_MODELS.map((m) => {
-                const earned = u.medals.includes(m.id);
-                return `
-                  <div class="p-3 rounded-2xl border text-center ${earned ? 'border-[#00A859] bg-emerald-500/10' : 'border-slate-200 dark:border-slate-800 opacity-55'}">
-                    <div class="text-xl mb-1">${earned ? '🥇' : '🔒'}</div>
-                    <div class="text-xs font-extrabold truncate">${esc(m.name)}</div>
-                    <div class="text-[10px] text-slate-500">${earned ? 'Dominado' : 'Cierra venta en Práctica'}</div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-lg font-black text-sky-500">${unlockedCount}/${OLLIE_COLLECTION.length}</div>
+              <div class="text-[11px] text-slate-500 font-bold">Compañeros Ollie</div>
             </div>
           </div>
+        </div>
 
-          <!-- Colección de Compañeros Ollie -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-black uppercase tracking-wider text-slate-500">Compañeros Ollie Desbloqueables</h3>
-              ${u.isGuest ? `<span class="text-[11px] font-bold text-amber-600">Regístrate para desbloquear</span>` : ''}
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-black">Galería de Compañeros Ollie (${unlockedCount}/${OLLIE_COLLECTION.length})</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Toca cualquier Ollie desbloqueado para equiparlo en tu perfil o previsualiza los bloqueados.
+              </p>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              ${fullGallery.map((o) => {
-                const unlocked = !u.isGuest ? (u.xp || 0) >= o.xp : o.id === 'clasico';
-                const equipped = (u.activeOllie || 'clasico') === o.id;
-                return `
-                  <button type="button" onclick="${unlocked ? `equipOllieAvatar('${o.id}')` : `showToast('Necesitas ${o.xp} XP para desbloquear a ${o.name}', 'warn')`}" class="p-3 rounded-2xl border text-center transition flex flex-col items-center gap-1 ${equipped ? 'border-[#00A859] bg-emerald-500/10 ring-2 ring-[#00A859]/25' : unlocked ? 'border-slate-200 dark:border-slate-700 hover:border-[#00A859]' : 'border-slate-200 dark:border-slate-800 opacity-50'}">
-                    ${buildOllieAvatarSVG(o.id, 52)}
-                    <div class="text-xs font-extrabold leading-tight">${esc(o.name)}</div>
-                    <div class="text-[10px] font-bold ${equipped ? 'text-[#00A859]' : 'text-slate-500'}">
-                      ${equipped ? '✓ Equipado' : unlocked ? (o.badge || 'Equipar') : `🔒 ${o.xp} XP`}
+            <button type="button" onclick="OLLIE_COLLECTION.forEach(o=>{if(!state.user.demoUnlockedOllies.includes(o.id))state.user.demoUnlockedOllies.push(o.id);}); saveUserProgress(); renderProfileSection(); showToast('🎉 ¡Todos los 17 Ollies desbloqueados en modo demo!','ok');" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-[#00A859] text-[11px] font-extrabold transition">
+              🔓 Desbloquear Todos (Demo)
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+            ${OLLIE_COLLECTION.map((o) => {
+              const unlocked = isOllieUnlockedForUser(u, o);
+              const isEquipped = activeOllieId === o.id;
+              return `
+                <div class="p-3 rounded-2xl border text-center flex flex-col items-center justify-between gap-1.5 transition ${isEquipped ? 'border-[#00A859] bg-emerald-500/15 ring-2 ring-[#00A859]/30' : unlocked ? 'border-[#00A859]/50 bg-emerald-500/5 hover:border-[#00A859]' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'}">
+                  <button type="button" onclick="${unlocked ? `equipOllieAvatar('${o.id}')` : `openOlliePreviewModal('${o.id}')`}" class="w-full flex flex-col items-center gap-1.5 focus:outline-none">
+                    <div class="${unlocked ? '' : 'opacity-70'}">${buildOllieAvatarSVG(o.id, 54)}</div>
+                    <div class="text-[11px] font-extrabold leading-tight">${esc(o.name)}</div>
+                    <div class="text-[10px] font-bold ${isEquipped ? 'text-[#00A859]' : unlocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">
+                      ${isEquipped ? '✓ Equipado' : unlocked ? 'Tocar para equipar' : `🔒 ${o.xp.toLocaleString('es-MX')} XP`}
                     </div>
                   </button>
-                `;
-              }).join('')}
-            </div>
+                  <button type="button" onclick="openOlliePreviewModal('${o.id}')" class="w-full py-1 rounded-lg text-[10px] font-extrabold ${unlocked ? 'bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">
+                    ${unlocked ? '👁️ Detalle' : '🔓 Vista previa'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-black">Medallas Comerciales</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${medals.map((m) => `
+              <div class="p-3.5 rounded-2xl border flex items-center gap-3 ${m.ok ? 'border-amber-400/50 bg-amber-500/10' : 'border-slate-200 dark:border-slate-800 opacity-55'}">
+                <span class="text-2xl">${m.ok ? '🏅' : '🔒'}</span>
+                <div>
+                  <div class="text-xs font-black">${esc(m.name)}</div>
+                  <div class="text-[11px] text-slate-600 dark:text-slate-400">${esc(m.desc)}</div>
+                </div>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
     }
 
     // =========================================================================
-    // 14. ARRANQUE DE LA APLICACIÓN Y VINCULACIÓN DE EVENTOS
+    // 14. INICIALIZACIÓN AL CARGAR LA PÁGINA
     // =========================================================================
-    function initAuthBindings() {
-      const btnTabLogin = document.getElementById('btnTabLogin');
-      const btnTabRegister = document.getElementById('btnTabRegister');
-      const loginForm = document.getElementById('loginForm');
-      const registerForm = document.getElementById('registerForm');
-      const btnDemoLogin = document.getElementById('btnDemoLogin');
-      const btnGuestLogin = document.getElementById('btnGuestLogin');
-
-      if (btnTabLogin) btnTabLogin.addEventListener('click', () => setAuthMode('login'));
-      if (btnTabRegister) btnTabRegister.addEventListener('click', () => setAuthMode('register'));
-      if (loginForm) loginForm.addEventListener('submit', handleExistingAccountLogin);
-      if (registerForm) registerForm.addEventListener('submit', handleProfileLogin);
-      if (btnDemoLogin) btnDemoLogin.addEventListener('click', handleDemoQuickLogin);
-      if (btnGuestLogin) btnGuestLogin.addEventListener('click', handleGuestLogin);
-    }
-
-    function bootstrapApp() {
+    window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = safeStorage.getItem('oppo_mx_theme') || 'light';
       applyTheme(savedTheme);
-      initAuthBindings();
       renderStarterOllies();
 
       try {
         const session = JSON.parse(safeStorage.getItem(KEYS.SESSION) || 'null');
+        if (session && session.mode === 'guest') {
+          handleGuestLogin();
+          return;
+        }
         if (session && session.mode === 'account' && session.email) {
           const accounts = getStoredAccounts();
           const acc = accounts[session.email];
@@ -4066,20 +4186,9 @@
             openMainApp();
             return;
           }
-        } else if (session && session.mode === 'guest') {
-          handleGuestLogin();
-          return;
         }
       } catch (e) {}
-
-      setAuthMode('login');
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootstrapApp);
-    } else {
-      bootstrapApp();
-    }
+    });
   </script>
 </body>
 </html>
