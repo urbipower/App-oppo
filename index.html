@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OPPO Academy MX — Plataforma Oficial de Capacitación Comercial</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -190,6 +191,9 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Contraseña</label>
           <input id="loginPassInput" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+          <div class="mt-1.5 text-right">
+            <button type="button" onclick="sendPasswordResetFromLogin()" class="text-[11px] font-bold text-[#00A859] hover:underline">¿Olvidaste tu contraseña? Recuperar</button>
+          </div>
         </div>
         <p id="loginErrorText" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hidden"></p>
         <button id="btnSubmitLogin" type="button" onclick="handleExistingAccountLogin(event)" class="w-full py-3.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
@@ -1733,6 +1737,82 @@
       return (Number(userObj.xp) || 0) >= (Number(ollieItem.xp) || 0);
     }
 
+    // =========================================================================
+    // CONEXIÓN SUPABASE (URL Y CLAVE LISTAS PARA TU INDEX.HTML)
+    // =========================================================================
+    const SUPABASE_URL = 'https://acymyyeslkybmjsnqumh.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_k7Tr6YSkW1vp5KTvhIzjUg_LEYFkQjp';
+    const SUPABASE_TABLE = 'asesores';
+
+    const supabaseClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    let supabaseSyncTimer = null;
+
+    function mapProgressToRow(userObj, authUserId = null) {
+      return {
+        ...(authUserId ? { id: authUserId } : {}),
+        email: (userObj.email || '').trim().toLowerCase(),
+        name: userObj.name || 'Asesor OPPO MX',
+        store: userObj.store || 'Punto de Venta México',
+        xp: Number(userObj.xp) || 0,
+        streak_days: Number(userObj.streakDays) || 1,
+        last_active_date: userObj.lastActiveDate || getLocalDateKey(0),
+        active_days: Array.isArray(userObj.activeDays) ? userObj.activeDays : [],
+        starter_ollie: userObj.starterOllie || 'clasico',
+        active_ollie: userObj.activeOllie || 'clasico',
+        demo_unlocked_ollies: Array.isArray(userObj.demoUnlockedOllies) ? userObj.demoUnlockedOllies : [],
+        completed_model_courses: Array.isArray(userObj.completedModelCourses) ? userObj.completedModelCourses : [],
+        convinced_model_clients: Array.isArray(userObj.convincedModelClients) ? userObj.convincedModelClients : [],
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function mergeRowIntoUserData(baseUser, row) {
+      if (!row || typeof row !== 'object') return baseUser;
+      return syncRealDailyStreak({
+        ...baseUser,
+        name: row.name || baseUser.name,
+        store: row.store || baseUser.store,
+        email: row.email || baseUser.email,
+        xp: typeof row.xp === 'number' ? row.xp : (Number(row.xp) || baseUser.xp),
+        streakDays: typeof row.streak_days === 'number' ? row.streak_days : (Number(row.streak_days) || baseUser.streakDays),
+        lastActiveDate: row.last_active_date || baseUser.lastActiveDate,
+        activeDays: Array.isArray(row.active_days) ? row.active_days : baseUser.activeDays,
+        starterOllie: row.starter_ollie || baseUser.starterOllie,
+        activeOllie: row.active_ollie || baseUser.activeOllie,
+        demoUnlockedOllies: Array.isArray(row.demo_unlocked_ollies) ? row.demo_unlocked_ollies : baseUser.demoUnlockedOllies,
+        completedModelCourses: Array.isArray(row.completed_model_courses) ? row.completed_model_courses : baseUser.completedModelCourses,
+        convincedModelClients: Array.isArray(row.convinced_model_clients) ? row.convinced_model_clients : baseUser.convincedModelClients
+      });
+    }
+
+    async function syncUserToSupabase(userObj) {
+      if (!supabaseClient || !userObj || userObj.isGuest || !userObj.email) return;
+      try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const authUserId = sessionData?.session?.user?.id || null;
+        const payload = mapProgressToRow(userObj, authUserId);
+
+        if (authUserId) {
+          await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'id' });
+        } else {
+          await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'email' });
+        }
+      } catch (err) {
+        console.warn('Error sincronizando con Supabase:', err);
+      }
+    }
+
+    function scheduleSupabaseSync(userObj) {
+      if (!supabaseClient || !userObj || userObj.isGuest) return;
+      if (supabaseSyncTimer) clearTimeout(supabaseSyncTimer);
+      supabaseSyncTimer = setTimeout(() => {
+        syncUserToSupabase(userObj);
+      }, 350);
+    }
+
     function saveUserProgress() {
       if (!state.user) return;
       if (state.user.isGuest) {
@@ -1751,6 +1831,7 @@
         };
         setStoredAccounts(accounts);
         safeStorage.setItem(KEYS.SESSION, JSON.stringify({ mode: 'account', email: state.user.email }));
+        scheduleSupabaseSync(state.user);
       }
       updateHeaderUI();
     }
@@ -1876,7 +1957,7 @@
       }).join('');
     }
 
-    function handleExistingAccountLogin(e) {
+    async function handleExistingAccountLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
       const email = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
       const pass = document.getElementById('loginPassInput')?.value || '';
@@ -1894,6 +1975,44 @@
           errEl.textContent = 'Ingresa tu contraseña para continuar.';
           errEl.classList.remove('hidden');
         }
+        return;
+      }
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+        if (error) {
+          if (errEl) {
+            errEl.textContent = error.message || 'Correo o contraseña incorrectos.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (errEl) errEl.classList.add('hidden');
+
+        const metaName = data.user?.user_metadata?.full_name || email.split('@')[0];
+        const metaStore = data.user?.user_metadata?.store || 'Punto de Venta México';
+        const metaStarter = data.user?.user_metadata?.starter_ollie || 'rana';
+
+        let userObj = syncRealDailyStreak(defaultUserData({
+          name: metaName,
+          store: metaStore,
+          email,
+          isGuest: false,
+          starterOllie: metaStarter
+        }));
+
+        const { data: row } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('*')
+          .eq('id', data.user.id)
+          .maybeSingle();
+
+        userObj = mergeRowIntoUserData(userObj, row);
+        state.user = userObj;
+        saveUserProgress();
+        await syncUserToSupabase(state.user);
+        openMainApp();
+        showToast(`¡Bienvenido de vuelta, ${state.user.name}!`, 'ok');
         return;
       }
 
@@ -1928,7 +2047,7 @@
       showToast(`¡Bienvenido de vuelta, ${state.user.name}!`, 'ok');
     }
 
-    function handleProfileLogin(e) {
+    async function handleProfileLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
       const name = (document.getElementById('regNameInput')?.value || '').trim();
       const store = (document.getElementById('regStoreInput')?.value || '').trim();
@@ -1944,9 +2063,9 @@
         }
         return;
       }
-      if (pass.length < 4) {
+      if (pass.length < 6) {
         if (errEl) {
-          errEl.textContent = 'La contraseña debe tener al menos 4 caracteres.';
+          errEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -1954,15 +2073,6 @@
       if (pass !== passConfirm) {
         if (errEl) {
           errEl.textContent = 'Las contraseñas no coinciden. Verifícalas.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      const accounts = getStoredAccounts();
-      if (accounts[email]) {
-        if (errEl) {
-          errEl.textContent = 'Ese correo ya está registrado. Inicia sesión en la pestaña "Inicia Sesión".';
           errEl.classList.remove('hidden');
         }
         return;
@@ -1978,6 +2088,51 @@
         starterOllie: starter
       });
 
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password: pass,
+          options: {
+            data: { full_name: name, store, starter_ollie: starter },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
+        });
+        if (error) {
+          if (errEl) {
+            errEl.textContent = error.message || 'No se pudo crear la cuenta.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (data?.user?.id) {
+          await supabaseClient.from(SUPABASE_TABLE).upsert(mapProgressToRow(userObj, data.user.id), { onConflict: 'id' });
+        }
+
+        if (!data?.session) {
+          showToast('Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión.', 'ok');
+          setAuthMode('login');
+          const loginEmail = document.getElementById('loginEmailInput');
+          if (loginEmail) loginEmail.value = email;
+          return;
+        }
+
+        state.user = userObj;
+        saveUserProgress();
+        openMainApp();
+        showToast(`🎉 ¡Cuenta creada! Bienvenido, ${name}`, 'ok');
+        return;
+      }
+
+      const accounts = getStoredAccounts();
+      if (accounts[email]) {
+        if (errEl) {
+          errEl.textContent = 'Ese correo ya está registrado. Inicia sesión en la pestaña "Inicia Sesión".';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
       accounts[email] = {
         name,
         store,
@@ -1991,6 +2146,57 @@
       saveUserProgress();
       openMainApp();
       showToast(`🎉 ¡Cuenta creada! Bienvenido, ${name}`, 'ok');
+    }
+
+    async function sendPasswordResetFromLogin() {
+      const email = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
+      const errEl = document.getElementById('loginErrorText');
+
+      if (!email || !email.includes('@')) {
+        if (errEl) {
+          errEl.textContent = 'Escribe primero tu correo en el campo de arriba para enviarte el enlace de recuperación.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!supabaseClient) {
+        showToast('Configuración de recuperación no disponible sin Supabase.', 'warn');
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+
+      if (error) {
+        if (errEl) {
+          errEl.textContent = error.message || 'No se pudo enviar el correo de recuperación.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      showToast(`Enlace de recuperación enviado a ${email}`, 'ok');
+    }
+
+    async function promptAndUpdateRecoveredPassword() {
+      const nextPass = window.prompt('Ingresa tu nueva contraseña para OPPO Academy MX (mínimo 6 caracteres):');
+      if (!nextPass || nextPass.length < 6 || !supabaseClient) return;
+
+      const { error } = await supabaseClient.auth.updateUser({ password: nextPass });
+      if (error) {
+        showToast(error.message || 'No se pudo actualizar la contraseña', 'err');
+        return;
+      }
+      showToast('Contraseña actualizada correctamente', 'ok');
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          promptAndUpdateRecoveredPassword();
+        }
+      });
     }
 
     function handleGuestLogin() {
