@@ -266,11 +266,7 @@
     </button>
    </form>
 
-   <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
-    <button id="btnGuestLogin" type="button" onclick="handleGuestLogin()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
-     Entrar como Invitado (Ollie Clásico)
-    </button>
-   </div>
+
   </div>
  </section>
 
@@ -2075,7 +2071,7 @@
     const acc = accounts[email];
     if (!acc) {
      if (errEl) {
-      errEl.textContent = 'No encontramos una cuenta con ese correo. Regístrate en la pestaña "Regístrate" o entra como Invitado.';
+      errEl.textContent = 'No encontramos una cuenta con ese correo. Crea tu cuenta en la pestaña "Regístrate".';
       errEl.classList.remove('hidden');
      }
      return;
@@ -2101,7 +2097,7 @@
     showToast(`¡Bienvenido de vuelta, ${state.user.name}!`, 'ok');
    } catch (err) {
     if (errEl) {
-     errEl.textContent = 'Error de conexión al iniciar sesión. Verifica tu red o entra como Invitado.';
+     errEl.textContent = 'Error de conexión al iniciar sesión. Verifica tu red e intenta de nuevo.';
      errEl.classList.remove('hidden');
     }
    } finally {
@@ -5331,8 +5327,8 @@ Argumento del asesor: "${rawArg}"`,
      return;
     }
    } else if (session && session.mode === 'guest') {
-    handleGuestLogin();
-    return;
+    safeStorage.removeItem(KEYS.SESSION);
+    safeStorage.removeItem(KEYS.GUEST);
    }
 
    document.getElementById('authScreen').classList.remove('hidden');
