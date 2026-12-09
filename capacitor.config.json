@@ -1,0 +1,13 @@
+{
+  "appId": "mx.oppo.academymx",
+  "appName": "OPPO Academy MX",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://urbipower.github.io/App-oppo/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
