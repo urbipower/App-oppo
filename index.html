@@ -1144,44 +1144,108 @@
     const FOCUS_IDS = ['reno16-5g', 'reno16-f-5g', 'a7-pro-5g'];
 
     // =========================================================================
-    // 4. ALIANZAS HISTÓRICAS OPPO (DIRAC, HASSELBLAD, DYNAUDIO, LAMBORGHINI)
+    // 4. ALIANZAS HISTÓRICAS OPPO (TARJETAS TÁCTICAS INTERACTIVAS + VOZ + XP)
     // =========================================================================
     const OPPO_ALLIANCES = [
       {
         id: 'dirac',
-        name: 'Dirac',
-        category: 'Audio y Acústica',
-        badge: 'Suecia · Desde 2001 (con OPPO desde 2012)',
-        whoAreThey: 'Empresa sueca fundada en 2001 en Uppsala, Suecia (nacida de investigaciones acústicas de la Universidad de Uppsala). Colabora con OPPO en smartphones desde 2012 (OPPO Find 5) y su tecnología de calibración sonora también equipa sistemas de audio automotriz de lujo como Volvo, BMW y Rolls-Royce.',
-        whatIsItFor: 'Corrige digitalmente las limitaciones físicas de las bocinas pequeñas del smartphone para eliminar distorsiones, equilibrar graves/agudos y dar nitidez a voces e instrumentos. A diferencia de formatos espaciales como Dolby Atmos o DTS:X (que dependen de que la película o canción venga mezclada en formato envolvente), Dirac actúa sobre la acústica del equipo en cualquier audio diario (TikTok, llamadas, YouTube, Spotify y juegos).',
-        howToSell: 'Haz reproducir un video o canción a volumen alto en tienda y dile al cliente: «Dolby Atmos solo se activa cuando ves una película compatible; en cambio, Dirac es ingeniería sueca —la misma que calibran en autos como Volvo y Rolls-Royce— que trabaja todo el tiempo corrigiendo la acústica del teléfono para que tus videos, notas de voz y música suenen limpios y sin distorsión incluso al máximo volumen.»'
+        nombre: 'Dirac',
+        categoria_tag: 'Audio de Lujo',
+        pitch_corto: 'Ingeniería acústica sueca que limpia cualquier audio en tiempo real sin depender de pistas especiales.',
+        estatus_marcas: ['Rolls-Royce', 'Volvo', 'BMW', 'Polestar'],
+        beneficios_rapidos: [
+          { icono: '🎚️', titulo: 'Cero distorsión al máximo', detalle_breve: 'Corrige la acústica de bocinas compactas a volumen alto.' },
+          { icono: '📱', titulo: 'Funciona en todo', detalle_breve: 'Mejora TikTok, llamadas, YouTube y Spotify al instante.' },
+          { icono: '🆚', titulo: 'Ventaja vs Dolby Atmos', detalle_breve: 'No requiere películas Atmos; calibra el equipo siempre.' }
+        ],
+        tip_cierre: '«Dolby solo actúa en películas compatibles; Dirac calibra la bocina todo el tiempo para que tus videos y llamadas suenen nítidos sin rajarse.»',
+        demo_10_seg: 'Sube el volumen al 100% con un video de voces o música en piso y alterna el perfil Dirac para notar la limpieza inmediata.',
+        historia_completa: 'Fundada en 2001 en Uppsala, Suecia (nacida de investigaciones acústicas de la Universidad de Uppsala), Dirac colabora con OPPO en smartphones desde 2012 (OPPO Find 5). A diferencia de Dolby Atmos o DTS:X —que son formatos espaciales dependientes de cómo se mezcló la película o canción—, Dirac realiza corrección acústica digital sobre el hardware para equilibrar frecuencias y eliminar resonancias en cualquier contenido.',
+        mini_trivia: {
+          pregunta: '¿Cuál es el argumento clave de Dirac frente a Dolby Atmos en piso de venta?',
+          opciones: [
+            'Optimiza cualquier audio desde la acústica del equipo sin depender del formato del video',
+            'Solo funciona cuando conectas audífonos por cable',
+            'Únicamente sirve para películas descargadas en Blu-ray'
+          ],
+          correcta_index: 0,
+          xp_recompensa: 15
+        }
       },
       {
         id: 'hasselblad',
-        name: 'Hasselblad',
-        category: 'Cámara y Color',
-        badge: 'Suecia · Fundada en 1941',
-        whoAreThey: 'Legendaria casa fotográfica sueca fundada en 1941, reconocida mundialmente por sus cámaras de formato medio y por haber documentado las misiones lunares del Apolo 11.',
-        whatIsItFor: 'Aporta calibración de color natural (Natural Color Calibration), tonos de piel fieles y modos retrato inspirados en óptica clásica, evitando colores artificialmente saturados o rostros lavados.',
-        howToSell: 'Toma un retrato en mostrador y muestra el tono de piel: «Mientras otras marcas saturan de más la foto, la calibración Hasselblad busca fidelidad cromática realista para que los colores y tonos de piel salgan naturales tal como los ves.»'
+        nombre: 'Hasselblad',
+        categoria_tag: 'Óptica & Color',
+        pitch_corto: 'Calibración cromática sueca de leyenda para retratos con tonos de piel naturales y realistas.',
+        estatus_marcas: ['Misiones Apolo 11', 'Cine Formato Medio', 'OPPO Find X'],
+        beneficios_rapidos: [
+          { icono: '🎨', titulo: 'Color fiel a la realidad', detalle_breve: 'Evita pieles anaranjadas o colores sobresaturados.' },
+          { icono: '📸', titulo: 'Modo Retrato Clásico', detalle_breve: 'Desenfoque óptico progresivo inspirado en lentes XCD.' },
+          { icono: '🎛️', titulo: 'Modo Maestro Pro', detalle_breve: 'Control manual con firma visual de cámara profesional.' }
+        ],
+        tip_cierre: '«Mientras otras cámaras exageran los colores, Hasselblad calibra el sensor para que los tonos de piel salgan naturales tal como los ves.»',
+        demo_10_seg: 'Toma un retrato en mostrador con luz mixta y muestra al cliente el tono natural de piel y el recorte suave del fondo.',
+        historia_completa: 'Casa fotográfica sueca fundada en 1941, mundialmente famosa por sus cámaras de formato medio y por haber documentado el aterrizaje lunar del Apolo 11 en 1969. En alianza con OPPO, co-desarrollan la Calibración de Color Natural (Natural Color Calibration), perfiles de retrato y el sonido de obturador icónico de la serie Find.',
+        mini_trivia: {
+          pregunta: '¿Qué aporta principalmente la alianza con Hasselblad a las cámaras OPPO?',
+          opciones: [
+            'Calibración de color natural y retratos con tonos de piel fieles',
+            'Carga rápida inalámbrica de 50 W',
+            'Resistencia contra chorros de agua IP69'
+          ],
+          correcta_index: 0,
+          xp_recompensa: 15
+        }
       },
       {
         id: 'dynaudio',
-        name: 'Dynaudio',
-        category: 'Sonido de Estudio',
-        badge: 'Dinamarca · Fundada en 1977',
-        whoAreThey: 'Fabricante danés fundado en 1977, referente en monitores de estudio profesionales y altavoces de alta fidelidad.',
-        whatIsItFor: 'Afina el equilibrio tonal y la separación de frecuencias en el ecosistema de audio de OPPO (como la serie Enco) para mantener voces e instrumentos definidos sin que los bajos tapen los detalles.',
-        howToSell: 'Úsalo al ofrecer ecosistema de audio: «Viene afinado con experiencia de monitores de estudio daneses para escuchar cada instrumento y voz con claridad sin que retumbe distorsionado.»'
+        nombre: 'Dynaudio',
+        categoria_tag: 'Sonido de Estudio',
+        pitch_corto: 'Afinación acústica danesa de monitores de estudio para escuchar cada instrumento y voz con claridad.',
+        estatus_marcas: ['Estudios BBC', 'Monitores Hi-Fi', 'OPPO Enco'],
+        beneficios_rapidos: [
+          { icono: '🎧', titulo: 'Balance de estudio', detalle_breve: 'Graves firmes sin tapar voces ni detalles finos.' },
+          { icono: '🎼', titulo: 'Separación instrumental', detalle_breve: 'Distingue cada capa sonora en música y podcasts.' },
+          { icono: '🔗', titulo: 'Ecosistema OPPO', detalle_breve: 'Sinergia directa entre smartphone y audífonos Enco.' }
+        ],
+        tip_cierre: '«Está afinado por ingenieros de monitores de estudio daneses para que disfrutes bajos con cuerpo sin que la voz se escuche opaca.»',
+        demo_10_seg: 'Pon una canción acústica o con voz y bajo marcados; señala cómo se distinguen ambos sin retumbar.',
+        historia_completa: 'Fabricante danés fundado en 1977 en Skanderborg, Dinamarca, referente global en monitores de referencia para estudios de grabación y altavoces de alta fidelidad. Colabora con OPPO en la afinación acústica de su ecosistema de audio (serie OPPO Enco) priorizando fidelidad tonal y baja fatiga auditiva.',
+        mini_trivia: {
+          pregunta: '¿Qué caracteriza la afinación acústica de Dynaudio?',
+          opciones: [
+            'Balance de monitor de estudio que mantiene voces nítidas sin saturar graves',
+            'Aumentar únicamente el volumen de notificaciones',
+            'Bloquear el Bluetooth en espacios cerrados'
+          ],
+          correcta_index: 0,
+          xp_recompensa: 15
+        }
       },
       {
         id: 'lamborghini',
-        name: 'Automobili Lamborghini',
-        category: 'Diseño y Velocidad',
-        badge: 'Italia · Fundada en 1963',
-        whoAreThey: 'Emblemática firma italiana de superdeportivos fundada en 1963, sinónimo de ingeniería aerodinámica, materiales de vanguardia y alto desempeño.',
-        whatIsItFor: 'Impulsó ediciones especiales de la familia Find X que marcaron hitos en acabados tipo fibra de carbono, ergonomía y el desarrollo de la carga ultrarrápida SUPERVOOC.',
-        howToSell: 'Refuerza la credibilidad tecnológica de la marca: «OPPO ha colaborado con firmas como Automobili Lamborghini para llevar esa filosofía de velocidad extrema y acabados de precisión a su tecnología SUPERVOOC y diseño diario.»'
+        nombre: 'Automobili Lamborghini',
+        categoria_tag: 'Diseño & Velocidad',
+        pitch_corto: 'ADN de ingeniería superdeportiva que impulsó la estética aerodinámica y la carga ultrarrápida SUPERVOOC.',
+        estatus_marcas: ['Superdeportivos Italia', 'Fibra de Carbono', 'Ediciones Find X'],
+        beneficios_rapidos: [
+          { icono: '⚡', titulo: 'Velocidad SUPERVOOC', detalle_breve: 'Inspiró hitos de carga completa en minutos.' },
+          { icono: '🏎️', titulo: 'Estética aerodinámica', detalle_breve: 'Texturas tipo fibra de carbono y acabados de precisión.' },
+          { icono: '🏆', titulo: 'Prestigio global', detalle_breve: 'Respalda la ingeniería de alto rendimiento de OPPO.' }
+        ],
+        tip_cierre: '«OPPO llevó la filosofía de velocidad extrema de Automobili Lamborghini a su carga SUPERVOOC para que no pierdas tiempo pegado al enchufe.»',
+        demo_10_seg: 'Conecta el cargador SUPERVOOC en mostrador y muestra la animación decimal subiendo en tiempo real.',
+        historia_completa: 'Emblemática firma italiana fundada en 1963 en Sant’Agata Bolognese, sinónimo de aerodinámica, materiales compuestos y alto rendimiento. Su colaboración con OPPO dio origen a ediciones especiales de la familia Find X que estrenaron acabados inspirados en fibra de carbono y récords de carga rápida SUPERVOOC.',
+        mini_trivia: {
+          pregunta: '¿Qué pilar tecnológico de OPPO refleja mejor el espíritu de Automobili Lamborghini?',
+          opciones: [
+            'Velocidad extrema de carga SUPERVOOC y diseño aerodinámico de precisión',
+            'Modo lectura en blanco y negro',
+            'Radio FM sin audífonos'
+          ],
+          correcta_index: 0,
+          xp_recompensa: 15
+        }
       }
     ];
 
@@ -1317,13 +1381,50 @@
       },
       {
         q: 'Alianzas Dirac y Hasselblad',
-        keys: ['dirac', 'hasselblad', 'dynaudio', 'lamborghini', 'dolby', 'alianza'],
+        keys: ['dirac', 'hasselblad', 'dynaudio', 'lamborghini', 'dolby', 'alianza', 'alianzas'],
         a: '🤝 Alianzas OPPO:\n• Dirac (Suecia, 2001): Optimización acústica digital en tiempo real para cualquier audio (TikTok, llamadas, YouTube, Spotify) sin depender de mezclas Dolby Atmos.\n• Hasselblad (Suecia, 1941): Calibración de color natural y retratos realistas.\n• Dynaudio (Dinamarca, 1977): Afinación acústica tipo monitor de estudio.\n• Automobili Lamborghini (Italia): Inspiración en diseño y velocidad SUPERVOOC.'
       },
       {
         q: 'Garantía y actualizaciones ColorOS',
         keys: ['garantia', 'garantía', 'actualizaciones', 'años', 'soporte', 'fluidez', 'centro de servicio'],
         a: '🛡️ Garantía y vida útil OPPO México:\n• 12 meses de garantía oficial en México contra defectos de fábrica.\n• Fluidez sostenida con Trinity Engine certificada por 48 a 72 meses (4 a 6 años según gama).'
+      },
+      {
+        q: '¿Qué incluye la caja en México?',
+        keys: ['caja', 'cargador', 'incluye', 'funda', 'cable', 'mica', 'accesorios', 'cubo'],
+        a: '📦 Contenido de caja en México (fuera de infografía):\n• Por lo general incluye cable USB Tipo-C, herramienta extractora de SIM, guía rápida y funda protectora transparente de silicón (según versión comercial).\n• El adaptador SUPERVOOC viene incluido en la mayoría de lotes de retail abierto en México; en ciertos lotes de operador puede variar. Revisa siempre la lista impresa en la caja sellada.'
+      },
+      {
+        q: 'Cuidado de batería y SUPERVOOC',
+        keys: ['calienta', 'calentamiento', 'cuidado bateria', 'cuidado batería', 'cargar toda la noche', 'degrada', 'salud de bateria', 'salud de batería'],
+        a: '🔋 Carga SUPERVOOC y salud de batería (fuera de infografía):\n• El sistema SUPERVOOC reparte voltaje y controla temperatura entre el adaptador, el cable y la celda para evitar picos térmicos.\n• Dejarlo conectado por la noche es seguro con carga inteligente nocturna, y evitar cargarlo bajo sol directo o con fundas gruesas en calor extremo ayuda a conservar su vida útil.'
+      }
+    ];
+
+    const OLLIE_EXTRA_KNOWLEDGE = [
+      {
+        topics: ['water', 'resistencia', 'ip69', 'ip69k', 'ip68', 'ip64', 'mojar', 'lluvia', 'chorro', 'agua', 'sumergir'],
+        reply: '💧 Resistencia al agua y polvo (fuera de infografía):\n• IP69 / IP69K resiste polvo, inmersión y chorros de agua a alta presión/temperatura en pruebas de laboratorio; IP64 protege contra polvo y salpicaduras.\n• En piso de venta, explícalo como respaldo contra lluvia repentina, salpicaduras o accidentes cotidianos, evitando exponer puertos mojados a corriente eléctrica hasta secarlos y usar drenaje sónico.'
+      },
+      {
+        topics: ['ram', 'rom', 'ufs', 'lpddr', 'almacenamiento', 'memoria', 'espacio', '256', '512'],
+        reply: '💾 RAM, ROM y expansión (fuera de infografía):\n• La RAM física da respuesta inmediata en multitarea y la expansión de RAM virtual usa un respaldo del almacenamiento interno cuando se requiere.\n• Los modelos de Serie A y Reno16 F 5G admiten microSD; Find X10, Find X9 Pro y Reno16 5G priorizan almacenamiento interno de fábrica sin ranura microSD.'
+      },
+      {
+        topics: ['pantalla', 'amoled', 'lcd', 'hz', 'nits', 'brillo', 'pwm', 'sol', 'vista'],
+        reply: '🖥️ Pantalla, Hz y nits (fuera de infografía):\n• Los Hertz (Hz) indican qué tan suave se ve el movimiento al deslizar; más nits significan mejor lectura bajo el sol directo.\n• El brillo HBM se activa en exteriores y el brillo pico aparece en zonas puntuales o contenido HDR.'
+      },
+      {
+        topics: ['5g', '4g', 'red', 'senal', 'señal', 'wifi', 'bluetooth', 'linkboost', 'beaconlink'],
+        reply: '📡 Conectividad, 5G y red (fuera de infografía):\n• La velocidad 5G depende también de la cobertura del operador y el plan contratado en la zona.\n• AI LinkBoost optimiza el cambio entre bandas y antenas al salir de zonas con señal débil; BeaconLink permite voz de corto alcance por Bluetooth sin red celular.'
+      },
+      {
+        topics: ['camara', 'cámara', 'foto', 'fotos', 'zoom', 'retrato', 'selfie', 'frontal', 'mp', 'ois', 'periscopio', 'hasselblad'],
+        reply: '📷 Cámaras, MP y zoom (fuera de infografía):\n• Más megapíxeles ayudan con el nivel de detalle en buena luz; el lente óptico o periscópico acerca sin perder nitidez, mientras el zoom digital/IA amplía más allá del lente base.\n• OIS (estabilización óptica) reduce movimientos de mano en tomas nocturnas o con poca luz.'
+      },
+      {
+        topics: ['precio', 'plan', 'planes', 'meses', 'credito', 'crédito', 'promocion', 'promoción', 'oferta', 'stock', 'disponibilidad'],
+        reply: '🏷️ Disponibilidad, planes y promociones (fuera de infografía):\n• Precios, promociones, meses sin intereses y disponibilidad de colores o capacidades cambian según cadena, operador y fecha.\n• Verifica el precio vigente en sistema/etiqueta de piso y confirma promociones activas antes de cerrar.'
       }
     ];
 
@@ -1427,6 +1528,10 @@
       vsOppoId: 'reno16-f-5g',
       vsCompIdx: 2,
       openAllianceId: 'dirac',
+      allianceFloorTab: 'cierre',
+      allianceHistoryOpen: {},
+      allianceSpeakingId: '',
+      allianceTriviaFeedback: {},
       colorOsIdx: 0,
       colorOsDemo: {
         eraserRemoved: [],
@@ -1475,8 +1580,10 @@
         caseIdx: 0,
         modelId: 'reno16-f-5g',
         currentRivalName: 'Samsung Galaxy A57 5G',
-        conviction: 20,
+        conviction: 10,
+        validArgsCount: 0,
         coveredPillars: [],
+        usedPhrases: [],
         coachFeedback: '',
         isRecording: false,
         recognition: null,
@@ -1528,6 +1635,7 @@
         medals: [],
         completedModelCourses: [],
         convincedModelClients: [],
+        masteredAlliances: [],
         completedTests: []
       };
     }
@@ -1550,6 +1658,7 @@
       userObj.activeDays = activeDays.slice(-30);
       userObj.completedModelCourses = Array.isArray(userObj.completedModelCourses) ? userObj.completedModelCourses : [];
       userObj.convincedModelClients = Array.isArray(userObj.convincedModelClients) ? userObj.convincedModelClients : [];
+      userObj.masteredAlliances = Array.isArray(userObj.masteredAlliances) ? userObj.masteredAlliances : [];
       return userObj;
     }
 
@@ -2257,6 +2366,7 @@
       const box = document.getElementById('learn-content');
       if (box) box.innerHTML = '';
 
+      if (sub !== 'alliances') stopAllianceSpeech(false);
       if (sub === 'models') renderLearnModels();
       else if (sub === 'vs') renderLearnVs();
       else if (sub === 'coloros') renderLearnColorOS();
@@ -2264,49 +2374,220 @@
       else if (sub === 'alliances') renderLearnAlliances();
     }
 
+    function stopAllianceSpeech(rerender = false) {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      state.allianceSpeakingId = '';
+      if (rerender && state.mainTab === 'learn' && state.learnTab === 'alliances') {
+        renderLearnAlliances();
+      }
+    }
+
+    function speakAlliancePitch(allianceId, event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      const item = OPPO_ALLIANCES.find((x) => x.id === allianceId);
+      if (!item) return;
+
+      if (!('speechSynthesis' in window)) {
+        showToast('Tu navegador no soporta lectura en voz alta.', 'warn');
+        return;
+      }
+
+      if (state.allianceSpeakingId === allianceId) {
+        stopAllianceSpeech(true);
+        return;
+      }
+
+      stopAllianceSpeech(false);
+      const beneficiosTexto = item.beneficios_rapidos
+        .map((b) => `${b.titulo}: ${b.detalle_breve}`)
+        .join('. ');
+      const script = `${item.nombre}. ${item.pitch_corto}. Beneficios clave: ${beneficiosTexto}. En piso dile al cliente: ${item.tip_cierre.replace(/[«»]/g, '')}`;
+
+      const utter = new SpeechSynthesisUtterance(script);
+      utter.lang = 'es-MX';
+      utter.rate = 1.03;
+
+      utter.onstart = () => {
+        state.allianceSpeakingId = allianceId;
+        if (state.mainTab === 'learn' && state.learnTab === 'alliances') renderLearnAlliances();
+      };
+      utter.onend = () => {
+        state.allianceSpeakingId = '';
+        if (state.mainTab === 'learn' && state.learnTab === 'alliances') renderLearnAlliances();
+      };
+      utter.onerror = () => {
+        state.allianceSpeakingId = '';
+        if (state.mainTab === 'learn' && state.learnTab === 'alliances') renderLearnAlliances();
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function selectAllianceCard(allianceId) {
+      if (state.allianceSpeakingId && state.allianceSpeakingId !== allianceId) {
+        stopAllianceSpeech(false);
+      }
+      state.openAllianceId = state.openAllianceId === allianceId ? '' : allianceId;
+      state.allianceFloorTab = 'cierre';
+      renderLearnAlliances();
+    }
+
+    function answerAllianceTrivia(allianceId, optIdx) {
+      const item = OPPO_ALLIANCES.find((x) => x.id === allianceId);
+      if (!item || !item.mini_trivia || !state.user) return;
+      state.user.masteredAlliances = Array.isArray(state.user.masteredAlliances) ? state.user.masteredAlliances : [];
+      const alreadyMastered = state.user.masteredAlliances.includes(allianceId);
+      const isCorrect = optIdx === item.mini_trivia.correcta_index;
+
+      if (isCorrect) {
+        if (!alreadyMastered) {
+          state.user.masteredAlliances.push(allianceId);
+          addXp(item.mini_trivia.xp_recompensa || 15, `Alianza ${item.nombre} Dominada`);
+          state.allianceTriviaFeedback[allianceId] = {
+            ok: true,
+            msg: `🏅 ¡Correcto! +${item.mini_trivia.xp_recompensa || 15} XP · Alianza ${item.nombre} marcada como Dominada.`
+          };
+        } else {
+          state.allianceTriviaFeedback[allianceId] = {
+            ok: true,
+            msg: `✓ ¡Correcto! Ya tienes dominada la alianza ${item.nombre}.`
+          };
+        }
+      } else {
+        state.allianceTriviaFeedback[allianceId] = {
+          ok: false,
+          msg: '✕ Intenta de nuevo: revisa el bloque "El dato que vende" arriba.'
+        };
+      }
+      renderLearnAlliances();
+    }
+
     function renderLearnAlliances() {
       const box = document.getElementById('learn-content');
+      const masteredList = (state.user && Array.isArray(state.user.masteredAlliances)) ? state.user.masteredAlliances : [];
+
       box.innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">ADN Tecnológico &amp; Argumentario</span>
-            <h2 class="text-lg sm:text-xl font-black">Alianzas Estratégicas OPPO</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Toca cada alianza para desplegar su historia, diferencia técnica y tip de cierre en piso.</p>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Fichas Tácticas de 10 Segundos</span>
+              <h2 class="text-lg sm:text-xl font-black">Alianzas OPPO en Piso</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-[#00A859] text-xs font-extrabold shrink-0">
+              🏅 ${masteredList.length}/${OPPO_ALLIANCES.length} Dominadas
+            </span>
           </div>
 
           <div class="space-y-3">
             ${OPPO_ALLIANCES.map((a) => {
               const isOpen = state.openAllianceId === a.id;
+              const isMastered = masteredList.includes(a.id);
+              const isSpeaking = state.allianceSpeakingId === a.id;
+              const historyOpen = Boolean(state.allianceHistoryOpen[a.id]);
+              const fb = state.allianceTriviaFeedback[a.id];
+
               return `
-                <div class="rounded-2xl border transition overflow-hidden ${isOpen ? 'border-[#00A859] bg-emerald-500/5' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50'}">
-                  <button type="button" onclick="state.openAllianceId='${isOpen ? '' : a.id}'; renderLearnAlliances();" class="w-full p-4 flex items-center justify-between gap-3 text-left">
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-black text-base">${esc(a.name)}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00A859]/15 text-[#00A859]">${esc(a.category)}</span>
+                <div class="rounded-3xl border transition overflow-hidden ${isOpen ? 'border-[#00A859] bg-white dark:bg-slate-900 shadow-md shadow-emerald-600/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50'}">
+                  <!-- 1. ENCABEZADO COMPACTO -->
+                  <div onclick="selectAllianceCard('${a.id}')" class="p-4 flex items-center justify-between gap-2.5 cursor-pointer select-none">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-black text-base tracking-tight">${esc(a.nombre)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00A859]/15 text-[#00A859]">${esc(a.categoria_tag)}</span>
+                        ${isMastered ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-700 dark:text-amber-300">✓ Dominada</span>` : ''}
                       </div>
-                      <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${esc(a.badge)}</div>
+                      ${!isOpen ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-1">${esc(a.pitch_corto)}</p>` : ''}
                     </div>
-                    <span class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-[#00A859] shrink-0">
-                      ${isOpen ? '▲' : '▼'}
-                    </span>
-                  </button>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button type="button" onclick="speakAlliancePitch('${a.id}', event)" class="w-9 h-9 rounded-2xl border flex items-center justify-center text-sm transition ${isSpeaking ? 'bg-[#00A859] text-white border-[#00A859] animate-pulse' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-[#00A859]'}" title="Escuchar pitch en voz alta">
+                        ${isSpeaking ? '⏹️' : '🔊'}
+                      </button>
+                      <span class="w-8 h-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-[#00A859]">
+                        ${isOpen ? '▲' : '▼'}
+                      </span>
+                    </div>
+                  </div>
 
                   ${isOpen ? `
-                    <div class="px-4 pb-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 space-y-3 text-xs">
-                      <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 space-y-1">
-                        <div class="text-[11px] font-black uppercase text-[#00A859]">1. ¿Quiénes son y de dónde vienen?</div>
-                        <p class="leading-relaxed text-slate-700 dark:text-slate-200">${esc(a.whoAreThey)}</p>
+                    <div class="px-4 pb-4 pt-1 space-y-3.5 border-t border-slate-200/70 dark:border-slate-800">
+                      <!-- 2. BLOQUE DESTACADO: EL DATO QUE VENDE -->
+                      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-[#046A38] to-[#00A859] text-white space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-black uppercase tracking-wider text-amber-200">⚡ El dato que vende</span>
+                          <div class="flex flex-wrap gap-1 justify-end">
+                            ${a.estatus_marcas.map((m) => `<span class="px-2 py-0.5 rounded-full bg-black/25 text-[10px] font-bold">${esc(m)}</span>`).join('')}
+                          </div>
+                        </div>
+                        <p class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2">${esc(a.pitch_corto)}</p>
                       </div>
 
-                      <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 space-y-1">
-                        <div class="text-[11px] font-black uppercase text-sky-600 dark:text-sky-400">2. ¿Para qué sirve y qué lo diferencia?</div>
-                        <p class="leading-relaxed text-slate-700 dark:text-slate-200">${esc(a.whatIsItFor)}</p>
+                      <!-- 3. GRID DE BENEFICIOS RÁPIDOS -->
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        ${a.beneficios_rapidos.map((b) => `
+                          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 space-y-1">
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-base leading-none">${b.icono}</span>
+                              <span class="text-xs font-black text-slate-900 dark:text-white leading-tight">${esc(b.titulo)}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug line-clamp-2">${esc(b.detalle_breve)}</p>
+                          </div>
+                        `).join('')}
                       </div>
 
-                      <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-[#00A859]/30 space-y-1">
-                        <div class="text-[11px] font-black uppercase text-[#046A38] dark:text-emerald-300">3. ¿Cómo lo vendo en piso?</div>
-                        <p class="leading-relaxed font-semibold text-slate-800 dark:text-slate-100">${esc(a.howToSell)}</p>
+                      <!-- 4. BLOQUE "EN PISO" (2 PESTAÑAS CORTAS: CÓMO CERRARLO / PRUÉBALO EN 10 SEG) -->
+                      <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700">
+                          <button type="button" onclick="state.allianceFloorTab='cierre'; renderLearnAlliances();" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition ${state.allianceFloorTab === 'cierre' ? 'bg-[#00A859] text-white' : 'text-slate-600 dark:text-slate-400'}">
+                            💬 Cómo cerrarlo
+                          </button>
+                          <button type="button" onclick="state.allianceFloorTab='demo'; renderLearnAlliances();" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition ${state.allianceFloorTab === 'demo' ? 'bg-[#00A859] text-white' : 'text-slate-600 dark:text-slate-400'}">
+                            ⚡ Pruébalo en 10 seg
+                          </button>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2 px-1">
+                          ${state.allianceFloorTab === 'cierre' ? esc(a.tip_cierre) : esc(a.demo_10_seg)}
+                        </p>
+                      </div>
+
+                      <!-- 5. ACORDEÓN COLAPSABLE: HISTORIA Y DETALLE TÉCNICO (CERRADO POR DEFECTO) -->
+                      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <button type="button" onclick="state.allianceHistoryOpen['${a.id}']=!state.allianceHistoryOpen['${a.id}']; renderLearnAlliances();" class="w-full px-3.5 py-2.5 bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-between text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                          <span>📖 Historia y detalle técnico</span>
+                          <span>${historyOpen ? 'Ocultar ▲' : 'Ver más ▼'}</span>
+                        </button>
+                        ${historyOpen ? `
+                          <div class="p-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-900">
+                            ${esc(a.historia_completa)}
+                          </div>
+                        ` : ''}
+                      </div>
+
+                      <!-- 6. RETO RÁPIDO DE XP (+15 XP Y MARCA COMO DOMINADA) -->
+                      <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[11px] font-black uppercase text-amber-800 dark:text-amber-300">🎯 Reto Rápido · +${a.mini_trivia.xp_recompensa} XP</span>
+                          ${isMastered ? `<span class="text-[11px] font-black text-[#00A859]">🏅 Alianza Dominada</span>` : ''}
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">${esc(a.mini_trivia.pregunta)}</p>
+                        <div class="space-y-1.5">
+                          ${a.mini_trivia.opciones.map((opt, idx) => `
+                            <button type="button" onclick="answerAllianceTrivia('${a.id}', ${idx})" class="w-full px-3 py-2 rounded-xl border text-left text-xs font-bold transition ${
+                              isMastered && idx === a.mini_trivia.correcta_index
+                                ? 'border-[#00A859] bg-emerald-500/15 text-[#00A859]'
+                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#00A859]'
+                            }">
+                              ${esc(opt)}
+                            </button>
+                          `).join('')}
+                        </div>
+                        ${fb ? `
+                          <div class="text-xs font-extrabold ${fb.ok ? 'text-[#00A859]' : 'text-rose-600 dark:text-rose-400'}">
+                            ${esc(fb.msg)}
+                          </div>
+                        ` : ''}
                       </div>
                     </div>
                   ` : ''}
@@ -3539,20 +3820,35 @@
       if (!el || !state.user) return;
       const activeOllieId = state.user.activeOllie || 'clasico';
 
+      const currentTabLabel = {
+        home: 'Inicio',
+        learn: `Aprender (${state.learnTab || 'models'})`,
+        ollie: 'Ollie IA',
+        practice: `Práctica (${state.practiceTab || 'client'})`,
+        profile: 'Perfil'
+      }[state.mainTab] || 'Academy MX';
+
+      const focusedModelObj = (state.ollieFocusModelId && state.ollieFocusModelId !== 'auto')
+        ? OPPO_MODELS.find((m) => m.id === state.ollieFocusModelId)
+        : null;
+
       el.innerHTML = `
         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div class="flex items-center gap-3">
               ${buildOllieAvatarSVG(activeOllieId, 56)}
               <div>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">Asistente de Piso 24/7</span>
-                <h2 class="text-lg font-black">Ollie IA — Coach Comercial MX</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Fichas, comparativas, Alianzas, Dual SIM/eSIM y MicroSD</p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">Asistente de Piso 24/7</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Conectado · ${esc(currentTabLabel)}${focusedModelObj ? ` · ${esc(focusedModelObj.name)}` : ''}</span>
+                </div>
+                <h2 class="text-lg font-black mt-0.5">Ollie IA — Coach Comercial MX</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Explicaciones claras + contexto fuera de infografía (caja, batería, red, planes y alianzas)</p>
               </div>
             </div>
             <div class="w-full sm:w-48">
               <label class="block text-[10px] font-bold text-slate-400 mb-1">Enfocar respuesta en:</label>
-              <select onchange="state.ollieFocusModelId=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+              <select onchange="state.ollieFocusModelId=this.value; renderOllieView();" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
                 <option value="auto" ${state.ollieFocusModelId === 'auto' ? 'selected' : ''}>Detectar automáticamente</option>
                 ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${state.ollieFocusModelId === m.id ? 'selected' : ''}>${m.name}</option>`).join('')}
               </select>
@@ -3597,45 +3893,125 @@
       renderOllieView();
     }
 
+    function detectOllieModel(q) {
+      if (state.ollieFocusModelId && state.ollieFocusModelId !== 'auto') {
+        const focused = OPPO_MODELS.find((m) => m.id === state.ollieFocusModelId);
+        if (focused) return focused;
+      }
+      if (q.includes('x10') || q.includes('find x10')) return OPPO_MODELS.find((m) => m.id === 'find-x10');
+      if (q.includes('x9') || q.includes('find x9')) return OPPO_MODELS.find((m) => m.id === 'find-x9-pro');
+      if (q.includes('16 f') || q.includes('16f') || q.includes('reno16 f') || q.includes('reno 16 f')) return OPPO_MODELS.find((m) => m.id === 'reno16-f-5g');
+      if (q.includes('reno16') || q.includes('reno 16')) return OPPO_MODELS.find((m) => m.id === 'reno16-5g');
+      if (q.includes('a7') || q.includes('a 7')) return OPPO_MODELS.find((m) => m.id === 'a7-pro-5g');
+      if (q.includes('a6k') || q.includes('a6 k')) return OPPO_MODELS.find((m) => m.id === 'oppo-a6k');
+      if (q.includes('a6t') || q.includes('a6 t')) return OPPO_MODELS.find((m) => m.id === 'oppo-a6t');
+      if (q.includes('a6') || q.includes('a 6')) return OPPO_MODELS.find((m) => m.id === 'oppo-a6');
+      return null;
+    }
+
+    function detectOllieCompetitor(q) {
+      if (!Array.isArray(COMPETITORS)) return null;
+      return COMPETITORS.find((c) => {
+        const full = `${c.brand} ${c.name}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const shortName = c.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return q.includes(full) || (shortName.length >= 4 && q.includes(shortName));
+      }) || null;
+    }
+
     function buildOllieDynamicReply(rawText) {
       const q = rawText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const model = detectOllieModel(q);
+      const comp = detectOllieCompetitor(q);
+
+      if (model && comp) {
+        const pillars = buildFourPillarsConclusion(model, comp);
+        const topTwo = pillars.slice(0, 2).map((p) => `• ${p.title}: ${p.body}`).join('\n');
+        return `⚔️ ${model.name} vs ${comp.brand} ${comp.name}:\n${topTwo}\n💡 Cierre en piso: Destaca ${model.vsMetrics.bat} y ${model.vsMetrics.res} frente a ${comp.bat}.`;
+      }
 
       for (const faq of OLLIE_FAQS) {
         if (faq.keys.some((k) => q.includes(k))) {
+          if (model) {
+            return `${faq.a}\n\n📱 Aplicado a ${model.name}: ${model.heroBenefit}`;
+          }
           return faq.a;
         }
       }
 
-      let model = null;
-      if (state.ollieFocusModelId !== 'auto') {
-        model = OPPO_MODELS.find((m) => m.id === state.ollieFocusModelId);
-      }
-      if (!model) {
-        if (q.includes('x10')) model = OPPO_MODELS.find((m) => m.id === 'find-x10');
-        else if (q.includes('x9')) model = OPPO_MODELS.find((m) => m.id === 'find-x9-pro');
-        else if (q.includes('16 f') || q.includes('16f')) model = OPPO_MODELS.find((m) => m.id === 'reno16-f-5g');
-        else if (q.includes('reno16') || q.includes('reno 16')) model = OPPO_MODELS.find((m) => m.id === 'reno16-5g');
-        else if (q.includes('a7')) model = OPPO_MODELS.find((m) => m.id === 'a7-pro-5g');
-        else if (q.includes('a6k')) model = OPPO_MODELS.find((m) => m.id === 'oppo-a6k');
-        else if (q.includes('a6t')) model = OPPO_MODELS.find((m) => m.id === 'oppo-a6t');
-        else if (q.includes('a6')) model = OPPO_MODELS.find((m) => m.id === 'oppo-a6');
-      }
-
       if (model) {
-        return `📱 ${model.name} (${model.segment}):\n• Resumen: ${model.tagline}\n• Argumento estrella: ${model.heroBenefit}\n• Cámaras: ${model.vsMetrics.cam}\n• Batería: ${model.vsMetrics.bat}\n• Resistencia: ${model.vsMetrics.res}`;
+        return `📱 ${model.name} (${model.segment}):\n• En palabras simples: ${model.heroBenefit}\n• Cámaras: ${model.vsMetrics.cam}\n• Batería y carga: ${model.vsMetrics.bat}\n• Resistencia y pantalla: ${model.vsMetrics.res} · ${model.vsMetrics.val}\n💡 Tip de venta: ${model.specs[0]?.tip || model.tagline}`;
       }
 
-      return '💡 Puedo darte argumentos exactos de los 8 equipos OPPO México (incluido Reno16 F 5G con frontal de 50 MP), comparativas 1 vs 1 en 4 pilares tácticos, o las alianzas Dirac, Hasselblad, Dynaudio y Lamborghini.';
+      for (const extra of OLLIE_EXTRA_KNOWLEDGE) {
+        if (extra.topics.some((t) => q.includes(t))) {
+          return extra.reply;
+        }
+      }
+
+      if (comp) {
+        return `🔍 Frente a ${comp.brand} ${comp.name} (${comp.val}):\n• Batería del rival: ${comp.bat} · Cámaras: ${comp.cam}\n💡 Cómo enfocarlo con OPPO: Resalta autonomía, carga SUPERVOOC, resistencia y fluidez de ColorOS según lo que busque el cliente.`;
+      }
+
+      return '💡 Puedo explicarte en términos claros cualquiera de los 8 equipos OPPO México (Find X10, Find X9 Pro, Reno16 5G, Reno16 F 5G, A7 Pro 5G, OPPO A6, A6k y A6t), comparativas 1 vs 1, alianzas (Dirac, Hasselblad, Dynaudio, Lamborghini) o temas fuera de ficha como carga, batería, resistencia, Dual SIM/eSIM, NFC, MicroSD o planes/promociones.';
     }
 
-    function submitOllieQuestion(e) {
+    function buildCompactCatalogSummary() {
+      if (!Array.isArray(OPPO_MODELS)) return '';
+      return OPPO_MODELS.map((m) => (
+        `- ${m.name} (${m.segment}): ${m.tagline} | Cámaras: ${m.vsMetrics.cam} | Batería: ${m.vsMetrics.bat} | Resistencia: ${m.vsMetrics.res}`
+      )).join('\n');
+    }
+
+    async function submitOllieQuestion(e) {
       if (e && e.preventDefault) e.preventDefault();
       const input = document.getElementById('ollieInput');
       const txt = (input?.value || '').trim();
       if (!txt) return;
       input.value = '';
+
       state.ollieMessages.push({ from: 'user', text: txt });
-      state.ollieMessages.push({ from: 'ollie', text: buildOllieDynamicReply(txt) });
+      const thinkingIdx = state.ollieMessages.length;
+      state.ollieMessages.push({ from: 'ollie', text: '⏳ Ollie IA está analizando tu consulta...' });
+      renderOllieView();
+
+      const focusedObj = (state.ollieFocusModelId && state.ollieFocusModelId !== 'auto')
+        ? OPPO_MODELS.find((m) => m.id === state.ollieFocusModelId)
+        : null;
+
+      let finalReply = '';
+      try {
+        if (!supabaseClient || !supabaseClient.functions || typeof supabaseClient.functions.invoke !== 'function') {
+          throw new Error('Cliente Supabase Functions no disponible');
+        }
+
+        const { data, error } = await supabaseClient.functions.invoke('ollie-ai', {
+          body: {
+            question: txt,
+            focusedModel: focusedObj ? `${focusedObj.name} (${focusedObj.tagline})` : 'Detectar según la pregunta',
+            catalogSummary: buildCompactCatalogSummary(),
+            mode: 'ollie-coach'
+          }
+        });
+
+        if (error) {
+          throw new Error(error.message || 'Error en Edge Function ollie-ai');
+        }
+
+        const aiText = (data && typeof data.reply === 'string' && data.reply.trim())
+          ? data.reply.trim()
+          : '';
+
+        if (!aiText) {
+          throw new Error('Respuesta vacía de ollie-ai');
+        }
+
+        finalReply = aiText;
+      } catch (err) {
+        console.warn('Respaldo local de Ollie IA activado:', err);
+        finalReply = buildOllieDynamicReply(txt);
+      }
+
+      state.ollieMessages[thinkingIdx] = { from: 'ollie', text: finalReply };
       addXp(5, 'Consulta Ollie IA');
       renderOllieView();
     }
@@ -3675,8 +4051,10 @@
       const c = CLIENT_CASES[idx] || CLIENT_CASES[0];
       state.clientSim.caseIdx = idx;
       state.clientSim.currentRivalName = c.rivalName;
-      state.clientSim.conviction = 20;
+      state.clientSim.conviction = 10;
+      state.clientSim.validArgsCount = 0;
       state.clientSim.coveredPillars = [];
+      state.clientSim.usedPhrases = [];
       state.clientSim.coachFeedback = '';
       state.clientSim.messages = [{ from: 'client', text: c.quote }];
       if (state.mainTab === 'practice' && state.practiceTab === 'client') {
@@ -3747,6 +4125,38 @@
       }
     }
 
+    function buildToughAiClientObjection({ model, rivalObj, rivalName, hitPillar, missingPillars, validArgsCount, isRepeat, isTooShort }) {
+      const rivalSpecsHint = rivalObj
+        ? `${rivalObj.bat}, ${rivalObj.cam} y ${rivalObj.val}`
+        : 'su ficha comercial';
+
+      if (isTooShort) {
+        return `«Eso está muy general... En la tienda de al lado me están enseñando el ${rivalName} (${rivalSpecsHint}). Dame datos concretos del ${model.name}: ¿cuánto trae exactamente y por qué supera al rival?»`;
+      }
+
+      if (isRepeat) {
+        const nextNeed = missingPillars[0] || 'garantía, ColorOS o resistencia';
+        return `«Ese punto ya me lo habías comentado, pero sigo con duda. Si voy a invertir en el ${model.name} en vez del ${rivalName}, necesito otro argumento fuerte en ${nextNeed}. ¿Qué más me ofrece?»`;
+      }
+
+      const counterByPillar = {
+        'Batería y Carga': `«Ok, ${model.vsMetrics.bat} suena bien en papel, pero muchas marcas prometen pila grande y luego se degradan o se calientan al cargar. Además, ¿qué pasa con ${missingPillars[0] || 'la cámara y pantalla'} frente al ${rivalName}?»`,
+        'Cámara y Retrato': `«De cámara (${model.vsMetrics.cam}) se defiende bien, aunque el ${rivalName} también presume buenos megapíxeles. ¿Cómo me aseguras que en ${missingPillars[0] || 'batería, carga rápida y resistencia'} no me voy a quedar corto?»`,
+        'Resistencia IP69/Militar': `«La protección (${model.vsMetrics.res}) me da tranquilidad para el uso diario, pero no solo compro un teléfono para mojarlo. Compárame su ${missingPillars[0] || 'rendimiento, pantalla y batería'} contra el ${rivalName}.»`,
+        'Pantalla, Audio y Chip': `«Entiendo el tema de ${model.vsMetrics.val} y ColorOS, pero en uso real todos dicen ser fluidos el primer mes. Si lo pongo lado a lado con el ${rivalName}, ¿qué diferencia real tengo en ${missingPillars[0] || 'batería SUPERVOOC o cámara'}?»`
+      };
+
+      const baseCounter = counterByPillar[hitPillar] || `«Interesante lo que mencionas del ${model.name}, pero el ${rivalName} también tiene lo suyo (${rivalSpecsHint}). Dame un dato más específico en ${missingPillars[0] || 'otro punto clave'} para decidirme.»`;
+
+      if (validArgsCount === 1) {
+        return `${baseCounter} (Llevas 1 de 3 argumentos sólidos requeridos)`;
+      }
+      if (validArgsCount === 2) {
+        return `«Voy viendo por qué recomiendas el ${model.name}, pero todavía no me terminas de cerrar la compra frente al ${rivalName}. Dame un tercer argumento distinto en ${missingPillars[0] || 'otro pilar técnico o de uso diario'} y me lo llevo.»`;
+      }
+      return baseCounter;
+    }
+
     function evaluateClientArgument(e) {
       if (e && e.preventDefault) e.preventDefault();
       stopClientVoiceDictation(false);
@@ -3758,42 +4168,113 @@
       const sim = state.clientSim;
       const model = OPPO_MODELS.find((m) => m.id === sim.modelId) || OPPO_MODELS[3];
       const norm = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const rivalObj = COMPETITORS.find((c) => sim.currentRivalName.toLowerCase().includes(c.name.toLowerCase())) || null;
 
       sim.messages.push({ from: 'user', text: raw });
 
       const pillars = [
-        { key: 'Batería y Carga', words: ['bateria', 'mah', 'supervooc', 'carga', 'watt', '80w', '45w', '6500', '7000', '8000', '6100', '6550'], gain: 24 },
-        { key: 'Cámara y Retrato', words: ['camara', 'mp', 'zoom', 'telefoto', 'ois', 'hasselblad', 'retrato', 'selfie', 'frontal', '50', '200'], gain: 22 },
-        { key: 'Resistencia IP69/Militar', words: ['ip69', 'ip68', 'ip64', 'agua', 'lluvia', 'militar', 'caida', 'splash', 'resistencia'], gain: 22 },
-        { key: 'Pantalla, Audio y Chip', words: ['pantalla', 'amoled', '120hz', '120 hz', 'nits', 'snapdragon', 'dimensity', 'ram', '256', 'gb', 'fluidez', 'coloros', 'ia', 'dirac'], gain: 20 }
+        {
+          key: 'Batería y Carga',
+          words: ['bateria', 'mah', 'supervooc', 'airvooc', 'carga', 'watt', '80w', '80 w', '45w', '45 w', '50w', '6500', '7000', '7500', '8000', '6100', '6550', 'autonomia', 'salud', 'anos'],
+          specWords: ['7000', '7,000', '7500', '7,500', '8000', '8,000', '6500', '6,500', '6550', '6,550', '6100', '6,100', '80w', '80 w', '45w', '45 w', 'supervooc', 'airvooc', 'mah'],
+          gain: 26
+        },
+        {
+          key: 'Cámara y Retrato',
+          words: ['camara', 'mp', 'zoom', 'telefoto', 'periscopico', 'ois', 'estabilizacion', 'hasselblad', 'retrato', 'selfie', 'frontal', '50', '200', '100°', '100 grados', 'lupo'],
+          specWords: ['50 mp', '50mp', '200 mp', '200mp', '3.5x', '3x', 'ois', 'hasselblad', 'periscopico', 'telefoto', 'frontal', '100'],
+          gain: 26
+        },
+        {
+          key: 'Resistencia IP69/Militar',
+          words: ['ip69', 'ip69k', 'ip68', 'ip64', 'agua', 'lluvia', 'militar', 'caida', 'caidas', 'splash', 'smart touch', 'resistencia', 'chorro', 'presion', 'polvo', 'victus', 'shield'],
+          specWords: ['ip69', 'ip69k', 'ip68', 'ip64', 'militar', 'splash touch', 'smart touch', 'chorro', 'presion', 'victus'],
+          gain: 26
+        },
+        {
+          key: 'Pantalla, Audio y Chip',
+          words: ['pantalla', 'amoled', 'ltpo', '120hz', '120 hz', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', 'ram', '256', '512', 'gb', 'fluidez', 'coloros', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'dynaudio', 'ia', 'eraser'],
+          specWords: ['amoled', 'ltpo', '120', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', '256', '512', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'coloros', 'eraser'],
+          gain: 26
+        }
       ];
 
-      let gained = 8;
-      const hitNames = [];
+      const isTooShort = norm.split(/\s+/).filter(Boolean).length < 4;
+      const isDuplicateText = sim.usedPhrases.includes(norm);
+      if (!isDuplicateText) sim.usedPhrases.push(norm);
+
+      let newPillarHit = null;
+      let repeatedPillarHit = null;
+      let hasConcreteSpec = false;
+
       for (const p of pillars) {
         if (p.words.some((w) => norm.includes(w))) {
+          if (p.specWords.some((sw) => norm.includes(sw))) hasConcreteSpec = true;
           if (!sim.coveredPillars.includes(p.key)) {
-            sim.coveredPillars.push(p.key);
-            gained += p.gain;
-          } else {
-            gained += 7;
+            if (!newPillarHit) {
+              sim.coveredPillars.push(p.key);
+              newPillarHit = p.key;
+            }
+          } else if (!repeatedPillarHit) {
+            repeatedPillarHit = p.key;
           }
-          hitNames.push(p.key);
         }
       }
 
-      sim.conviction = Math.min(100, sim.conviction + gained);
-
+      const missing = pillars.map((p) => p.key).filter((k) => !sim.coveredPillars.includes(k));
       let clientReply = '';
-      if (sim.conviction >= 85) {
-        clientReply = `«¡Me convenciste por completo! Con todo lo que me explicas del ${model.name} frente al ${sim.currentRivalName}, definitivamente me llevo el OPPO.»`;
-        sim.coachFeedback = `🏆 ¡Venta cerrada con ${model.name}! Cubriste: ${sim.coveredPillars.join(', ') || 'Argumento directo'}.`;
-        addXp(45, `Cliente convencido (${model.name})`);
-        markModelClientConvinced(model.id);
+
+      if (isTooShort || (!newPillarHit && !repeatedPillarHit)) {
+        sim.conviction = Math.min(82, sim.conviction + 2);
+        clientReply = buildToughAiClientObjection({
+          model,
+          rivalObj,
+          rivalName: sim.currentRivalName,
+          hitPillar: null,
+          missingPillars: missing,
+          validArgsCount: sim.validArgsCount,
+          isRepeat: false,
+          isTooShort: true
+        });
+        sim.coachFeedback = `⚠️ Argumento muy corto o sin datos técnicos (${sim.validArgsCount}/3 argumentos). Menciona cifras reales del ${model.name} en: ${missing.slice(0, 2).join(' o ')}.`;
+      } else if (!newPillarHit || isDuplicateText) {
+        sim.conviction = Math.min(84, sim.conviction + 4);
+        clientReply = buildToughAiClientObjection({
+          model,
+          rivalObj,
+          rivalName: sim.currentRivalName,
+          hitPillar: repeatedPillarHit,
+          missingPillars: missing,
+          validArgsCount: sim.validArgsCount,
+          isRepeat: true,
+          isTooShort: false
+        });
+        sim.coachFeedback = `🔁 Pilar repetido (${repeatedPillarHit}). Llevas ${sim.validArgsCount}/3 argumentos distintos; ahora ataca: ${missing.join(', ')}.`;
       } else {
-        const missing = pillars.map((p) => p.key).filter((k) => !sim.coveredPillars.includes(k));
-        clientReply = `«Suena interesante lo de ${hitNames[0] || 'su diseño'}, pero frente al ${sim.currentRivalName} todavía quiero saber qué tal anda en ${missing[0] || 'batería y resistencia'}.»`;
-        sim.coachFeedback = `💡 Vas al ${sim.conviction}% de convicción. Refuerza ahora: ${missing.slice(0, 2).join(' o ')}.`;
+        sim.validArgsCount += 1;
+        const stepGain = hasConcreteSpec ? 28 : 22;
+        const maxCapBeforeThree = sim.validArgsCount < 3 ? 84 : 100;
+        sim.conviction = Math.min(maxCapBeforeThree, sim.conviction + stepGain);
+
+        if (sim.validArgsCount >= 3 && sim.coveredPillars.length >= 3 && sim.conviction >= 88) {
+          sim.conviction = 100;
+          clientReply = `«¡Listo, ahora sí me convenciste por completo! Me diste ${sim.validArgsCount} argumentos sólidos del ${model.name} (${sim.coveredPillars.join(', ')}) con datos reales que superan al ${sim.currentRivalName}. Me lo llevo.»`;
+          sim.coachFeedback = `🏆 ¡Venta difícil cerrada con ${model.name}! Cubriste ${sim.validArgsCount} pilares clave: ${sim.coveredPillars.join(' · ')}.`;
+          addXp(65, `Cliente Difícil convencido (${model.name})`);
+          markModelClientConvinced(model.id);
+        } else {
+          clientReply = buildToughAiClientObjection({
+            model,
+            rivalObj,
+            rivalName: sim.currentRivalName,
+            hitPillar: newPillarHit,
+            missingPillars: missing,
+            validArgsCount: sim.validArgsCount,
+            isRepeat: false,
+            isTooShort: false
+          });
+          sim.coachFeedback = `✅ Argumento ${sim.validArgsCount}/3 aceptado (${newPillarHit}${hasConcreteSpec ? ' + dato técnico' : ''}). Faltan ${3 - sim.validArgsCount} argumento(s) nuevo(s) en: ${missing.join(' o ')}.`;
+        }
       }
 
       sim.messages.push({ from: 'client', text: clientReply });
@@ -3806,13 +4287,17 @@
       const activeCase = CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0];
       const model = OPPO_MODELS.find((m) => m.id === sim.modelId) || OPPO_MODELS[3];
       const alreadyConvinced = Boolean(state.user && Array.isArray(state.user.convincedModelClients) && state.user.convincedModelClients.includes(model.id));
+      const allPillars = ['Batería y Carga', 'Cámara y Retrato', 'Resistencia IP69/Militar', 'Pantalla, Audio y Chip'];
 
       box.innerHTML = `
         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Roleplay de Piso · Desbloquea Medalla</span>
-              <h2 class="text-lg sm:text-xl font-black">Modo Cliente Difícil</h2>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Roleplay de Piso · Dificultad Alta</span>
+                <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-black">🤖 Cliente IA · Mín. 3 Argumentos</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black mt-0.5">Modo Cliente Difícil</h2>
             </div>
             ${alreadyConvinced ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 text-[#00A859] text-xs font-extrabold">✓ Cliente de ${esc(model.name)} Convencido</span>` : ''}
           </div>
@@ -3832,13 +4317,19 @@
             </div>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
-            <div class="flex items-center justify-between text-xs font-extrabold">
-              <span>Nivel de Convicción del Cliente</span>
-              <span class="text-[#00A859]">${sim.conviction}% ${sim.conviction >= 85 ? '· ¡VENTA CERRADA!' : '(Meta: 85%)'}</span>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+              <span>Convicción del Cliente IA</span>
+              <span class="text-[#00A859]">${sim.conviction}% · Argumentos: ${sim.validArgsCount}/3 ${sim.conviction >= 100 ? '· ¡VENTA CERRADA!' : ''}</span>
             </div>
             <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
               <div class="h-full bg-[#00A859] transition-all duration-300" style="width:${sim.conviction}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              ${allPillars.map((pk) => {
+                const done = sim.coveredPillars.includes(pk);
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${done ? 'bg-[#00A859] text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}">${done ? '✓' : '○'} ${esc(pk)}</span>`;
+              }).join('')}
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(activeCase.needDescription)}</p>
           </div>
@@ -3861,7 +4352,7 @@
             <button type="button" onclick="toggleClientVoiceDictation()" class="px-3.5 py-3 rounded-2xl font-extrabold text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
               ${sim.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
             </button>
-            <input id="clientArgInput" type="text" placeholder="Argumenta cámara, batería mAh, carga W, IP69 o pantalla del ${esc(model.name)}..." class="flex-1 px-3.5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+            <input id="clientArgInput" type="text" placeholder="Da un argumento con cifras reales del ${esc(model.name)} (${sim.validArgsCount}/3)..." class="flex-1 px-3.5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
             <button type="submit" class="px-4 py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs shrink-0">Convencer</button>
           </form>
         </div>
