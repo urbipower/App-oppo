@@ -1719,8 +1719,76 @@
       });
     }
 
+    function buildAdvisorProgressKey(name, store, email = '') {
+      const base = email ? email.trim().toLowerCase() : `${name || 'asesor'}_${store || 'tienda'}`;
+      return base
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+    }
+
+    function mapAdvisorProgressTableRow(userObj) {
+      const completedCourseNames = (Array.isArray(userObj.completedModelCourses) ? userObj.completedModelCourses : []).map((id) => {
+        const found = OPPO_MODELS.find((m) => m.id === id);
+        return found ? found.name : id;
+      });
+      const masteredAllianceNames = (Array.isArray(userObj.masteredAlliances) ? userObj.masteredAlliances : []).map((id) => {
+        const found = OPPO_ALLIANCES.find((a) => a.id === id);
+        return found ? `Alianza: ${found.nombre}` : id;
+      });
+      const convincedClientDetails = (Array.isArray(userObj.convincedModelClients) ? userObj.convincedModelClients : []).map((id) => {
+        const found = OPPO_MODELS.find((m) => m.id === id);
+        return {
+          model_id: id,
+          model_name: found ? found.name : id,
+          status: 'convinced'
+        };
+      });
+
+      return {
+        advisor_key: buildAdvisorProgressKey(userObj.name, userObj.store, userObj.email),
+        advisor_name: (userObj.name || 'Asesor OPPO MX').trim(),
+        store_name: (userObj.store || 'Punto de Venta México').trim(),
+        xp: Number(userObj.xp) || 0,
+        streak: Number(userObj.streakDays) || 1,
+        deals_closed: convincedClientDetails.length,
+        completed_courses: [...completedCourseNames, ...masteredAllianceNames],
+        convinced_clients: convincedClientDetails,
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function syncAdvisorProgressTable(userObj) {
+      if (!userObj || userObj.isGuest) return;
+      const row = mapAdvisorProgressTableRow(userObj);
+      try {
+        if (supabaseClient) {
+          await supabaseClient
+            .from('advisor_progress')
+            .upsert(row, { onConflict: 'advisor_key' });
+        } else {
+          await fetch(`${SUPABASE_URL}/rest/v1/advisor_progress?on_conflict=advisor_key`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify(row)
+          });
+        }
+      } catch (err) {
+        console.warn('Error sincronizando advisor_progress:', err);
+      }
+    }
+
     async function syncUserToSupabase(userObj) {
-      if (!supabaseClient || !userObj || userObj.isGuest || !userObj.email) return;
+      if (!userObj || userObj.isGuest) return;
+      await syncAdvisorProgressTable(userObj);
+      if (!supabaseClient || !userObj.email) return;
       try {
         const { data: sessionData } = await supabaseClient.auth.getSession();
         const authUserId = sessionData?.session?.user?.id || null;
