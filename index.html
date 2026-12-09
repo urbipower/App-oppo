@@ -4595,6 +4595,34 @@
    return { norm, newPillar, nextPillars, missingPillars, hasSpec, wordCount, isDuplicate };
   }
 
+  function buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction }) {
+   const missingHint = analysis.missingPillars[0] || 'autonomía, cámara o resistencia';
+   const aggressiveOrOffTopic = /(limitada|no conoces|no sabes|tonto|malo|basura|cualquiera)/i.test(rawArg);
+
+   if (nextConviction >= 100) {
+    return `«¡Me convenciste! Con lo que me explicaste del ${model.name} (${analysis.nextPillars.join(', ')}) frente al ${activeCase.rivalName}, ya me quedó claro que es mejor opción para mí. ¡Vamos a cerrarlo!»`;
+   }
+   if (aggressiveOrOffTopic) {
+    return `«A ver, sin ponerte a la defensiva: yo solo quiero saber qué ofrece este ${model.name} frente al ${activeCase.rivalName}. Dame un dato real en ${missingHint} y te escucho.»`;
+   }
+   if (analysis.wordCount < 4) {
+    return `«No me basta con tan poco detalle, asesor. Si elijo el ${model.name} sobre el ${activeCase.rivalName}, dime datos concretos en ${missingHint}.»`;
+   }
+   if (analysis.isDuplicate) {
+    return `«Eso ya lo habíamos tocado. ¿Qué otro punto fuerte tiene el ${model.name} en ${missingHint} que me haga inclinarme por él frente al ${activeCase.rivalName}?»`;
+   }
+   if (analysis.newPillar === 'Batería y Carga') {
+    return `«La batería (${model.vsMetrics.bat}) llama la atención, pero en el día a día también me importa ${missingHint}. ¿Cómo responde ahí frente al ${activeCase.rivalName}?»`;
+   }
+   if (analysis.newPillar === 'Cámara y Retrato') {
+    return `«La cámara (${model.vsMetrics.cam}) se escucha bien, aunque quiero estar seguro de ${missingHint} antes de decidirme frente al ${activeCase.rivalName}.»`;
+   }
+   if (analysis.newPillar === 'Resistencia IP69/Militar') {
+    return `«Que aguante uso rudo (${model.vsMetrics.res}) es un buen punto, pero convénceme de ${missingHint} frente al ${activeCase.rivalName}.»`;
+   }
+   return `«Eso no me responde por qué conviene el ${model.name} sobre el ${activeCase.rivalName}. Háblame con hechos de ${missingHint} para convencerme.»`;
+  }
+
   async function requestAiBuyerReply({ model, activeCase, rivalObj, rawArg, analysis, nextConviction }) {
    const rivalSummary = rivalObj
     ? `${rivalObj.brand} ${rivalObj.name} (${rivalObj.val} · Bat: ${rivalObj.bat} · Cam: ${rivalObj.cam})`
@@ -4602,15 +4630,21 @@
 
    const modelSummary = `${model.name} (${model.segment}) — ${model.tagline} | Cámaras: ${model.vsMetrics.cam} | Batería: ${model.vsMetrics.bat} | Resistencia: ${model.vsMetrics.res} | Beneficio: ${model.heroBenefit}`;
 
+   const roleInstruction = `ACTÚA EXCLUSIVAMENTE COMO COMPRADOR ESCÉPTICO EN TIENDA (NO digas "Hola! Soy Ollie IA" ni actúes como coach). Perfil: ${activeCase.persona}. Necesidad: ${activeCase.needDescription}. Rival considerado: ${rivalSummary}. Equipo OPPO defendido: ${modelSummary}. Responde directo a lo que dijo el asesor y pide pruebas en ${analysis.missingPillars.join(', ') || 'cierre'}.`;
+
    try {
     const recentHistory = state.aiDuel.messages.slice(-6).map((m) => ({
      role: m.from === 'user' ? 'advisor' : 'buyer',
      text: m.text
     }));
 
-    return await invokeOppoAiFunction({
+    const aiText = await invokeOppoAiFunction({
      mode: 'convince-ai-buyer',
-     question: rawArg,
+     role: 'skeptical_buyer',
+     systemPrompt: roleInstruction,
+     question: `${roleInstruction}
+
+Argumento del asesor: "${rawArg}"`,
      buyerPersona: activeCase.persona,
      buyerNeed: activeCase.needDescription,
      rivalModel: rivalSummary,
@@ -4620,27 +4654,14 @@
      missingPillars: analysis.missingPillars,
      history: recentHistory
     });
+
+    // Evita que la Edge Function conteste con el saludo genérico de coach "Hola! Soy Ollie IA..."
+    if (/soy ollie ia|coach comercial/i.test(aiText)) {
+     return buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction });
+    }
+    return aiText;
    } catch (err) {
-    const missingHint = analysis.missingPillars[0] || 'autonomía, cámara o resistencia';
-    if (nextConviction >= 100) {
-     return `«¡Me convenciste! Con lo que me explicaste del ${model.name} (${analysis.nextPillars.join(', ')}) frente al ${activeCase.rivalName}, ya me quedó claro que es mejor opción para mí. ¡Vamos a cerrarlo!»`;
-    }
-    if (analysis.wordCount < 4) {
-     return `«No me basta con tan poco detalle, asesor. Si elijo el ${model.name} sobre el ${activeCase.rivalName}, dime datos concretos en ${missingHint}.»`;
-    }
-    if (analysis.isDuplicate) {
-     return `«Eso ya lo habíamos tocado. ¿Qué otro punto fuerte tiene el ${model.name} en ${missingHint} que me haga inclinarme por él frente al ${activeCase.rivalName}?»`;
-    }
-    if (analysis.newPillar === 'Batería y Carga') {
-     return `«La batería (${model.vsMetrics.bat}) llama la atención, pero en el día a día también me importa ${missingHint}. ¿Cómo responde ahí frente al ${activeCase.rivalName}?»`;
-    }
-    if (analysis.newPillar === 'Cámara y Retrato') {
-     return `«La cámara (${model.vsMetrics.cam}) se escucha bien, aunque quiero estar seguro de ${missingHint} antes de decidirme frente al ${activeCase.rivalName}.»`;
-    }
-    if (analysis.newPillar === 'Resistencia IP69/Militar') {
-     return `«Que aguante uso rudo (${model.vsMetrics.res}) es un buen punto, pero convénceme de ${missingHint} frente al ${activeCase.rivalName}.»`;
-    }
-    return `«Interesante lo que mencionas sobre ${model.name}, pero todavía tengo dudas sobre ${missingHint} comparado con el ${activeCase.rivalName}. ¿Qué más me respalda?»`;
+    return buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction });
    }
   }
 
@@ -4663,18 +4684,22 @@
     duel.usedPhrases.push(analysis.norm);
    }
 
-   let gain = 4;
-   if (analysis.wordCount >= 4 && !analysis.isDuplicate) {
-    gain = analysis.newPillar ? (analysis.hasSpec ? 28 : 22) : 10;
-   }
-   if (analysis.newPillar) {
+   let gain = 0;
+   if (analysis.newPillar && analysis.wordCount >= 4 && !analysis.isDuplicate) {
+    gain = analysis.hasSpec ? 30 : 24;
     duel.coveredPillars = analysis.nextPillars;
+   } else if (analysis.wordCount >= 4 && !analysis.isDuplicate) {
+    // Argumento sin pilar técnico claro: sube apenas 2% o baja 2% si es agresivo/fuera de tema
+    const aggressiveOrOffTopic = /(limitada|no conoces|no sabes|tonto|malo|basura|cualquiera)/i.test(raw);
+    gain = aggressiveOrOffTopic ? -2 : 2;
+   } else {
+    gain = 0;
    }
 
    const canCloseDeal = duel.coveredPillars.length >= 2 && duel.turnCount >= 2;
    const nextConviction = canCloseDeal
-    ? Math.min(100, duel.conviction + gain)
-    : Math.min(88, duel.conviction + gain);
+    ? Math.max(0, Math.min(100, duel.conviction + gain))
+    : Math.max(0, Math.min(85, duel.conviction + gain));
 
    duel.messages.push({ from: 'user', text: raw });
    const thinkingIdx = duel.messages.length;
