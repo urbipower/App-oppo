@@ -42,6 +42,17 @@ jobs:
             sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>/' "$MANIFEST"
           fi
 
+      - name: Aplicar ícono personalizado en Android
+        run: |
+          if [ -f "icon.png" ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for res in android/app/src/main/res/mipmap-*; do
+              cp icon.png "$res/ic_launcher.png"
+              cp icon.png "$res/ic_launcher_round.png"
+              cp icon.png "$res/ic_launcher_foreground.png"
+            done
+          fi
+
       - name: Compilar APK de depuración (Debug)
         working-directory: android
         run: |
@@ -54,3 +65,4 @@ jobs:
           name: OPPO-Academy-MX-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+          
