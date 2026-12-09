@@ -134,6 +134,7 @@
       gap: 8px;
       max-width: 720px;
       margin: 10px auto 0;
+      flex-wrap: wrap;
     }
 
     .stat-pill {
@@ -210,13 +211,38 @@
       transform: scale(0.98);
     }
 
+    /* Pilares cubiertos en Cliente Difícil */
+    .pillars-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pillar-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      transition: all 0.2s ease;
+    }
+
+    .pillar-pill.done {
+      background: var(--oppo-green-soft);
+      color: var(--oppo-green-bright);
+      border-color: var(--oppo-green-bright);
+    }
+
     /* Chat Ollie IA y Cliente Difícil */
     .chat-box {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 54vh;
-      min-height: 270px;
+      max-height: 52vh;
+      min-height: 260px;
       overflow-y: auto;
       padding: 6px 2px 10px;
     }
@@ -249,6 +275,25 @@
       box-shadow: var(--shadow);
     }
 
+    .bubble.closed-deal {
+      background: var(--oppo-green-soft);
+      border: 2px solid var(--oppo-green-bright);
+      color: var(--text-main);
+      align-self: stretch;
+      max-width: 100%;
+    }
+
+    .coach-note {
+      background: var(--oppo-green-soft);
+      border: 1px solid rgba(0, 155, 77, 0.35);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      align-self: stretch;
+    }
+
     .chat-input-row {
       display: flex;
       gap: 8px;
@@ -265,10 +310,32 @@
       padding: 12px 16px;
       font-size: 0.92rem;
       outline: none;
+      min-width: 0;
     }
 
     .chat-input:focus {
       border-color: var(--oppo-green-bright);
+    }
+
+    .voice-btn {
+      background: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 11px 13px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .voice-btn.recording {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
     }
 
     .send-btn {
@@ -293,7 +360,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .persona-card {
@@ -344,7 +411,7 @@
       margin-bottom: 6px;
     }
 
-    /* Navegación inferior igual a la captura */
+    /* Navegación inferior */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -414,6 +481,7 @@
     <div class="stats-bar">
       <div class="stat-pill">🔥 <span id="streakCount">1</span>d</div>
       <div class="stat-pill xp">⚡ <span id="xpCount">125</span> XP</div>
+      <div class="stat-pill">🤝 <span id="dealsCount">0</span> cierres</div>
     </div>
   </header>
 
@@ -426,7 +494,7 @@
         <p class="muted">Practica objeciones reales con inteligencia artificial o consulta argumentos comerciales al instante antes de atender a un cliente.</p>
         <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
           <button class="send-btn" type="button" onclick="showTab('ollie')">Abrir Ollie IA</button>
-          <button class="chip-btn" type="button" onclick="showTab('practica')">🎯 Modo Cliente Difícil (+25 XP)</button>
+          <button class="chip-btn" type="button" onclick="showTab('practica')">🎯 Modo Cliente Difícil (+50 XP al cerrar)</button>
         </div>
       </div>
 
@@ -487,17 +555,20 @@
       </div>
     </section>
 
-    <!-- PRÁCTICA: MODO CLIENTE DIFÍCIL CON IA -->
+    <!-- PRÁCTICA: MODO CLIENTE DIFÍCIL HÍBRIDO (IA CALIFICA Y DECIDE COMPRA + GUÍA DE PILARES) -->
     <section id="sec-practica" class="section">
       <div class="card">
-        <span class="badge">SIMULADOR CON IA EN VIVO</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <span class="badge" style="margin:0;">IA CALIFICA Y DECIDE COMPRA</span>
+          <button class="chip-btn" type="button" style="padding:4px 10px; font-size:0.75rem;" onclick="initClientRoleplay()">🔄 Reiniciar cliente</button>
+        </div>
         <h3>Modo Cliente Difícil</h3>
-        <p class="muted" style="margin-bottom:10px;">Elige un perfil y rebate su objeción como en piso. La IA evaluará tu argumento y responderá en personaje.</p>
+        <p class="muted" style="margin-bottom:10px;">La IA califica tus cifras y argumentos en vivo y decide genuinamente cuándo ya lo convenciste para comprarlo. Usa los pilares como guía de apoyo:</p>
 
         <div class="persona-grid">
           <button type="button" class="persona-card active" data-case="sofia" onclick="selectClientCase('sofia', this)">
             <span class="persona-name">📸 Sofía (29)</span>
-            <span class="persona-tag">Fotos, video y batería</span>
+            <span class="persona-tag">Reels, selfies 50 MP y carga</span>
           </button>
           <button type="button" class="persona-card" data-case="roberto" onclick="selectClientCase('roberto', this)">
             <span class="persona-name">🛵 Roberto (38)</span>
@@ -509,14 +580,23 @@
           </button>
           <button type="button" class="persona-card" data-case="alejandro" onclick="selectClientCase('alejandro', this)">
             <span class="persona-name">🧐 Alejandro (44)</span>
-            <span class="persona-tag">Compara marcas y duda</span>
+            <span class="persona-tag">Compara vs Samsung/iPhone</span>
           </button>
+        </div>
+
+        <!-- Guía visual de pilares (apoyo sin bloquear a la IA) -->
+        <div class="pillars-bar" id="pillarsBar">
+          <span class="pillar-pill" data-pillar="bateria">○ Batería y Carga</span>
+          <span class="pillar-pill" data-pillar="camara">○ Cámara y Retrato</span>
+          <span class="pillar-pill" data-pillar="resistencia">○ Resistencia IP69/Militar</span>
+          <span class="pillar-pill" data-pillar="pantalla">○ Pantalla, Audio y Chip</span>
         </div>
 
         <div id="clientChatBox" class="chat-box"></div>
 
         <form class="chat-input-row" onsubmit="submitClientRoleplay(event)">
-          <input id="clientInput" class="chat-input" type="text" placeholder="Escribe tu argumento comercial al cliente..." autocomplete="off" required />
+          <button id="voiceBtn" class="voice-btn" type="button" onclick="toggleVoiceDictation()" title="Dictar argumento por voz">🎙️ Voz</button>
+          <input id="clientInput" class="chat-input" type="text" placeholder="Da un argumento con cifras reales..." autocomplete="off" required />
           <button id="clientSendBtn" class="send-btn" type="submit">Rebatir</button>
         </form>
       </div>
@@ -530,7 +610,11 @@
         <p class="muted">Especialista OPPO México · Piso de venta</p>
         <div class="device-item">
           <strong>Progreso actual</strong>
-          <p class="muted" style="margin:6px 0 0;">XP acumulados: <strong id="profileXp">125</strong> XP · Consultas IA: <strong id="aiCount">0</strong></p>
+          <p class="muted" style="margin:6px 0 0;">
+            XP acumulados: <strong id="profileXp">125</strong> XP ·
+            Consultas IA: <strong id="aiCount">0</strong> ·
+            Ventas cerradas en simulador: <strong id="profileDeals">0</strong>
+          </p>
         </div>
         <button class="chip-btn" type="button" onclick="resetProgress()">Reiniciar progreso local</button>
       </div>
@@ -567,12 +651,12 @@
     const CLIENT_CASES = {
       sofia: {
         persona: 'Sofía (29 años · Creadora de contenido y viajes)',
-        objection: 'Me gusta tomar muchas fotos y grabar videos todo el día, pero mi celular actual se descarga rápido y tarda mucho en cargar.',
-        opening: 'Hola, busco un celular para grabar video y tomar muchas fotos cuando salgo de viaje, pero odio quedarme sin pila a medio día. ¿Qué tiene OPPO que realmente me convenga?'
+        objection: 'Busca un equipo ligero para grabar Reels, tomar selfies nítidas de 50 MP y cargar rápido antes de salir de viaje; duda entre Reno16 F 5G y Samsung Galaxy A57.',
+        opening: 'Hola, busco un equipo ligero para grabar Reels, tomar selfies nítidas y que cargue rapidísimo antes de salir de viaje. Estaba viendo el Samsung A57, ¿qué tiene OPPO que realmente me convenga?'
       },
       roberto: {
         persona: 'Roberto (38 años · Repartidor y conductor de app)',
-        objection: 'Trabajo bajo el sol, a veces me agarra la lluvia y necesito que no se me acabe la batería ni se trabe el GPS.',
+        objection: 'Trabajo bajo el sol, a veces me agarra la lluvia y necesito que no se me acabe la batería ni falle el táctil con gotas de agua.',
         opening: '¿Qué tal? Trabajo todo el día en moto con apps y lluvia. Muchos teléfonos me fallan de la pantalla mojada o la pila no aguanta el turno. ¿Cuál me recomiendas?'
       },
       valeria: {
@@ -582,17 +666,27 @@
       },
       alejandro: {
         persona: 'Alejandro (44 años · Cliente exigente que compara marcas)',
-        objection: 'Siempre he comprado Samsung o iPhone, dudo que OPPO tenga buena calidad, garantía y durabilidad.',
+        objection: 'Siempre he comprado Samsung o iPhone, dudo que OPPO tenga mejor cámara, batería y durabilidad real.',
         opening: 'La verdad siempre he usado otras marcas más tradicionales y me da desconfianza cambiarme a OPPO. Dame razones reales para elegirlo hoy.'
       }
     };
+
+    const PILLAR_RULES = [
+      { key: 'bateria', label: 'Batería y Carga', regex: /(bater[ií]a|mah|carga|supervooc|watts|\bw\b|pila|autonom[ií]a|conectar|descarga)/i },
+      { key: 'camara', label: 'Cámara y Retrato', regex: /(c[aá]mara|mp|megap[ií]xeles|selfie|retrato|zoom|hasselblad|video|reels|foto|autofoco|enfoque)/i },
+      { key: 'resistencia', label: 'Resistencia IP69/Militar', regex: /(ip69|ip68|ip66|agua|lluvia|polvo|resistencia|militar|golpes|ca[ií]das|splash|mojad)/i },
+      { key: 'pantalla', label: 'Pantalla, Audio y Chip', regex: /(pantalla|hz|nits|amoled|ltpo|procesador|snapdragon|chip|ram|dirac|audio|sonido|fluidez|coloros|beaconlink)/i }
+    ];
 
     let state = {
       xp: Number(localStorage.getItem('oppo_xp') || 125),
       streak: Number(localStorage.getItem('oppo_streak') || 1),
       aiCalls: Number(localStorage.getItem('oppo_ai_calls') || 0),
+      dealsClosed: Number(localStorage.getItem('oppo_deals') || 0),
       activeCaseKey: 'sofia',
-      roleplayHistory: []
+      roleplayHistory: [],
+      coveredPillars: new Set(),
+      dealClosedInCurrentSession: false
     };
 
     function syncStats() {
@@ -600,9 +694,12 @@
       document.getElementById('profileXp').textContent = state.xp;
       document.getElementById('streakCount').textContent = state.streak;
       document.getElementById('aiCount').textContent = state.aiCalls;
+      document.getElementById('dealsCount').textContent = state.dealsClosed;
+      document.getElementById('profileDeals').textContent = state.dealsClosed;
       localStorage.setItem('oppo_xp', String(state.xp));
       localStorage.setItem('oppo_streak', String(state.streak));
       localStorage.setItem('oppo_ai_calls', String(state.aiCalls));
+      localStorage.setItem('oppo_deals', String(state.dealsClosed));
     }
 
     function addXP(points) {
@@ -632,6 +729,116 @@
       container.appendChild(div);
       container.scrollTop = container.scrollHeight;
       return div;
+    }
+
+    /* Limpieza inteligente de dictado por voz en español de México */
+    function cleanVoiceTranscript(text) {
+      return (text || '')
+        .replace(/\bel apodo\b/gi, 'el OPPO')
+        .replace(/\bun apodo\b/gi, 'un OPPO')
+        .replace(/\bapodo\b/gi, 'OPPO')
+        .replace(/\bopo\b/gi, 'OPPO')
+        .replace(/\bla 57\b/gi, 'el Samsung A57')
+        .replace(/\bel 57\b/gi, 'el Samsung A57')
+        .replace(/\breno 16 f\b/gi, 'Reno16 F 5G')
+        .replace(/\breno 16\b/gi, 'Reno16 5G')
+        .replace(/\bsuper\s*book\b/gi, 'SUPERVOOC')
+        .replace(/\bsuperbuk\b/gi, 'SUPERVOOC')
+        .replace(/\bsuper\s*buck\b/gi, 'SUPERVOOC')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /* Dictado por voz nativo */
+    let recognition = null;
+    let isRecording = false;
+
+    function toggleVoiceDictation() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const voiceBtn = document.getElementById('voiceBtn');
+      const clientInput = document.getElementById('clientInput');
+
+      if (!SpeechRecognition) {
+        alert('Tu navegador no soporta dictado por voz directo. Puedes usar el micrófono de tu teclado móvil.');
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-MX';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceBtn.classList.add('recording');
+        voiceBtn.textContent = '⏹️ Parar';
+      };
+
+      recognition.onresult = (event) => {
+        const rawTranscript = event.results[0][0].transcript || '';
+        const cleaned = cleanVoiceTranscript(rawTranscript);
+        clientInput.value = clientInput.value
+          ? `${clientInput.value.trim()} ${cleaned}`
+          : cleaned;
+      };
+
+      recognition.onerror = () => {
+        isRecording = false;
+        voiceBtn.classList.remove('recording');
+        voiceBtn.textContent = '🎙️ Voz';
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        voiceBtn.classList.remove('recording');
+        voiceBtn.textContent = '🎙️ Voz';
+        clientInput.focus();
+      };
+
+      recognition.start();
+    }
+
+    /* Actualización visual de pilares cubiertos (apoyo para el asesor) */
+    function detectAndRenderPillars(text) {
+      const newlyDetected = [];
+      PILLAR_RULES.forEach(rule => {
+        if (rule.regex.test(text)) {
+          if (!state.coveredPillars.has(rule.key)) {
+            newlyDetected.push(rule.label);
+          }
+          state.coveredPillars.add(rule.key);
+        }
+      });
+
+      document.querySelectorAll('#pillarsBar .pillar-pill').forEach(pill => {
+        const key = pill.getAttribute('data-pillar');
+        const rule = PILLAR_RULES.find(r => r.key === key);
+        if (!rule) return;
+        if (state.coveredPillars.has(key)) {
+          pill.classList.add('done');
+          pill.textContent = `✓ ${rule.label}`;
+        } else {
+          pill.classList.remove('done');
+          pill.textContent = `○ ${rule.label}`;
+        }
+      });
+
+      return newlyDetected;
+    }
+
+    function resetPillarsUI() {
+      state.coveredPillars = new Set();
+      document.querySelectorAll('#pillarsBar .pillar-pill').forEach(pill => {
+        const key = pill.getAttribute('data-pillar');
+        const rule = PILLAR_RULES.find(r => r.key === key);
+        pill.classList.remove('done');
+        if (rule) pill.textContent = `○ ${rule.label}`;
+      });
     }
 
     async function callOllieEdgeFunction(payload, timeoutMs = 15000) {
@@ -676,11 +883,18 @@
       ].join('\n');
     }
 
-    function buildClientFallback() {
+    function buildClientFallback(coveredCount) {
+      if (coveredCount >= 3) {
+        return [
+          'Cliente: "La verdad con esos datos de batería, cámara y resistencia sí me convenciste. Me llevo el OPPO, ¿qué colores tienes disponibles?"',
+          '🤝 Decisión del cliente: ¡VENTA CERRADA!',
+          '📊 Evaluación rápida: 9/10 · Cubriste varios beneficios clave con seguridad en piso.'
+        ].join('\n');
+      }
       return [
-        'Buen punto, aunque en piso te sugiero mencionar datos concretos del catálogo OPPO (capacidad de batería, carga SUPERVOOC, cámara o certificación IP69).',
-        'Cliente: "Suena bien, pero ¿qué garantía o ventaja real me da frente a la marca que ya uso?"',
-        '📊 Evaluación rápida: 7/10 · Conecta el beneficio técnico directamente con la objeción del cliente.'
+        'Cliente: "Suena interesante lo que dices, pero todavía dudo frente a la competencia. Dame cifras más concretas de cámara, batería o resistencia para animarme."',
+        '🤔 Decisión del cliente: AÚN NO COMPRA (pide más argumentos)',
+        '📊 Evaluación rápida: 7/10 · Conecta el dato técnico directamente con lo que el cliente necesita.'
       ].join('\n');
     }
 
@@ -705,7 +919,7 @@
 
     async function submitOllieChat(event) {
       event.preventDefault();
-      const question = ollieInput.value.trim();
+      const question = cleanVoiceTranscript(ollieInput.value);
       if (!question) return;
 
       appendBubble(ollieChatBox, question, 'user');
@@ -728,7 +942,7 @@
       ollieInput.focus();
     }
 
-    /* Modo Cliente Difícil con IA */
+    /* Modo Cliente Difícil Híbrido (IA califica y decide compra + pilares de apoyo) */
     const clientChatBox = document.getElementById('clientChatBox');
     const clientInput = document.getElementById('clientInput');
     const clientSendBtn = document.getElementById('clientSendBtn');
@@ -742,42 +956,90 @@
 
     function initClientRoleplay() {
       state.roleplayHistory = [];
+      state.dealClosedInCurrentSession = false;
+      resetPillarsUI();
       clientChatBox.innerHTML = '';
       const currentCase = CLIENT_CASES[state.activeCaseKey] || CLIENT_CASES.sofia;
       appendBubble(clientChatBox, `${currentCase.persona}\n\n"${currentCase.opening}"`, 'bot');
       state.roleplayHistory.push(`Cliente: ${currentCase.opening}`);
     }
 
+    function isSaleClosedByAI(replyText) {
+      return /(VENTA CERRADA|S[IÍ] LO COMPRO|ME LO LLEVO|LO VOY A LLEVAR|ME CONVENCISTE|ACEPTO LA COMPRA|PASAMOS A CAJA)/i.test(replyText);
+    }
+
     async function submitClientRoleplay(event) {
       event.preventDefault();
-      const userReply = clientInput.value.trim();
-      if (!userReply) return;
+      const cleanedReply = cleanVoiceTranscript(clientInput.value);
+      if (!cleanedReply) return;
 
-      appendBubble(clientChatBox, userReply, 'user');
+      appendBubble(clientChatBox, cleanedReply, 'user');
       clientInput.value = '';
       clientInput.disabled = true;
       clientSendBtn.disabled = true;
 
+      const newlyCovered = detectAndRenderPillars(cleanedReply);
+      const coveredLabels = PILLAR_RULES
+        .filter(r => state.coveredPillars.has(r.key))
+        .map(r => r.label);
+      const missingLabels = PILLAR_RULES
+        .filter(r => !state.coveredPillars.has(r.key))
+        .map(r => r.label);
+
       const currentCase = CLIENT_CASES[state.activeCaseKey] || CLIENT_CASES.sofia;
-      const scenarioText = `${currentCase.persona} · Objeción inicial: ${currentCase.objection}`;
+      const scenarioContext = [
+        `${currentCase.persona} · Objeción inicial: ${currentCase.objection}`,
+        `Pilares ya cubiertos por el asesor (${coveredLabels.length}/4): ${coveredLabels.join(', ') || 'Ninguno todavía'}.`,
+        `Pilares aún pendientes como referencia: ${missingLabels.join(', ') || 'Todos cubiertos'}.`,
+        `REGLA DE DECISIÓN GENUINA: Evalúa si el argumento del asesor fue claro, empático y con datos reales de OPPO. Si ya resolvió tus dudas con buenos argumentos (especialmente si cubrió 2 o más pilares o dio una comparativa contundente), responde en personaje aceptando comprar el equipo ("¡Me convenciste, me lo llevo!") y escribe "🤝 Decisión del cliente: ¡VENTA CERRADA!". Si el argumento fue débil, vago o incompleto, di honestamente por qué aún no compras y qué dato te falta.`
+      ].join('\n');
+
       const historyText = state.roleplayHistory.slice(-6).join('\n');
+      state.roleplayHistory.push(`Asesor: ${cleanedReply}`);
 
-      state.roleplayHistory.push(`Asesor: ${userReply}`);
-
-      const loading = appendBubble(clientChatBox, '⏳ El cliente está evaluando tu argumento...', 'bot');
+      const loading = appendBubble(clientChatBox, '⏳ El cliente está evaluando tus argumentos...', 'bot');
 
       const aiClientReply = await callOllieEdgeFunction({
         mode: 'client_roleplay',
-        question: userReply,
-        scenario: scenarioText,
+        question: cleanedReply,
+        scenario: scenarioContext,
         history: historyText
       });
 
-      const finalResponse = aiClientReply || buildClientFallback();
+      const finalResponse = aiClientReply || buildClientFallback(coveredLabels.length);
       loading.textContent = finalResponse;
-      state.roleplayHistory.push(`Cliente y evaluación: ${finalResponse}`);
-      addXP(25);
+      state.roleplayHistory.push(`Cliente y evaluación IA: ${finalResponse}`);
 
+      if (isSaleClosedByAI(finalResponse)) {
+        loading.classList.add('closed-deal');
+        if (!state.dealClosedInCurrentSession) {
+          state.dealClosedInCurrentSession = true;
+          state.dealsClosed += 1;
+          addXP(50);
+          const winNote = document.createElement('div');
+          winNote.className = 'coach-note';
+          winNote.textContent = '🎉 ¡La IA decidió comprarte el equipo! Ganaste +50 XP por cierre exitoso. Puedes elegir otro cliente o reiniciar para practicar de nuevo.';
+          clientChatBox.appendChild(winNote);
+        } else {
+          addXP(15);
+        }
+      } else {
+        addXP(15);
+        if (newlyCovered.length > 0 || missingLabels.length > 0) {
+          const guideNote = document.createElement('div');
+          guideNote.className = 'coach-note';
+          const detectedText = newlyCovered.length > 0
+            ? `✅ Pilar detectado: ${newlyCovered.join(', ')}. `
+            : '';
+          const nextHint = missingLabels.length > 0
+            ? `💡 Para terminar de convencerlo puedes reforzar: ${missingLabels.slice(0, 2).join(' o ')}.`
+            : '💡 ¡Ya cubriste los 4 pilares! Haz una pregunta de cierre directa para concretar la venta.';
+          guideNote.textContent = `${detectedText}${nextHint}`;
+          clientChatBox.appendChild(guideNote);
+        }
+      }
+
+      clientChatBox.scrollTop = clientChatBox.scrollHeight;
       clientInput.disabled = false;
       clientSendBtn.disabled = false;
       clientInput.focus();
@@ -787,6 +1049,7 @@
       state.xp = 125;
       state.streak = 1;
       state.aiCalls = 0;
+      state.dealsClosed = 0;
       syncStats();
     }
 
