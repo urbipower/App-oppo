@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OPPO Academy MX — Plataforma Oficial de Capacitación Comercial</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OPPO Academy MX" />
+  <meta name="theme-color" content="#00A859" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -901,7 +908,6 @@
         `;
       } else {
         art = `
-          <path d="M56,18 Q71,9 81,16 Q73,23 67,25 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
           ${baseHeadAndEars()}
           <path d="M31,61 Q50,65 69,61 L72,89 L28,89 Z" fill="#00A859"/>
           <text x="50" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10.5" fill="#ffffff" letter-spacing="0.5">oppo</text>
@@ -4416,12 +4422,12 @@
             </div>
           ` : ''}
 
-          <form onsubmit="evaluateClientArgument(event)" class="flex gap-2">
-            <button type="button" onclick="toggleClientVoiceDictation()" class="px-3.5 py-3 rounded-2xl font-extrabold text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
-              ${sim.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
+          <form onsubmit="evaluateClientArgument(event)" class="flex items-center gap-1.5 w-full min-w-0">
+            <button type="button" onclick="toggleClientVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
+              ${sim.isRecording ? '⏹️' : '🎙️ Voz'}
             </button>
-            <input id="clientArgInput" type="text" placeholder="Da un argumento con cifras reales del ${esc(model.name)} (${sim.validArgsCount}/3)..." class="flex-1 px-3.5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-            <button type="submit" class="px-4 py-3 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs shrink-0">Convencer</button>
+            <input id="clientArgInput" type="text" placeholder="Argumento del ${esc(model.name)} (${sim.validArgsCount}/3)..." class="flex-1 min-w-0 px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+            <button type="submit" class="px-3 sm:px-4 py-2.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-[11px] sm:text-xs shrink-0 whitespace-nowrap">Enviar</button>
           </form>
         </div>
       `;
