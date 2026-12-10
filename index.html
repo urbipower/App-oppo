@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v24</div>
+  <div class="text-base font-extrabold">OPPO Academy MX v26</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -1848,12 +1848,11 @@
     if (rowEmail) return rowEmail === targetEmail;
     const targetEmailKey = buildAdvisorProgressKey('', '', targetEmail);
     const rowKey = (row.advisor_key || '').trim().toLowerCase();
-    return Boolean(rowKey && (rowKey === targetEmailKey || rowKey.startsWith(targetEmailKey)));
+    return Boolean(rowKey && targetEmailKey && rowKey === targetEmailKey);
    }
    const targetKey = buildAdvisorProgressKey(userObj?.name, userObj?.store, '');
    const rowKey = (row.advisor_key || '').trim().toLowerCase();
-   if (rowKey && targetKey) return rowKey === targetKey;
-   return false;
+   return Boolean(rowKey && targetKey && rowKey === targetKey);
   }
 
   function mergeRowIntoUserData(baseUser, row, progressRow = null) {
@@ -1864,7 +1863,8 @@
    const baseEmail = (baseUser.email || '').trim().toLowerCase();
    const rowEmail = (validAsesorRow && validAsesorRow.email || '').trim().toLowerCase();
    const emailKey = baseEmail || rowEmail;
-   const cachedProgress = (emailKey && localAccounts[emailKey]?.progress) || {};
+   const cachedAccount = (emailKey && localAccounts[emailKey]) || {};
+   const cachedProgress = cachedAccount.progress || {};
 
    const xpCandidates = [
     Number(baseUser.xp) || 0,
@@ -1894,11 +1894,14 @@
     ...(validAsesorRow && Array.isArray(validAsesorRow.convinced_model_clients) ? validAsesorRow.convinced_model_clients : [])
    ]));
 
+   const resolvedName = baseUser.name || cachedAccount.name || cachedProgress.name || (validAsesorRow && (validAsesorRow.name || validAsesorRow.nombre)) || (validProgressRow && validProgressRow.advisor_name) || 'Asesor OPPO MX';
+   const resolvedStore = baseUser.store || cachedAccount.store || cachedProgress.store || (validAsesorRow && (validAsesorRow.store || validAsesorRow.tienda)) || (validProgressRow && validProgressRow.store_name) || 'Punto de Venta México';
+
    return syncRealDailyStreak({
     ...baseUser,
     ...cachedProgress,
-    name: (validAsesorRow && (validAsesorRow.name || validAsesorRow.nombre)) || (validProgressRow && validProgressRow.advisor_name) || cachedProgress.name || baseUser.name,
-    store: (validAsesorRow && (validAsesorRow.store || validAsesorRow.tienda)) || (validProgressRow && validProgressRow.store_name) || cachedProgress.store || baseUser.store,
+    name: resolvedName,
+    store: resolvedStore,
     email: emailKey || baseUser.email,
     xp: bestXp,
     streakDays: bestStreak,
@@ -2029,9 +2032,16 @@
 
   async function syncAdvisorProgressTable(userObj) {
    if (!userObj || userObj.isGuest) return;
+   const expectedEmail = (userObj.email || '').trim().toLowerCase();
+   if (!expectedEmail || (state.user && !state.user.isGuest && (state.user.email || '').trim().toLowerCase() !== expectedEmail)) {
+    return;
+   }
    const row = mapAdvisorProgressTableRow(userObj);
    try {
     if (supabaseClient) {
+     const { data: sessionData } = await supabaseClient.auth.getSession();
+     const sessionEmail = (sessionData?.session?.user?.email || '').trim().toLowerCase();
+     if (sessionEmail && sessionEmail !== expectedEmail) return;
      await supabaseClient
       .from(SUPABASE_PROGRESS_TABLE)
       .upsert(row, { onConflict: 'advisor_key' });
@@ -2054,11 +2064,20 @@
 
   async function syncUserToSupabase(userObj) {
    if (!userObj || userObj.isGuest) return;
-   await syncAdvisorProgressTable(userObj);
-   if (!supabaseClient || !userObj.email) return;
+   const expectedEmail = (userObj.email || '').trim().toLowerCase();
+   if (!expectedEmail || !supabaseClient) return;
    try {
     const { data: sessionData } = await supabaseClient.auth.getSession();
-    const authUserId = sessionData?.session?.user?.id || null;
+    const authUser = sessionData?.session?.user || null;
+    const sessionEmail = (authUser?.email || '').trim().toLowerCase();
+    if (sessionEmail && sessionEmail !== expectedEmail) {
+     return;
+    }
+    if (state.user && !state.user.isGuest && (state.user.email || '').trim().toLowerCase() !== expectedEmail) {
+     return;
+    }
+    await syncAdvisorProgressTable(userObj);
+    const authUserId = authUser?.id || null;
     const payload = mapProgressToRow(userObj, authUserId);
 
     if (authUserId) {
@@ -2303,6 +2322,13 @@
      }
      return;
     }
+    if (!acc.password) {
+     if (errEl) {
+      errEl.textContent = 'Necesitas conexión para iniciar sesión.';
+      errEl.classList.remove('hidden');
+     }
+     return;
+    }
     if (acc.password !== pass) {
      if (errEl) {
       errEl.textContent = 'Contraseña incorrecta. Verifica tus datos e intenta de nuevo.';
@@ -2433,7 +2459,6 @@
      name,
      store,
      email,
-     password: pass,
      starterOllie: starter,
      progress: userObj
     };
@@ -2522,6 +2547,10 @@
   }
 
   async function handleLogout() {
+   if (supabaseSyncTimer) {
+    clearTimeout(supabaseSyncTimer);
+    supabaseSyncTimer = null;
+   }
    if (state.reto.intervalId) {
     clearInterval(state.reto.intervalId);
     state.reto.intervalId = null;
@@ -2569,7 +2598,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v24' : `${u.store} · OPPO MX v24`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v26' : `${u.store} · OPPO MX v26`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -5657,7 +5686,7 @@ Argumento del asesor: "${rawArg}"`,
    document.getElementById('profileModal').classList.add('hidden');
   }
 
-  function saveEditedProfile(e) {
+  async function saveEditedProfile(e) {
    if (e && e.preventDefault) e.preventDefault();
    if (!state.user || state.user.isGuest) return;
    const n = (document.getElementById('editNameInput')?.value || '').trim();
@@ -5665,6 +5694,11 @@ Argumento del asesor: "${rawArg}"`,
    if (!n || !s) return;
    state.user.name = n;
    state.user.store = s;
+   if (supabaseClient) {
+    try {
+     await supabaseClient.auth.updateUser({ data: { full_name: n, store: s } });
+    } catch (_) {}
+   }
    saveUserProgress();
    closeProfileModal();
    renderProfileSection();
