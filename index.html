@@ -180,6 +180,14 @@
   </div>
  </div>
 
+ <div id="bootSplashOverlay" class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-950 text-white px-6 text-center">
+  <div class="mb-3 animate-pulse">
+   <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
+  </div>
+  <div class="text-base font-extrabold">OPPO Academy MX v14</div>
+  <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
+ </div>
+
  <!-- 1. PANTALLA DE ACCESO (#authScreen) -->
  <section id="authScreen" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-b from-emerald-50 via-slate-100 to-slate-200/70 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/30">
   <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7">
@@ -1796,22 +1804,52 @@
   async function loadFullUserFromSupabase(authUser, fallbackUser) {
    if (!supabaseClient) return mergeRowIntoUserData(fallbackUser, null, null);
    const email = (authUser?.email || fallbackUser.email || '').trim().toLowerCase();
-   const advisorKey = buildAdvisorProgressKey(fallbackUser.name, fallbackUser.store, email);
+   const name = (authUser?.user_metadata?.full_name || fallbackUser.name || '').trim();
+   const candidateKeys = getCandidateAdvisorKeys({ ...fallbackUser, email, name });
 
    try {
-    const [byIdRes, byEmailRes, progressRes] = await Promise.all([
-     authUser?.id
-      ? supabaseClient.from(SUPABASE_TABLE).select('*').eq('id', authUser.id).maybeSingle()
-      : Promise.resolve({ data: null }),
-     email
-      ? supabaseClient.from(SUPABASE_TABLE).select('*').eq('email', email).maybeSingle()
-      : Promise.resolve({ data: null }),
-     supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').eq('advisor_key', advisorKey).maybeSingle()
-    ]);
+    const queries = [];
+    if (authUser?.id) {
+     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('id', authUser.id));
+    }
+    if (email) {
+     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('email', email));
+    }
+    if (name) {
+     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('name', name));
+    }
+    if (candidateKeys.length > 0) {
+     queries.push(supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').in('advisor_key', candidateKeys));
+    }
+    if (name) {
+     queries.push(supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').eq('advisor_name', name));
+    }
 
-    const asesorRow = byIdRes?.data || byEmailRes?.data || null;
-    const progressRow = progressRes?.data || null;
-    return mergeRowIntoUserData(fallbackUser, asesorRow, progressRow);
+    const results = await Promise.all(queries);
+    let asesorRows = [];
+    let progressRows = [];
+
+    results.forEach((res, idx) => {
+     if (res && Array.isArray(res.data)) {
+      if (idx < (results.length - (name ? 2 : 1))) {
+       asesorRows = asesorRows.concat(res.data);
+      } else {
+       progressRows = progressRows.concat(res.data);
+      }
+     }
+    });
+
+    const bestAsesorRow = asesorRows.reduce((best, curr) => {
+     if (!best) return curr;
+     return (Number(curr?.xp) || 0) > (Number(best?.xp) || 0) ? curr : best;
+    }, null);
+
+    const bestProgressRow = progressRows.reduce((best, curr) => {
+     if (!best) return curr;
+     return (Number(curr?.xp) || 0) > (Number(best?.xp) || 0) ? curr : best;
+    }, null);
+
+    return mergeRowIntoUserData(fallbackUser, bestAsesorRow, bestProgressRow);
    } catch (err) {
     console.warn('Error cargando progreso completo desde Supabase:', err);
     return mergeRowIntoUserData(fallbackUser, null, null);
@@ -2371,7 +2409,13 @@
   // =========================================================================
   // 10. NAVEGACIÓN PRINCIPAL Y ACTUALIZACIÓN DE HEADER
   // =========================================================================
+  function hideBootSplash() {
+   const sp = document.getElementById('bootSplashOverlay');
+   if (sp) sp.classList.add('hidden');
+  }
+
   function openMainApp() {
+   hideBootSplash();
    document.getElementById('authScreen').classList.add('hidden');
    document.getElementById('mainApp').classList.remove('hidden');
    updateHeaderUI();
@@ -2390,7 +2434,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México' : `${u.store} · OPPO MX`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v14' : `${u.store} · OPPO MX v14`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -5466,7 +5510,9 @@ Argumento del asesor: "${rawArg}"`,
       userObj = await loadFullUserFromSupabase(authUser, userObj);
       state.user = userObj;
       saveUserProgress();
-      await syncUserToSupabase(state.user);
+      if ((Number(state.user.xp) || 0) > 120) {
+       await syncUserToSupabase(state.user);
+      }
       openMainApp();
       return;
      }
@@ -5494,7 +5540,9 @@ Argumento del asesor: "${rawArg}"`,
      const localMerged = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
      state.user = await loadFullUserFromSupabase(null, localMerged);
      saveUserProgress();
-     await syncUserToSupabase(state.user);
+     if ((Number(state.user.xp) || 0) > 120) {
+      await syncUserToSupabase(state.user);
+     }
      openMainApp();
      return;
     }
@@ -5503,6 +5551,7 @@ Argumento del asesor: "${rawArg}"`,
     safeStorage.removeItem(KEYS.GUEST);
    }
 
+   hideBootSplash();
    document.getElementById('authScreen').classList.remove('hidden');
    document.getElementById('mainApp').classList.add('hidden');
   }
