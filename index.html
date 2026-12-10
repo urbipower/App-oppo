@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v15</div>
+  <div class="text-base font-extrabold">OPPO Academy MX v17</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -1732,14 +1732,20 @@
   let supabaseSyncTimer = null;
 
   function mapProgressToRow(userObj, authUserId = null) {
+   const advisorName = userObj.name || 'Asesor OPPO MX';
+   const storeName = userObj.store || 'Punto de Venta México';
+   const lastDay = userObj.lastActiveDate || getLocalDateKey(0);
    return {
     ...(authUserId ? { id: authUserId } : {}),
     email: (userObj.email || '').trim().toLowerCase(),
-    name: userObj.name || 'Asesor OPPO MX',
-    store: userObj.store || 'Punto de Venta México',
+    name: advisorName,
+    nombre: advisorName,
+    store: storeName,
+    tienda: storeName,
     xp: Number(userObj.xp) || 0,
     streak_days: Number(userObj.streakDays) || 1,
-    last_active_date: userObj.lastActiveDate || getLocalDateKey(0),
+    last_active_date: lastDay,
+    ultimo_dia: lastDay,
     active_days: Array.isArray(userObj.activeDays) ? userObj.activeDays : [],
     starter_ollie: userObj.starterOllie || 'clasico',
     active_ollie: userObj.activeOllie || 'clasico',
@@ -1786,12 +1792,12 @@
    return syncRealDailyStreak({
     ...baseUser,
     ...cachedProgress,
-    name: (row && row.name) || (progressRow && progressRow.advisor_name) || cachedProgress.name || baseUser.name,
-    store: (row && row.store) || (progressRow && progressRow.store_name) || cachedProgress.store || baseUser.store,
+    name: (row && (row.name || row.nombre)) || (progressRow && progressRow.advisor_name) || cachedProgress.name || baseUser.name,
+    store: (row && (row.store || row.tienda)) || (progressRow && progressRow.store_name) || cachedProgress.store || baseUser.store,
     email: emailKey || baseUser.email,
     xp: bestXp,
     streakDays: bestStreak,
-    lastActiveDate: (row && row.last_active_date) || cachedProgress.lastActiveDate || baseUser.lastActiveDate,
+    lastActiveDate: (row && (row.last_active_date || row.ultimo_dia)) || cachedProgress.lastActiveDate || baseUser.lastActiveDate,
     activeDays: Array.isArray(row?.active_days) && row.active_days.length ? row.active_days : (cachedProgress.activeDays || baseUser.activeDays),
     starterOllie: (row && row.starter_ollie) || cachedProgress.starterOllie || baseUser.starterOllie,
     activeOllie: (row && row.active_ollie) || cachedProgress.activeOllie || baseUser.activeOllie,
@@ -1817,6 +1823,7 @@
     }
     if (name) {
      queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('name', name));
+     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('nombre', name));
     }
     if (candidateKeys.length > 0) {
      queries.push(supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').in('advisor_key', candidateKeys));
@@ -2434,7 +2441,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v15' : `${u.store} · OPPO MX v15`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v17' : `${u.store} · OPPO MX v17`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
