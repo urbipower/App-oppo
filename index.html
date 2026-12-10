@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v23</div>
+  <div class="text-base font-extrabold">OPPO Academy MX v24</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -1840,54 +1840,73 @@
    };
   }
 
+  function isRowOwnedByUser(row, userObj) {
+   if (!row || typeof row !== 'object') return false;
+   const targetEmail = (userObj?.email || '').trim().toLowerCase();
+   const rowEmail = (row.email || '').trim().toLowerCase();
+   if (targetEmail) {
+    if (rowEmail) return rowEmail === targetEmail;
+    const targetEmailKey = buildAdvisorProgressKey('', '', targetEmail);
+    const rowKey = (row.advisor_key || '').trim().toLowerCase();
+    return Boolean(rowKey && (rowKey === targetEmailKey || rowKey.startsWith(targetEmailKey)));
+   }
+   const targetKey = buildAdvisorProgressKey(userObj?.name, userObj?.store, '');
+   const rowKey = (row.advisor_key || '').trim().toLowerCase();
+   if (rowKey && targetKey) return rowKey === targetKey;
+   return false;
+  }
+
   function mergeRowIntoUserData(baseUser, row, progressRow = null) {
+   const validAsesorRow = isRowOwnedByUser(row, baseUser) ? row : null;
+   const validProgressRow = isRowOwnedByUser(progressRow, baseUser) ? progressRow : null;
+
    const localAccounts = getStoredAccounts();
    const baseEmail = (baseUser.email || '').trim().toLowerCase();
-   const rowEmail = (row && row.email || '').trim().toLowerCase();
+   const rowEmail = (validAsesorRow && validAsesorRow.email || '').trim().toLowerCase();
    const emailKey = baseEmail || rowEmail;
    const cachedProgress = (emailKey && localAccounts[emailKey]?.progress) || {};
 
    const xpCandidates = [
     Number(baseUser.xp) || 0,
     Number(cachedProgress.xp) || 0,
-    row && row.xp != null ? Number(row.xp) : 0,
-    progressRow && progressRow.xp != null ? Number(progressRow.xp) : 0
+    validAsesorRow && validAsesorRow.xp != null ? Number(validAsesorRow.xp) : 0,
+    validProgressRow && validProgressRow.xp != null ? Number(validProgressRow.xp) : 0
    ];
    const bestXp = Math.max(...xpCandidates);
 
    const streakCandidates = [
     Number(baseUser.streakDays) || 1,
     Number(cachedProgress.streakDays) || 1,
-    row && row.streak_days != null ? Number(row.streak_days) : 1,
-    progressRow && progressRow.streak != null ? Number(progressRow.streak) : 1
+    validAsesorRow && validAsesorRow.streak_days != null ? Number(validAsesorRow.streak_days) : 1,
+    validProgressRow && validProgressRow.streak != null ? Number(validProgressRow.streak) : 1
    ];
    const bestStreak = Math.max(...streakCandidates);
 
    const mergedCourses = Array.from(new Set([
     ...(Array.isArray(baseUser.completedModelCourses) ? baseUser.completedModelCourses : []),
     ...(Array.isArray(cachedProgress.completedModelCourses) ? cachedProgress.completedModelCourses : []),
-    ...(row && Array.isArray(row.completed_model_courses) ? row.completed_model_courses : [])
+    ...(validAsesorRow && Array.isArray(validAsesorRow.completed_model_courses) ? validAsesorRow.completed_model_courses : [])
    ]));
 
    const mergedClients = Array.from(new Set([
     ...(Array.isArray(baseUser.convincedModelClients) ? baseUser.convincedModelClients : []),
     ...(Array.isArray(cachedProgress.convincedModelClients) ? cachedProgress.convincedModelClients : []),
-    ...(row && Array.isArray(row.convinced_model_clients) ? row.convinced_model_clients : [])
+    ...(validAsesorRow && Array.isArray(validAsesorRow.convinced_model_clients) ? validAsesorRow.convinced_model_clients : [])
    ]));
 
    return syncRealDailyStreak({
     ...baseUser,
     ...cachedProgress,
-    name: (row && (row.name || row.nombre)) || (progressRow && progressRow.advisor_name) || cachedProgress.name || baseUser.name,
-    store: (row && (row.store || row.tienda)) || (progressRow && progressRow.store_name) || cachedProgress.store || baseUser.store,
+    name: (validAsesorRow && (validAsesorRow.name || validAsesorRow.nombre)) || (validProgressRow && validProgressRow.advisor_name) || cachedProgress.name || baseUser.name,
+    store: (validAsesorRow && (validAsesorRow.store || validAsesorRow.tienda)) || (validProgressRow && validProgressRow.store_name) || cachedProgress.store || baseUser.store,
     email: emailKey || baseUser.email,
     xp: bestXp,
     streakDays: bestStreak,
-    lastActiveDate: (row && (row.last_active_date || row.ultimo_dia)) || cachedProgress.lastActiveDate || baseUser.lastActiveDate,
-    activeDays: Array.isArray(row?.active_days) && row.active_days.length ? row.active_days : (cachedProgress.activeDays || baseUser.activeDays),
-    starterOllie: (row && row.starter_ollie) || cachedProgress.starterOllie || baseUser.starterOllie,
-    activeOllie: (row && row.active_ollie) || cachedProgress.activeOllie || baseUser.activeOllie,
-    demoUnlockedOllies: Array.isArray(row?.demo_unlocked_ollies) ? row.demo_unlocked_ollies : (cachedProgress.demoUnlockedOllies || baseUser.demoUnlockedOllies),
+    lastActiveDate: (validAsesorRow && (validAsesorRow.last_active_date || validAsesorRow.ultimo_dia)) || cachedProgress.lastActiveDate || baseUser.lastActiveDate,
+    activeDays: Array.isArray(validAsesorRow?.active_days) && validAsesorRow.active_days.length ? validAsesorRow.active_days : (cachedProgress.activeDays || baseUser.activeDays),
+    starterOllie: (validAsesorRow && validAsesorRow.starter_ollie) || cachedProgress.starterOllie || baseUser.starterOllie,
+    activeOllie: (validAsesorRow && validAsesorRow.active_ollie) || cachedProgress.activeOllie || baseUser.activeOllie,
+    demoUnlockedOllies: Array.isArray(validAsesorRow?.demo_unlocked_ollies) ? validAsesorRow.demo_unlocked_ollies : (cachedProgress.demoUnlockedOllies || baseUser.demoUnlockedOllies),
     completedModelCourses: mergedCourses,
     convincedModelClients: mergedClients
    });
@@ -1946,15 +1965,9 @@
      if (res && Array.isArray(res.data)) progressRows = progressRows.concat(res.data);
     });
 
-    // Strict ownership check when email is present
-    if (email) {
-     asesorRows = asesorRows.filter((r) => (r.email || '').trim().toLowerCase() === email);
-     const expectedEmailKey = buildAdvisorProgressKey('', '', email);
-     progressRows = progressRows.filter((r) => {
-      const k = (r.advisor_key || '').trim().toLowerCase();
-      return candidateKeys.includes(k) || k.includes(expectedEmailKey);
-     });
-    }
+    const ownerCheckUser = { ...fallbackUser, email, name, store };
+    asesorRows = asesorRows.filter((r) => isRowOwnedByUser(r, ownerCheckUser));
+    progressRows = progressRows.filter((r) => isRowOwnedByUser(r, ownerCheckUser));
 
     const bestAsesorRow = asesorRows.reduce((best, curr) => {
      if (!best) return curr;
@@ -2248,6 +2261,11 @@
       const metaName = data.user?.user_metadata?.full_name || email.split('@')[0];
       const metaStore = data.user?.user_metadata?.store || 'Punto de Venta México';
       const metaStarter = data.user?.user_metadata?.starter_ollie || 'rana';
+
+      // Ensure we never inherit another account's cached progress on shared devices
+      const allAccs = getStoredAccounts();
+      const filteredAccs = allAccs[email] ? { [email]: allAccs[email] } : {};
+      setStoredAccounts(filteredAccs);
 
       let userObj = syncRealDailyStreak(defaultUserData({
        name: metaName,
@@ -2551,7 +2569,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v23' : `${u.store} · OPPO MX v23`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v24' : `${u.store} · OPPO MX v24`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
