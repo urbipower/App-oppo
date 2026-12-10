@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v26</div>
+  <div class="text-base font-extrabold">OPPO Academy MX</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -2042,9 +2042,10 @@
      const { data: sessionData } = await supabaseClient.auth.getSession();
      const sessionEmail = (sessionData?.session?.user?.email || '').trim().toLowerCase();
      if (sessionEmail && sessionEmail !== expectedEmail) return;
-     await supabaseClient
+     const { error: progErr } = await supabaseClient
       .from(SUPABASE_PROGRESS_TABLE)
       .upsert(row, { onConflict: 'advisor_key' });
+     if (progErr) console.warn('advisor_progress upsert falló:', progErr.message, progErr);
     } else {
      await fetch(`${SUPABASE_URL}/rest/v1/advisor_progress?on_conflict=advisor_key`, {
       method: 'POST',
@@ -2080,11 +2081,10 @@
     const authUserId = authUser?.id || null;
     const payload = mapProgressToRow(userObj, authUserId);
 
-    if (authUserId) {
-     await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'id' });
-    } else {
-     await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'email' });
-    }
+    const { error: advErr } = authUserId
+     ? await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'id' })
+     : await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'email' });
+    if (advErr) console.warn('asesores upsert falló:', advErr.message, advErr);
    } catch (err) {
     console.warn('Error sincronizando con Supabase:', err);
    }
@@ -2598,7 +2598,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v26' : `${u.store} · OPPO MX v26`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v27' : `${u.store} · OPPO MX v27`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -5752,7 +5752,10 @@ Argumento del asesor: "${rawArg}"`,
 
        try {
         userObj = await withTimeout(loadFullUserFromSupabase(authUser, userObj), 3000);
-       } catch (e) {}
+       } catch (e) {
+        // Si la red falla o tarda, no perder el progreso guardado en el dispositivo
+        userObj = mergeRowIntoUserData(userObj, null, null);
+       }
 
        state.user = userObj;
        saveUserProgress();
