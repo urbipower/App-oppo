@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v18</div>
+  <div class="text-base font-extrabold">OPPO Academy MX v19</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -1758,7 +1758,9 @@
 
   function mergeRowIntoUserData(baseUser, row, progressRow = null) {
    const localAccounts = getStoredAccounts();
-   const emailKey = (baseUser.email || (row && row.email) || '').trim().toLowerCase();
+   const baseEmail = (baseUser.email || '').trim().toLowerCase();
+   const rowEmail = (row && row.email || '').trim().toLowerCase();
+   const emailKey = baseEmail || rowEmail;
    const cachedProgress = (emailKey && localAccounts[emailKey]?.progress) || {};
 
    const xpCandidates = [
@@ -1809,10 +1811,13 @@
 
   function getCandidateAdvisorKeys(userObj = {}) {
    const keys = new Set();
-   const k1 = buildAdvisorProgressKey(userObj.name, userObj.store, userObj.email);
-   const k2 = buildAdvisorProgressKey('', '', userObj.email);
-   const k3 = buildAdvisorProgressKey(userObj.name, '', '');
-   [k1, k2, k3, 'andrescontrerasurbina_gmail_com'].forEach((k) => {
+   const email = (userObj.email || '').trim().toLowerCase();
+   const name = (userObj.name || '').trim();
+   const store = (userObj.store || '').trim();
+   const k1 = buildAdvisorProgressKey(name, store, email);
+   const k2 = email ? buildAdvisorProgressKey('', '', email) : '';
+   const k3 = (!email && name) ? buildAdvisorProgressKey(name, store, '') : '';
+   [k1, k2, k3].forEach((k) => {
     if (k) keys.add(k);
    });
    return Array.from(keys);
@@ -1822,40 +1827,50 @@
    if (!supabaseClient) return mergeRowIntoUserData(fallbackUser, null, null);
    const email = (authUser?.email || fallbackUser.email || '').trim().toLowerCase();
    const name = (authUser?.user_metadata?.full_name || fallbackUser.name || '').trim();
-   const candidateKeys = getCandidateAdvisorKeys({ ...fallbackUser, email, name });
+   const store = (authUser?.user_metadata?.store || fallbackUser.store || '').trim();
+   const candidateKeys = getCandidateAdvisorKeys({ ...fallbackUser, email, name, store });
 
    try {
-    const queries = [];
+    const asesorQueries = [];
     if (authUser?.id) {
-     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('id', authUser.id));
+     asesorQueries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('id', authUser.id));
     }
     if (email) {
-     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('email', email));
+     asesorQueries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('email', email));
     }
-    if (name) {
-     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('name', name));
-     queries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('nombre', name));
+    if (!authUser?.id && !email && name) {
+     asesorQueries.push(supabaseClient.from(SUPABASE_TABLE).select('*').eq('name', name));
     }
+
+    const progressQueries = [];
     if (candidateKeys.length > 0) {
-     queries.push(supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').in('advisor_key', candidateKeys));
-    }
-    if (name) {
-     queries.push(supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').eq('advisor_name', name));
+     progressQueries.push(supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').in('advisor_key', candidateKeys));
     }
 
-    const results = await Promise.all(queries);
+    const [asesorRes, progressRes] = await Promise.all([
+     Promise.all(asesorQueries),
+     Promise.all(progressQueries)
+    ]);
+
     let asesorRows = [];
-    let progressRows = [];
-
-    results.forEach((res, idx) => {
-     if (res && Array.isArray(res.data)) {
-      if (idx < (results.length - (name ? 2 : 1))) {
-       asesorRows = asesorRows.concat(res.data);
-      } else {
-       progressRows = progressRows.concat(res.data);
-      }
-     }
+    asesorRes.forEach((res) => {
+     if (res && Array.isArray(res.data)) asesorRows = asesorRows.concat(res.data);
     });
+
+    let progressRows = [];
+    progressRes.forEach((res) => {
+     if (res && Array.isArray(res.data)) progressRows = progressRows.concat(res.data);
+    });
+
+    // Strict ownership check when email is present
+    if (email) {
+     asesorRows = asesorRows.filter((r) => (r.email || '').trim().toLowerCase() === email);
+     const expectedEmailKey = buildAdvisorProgressKey('', '', email);
+     progressRows = progressRows.filter((r) => {
+      const k = (r.advisor_key || '').trim().toLowerCase();
+      return candidateKeys.includes(k) || k.includes(expectedEmailKey);
+     });
+    }
 
     const bestAsesorRow = asesorRows.reduce((best, curr) => {
      if (!best) return curr;
@@ -2452,7 +2467,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v18' : `${u.store} · OPPO MX v18`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v19' : `${u.store} · OPPO MX v19`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
