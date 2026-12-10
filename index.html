@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v14</div>
+  <div class="text-base font-extrabold">OPPO Academy MX v15</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -2434,7 +2434,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v14' : `${u.store} · OPPO MX v14`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v15' : `${u.store} · OPPO MX v15`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -5481,79 +5481,109 @@ Argumento del asesor: "${rawArg}"`,
   // =========================================================================
   // 16. ARRANQUE AUTOMÁTICO Y RESTAURACIÓN DE SESIÓN (SUPABASE + LOCAL)
   // =========================================================================
+  function withTimeout(promise, ms = 3500) {
+   return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+   ]);
+  }
+
   async function initAcademyApp() {
-   const savedTheme = safeStorage.getItem('oppo_mx_theme') || 'light';
-   applyTheme(savedTheme);
+   const safetyTimer = setTimeout(() => {
+    hideBootSplash();
+    if (!state.user) {
+     document.getElementById('authScreen').classList.remove('hidden');
+     document.getElementById('mainApp').classList.add('hidden');
+    }
+   }, 3500);
 
-   const shieldWrap = document.getElementById('authShieldSvgWrap');
-   if (shieldWrap) shieldWrap.innerHTML = buildAcademyShieldEmblemSVG(52);
-   renderStarterOllies();
+   try {
+    const savedTheme = safeStorage.getItem('oppo_mx_theme') || 'light';
+    applyTheme(savedTheme);
 
-   if (supabaseClient) {
+    const shieldWrap = document.getElementById('authShieldSvgWrap');
+    if (shieldWrap) shieldWrap.innerHTML = buildAcademyShieldEmblemSVG(52);
+    renderStarterOllies();
+
+    if (supabaseClient) {
+     try {
+      const { data: sessionData } = await withTimeout(supabaseClient.auth.getSession(), 3000);
+      const authUser = sessionData?.session?.user;
+      if (authUser && authUser.email) {
+       const email = authUser.email.toLowerCase();
+       const metaName = authUser.user_metadata?.full_name || email.split('@')[0];
+       const metaStore = authUser.user_metadata?.store || 'Punto de Venta México';
+       const metaStarter = authUser.user_metadata?.starter_ollie || 'rana';
+
+       let userObj = syncRealDailyStreak(defaultUserData({
+        name: metaName,
+        store: metaStore,
+        email,
+        isGuest: false,
+        starterOllie: metaStarter
+       }));
+
+       try {
+        userObj = await withTimeout(loadFullUserFromSupabase(authUser, userObj), 3000);
+       } catch (e) {}
+
+       state.user = userObj;
+       saveUserProgress();
+       if ((Number(state.user.xp) || 0) > 120) {
+        syncUserToSupabase(state.user);
+       }
+       openMainApp();
+       return;
+      }
+     } catch (e) {}
+    }
+
+    let session = null;
     try {
-     const { data: sessionData } = await supabaseClient.auth.getSession();
-     const authUser = sessionData?.session?.user;
-     if (authUser && authUser.email) {
-      const email = authUser.email.toLowerCase();
-      const metaName = authUser.user_metadata?.full_name || email.split('@')[0];
-      const metaStore = authUser.user_metadata?.store || 'Punto de Venta México';
-      const metaStarter = authUser.user_metadata?.starter_ollie || 'rana';
+     session = JSON.parse(safeStorage.getItem(KEYS.SESSION) || 'null');
+    } catch (e) {
+     session = null;
+    }
 
-      let userObj = syncRealDailyStreak(defaultUserData({
-       name: metaName,
-       store: metaStore,
-       email,
+    if (session && session.mode === 'account' && session.email) {
+     const accounts = getStoredAccounts();
+     const acc = accounts[session.email];
+     if (acc) {
+      const base = defaultUserData({
+       name: acc.name,
+       store: acc.store,
+       email: acc.email,
        isGuest: false,
-       starterOllie: metaStarter
-      }));
-
-      userObj = await loadFullUserFromSupabase(authUser, userObj);
-      state.user = userObj;
+       starterOllie: acc.starterOllie
+      });
+      const localMerged = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
+      try {
+       state.user = await withTimeout(loadFullUserFromSupabase(null, localMerged), 3000);
+      } catch (e) {
+       state.user = localMerged;
+      }
       saveUserProgress();
       if ((Number(state.user.xp) || 0) > 120) {
-       await syncUserToSupabase(state.user);
+       syncUserToSupabase(state.user);
       }
       openMainApp();
       return;
      }
-    } catch (e) {}
-   }
-
-   let session = null;
-   try {
-    session = JSON.parse(safeStorage.getItem(KEYS.SESSION) || 'null');
-   } catch (e) {
-    session = null;
-   }
-
-   if (session && session.mode === 'account' && session.email) {
-    const accounts = getStoredAccounts();
-    const acc = accounts[session.email];
-    if (acc) {
-     const base = defaultUserData({
-      name: acc.name,
-      store: acc.store,
-      email: acc.email,
-      isGuest: false,
-      starterOllie: acc.starterOllie
-     });
-     const localMerged = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
-     state.user = await loadFullUserFromSupabase(null, localMerged);
-     saveUserProgress();
-     if ((Number(state.user.xp) || 0) > 120) {
-      await syncUserToSupabase(state.user);
-     }
-     openMainApp();
-     return;
+    } else if (session && session.mode === 'guest') {
+     safeStorage.removeItem(KEYS.SESSION);
+     safeStorage.removeItem(KEYS.GUEST);
     }
-   } else if (session && session.mode === 'guest') {
-    safeStorage.removeItem(KEYS.SESSION);
-    safeStorage.removeItem(KEYS.GUEST);
-   }
 
-   hideBootSplash();
-   document.getElementById('authScreen').classList.remove('hidden');
-   document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('mainApp').classList.add('hidden');
+   } catch (err) {
+    console.warn('Error en arranque:', err);
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('mainApp').classList.add('hidden');
+   } finally {
+    clearTimeout(safetyTimer);
+    hideBootSplash();
+   }
   }
 
   window.addEventListener('visibilitychange', () => {
