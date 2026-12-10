@@ -1742,23 +1742,80 @@
    };
   }
 
-  function mergeRowIntoUserData(baseUser, row) {
-   if (!row || typeof row !== 'object') return baseUser;
+  function mergeRowIntoUserData(baseUser, row, progressRow = null) {
+   const localAccounts = getStoredAccounts();
+   const emailKey = (baseUser.email || (row && row.email) || '').trim().toLowerCase();
+   const cachedProgress = (emailKey && localAccounts[emailKey]?.progress) || {};
+
+   const xpCandidates = [
+    Number(baseUser.xp) || 0,
+    Number(cachedProgress.xp) || 0,
+    row && row.xp != null ? Number(row.xp) : 0,
+    progressRow && progressRow.xp != null ? Number(progressRow.xp) : 0
+   ];
+   const bestXp = Math.max(...xpCandidates);
+
+   const streakCandidates = [
+    Number(baseUser.streakDays) || 1,
+    Number(cachedProgress.streakDays) || 1,
+    row && row.streak_days != null ? Number(row.streak_days) : 1,
+    progressRow && progressRow.streak != null ? Number(progressRow.streak) : 1
+   ];
+   const bestStreak = Math.max(...streakCandidates);
+
+   const mergedCourses = Array.from(new Set([
+    ...(Array.isArray(baseUser.completedModelCourses) ? baseUser.completedModelCourses : []),
+    ...(Array.isArray(cachedProgress.completedModelCourses) ? cachedProgress.completedModelCourses : []),
+    ...(row && Array.isArray(row.completed_model_courses) ? row.completed_model_courses : [])
+   ]));
+
+   const mergedClients = Array.from(new Set([
+    ...(Array.isArray(baseUser.convincedModelClients) ? baseUser.convincedModelClients : []),
+    ...(Array.isArray(cachedProgress.convincedModelClients) ? cachedProgress.convincedModelClients : []),
+    ...(row && Array.isArray(row.convinced_model_clients) ? row.convinced_model_clients : [])
+   ]));
+
    return syncRealDailyStreak({
     ...baseUser,
-    name: row.name || baseUser.name,
-    store: row.store || baseUser.store,
-    email: row.email || baseUser.email,
-    xp: typeof row.xp === 'number' ? row.xp : (Number(row.xp) || baseUser.xp),
-    streakDays: typeof row.streak_days === 'number' ? row.streak_days : (Number(row.streak_days) || baseUser.streakDays),
-    lastActiveDate: row.last_active_date || baseUser.lastActiveDate,
-    activeDays: Array.isArray(row.active_days) ? row.active_days : baseUser.activeDays,
-    starterOllie: row.starter_ollie || baseUser.starterOllie,
-    activeOllie: row.active_ollie || baseUser.activeOllie,
-    demoUnlockedOllies: Array.isArray(row.demo_unlocked_ollies) ? row.demo_unlocked_ollies : baseUser.demoUnlockedOllies,
-    completedModelCourses: Array.isArray(row.completed_model_courses) ? row.completed_model_courses : baseUser.completedModelCourses,
-    convincedModelClients: Array.isArray(row.convinced_model_clients) ? row.convinced_model_clients : baseUser.convincedModelClients
+    ...cachedProgress,
+    name: (row && row.name) || (progressRow && progressRow.advisor_name) || cachedProgress.name || baseUser.name,
+    store: (row && row.store) || (progressRow && progressRow.store_name) || cachedProgress.store || baseUser.store,
+    email: emailKey || baseUser.email,
+    xp: bestXp,
+    streakDays: bestStreak,
+    lastActiveDate: (row && row.last_active_date) || cachedProgress.lastActiveDate || baseUser.lastActiveDate,
+    activeDays: Array.isArray(row?.active_days) && row.active_days.length ? row.active_days : (cachedProgress.activeDays || baseUser.activeDays),
+    starterOllie: (row && row.starter_ollie) || cachedProgress.starterOllie || baseUser.starterOllie,
+    activeOllie: (row && row.active_ollie) || cachedProgress.activeOllie || baseUser.activeOllie,
+    demoUnlockedOllies: Array.isArray(row?.demo_unlocked_ollies) ? row.demo_unlocked_ollies : (cachedProgress.demoUnlockedOllies || baseUser.demoUnlockedOllies),
+    completedModelCourses: mergedCourses,
+    convincedModelClients: mergedClients
    });
+  }
+
+  async function loadFullUserFromSupabase(authUser, fallbackUser) {
+   if (!supabaseClient) return mergeRowIntoUserData(fallbackUser, null, null);
+   const email = (authUser?.email || fallbackUser.email || '').trim().toLowerCase();
+   const advisorKey = buildAdvisorProgressKey(fallbackUser.name, fallbackUser.store, email);
+
+   try {
+    const [byIdRes, byEmailRes, progressRes] = await Promise.all([
+     authUser?.id
+      ? supabaseClient.from(SUPABASE_TABLE).select('*').eq('id', authUser.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+     email
+      ? supabaseClient.from(SUPABASE_TABLE).select('*').eq('email', email).maybeSingle()
+      : Promise.resolve({ data: null }),
+     supabaseClient.from(SUPABASE_PROGRESS_TABLE).select('*').eq('advisor_key', advisorKey).maybeSingle()
+    ]);
+
+    const asesorRow = byIdRes?.data || byEmailRes?.data || null;
+    const progressRow = progressRes?.data || null;
+    return mergeRowIntoUserData(fallbackUser, asesorRow, progressRow);
+   } catch (err) {
+    console.warn('Error cargando progreso completo desde Supabase:', err);
+    return mergeRowIntoUserData(fallbackUser, null, null);
+   }
   }
 
   function buildAdvisorProgressKey(name, store, email = '') {
@@ -1881,6 +1938,9 @@
    if (!state.user) return;
    state.user.xp = Math.max(0, (Number(state.user.xp) || 0) + Number(points || 0));
    saveUserProgress();
+   if (!state.user.isGuest) {
+    syncUserToSupabase(state.user);
+   }
    if (reason) {
     showToast(`⚡ +${points} XP · ${reason}`, 'ok');
    }
@@ -2042,13 +2102,7 @@
        starterOllie: metaStarter
       }));
 
-      const { data: row } = await supabaseClient
-       .from(SUPABASE_TABLE)
-       .select('*')
-       .eq('id', data.user.id)
-       .maybeSingle();
-
-      userObj = mergeRowIntoUserData(userObj, row);
+      userObj = await loadFullUserFromSupabase(data.user, userObj);
       state.user = userObj;
       saveUserProgress();
       await syncUserToSupabase(state.user);
@@ -2091,7 +2145,8 @@
      isGuest: false,
      starterOllie: acc.starterOllie
     });
-    state.user = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
+    const localMerged = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
+    state.user = await loadFullUserFromSupabase(null, localMerged);
     saveUserProgress();
     openMainApp();
     showToast(`¡Bienvenido de vuelta, ${state.user.name}!`, 'ok');
@@ -5408,15 +5463,10 @@ Argumento del asesor: "${rawArg}"`,
        starterOllie: metaStarter
       }));
 
-      const { data: row } = await supabaseClient
-       .from(SUPABASE_TABLE)
-       .select('*')
-       .eq('id', authUser.id)
-       .maybeSingle();
-
-      userObj = mergeRowIntoUserData(userObj, row);
+      userObj = await loadFullUserFromSupabase(authUser, userObj);
       state.user = userObj;
       saveUserProgress();
+      await syncUserToSupabase(state.user);
       openMainApp();
       return;
      }
@@ -5441,8 +5491,10 @@ Argumento del asesor: "${rawArg}"`,
       isGuest: false,
       starterOllie: acc.starterOllie
      });
-     state.user = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
+     const localMerged = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
+     state.user = await loadFullUserFromSupabase(null, localMerged);
      saveUserProgress();
+     await syncUserToSupabase(state.user);
      openMainApp();
      return;
     }
@@ -5454,6 +5506,12 @@ Argumento del asesor: "${rawArg}"`,
    document.getElementById('authScreen').classList.remove('hidden');
    document.getElementById('mainApp').classList.add('hidden');
   }
+
+  window.addEventListener('visibilitychange', () => {
+   if (document.visibilityState === 'hidden' && state.user && !state.user.isGuest) {
+    syncUserToSupabase(state.user);
+   }
+  });
 
   window.addEventListener('DOMContentLoaded', initAcademyApp);
  </script>
