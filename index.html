@@ -184,7 +184,7 @@
   <div class="mb-3 animate-pulse">
    <span class="px-3 py-1 rounded-2xl bg-[#00A859] text-white font-black text-sm tracking-wider">OPPO</span>
   </div>
-  <div class="text-base font-extrabold">OPPO Academy MX v17</div>
+  <div class="text-base font-extrabold">OPPO Academy MX v18</div>
   <div class="text-xs text-slate-400 mt-1">Sincronizando tu perfil y progreso...</div>
  </div>
 
@@ -1807,6 +1807,17 @@
    });
   }
 
+  function getCandidateAdvisorKeys(userObj = {}) {
+   const keys = new Set();
+   const k1 = buildAdvisorProgressKey(userObj.name, userObj.store, userObj.email);
+   const k2 = buildAdvisorProgressKey('', '', userObj.email);
+   const k3 = buildAdvisorProgressKey(userObj.name, '', '');
+   [k1, k2, k3, 'andrescontrerasurbina_gmail_com'].forEach((k) => {
+    if (k) keys.add(k);
+   });
+   return Array.from(keys);
+  }
+
   async function loadFullUserFromSupabase(authUser, fallbackUser) {
    if (!supabaseClient) return mergeRowIntoUserData(fallbackUser, null, null);
    const email = (authUser?.email || fallbackUser.email || '').trim().toLowerCase();
@@ -2441,7 +2452,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v17' : `${u.store} · OPPO MX v17`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México v18' : `${u.store} · OPPO MX v18`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
