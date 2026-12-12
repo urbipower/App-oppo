@@ -1527,11 +1527,273 @@
    }
   ];
 
+  // ===== Cliente escéptico (compartido por "Cliente Difícil" y "Convence a la IA") =====
+  // Es un cliente que casi nunca compra OPPO y prefiere marcas muy conocidas.
+  // Cada argumento sólido recibe un contraataque con datos reales de otro equipo; la convicción sube y baja.
+  const SKEPTIC_BRAND_WORDS = ['garantia', 'oppo protect', 'soporte', 'servicio tecnico', 'centros de servicio', 'respaldo', 'millones', 'lider', 'reconocid', 'presencia', 'tiendas', 'confianza', 'mas vendid', 'trayectoria', 'refacciones', 'reparacion', 'hasselblad', 'actualizaciones'];
+  const SKEPTIC_COMPARE_WORDS = ['pero', 'aunque', 'mientras', 'en cambio', 'a diferencia', 'frente a', 'contra', 'mas que', 'mejor que', 'supera', 'ademas', 'sin embargo', 'en vez de'];
+  const SKEPTIC_KNOWN_BRANDS = ['Apple', 'Samsung', 'Motorola', 'Xiaomi', 'Honor', 'vivo'];
+  const SKEPTIC_PILLARS_NEEDED = 3;
+  const SKEPTIC_REBUTTALS_NEEDED = 2;
+
+  function skepticResetFields(side) {
+   side.objection = null;
+   side.brandAddressed = false;
+   side.rebuttals = 0;
+   side.turns = 0;
+  }
+
+  function skepticShort(text, max) {
+   const t = String(text || '').replace(/\s+/g, ' ').trim();
+   return t.length > max ? t.slice(0, max - 1).trim() + '…' : t;
+  }
+
+  function skepticMaxMp(text) {
+   const nums = [...String(text || '').matchAll(/(\d{2,3})\s*MP/gi)].map((m) => Number(m[1]));
+   return nums.length ? Math.max(...nums) : 0;
+  }
+
+  function skepticPreferredBrand(rivalName, rivalObj) {
+   if (rivalObj && rivalObj.brand) return rivalObj.brand;
+   const n = String(rivalName || '').toLowerCase();
+   if (n.includes('iphone')) return 'Apple';
+   return String(rivalName || '').split(' ')[0] || 'una marca de renombre';
+  }
+
+  function skepticOpeningLine(c) {
+   const rivalObj = COMPETITORS.find((x) => String(c.rivalName || '').toLowerCase().includes(x.name.toLowerCase())) || null;
+   const brand = skepticPreferredBrand(c.rivalName, rivalObj);
+   return `«Y te soy sincero: yo siempre he comprado ${brand}. De OPPO casi no conozco a nadie que tenga uno, así que tendrás que convencerme muy bien.»`;
+  }
+
+  function skepticPickRival(pillar, model, norm, preferredName) {
+   const rank = (c) => {
+    const i = SKEPTIC_KNOWN_BRANDS.indexOf(c.brand);
+    return i < 0 ? 9 : i;
+   };
+   const pool = COMPETITORS.filter((c) => SKEPTIC_KNOWN_BRANDS.includes(c.brand));
+   const wantsCharge = /(carga|supervooc|watt|\b\d{2,3}\s?w\b)/.test(norm);
+   let list = [];
+   let kind = '';
+   if (pillar === 'Batería y Carga') {
+    const byMah = () => pool.filter((c) => c.mah > (model.mah || 0)).sort((a, b) => a.mah - b.mah);
+    const byWatt = () => pool.filter((c) => c.watt > (model.watt || 0)).sort((a, b) => a.watt - b.watt);
+    if (wantsCharge) { list = byWatt(); kind = 'watt'; }
+    if (!list.length) { list = byMah(); kind = 'mah'; }
+    if (!list.length) { list = byWatt(); kind = 'watt'; }
+   } else if (pillar === 'Cámara y Retrato') {
+    const mp = skepticMaxMp(model.vsMetrics && model.vsMetrics.cam);
+    list = pool.filter((c) => skepticMaxMp(c.cam) > mp).sort((a, b) => skepticMaxMp(a.cam) - skepticMaxMp(b.cam));
+    kind = 'cam';
+   } else if (pillar === 'Resistencia IP69/Militar') {
+    const strong = (c) => (/IP69|MIL-STD/i.test(c.res || '') ? 1 : 0);
+    list = pool.filter((c) => /IP69|IP68|MIL-STD/i.test(c.res || '')).sort((a, b) => strong(b) - strong(a) || rank(a) - rank(b));
+    kind = 'res';
+   } else {
+    const strongVal = (c) => (/Snapdragon [78]|Dimensity [89]|120 ?Hz|144 ?Hz/i.test(c.val || '') ? 1 : 0);
+    list = pool.filter((c) => c.tier >= 3 && c.val && strongVal(c)).sort((a, b) => rank(a) - rank(b) || b.tier - a.tier);
+    if (!list.length) list = pool.filter((c) => c.tier >= 3 && c.val).sort((a, b) => rank(a) - rank(b) || b.tier - a.tier);
+    kind = 'val';
+   }
+   if (!list.length) return null;
+   const pref = preferredName ? list.find((c) => String(preferredName).toLowerCase().includes(c.name.toLowerCase())) : null;
+   const pick = pref || list.slice(0, 3).sort((a, b) => rank(a) - rank(b))[0];
+   return { rival: pick, kind };
+  }
+
+  function skepticBuildObjection(pillar, model, norm, rivalName) {
+   const pick = skepticPickRival(pillar, model, norm, rivalName);
+   if (!pick) {
+    return {
+     pillar,
+     rivalLabel: rivalName,
+     rivalName,
+     text: `«Puede ser, pero el ${rivalName} ya lo conozco y confío más en esa marca. Dame un dato duro, con cifras, que ese equipo no tenga.»`
+    };
+   }
+   const c = pick.rival;
+   const label = `${c.brand} ${c.name}`;
+   const bat = skepticShort(model.vsMetrics && model.vsMetrics.bat, 70);
+   let text = '';
+   if (pick.kind === 'mah') {
+    text = `«Sí, ${bat}... pero el ${label} trae ${skepticShort(c.bat, 80)}, y esa sí es una marca que conozco de toda la vida. ¿Por qué me conviene menos batería en un OPPO?»`;
+   } else if (pick.kind === 'watt') {
+    text = `«¿Carga rápida? El ${label} carga a ${c.watt} W y el ${model.name} a ${model.watt || '?'} W. Si voy a pagar por carga rápida, quiero la más rápida y de una marca conocida.»`;
+   } else if (pick.kind === 'cam') {
+    text = `«De cámara, el ${label} trae ${skepticShort(c.cam, 100)}. En papel tiene más que el ${model.name}. ¿Qué tiene tu OPPO que no se vea en la ficha?»`;
+   } else if (pick.kind === 'res') {
+    text = `«¿Resistente? El ${label} también presume ${skepticShort(c.res, 90)}. Eso no es exclusivo de OPPO.»`;
+   } else {
+    text = `«En rendimiento y pantalla, el ${label} trae ${skepticShort(c.val, 100)}. ¿En qué le gana de verdad tu OPPO?»`;
+   }
+   return { pillar, rivalLabel: label, rivalName: c.name, text };
+  }
+
+  function skepticEvaluateTurn(side, ctx) {
+   const { raw, norm, wordCount, isDuplicate, newPillar, repeatedPillar, hasSpec, model, rivalObj } = ctx;
+   side.turns = (side.turns || 0) + 1;
+   side.rebuttals = side.rebuttals || 0;
+   const rivalName = side.currentRivalName;
+   const preferred = skepticPreferredBrand(rivalName, rivalObj);
+   const clean = norm.replace(/(\d),(\d)/g, '$1$2');
+   const pickLine = (arr) => arr[(side.turns - 1) % arr.length];
+   const aggressive = /(limitada|no conoces|no sabes|tonto|malo|basura|cualquiera|estupid|menso)/i.test(raw);
+   const brandHit = SKEPTIC_BRAND_WORDS.some((w) => pillarKwHit(clean, w));
+   const comparative = SKEPTIC_COMPARE_WORDS.some((w) => pillarKwHit(clean, w));
+   const pending = side.objection;
+   const pillar = newPillar || repeatedPillar || null;
+   const mentionsRival = Boolean(pending && String(pending.rivalLabel).toLowerCase().split(' ').filter((t) => t.length > 2).some((t) => pillarKwHit(clean, t)));
+   const before = side.conviction;
+
+   let delta = 0;
+   let reaction = '';
+   let hint = '';
+   let newObjection = null;
+   let rebuttalOk = false;
+   let brandNow = false;
+   let unanswered = false;
+   let progressed = false;
+   let kindFeedback = '';
+
+   if (aggressive) {
+    delta = -10;
+    reaction = '«Oye, con ese tono mejor me voy a la otra tienda. Háblame con respeto y con datos.»';
+    hint = 'El asesor fue grosero: muéstrate molesto y enfríate.';
+    kindFeedback = '🚫 El tono cuenta: el cliente se enfrió (-10%).';
+   } else if (wordCount < 4) {
+    delta = -5;
+    reaction = pickLine(['«Necesito más que eso, asesor. Dame datos concretos.»', '«Eso es muy poquito. ¿Cuánto trae exactamente y contra qué lo comparas?»']);
+    hint = 'Respuesta demasiado corta: exige cifras concretas.';
+    kindFeedback = '⚠️ Respuesta muy corta: el cliente pierde interés (-5%).';
+   } else if (isDuplicate) {
+    delta = -6;
+    reaction = '«Eso ya me lo dijiste. Repetirlo no lo hace más convincente.»';
+    hint = 'El asesor repitió el mismo argumento: muéstrate impaciente.';
+    kindFeedback = '🔁 Argumento repetido: el cliente se impacienta (-6%).';
+   } else {
+    if (pending && pillar === pending.pillar && wordCount >= 6 && (hasSpec || comparative || mentionsRival)) {
+     side.rebuttals += 1;
+     side.objection = null;
+     delta += hasSpec ? 18 : 12;
+     rebuttalOk = true;
+     progressed = true;
+    }
+    if (newPillar) {
+     if (!side.coveredPillars.includes(newPillar)) side.coveredPillars.push(newPillar);
+     delta += hasSpec ? 16 : 10;
+     progressed = true;
+     if (side.objection) {
+      delta -= 6;
+      unanswered = true;
+     } else {
+      newObjection = skepticBuildObjection(newPillar, model, clean, rivalName);
+     }
+    }
+    if (brandHit && !side.brandAddressed) {
+     side.brandAddressed = true;
+     delta += 14;
+     brandNow = true;
+     progressed = true;
+    }
+    if (!progressed) {
+     delta = repeatedPillar ? -4 : -3;
+     if (pending) {
+      reaction = `«Eso no me responde lo del ${pending.rivalLabel}. Compárame datos contra ese equipo.»`;
+      hint = `El asesor no respondió tu objeción sobre el ${pending.rivalLabel}: insiste.`;
+     } else {
+      reaction = pickLine(['«Eso me suena a discurso de vendedor. Dame cifras, no frases.»', '«No me dices nada que no diga la caja. ¿Qué dato concreto me llevo?»', '«Me estás dando vueltas. Háblame de algo que pueda comprobar.»']);
+      hint = 'El asesor no aportó datos nuevos: muéstrate escéptico.';
+     }
+     kindFeedback = '⚠️ Argumento sin datos nuevos: el cliente duda más (' + delta + '%).';
+    }
+   }
+
+   if (newObjection) side.objection = newObjection;
+
+   let cap = 100;
+   if (!side.brandAddressed) cap = Math.min(cap, 62);
+   if (side.coveredPillars.length < SKEPTIC_PILLARS_NEEDED) cap = Math.min(cap, 78);
+   if (side.rebuttals < SKEPTIC_REBUTTALS_NEEDED) cap = Math.min(cap, 86);
+   if (side.objection) cap = Math.min(cap, 84);
+   let conviction = Math.max(0, Math.min(cap, before + delta));
+   const closed = side.brandAddressed && side.coveredPillars.length >= SKEPTIC_PILLARS_NEEDED && side.rebuttals >= SKEPTIC_REBUTTALS_NEEDED && !side.objection && conviction >= 85;
+   if (closed) conviction = 100;
+
+   const progressLine = `Pilares ${side.coveredPillars.length}/${SKEPTIC_PILLARS_NEEDED} · Objeciones respondidas ${side.rebuttals}/${SKEPTIC_REBUTTALS_NEEDED} · Confianza de marca ${side.brandAddressed ? '✓' : 'pendiente'}`;
+   const need = [];
+   if (side.objection) need.push(`responde la objeción pendiente comparando datos contra ${side.objection.rivalLabel}`);
+   if (!side.brandAddressed) need.push('gana su confianza en la marca (garantía OPPO Protect, soporte, respaldo)');
+   if (side.coveredPillars.length < SKEPTIC_PILLARS_NEEDED) need.push('abre otro pilar con datos reales');
+   const nextStep = need.length ? ` Siguiente: ${need[0]}.` : '';
+
+   let reply = '';
+   let feedback = '';
+   let counterLine = '';
+
+   if (closed) {
+    reply = `«Está bien... me diste datos reales del ${model.name}, me contestaste cada duda (${side.coveredPillars.join(', ')}) y hasta lo de la marca me dejó más tranquilo. Me lo llevo.»`;
+    feedback = `🏆 ¡Venta difícil cerrada con ${model.name}! ${progressLine}.`;
+    hint = 'El asesor te convenció por completo: acepta comprar, con una frase breve.';
+   } else {
+    const parts = [];
+    if (reaction) {
+     parts.push(reaction);
+    } else {
+     if (rebuttalOk) {
+      parts.push(pickLine(['«Mmm... ok, eso sí no lo había visto así.»', '«Ah, vaya. Ese punto sí te lo concedo.»', '«Bueno, eso cambia un poco las cosas.»']));
+      hint = 'El asesor rebatió bien tu objeción: reconócelo en una frase sin ceder del todo.';
+      kindFeedback = `🛡️ Objeción rebatida (${pending.pillar}): el cliente subió su interés.`;
+     } else if (newPillar) {
+      parts.push(pickLine(['«Eso suena bien en papel.»', '«A ver, eso sí me interesa...»', '«Ok, eso es un punto a favor.»']));
+      hint = 'El asesor dio un buen argumento: reconócelo brevemente y contraataca con datos de un rival.';
+      kindFeedback = `✅ Pilar aceptado (${newPillar}${hasSpec ? ' + dato técnico' : ''}), pero el cliente contraatacó con un rival: respóndele.`;
+     }
+     if (brandNow) {
+      parts.push('«Lo de la garantía y el respaldo me da más confianza, aunque no me quito la duda de que no es una marca de las de siempre.»');
+      if (!kindFeedback) kindFeedback = '🤝 Ganaste algo de confianza en la marca.';
+     }
+     if (unanswered) {
+      parts.push(`«Pero no me contestaste lo del ${side.objection.rivalLabel}.»`);
+      kindFeedback += ' Dejaste sin responder la objeción anterior (-6%).';
+     }
+    }
+    if (newObjection) {
+     counterLine = newObjection.text;
+     parts.push(newObjection.text);
+    } else if (side.objection && !reaction && !unanswered) {
+     parts.push(`«Y sigo esperando que me respondas lo del ${side.objection.rivalLabel}.»`);
+    }
+    if (!side.brandAddressed && side.turns % 2 === 0) {
+     parts.push(pickLine([`«Otra cosa: yo siempre he comprado ${preferred}. ¿Qué respaldo tengo si un OPPO me falla?»`, '«Todavía no me convence que sea una marca tan poco conocida. ¿Qué me asegura que no me voy a arrepentir?»']));
+    }
+    if (before >= 50 && delta < 0) {
+     parts.unshift('«Ya me estabas convenciendo, pero así me haces dudar otra vez.»');
+    }
+    reply = parts.join(' ');
+    feedback = `${kindFeedback} ${progressLine}.${nextStep}`.trim();
+   }
+
+   return {
+    delta,
+    conviction,
+    closed,
+    reply,
+    feedback,
+    hint,
+    counterLine,
+    counterRivalName: newObjection ? newObjection.rivalName : ''
+   };
+  }
+
   const RETO_LEVELS = [
    { id: 'reto', name: 'Nivel 1 · Reto', subtitle: 'Calentamiento Comercial', count: 15, secs: 60, xp: 100, flash: 'none' },
    { id: 'master', name: 'Nivel 2 · Reno Máster', subtitle: 'Presión de Piso', count: 20, secs: 45, xp: 180, flash: 'last10' },
-   { id: 'legend', name: 'Nivel 3 · Reno Legendario', subtitle: 'Modo Extremo', count: 25, secs: 35, xp: 280, flash: 'always' }
+   { id: 'legend', name: 'Nivel 3 · Reno Legendario', subtitle: 'Modo Extremo', count: 25, secs: 35, xp: 280, flash: 'always', vibrate: true }
   ];
+
+  // Ajuste de tiempo del reto: +3 s por acierto, -5 s por error
+  const RETO_TIME_BONUS = 3;
+  const RETO_TIME_PENALTY = 5;
 
   const RETO_BANKS = {
    reto: [
@@ -1674,12 +1936,17 @@
     validArgsCount: 0,
     coveredPillars: [],
     usedPhrases: [],
+    objection: null,
+    brandAddressed: false,
+    rebuttals: 0,
+    turns: 0,
     coachFeedback: '',
     isRecording: false,
     recognition: null,
     baseTranscript: '',
     messages: [
-     { from: 'client', text: CLIENT_CASES[0].quote }
+     { from: 'client', text: CLIENT_CASES[0].quote },
+     { from: 'client', text: skepticOpeningLine(CLIENT_CASES[0]) }
     ]
    },
    aiDuel: {
@@ -1690,13 +1957,18 @@
     turnCount: 0,
     coveredPillars: [],
     usedPhrases: [],
+    objection: null,
+    brandAddressed: false,
+    rebuttals: 0,
+    turns: 0,
     coachTip: '',
     isThinking: false,
     isRecording: false,
     recognition: null,
     baseTranscript: '',
     messages: [
-     { from: 'ai', text: '«Estoy dudando entre este OPPO y el Samsung Galaxy A57 5G. Convénceme con hechos reales por qué debería elegir tu propuesta hoy mismo.»' }
+     { from: 'ai', text: '«Estoy dudando entre este OPPO y el Samsung Galaxy A57 5G. Convénceme con hechos reales por qué debería elegir tu propuesta hoy mismo.»' },
+     { from: 'ai', text: skepticOpeningLine(CLIENT_CASES[0]) }
     ]
    },
    reto: {
@@ -4415,7 +4687,8 @@
    state.clientSim.coveredPillars = [];
    state.clientSim.usedPhrases = [];
    state.clientSim.coachFeedback = '';
-   state.clientSim.messages = [{ from: 'client', text: c.quote }];
+   skepticResetFields(state.clientSim);
+    state.clientSim.messages = [{ from: 'client', text: c.quote }, { from: 'client', text: skepticOpeningLine(c) }];
    if (state.mainTab === 'practice' && state.practiceTab === 'client') {
     renderPracticeClient();
    }
@@ -4597,6 +4870,11 @@
    const rivalObj = COMPETITORS.find((c) => sim.currentRivalName.toLowerCase().includes(c.name.toLowerCase())) || null;
 
    sim.messages.push({ from: 'user', text: raw });
+   if (sim.conviction >= 100) {
+    sim.messages.push({ from: 'client', text: '«Ya quedamos, ¿no? Vamos a caja. Si quieres practicar otra vez, toca Cancelar y vuelve a empezar.»' });
+    renderPracticeClient();
+    return;
+   }
 
    const pillars = [
     {
@@ -4625,79 +4903,31 @@
     }
    ];
 
-   const isTooShort = norm.split(/\s+/).filter(Boolean).length < 4;
    const isDuplicateText = sim.usedPhrases.includes(norm);
    if (!isDuplicateText) sim.usedPhrases.push(norm);
 
-   let newPillarHit = null;
-   let repeatedPillarHit = null;
-   let hasConcreteSpec = false;
-
    const scoredSim = scorePillars(norm, pillars, sim.coveredPillars);
-   if (scoredSim.newKey) {
-    sim.coveredPillars.push(scoredSim.newKey);
-    newPillarHit = scoredSim.newKey;
-   }
-   repeatedPillarHit = scoredSim.repeatedKey;
-   hasConcreteSpec = scoredSim.hasSpec;
+   const turn = skepticEvaluateTurn(sim, {
+    raw,
+    norm,
+    wordCount: norm.split(/\s+/).filter(Boolean).length,
+    isDuplicate: isDuplicateText,
+    newPillar: scoredSim.newKey,
+    repeatedPillar: scoredSim.repeatedKey,
+    hasSpec: scoredSim.hasSpec,
+    model,
+    rivalObj
+   });
 
-   const missing = pillars.map((p) => p.key).filter((k) => !sim.coveredPillars.includes(k));
-   let clientReply = '';
-
-   if (isTooShort || (!newPillarHit && !repeatedPillarHit)) {
-    sim.conviction = Math.min(82, sim.conviction + 2);
-    clientReply = buildToughAiClientObjection({
-     model,
-     rivalObj,
-     rivalName: sim.currentRivalName,
-     hitPillar: null,
-     missingPillars: missing,
-     validArgsCount: sim.validArgsCount,
-     isRepeat: false,
-     isTooShort: true
-    });
-    sim.coachFeedback = `⚠️ Argumento muy corto o sin datos técnicos (${sim.validArgsCount}/3 argumentos). Menciona cifras reales del ${model.name} en: ${missing.slice(0, 2).join(' o ')}.`;
-   } else if (!newPillarHit || isDuplicateText) {
-    sim.conviction = Math.min(84, sim.conviction + 4);
-    clientReply = buildToughAiClientObjection({
-     model,
-     rivalObj,
-     rivalName: sim.currentRivalName,
-     hitPillar: repeatedPillarHit,
-     missingPillars: missing,
-     validArgsCount: sim.validArgsCount,
-     isRepeat: true,
-     isTooShort: false
-    });
-    sim.coachFeedback = `🔁 Pilar repetido (${repeatedPillarHit}). Llevas ${sim.validArgsCount}/3 argumentos distintos; ahora ataca: ${missing.join(', ')}.`;
-   } else {
-    sim.validArgsCount += 1;
-    const stepGain = hasConcreteSpec ? 28 : 22;
-    const maxCapBeforeThree = sim.validArgsCount < 3 ? 84 : 100;
-    sim.conviction = Math.min(maxCapBeforeThree, sim.conviction + stepGain);
-
-    if (sim.validArgsCount >= 3 && sim.coveredPillars.length >= 3 && sim.conviction >= 88) {
-     sim.conviction = 100;
-     clientReply = `«¡Listo, ahora sí me convenciste por completo! Me diste ${sim.validArgsCount} argumentos sólidos del ${model.name} (${sim.coveredPillars.join(', ')}) con datos reales que superan al ${sim.currentRivalName}. Me lo llevo.»`;
-     sim.coachFeedback = `🏆 ¡Venta difícil cerrada con ${model.name}! Cubriste ${sim.validArgsCount} pilares clave: ${sim.coveredPillars.join(' · ')}.`;
-     addXp(65, `Cliente Difícil convencido (${model.name})`);
-     markModelClientConvinced(model.id);
-    } else {
-     clientReply = buildToughAiClientObjection({
-      model,
-      rivalObj,
-      rivalName: sim.currentRivalName,
-      hitPillar: newPillarHit,
-      missingPillars: missing,
-      validArgsCount: sim.validArgsCount,
-      isRepeat: false,
-      isTooShort: false
-     });
-     sim.coachFeedback = `✅ Argumento ${sim.validArgsCount}/3 aceptado (${newPillarHit}${hasConcreteSpec ? ' + dato técnico' : ''}). Faltan ${3 - sim.validArgsCount} argumento(s) nuevo(s) en: ${missing.join(' o ')}.`;
-    }
+   sim.conviction = turn.conviction;
+   sim.validArgsCount = sim.coveredPillars.length;
+   sim.coachFeedback = turn.feedback;
+   if (turn.closed) {
+    addXp(65, `Cliente Difícil convencido (${model.name})`);
+    markModelClientConvinced(model.id);
    }
 
-   sim.messages.push({ from: 'client', text: clientReply });
+   sim.messages.push({ from: 'client', text: turn.reply });
    renderPracticeClient();
   }
 
@@ -4742,7 +4972,7 @@
      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
        <span>Convicción del Cliente</span>
-       <span class="text-[#00A859]">${sim.conviction}% · Argumentos: ${sim.validArgsCount}/3 ${sim.conviction >= 100 ? '· ¡VENTA CERRADA!' : ''}</span>
+       <span class="text-[#00A859]">${sim.conviction}% · Pilares ${sim.coveredPillars.length}/3 · Objeciones ${sim.rebuttals || 0}/2 · Marca ${sim.brandAddressed ? '✓' : '…'} ${sim.conviction >= 100 ? '· ¡VENTA CERRADA!' : ''}</span>
       </div>
       <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
        <div class="h-full bg-[#00A859] transition-all duration-300" style="width:${sim.conviction}%"></div>
@@ -4796,6 +5026,7 @@
    state.aiDuel.currentRivalName = c.rivalName;
    state.aiDuel.conviction = 15;
    state.aiDuel.turnCount = 0;
+    skepticResetFields(state.aiDuel);
    state.aiDuel.coveredPillars = [];
    state.aiDuel.usedPhrases = [];
    state.aiDuel.coachTip = '';
@@ -4804,7 +5035,8 @@
     {
      from: 'ai',
      text: `«Soy ${c.persona.split('(')[0].trim()}. Me están ofreciendo el ${c.rivalName}, pero quiero ver si realmente logras convencerme con este ${model.name}. ¿Qué me dices?»`
-    }
+    },
+     { from: 'ai', text: skepticOpeningLine(c) }
    ];
    if (state.mainTab === 'practice' && state.practiceTab === 'ai_duel') {
     renderPracticeAiDuel();
@@ -4988,13 +5220,14 @@
    const scored = scorePillars(norm, pillars, state.aiDuel.coveredPillars);
    const newPillar = scored.newKey;
    const hasSpec = scored.hasSpec;
+   const repeatedPillar = scored.repeatedKey;
    const allKeys = pillars.map((p) => p.key);
    const nextPillars = newPillar ? [...state.aiDuel.coveredPillars, newPillar] : state.aiDuel.coveredPillars;
    const missingPillars = allKeys.filter((k) => !nextPillars.includes(k));
    const wordCount = norm.split(/\s+/).filter(Boolean).length;
    const isDuplicate = state.aiDuel.usedPhrases.includes(norm);
 
-   return { norm, newPillar, nextPillars, missingPillars, hasSpec, wordCount, isDuplicate };
+   return { norm, newPillar, repeatedPillar, nextPillars, missingPillars, hasSpec, wordCount, isDuplicate };
   }
 
   function buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction }) {
@@ -5025,14 +5258,16 @@
    return `«Eso no me responde por qué conviene el ${model.name} sobre el ${activeCase.rivalName}. Háblame con hechos de ${missingHint} para convencerme.»`;
   }
 
-  async function requestAiBuyerReply({ model, activeCase, rivalObj, rawArg, analysis, nextConviction }) {
+  async function requestAiBuyerReply({ model, activeCase, rivalObj, rawArg, analysis, nextConviction, turn }) {
    const rivalSummary = rivalObj
     ? `${rivalObj.brand} ${rivalObj.name} (${rivalObj.val} · Bat: ${rivalObj.bat} · Cam: ${rivalObj.cam})`
     : activeCase.rivalName;
 
    const modelSummary = `${model.name} (${model.segment}) — ${model.tagline} | Cámaras: ${model.vsMetrics.cam} | Batería: ${model.vsMetrics.bat} | Resistencia: ${model.vsMetrics.res} | Beneficio: ${model.heroBenefit}`;
 
-   const roleInstruction = `ACTÚA EXCLUSIVAMENTE COMO COMPRADOR ESCÉPTICO EN TIENDA (NO digas "Hola! Soy Ollie IA" ni actúes como coach). Perfil: ${activeCase.persona}. Necesidad: ${activeCase.needDescription}. Rival considerado: ${rivalSummary}. Equipo OPPO defendido: ${modelSummary}. Responde directo a lo que dijo el asesor y pide pruebas en ${analysis.missingPillars.join(', ') || 'cierre'}.`;
+   const localReply = () => (turn ? turn.reply : buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction }));
+
+   const roleInstruction = `ACTÚA EXCLUSIVAMENTE COMO COMPRADOR ESCÉPTICO EN TIENDA (NO digas "Hola! Soy Ollie IA" ni actúes como coach). Perfil: ${activeCase.persona}. Necesidad: ${activeCase.needDescription}. Rival considerado: ${rivalSummary}. Equipo OPPO defendido: ${modelSummary}. Responde directo a lo que dijo el asesor y pide pruebas en ${analysis.missingPillars.join(', ') || 'cierre'}. DIFICULTAD ALTA: eres un cliente que casi nunca compra OPPO; prefiere marcas muy conocidas como ${skepticPreferredBrand(activeCase.rivalName, rivalObj)} y desconfía de OPPO. No cedas fácil: contrasta con datos reales de otros modelos, cambia de opinión según la calidad del argumento (sube o baja tu interés) y solo aceptas comprar cuando la convicción llegue a 100. Convicción actual: ${nextConviction}/100. Instrucción para este turno: ${turn ? turn.hint : ''}${turn && turn.counterLine ? ' Plantea este contraargumento con datos reales: ' + turn.counterLine : ''} Responde en 2-3 frases, español de México, en primera persona, sin saludar como coach.`;
 
    try {
     const recentHistory = state.aiDuel.messages.slice(-6).map((m) => ({
@@ -5059,11 +5294,18 @@ Argumento del asesor: "${rawArg}"`,
 
     // Evita que la Edge Function conteste con el saludo genérico de coach "Hola! Soy Ollie IA..."
     if (/soy ollie ia|coach comercial/i.test(aiText)) {
-     return buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction });
+     return localReply();
+    }
+    if (turn && turn.closed) return turn.reply;
+    if (turn && !turn.closed && /(me convenciste|me lo llevo|lo compro|vamos a cerrar|trato hecho|me quedo con)/i.test(aiText)) {
+     return localReply();
+    }
+    if (turn && turn.counterLine && turn.counterRivalName && !aiText.toLowerCase().includes(turn.counterRivalName.toLowerCase())) {
+     return `${aiText}\n\n${turn.counterLine}`;
     }
     return aiText;
    } catch (err) {
-    return buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction });
+    return localReply();
    }
   }
 
@@ -5080,28 +5322,34 @@ Argumento del asesor: "${rawArg}"`,
    const model = OPPO_MODELS.find((m) => m.id === duel.modelId) || OPPO_MODELS[3];
    const rivalObj = COMPETITORS.find((c) => duel.currentRivalName.toLowerCase().includes(c.name.toLowerCase())) || null;
 
+   if (duel.conviction >= 100) {
+    duel.messages.push({ from: 'user', text: raw });
+    duel.messages.push({ from: 'ai', text: '«Ya te dije que sí. Si quieres practicar otra vez, toca "Nuevo Intento".»' });
+    renderPracticeAiDuel();
+    return;
+   }
+
    const analysis = analyzeSalesPillars(raw);
    duel.turnCount += 1;
    if (!analysis.isDuplicate) {
     duel.usedPhrases.push(analysis.norm);
    }
 
-   let gain = 0;
-   if (analysis.newPillar && analysis.wordCount >= 4 && !analysis.isDuplicate) {
-    gain = analysis.hasSpec ? 30 : 24;
-    duel.coveredPillars = analysis.nextPillars;
-   } else if (analysis.wordCount >= 4 && !analysis.isDuplicate) {
-    // Argumento sin pilar técnico claro: sube apenas 2% o baja 2% si es agresivo/fuera de tema
-    const aggressiveOrOffTopic = /(limitada|no conoces|no sabes|tonto|malo|basura|cualquiera)/i.test(raw);
-    gain = aggressiveOrOffTopic ? -2 : 2;
-   } else {
-    gain = 0;
-   }
-
-   const canCloseDeal = duel.coveredPillars.length >= 2 && duel.turnCount >= 2;
-   const nextConviction = canCloseDeal
-    ? Math.max(0, Math.min(100, duel.conviction + gain))
-    : Math.max(0, Math.min(85, duel.conviction + gain));
+   const turn = skepticEvaluateTurn(duel, {
+    raw,
+    norm: analysis.norm,
+    wordCount: analysis.wordCount,
+    isDuplicate: analysis.isDuplicate,
+    newPillar: analysis.newPillar,
+    repeatedPillar: analysis.repeatedPillar,
+    hasSpec: analysis.hasSpec,
+    model,
+    rivalObj
+   });
+   const nextConviction = turn.conviction;
+   const allDuelPillars = ['Batería y Carga', 'Cámara y Retrato', 'Resistencia IP69/Militar', 'Pantalla, Audio y Chip'];
+   analysis.nextPillars = duel.coveredPillars.slice();
+   analysis.missingPillars = allDuelPillars.filter((k) => !duel.coveredPillars.includes(k));
 
    duel.messages.push({ from: 'user', text: raw });
    const thinkingIdx = duel.messages.length;
@@ -5115,7 +5363,8 @@ Argumento del asesor: "${rawArg}"`,
     rivalObj,
     rawArg: raw,
     analysis,
-    nextConviction
+    nextConviction,
+    turn
    });
 
    duel.isThinking = false;
@@ -5126,10 +5375,8 @@ Argumento del asesor: "${rawArg}"`,
     duel.coachTip = `🏆 ¡Convenciste a la IA con ${model.name}! Pilares cubiertos: ${duel.coveredPillars.join(' · ')}.`;
     addXp(60, `IA convencida (${model.name})`);
     markModelClientConvinced(model.id);
-   } else if (analysis.newPillar) {
-    duel.coachTip = `✅ Sumaste el pilar "${analysis.newPillar}" (${duel.coveredPillars.length}/4). Faltan en: ${analysis.missingPillars.slice(0, 2).join(' o ') || 'cierre final'}.`;
    } else {
-    duel.coachTip = `💡 Tip: Menciona datos reales del ${model.name} (${model.vsMetrics.bat} o ${model.vsMetrics.cam}) para subir la convicción de la IA.`;
+    duel.coachTip = turn.feedback;
    }
 
    renderPracticeAiDuel();
@@ -5226,6 +5473,16 @@ Argumento del asesor: "${rawArg}"`,
    if (feed) feed.scrollTop = feed.scrollHeight;
   }
 
+  function retoVibrate(ms) {
+   try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+   } catch (e) {}
+  }
+
+  function stopRetoVibration() {
+   retoVibrate(0);
+  }
+
   function shouldFlashChallenge() {
    const r = state.reto;
    if (!r.running || state.mainTab !== 'practice' || state.practiceTab !== 'reto') return false;
@@ -5289,6 +5546,8 @@ Argumento del asesor: "${rawArg}"`,
      finishReto(true);
      return;
     }
+    // Nivel más difícil: el celular vibra cada segundo durante los últimos 10 s
+    if (lvl.vibrate && state.reto.timeLeft <= 10) retoVibrate(state.reto.timeLeft <= 3 ? 400 : 150);
     updateChallengeFlashOverlay(shouldFlashChallenge());
     const timerEl = document.getElementById('retoTimerBadge');
     if (timerEl) {
@@ -5309,15 +5568,21 @@ Argumento del asesor: "${rawArg}"`,
 
    if (optIdx === q.ans) {
     r.score += 1;
-    r.lastFeedback = { ok: true, text: '✓ ¡Correcto!' };
+    r.timeLeft += RETO_TIME_BONUS;
+    r.lastFeedback = { ok: true, text: `✓ ¡Correcto! +${RETO_TIME_BONUS} s` };
    } else {
-    r.lastFeedback = { ok: false, text: `✕ Era: ${q.opts[q.ans]}` };
+    r.timeLeft -= RETO_TIME_PENALTY;
+    r.lastFeedback = { ok: false, text: `✕ Era: ${q.opts[q.ans]} · -${RETO_TIME_PENALTY} s` };
    }
 
    if (r.qIdx + 1 >= r.questions.length) {
     finishReto(false);
+   } else if (r.timeLeft <= 0) {
+    finishReto(true);
    } else {
     r.qIdx += 1;
+    if (r.timeLeft > 10) stopRetoVibration();
+    updateChallengeFlashOverlay(shouldFlashChallenge());
     renderPracticeReto();
    }
   }
@@ -5331,6 +5596,7 @@ Argumento del asesor: "${rawArg}"`,
    r.running = false;
    r.lastFeedback = null;
    r.summary = null;
+   stopRetoVibration();
    updateChallengeFlashOverlay(false);
    showToast('Contrarreloj cancelado', 'warn');
    renderPracticeReto();
@@ -5344,7 +5610,8 @@ Argumento del asesor: "${rawArg}"`,
    state.clientSim.coveredPillars = [];
    state.clientSim.usedPhrases = [];
    state.clientSim.coachFeedback = '';
-   state.clientSim.messages = [{ from: 'client', text: c.quote }];
+   skepticResetFields(state.clientSim);
+    state.clientSim.messages = [{ from: 'client', text: c.quote }, { from: 'client', text: skepticOpeningLine(c) }];
    showToast('Reto Cliente Difícil cancelado', 'warn');
    renderPracticeClient();
   }
@@ -5355,6 +5622,7 @@ Argumento del asesor: "${rawArg}"`,
    const model = OPPO_MODELS.find((m) => m.id === state.aiDuel.modelId) || OPPO_MODELS[3];
    state.aiDuel.conviction = 15;
    state.aiDuel.turnCount = 0;
+    skepticResetFields(state.aiDuel);
    state.aiDuel.coveredPillars = [];
    state.aiDuel.usedPhrases = [];
    state.aiDuel.coachTip = '';
@@ -5363,7 +5631,8 @@ Argumento del asesor: "${rawArg}"`,
     {
      from: 'ai',
      text: `«Soy ${c.persona.split('(')[0].trim()}. Me están ofreciendo el ${c.rivalName}, pero quiero ver si realmente logras convencerme con este ${model.name}. ¿Qué me dices?»`
-    }
+    },
+     { from: 'ai', text: skepticOpeningLine(c) }
    ];
    showToast('Reto Convence a IA cancelado', 'warn');
    renderPracticeAiDuel();
@@ -5376,6 +5645,7 @@ Argumento del asesor: "${rawArg}"`,
     r.intervalId = null;
    }
    r.running = false;
+   stopRetoVibration();
    updateChallengeFlashOverlay(false);
 
    const lvl = RETO_LEVELS.find((x) => x.id === r.levelId) || RETO_LEVELS[0];
@@ -5438,7 +5708,7 @@ Argumento del asesor: "${rawArg}"`,
      <div>
       <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Agilidad Mental en Piso</span>
       <h2 class="text-lg sm:text-xl font-black">Reto Contrarreloj OPPO MX</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Elige un nivel y responde antes de que el reloj llegue a cero para ganar XP.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Elige un nivel y responde antes de que el reloj llegue a cero para ganar XP. Cada acierto suma 3 s y cada error resta 5 s.</p>
      </div>
 
      ${r.summary ? `
@@ -5454,7 +5724,7 @@ Argumento del asesor: "${rawArg}"`,
         <div class="space-y-1">
          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">+${lvl.xp} XP Máx</span>
          <h3 class="font-black text-sm">${esc(lvl.name)}</h3>
-         <p class="text-xs text-slate-500 dark:text-slate-400">${esc(lvl.subtitle)} · ${lvl.count} preguntas en ${lvl.secs}s</p>
+         <p class="text-xs text-slate-500 dark:text-slate-400">${esc(lvl.subtitle)} · ${lvl.count} preguntas en ${lvl.secs}s · +3 s por acierto, -5 s por error${lvl.vibrate ? ' · vibra en los últimos 10 s' : ''}</p>
         </div>
         <button type="button" onclick="startReto('${lvl.id}')" class="w-full py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs transition">
          Iniciar Nivel
