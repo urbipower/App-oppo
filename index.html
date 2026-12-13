@@ -1527,6 +1527,258 @@
    }
   ];
 
+
+  // ===== Personalidad de cada cliente (cómo habla, qué le importa y cómo reacciona) =====
+  const CLIENT_TEMPERS = {
+   _default: {
+    style: 'escéptico y directo',
+    tic: '',
+    needWords: [],
+    open: '«Y te soy sincero: yo siempre he comprado {brand}. De OPPO casi no conozco a nadie que tenga uno, así que tendrás que convencerme muy bien.»',
+    featureOnly: ['«Muchos números, pero ¿qué gano yo con eso?»', '«Eso es una característica. Dime qué me cambia a mí.»'],
+    benefit: '«Eso sí me sirve.»',
+    nudge: '«Está bien, pero explícame cómo me ayuda a mí en lo mío.»',
+    rebut: '«Mmm... ok, ese punto sí te lo concedo.»',
+    weak: ['«Eso me suena a discurso de vendedor. Dame algo concreto.»', '«No me dices nada que no diga la caja.»'],
+    brand: ['«Todavía no me convence que sea una marca tan poco conocida. ¿Qué me asegura que no me voy a arrepentir?»', '«¿Qué respaldo tengo si un OPPO me falla?»'],
+    closing: '«Está bien... con el {model} me convenciste. Me lo llevo.»'
+   },
+   'Sofía': {
+    style: 'entusiasta y rápida, habla como creadora de contenido y todo lo mide en cómo se ve en pantalla',
+    tic: 'Okey',
+    needWords: ['reels', 'viaje', 'viajes', 'contenido', 'redes', 'grabar', 'nitida', 'nitidas', 'cargar', 'ligero', 'ligera'],
+    open: '«Okey, te soy sincera: mis amigas creadoras casi todas usan {brand}. De OPPO ni me suenan, ¿eh?»',
+    featureOnly: ['«Okey, mucho número, pero ¿cómo me ayuda eso a grabar mejores Reels?»', '«Suena bien en la ficha, pero dime qué gano yo cuando subo contenido.»'],
+    benefit: '«Ay, eso sí me late: me ahorra tiempo cuando grabo.»',
+    nudge: '«Va, pero aterrízalo a mis videos y mis viajes, no en general.»',
+    rebut: '«Mmm okey, eso sí lo hace ver diferente para mis videos.»',
+    weak: ['«Eso me suena a comercial. Dime algo que se note en mis Reels.»', '«Cero vibra. ¿Qué me cambia en mi contenido?»'],
+    brand: ['«¿Y si mi comunidad me ve con un OPPO? Yo me quedo con {brand}, que ya todos conocen.»', '«Es que nadie en mi círculo habla de OPPO... ¿qué me respalda?»'],
+    closing: '«Ok, ok, me convenciste: con el {model} sí veo cómo se me facilita grabar y viajar. Me lo llevo.»'
+   },
+   'Roberto': {
+    style: 'directo, cansado y práctico; habla corto, no tiene tiempo para rodeos y desconfía de las promesas',
+    tic: 'Mira',
+    needWords: ['gps', 'lluvia', 'calle', 'trabajo', 'chamba', 'tarde', 'repart', 'whatsapp', 'llamadas', 'horas', 'ruta', 'rutas', 'jornada'],
+    open: '«Mira, yo siempre he traído {brand}. Un OPPO no sé ni quién lo arregla. Si me falla, pierdo el día.»',
+    featureOnly: ['«Mira, esos números no me dicen nada. ¿Aguanto mi jornada o no?»', '«Mucha ficha, compa. ¿Qué cambia cuando llevo doce horas en la calle?»'],
+    benefit: '«Eso sí me sirve: si me rinde en la calle sin fallarme, no pierdo viajes.»',
+    nudge: '«Está bien, pero dime cómo me ayuda con el GPS y la lluvia, que es lo mío.»',
+    rebut: '«Mmm, ok. Dicho así sí me cambia: es menos tiempo perdido.»',
+    weak: ['«No tengo tiempo para rodeos. Dime algo concreto para mi chamba.»', '«Eso lo dice cualquiera. ¿Y en la calle qué?»'],
+    brand: ['«Yo siempre he usado {brand}, ahí sé a dónde ir si se descompone. ¿Con OPPO qué hago?»', '«Me juego el trabajo con el teléfono. ¿Qué garantía me dan de verdad?»'],
+    closing: '«Ya, va. Con el {model} sé que aguanto la jornada y la lluvia. Me lo llevo.»'
+   },
+   'Valeria': {
+    style: 'curiosa y ahorradora; pregunta mucho, compara precios y quiere que cada peso rinda',
+    tic: 'Neta',
+    needWords: ['apuntes', 'universidad', 'uni', 'escuela', 'clases', 'tareas', 'redes', 'presupuesto', 'precio', 'gastar'],
+    open: '«Neta, yo quería un {brand}, es la marca que conozco y la que usan en mi universidad. De OPPO no sé nada.»',
+    featureOnly: ['«Neta, no entiendo qué me da tanto número. ¿Para qué me sirve en la uni?»', '«Ok, pero yo no gasto de más: ¿qué gano yo con eso?»'],
+    benefit: '«Neta eso está bien: me alcanza para mis apuntes y mis fotos sin batallar.»',
+    nudge: '«Va, pero dime cómo me ayuda en mis clases y mis fotos, no en general.»',
+    rebut: '«Neta, ahí sí tienes punto. Eso me ahorra problemas en la escuela.»',
+    weak: ['«Neta, eso no me convence. Dame algo que me sirva en mis clases.»', '«Suena a lo que dice todo el mundo. ¿Y por qué vale lo que cuesta?»'],
+    brand: ['«Neta, no conozco OPPO. Si algo falla, ¿qué hago, tengo que pagar de nuevo?»', '«Mi mamá me dijo que mejor una marca conocida. ¿Qué le digo?»'],
+    closing: '«Neta, ok: con el {model} me alcanza el espacio y la batería sin gastar de más. Me lo llevo.»'
+   },
+   'Alejandro': {
+    style: 'ejecutivo exigente y formal; acostumbrado a lo premium, habla pausado y pide que le justifiquen cada peso',
+    tic: 'Con todo respeto',
+    needWords: ['exterior', 'viaje', 'viajes', 'cables', 'jornada', 'lejos', 'ejecutivo', 'reuniones', 'tiempo'],
+    open: '«Con todo respeto, llevo años con {brand}. Tendría que haber una razón de peso para cambiar a OPPO.»',
+    featureOnly: ['«Con todo respeto, las cifras las puedo leer en la web. Dígame qué gano yo.»', '«Eso es una especificación. ¿Qué resuelve en mis viajes o en mi trabajo?»'],
+    benefit: '«Eso sí es relevante: me ahorra tiempo en una jornada pesada.»',
+    nudge: '«Entiendo, pero aterrícelo a mis viajes y a mis fotos de largo alcance.»',
+    rebut: '«Vaya, ese argumento sí lo había pasado por alto.»',
+    weak: ['«Con todo respeto, eso es genérico. Necesito algo que justifique el cambio.»', '«No me convence. Un equipo premium debe demostrar valor.»'],
+    brand: ['«Mi prestigio también cuenta: {brand} es una marca de respaldo. ¿Y OPPO?»', '«¿Qué servicio y garantía tengo si viajo constantemente?»'],
+    closing: '«De acuerdo. El {model} resuelve mis jornadas y mis fotos con ventajas reales. Me lo llevo.»'
+   },
+   'Don Mateo': {
+    style: 'pausado, tradicional y desconfiado de la tecnología nueva; habla con refranes y le dice joven al asesor',
+    tic: 'Fíjese, joven',
+    needWords: ['guantes', 'guante', 'tierra', 'mojado', 'mojada', 'dedo', 'dedos', 'humedad', 'plantas', 'campo', 'dias', 'tactil', 'riego', 'polen'],
+    open: '«Fíjese, joven, toda la vida he comprado {brand}. Eso de OPPO no lo conozco y a mi edad uno no arriesga.»',
+    featureOnly: ['«Mire, joven, yo de números no entiendo. Dígame si me sirve con las manos mojadas.»', '«Eso suena muy bonito, pero ¿y a mí qué me ayuda en el campo?»'],
+    benefit: '«Eso sí lo entiendo, joven: que no me falle cuando ando en la tierra.»',
+    nudge: '«Está bien, pero explíqueme cómo me sirve con guantes y con agua de riego.»',
+    rebut: '«Pues mire, dicho así sí tiene sentido. Más vale prevenir que lamentar.»',
+    weak: ['«No me hable bonito, joven, dígame cómo me sirve en el campo.»', '«Eso lo dice cualquiera. El que nada debe, nada teme: demuéstremelo.»'],
+    brand: ['«Yo confío en lo que conozco, joven. {brand} nunca me ha fallado. ¿Y OPPO?»', '«¿Y si se descompone? Aquí en la sierra no hay tiendas cerca.»'],
+    closing: '«Está bien, joven. Con el {model} sí me veo trabajando sin que me falle. Me lo llevo.»'
+   },
+   'Renata': {
+    style: 'intensa y festiva; habla fuerte y rápido, vive del sonido y no perdona fallas en pleno evento',
+    tic: 'Al chile',
+    needWords: ['fiesta', 'fiestas', 'evento', 'eventos', 'bebida', 'bebidas', 'salpicadura', 'salpicaduras', 'montaje', 'montajes', 'historias', 'ruido'],
+    open: '«Al chile, yo siempre uso {brand}. OPPO ni lo veo en los eventos. Si me falla en plena fiesta, ¡me muero!»',
+    featureOnly: ['«Al chile, mucho número, ¿pero suena fuerte y limpio en mi evento?»', '«Ok, ¿y eso qué me da cuando se me cae una bebida encima?»'],
+    benefit: '«¡Eso sí! Si me rinde en el desmadre de un evento, ahí sí me sirve.»',
+    nudge: '«Va, pero llévalo a mis eventos: sonido, bebidas y montajes rápidos.»',
+    rebut: '«Ah, bueno, así sí cambia la jugada para mis eventos.»',
+    weak: ['«Al chile, eso no me dice nada. ¿Cómo me ayuda en un evento?»', '«Eso suena a folleto. Dame algo que se escuche, o sea, que se note.»'],
+    brand: ['«Mis colegas DJ usan {brand}. ¿Por qué iba yo a arriesgarme con OPPO?»', '«Si se descompone antes de un evento, ¿quién me responde?»'],
+    closing: '«Al chile, ok: con el {model} aguanto el sonido, el desmadre y las cargas rápidas. Me lo llevo.»'
+   },
+   'Efraín': {
+    style: 'seco, técnico y de pocas palabras; solo cree en lo que se comprueba en campo',
+    tic: 'Ajá',
+    needWords: ['senal', 'red', 'sotano', 'sotanos', 'cobertura', 'reportes', 'reporte', 'respaldo', 'conexion', 'wifi', 'urgente', 'urgentes', 'mantenimiento', 'pendientes'],
+    open: '«Ajá. Yo uso {brand} porque en campo no me ha fallado. De OPPO no tengo referencias.»',
+    featureOnly: ['«Ajá, datos de ficha. ¿Y en un sótano sin señal qué cambia?»', '«Eso es teoría. ¿Qué gano yo cuando salgo a ver reportes urgentes?»'],
+    benefit: '«Ajá, eso sí tiene lógica: me sirve en campo y no pierdo pendientes.»',
+    nudge: '«Está bien, pero dime cómo aplica a mis sótanos y a mis reportes.»',
+    rebut: '«Ajá, ese punto sí me lo anoto.»',
+    weak: ['«Ajá. No me aportas nada comprobable.»', '«Eso no es dato. Dame algo que pueda verificar en campo.»'],
+    brand: ['«Con {brand} sé a dónde ir si falla. Con OPPO, ¿qué?»', '«¿Qué respaldo técnico tengo si necesito reparación rápida?»'],
+    closing: '«Ajá. Con el {model} cubro mi trabajo en sótanos y reportes. Me lo llevo.»'
+   },
+   'Camila': {
+    style: 'astuta y negociadora; piensa como vendedora, regatea y busca lo que le haga ganar tiempo y dinero',
+    tic: 'Fíjate',
+    needWords: ['whatsapp', 'cuentas', 'negocio', 'clientes', 'productos', 'luz', 'noche', 'privacidad', 'ocultar', 'ventas', 'pedidos', 'chats'],
+    open: '«Fíjate, yo siempre me guío por {brand}, es lo que más se ve entre mis clientes. De OPPO no sé.»',
+    featureOnly: ['«A ver, ¿y eso cómo me ayuda a vender más o a organizar mis chats?»', '«Mucha ficha, pero ¿qué gano yo en mi negocio?»'],
+    benefit: '«A ver, eso sí me sirve: me ahorra tiempo con mis clientes.»',
+    nudge: '«Va, pero aterrízalo a mis dos WhatsApp y a mis fotos de productos.»',
+    rebut: '«Mmm, bien jugado. Ese punto sí lo cuento a tu favor.»',
+    weak: ['«A ver, eso no me hace ganar nada. Dame algo para mi negocio.»', '«Eso es puro cuento. ¿Qué me conviene a mí?»'],
+    brand: ['«Mis clientes confían en marcas conocidas. ¿Y si ven un OPPO?»', '«¿Y si algo falla justo cuando tengo pedidos? ¿Quién me respalda?»'],
+    closing: '«A ver, ok: con el {model} me organizo mejor y mis fotos salen bien. Trato hecho.»'
+   },
+   'Humberto': {
+    style: 'escéptico y meticuloso; revisa cada número, odia el marketing y exige pruebas',
+    tic: 'Ojo',
+    needWords: ['numeros', 'dato', 'datos', 'durabilidad', 'garantia', 'prueba', 'pruebas', 'ano', 'anos', 'alentar', 'lento', 'certificacion', 'hechos'],
+    open: '«Ya me tocó un teléfono que se alentó al año. Yo siempre compro {brand}; de OPPO no me fío.»',
+    featureOnly: ['«Números sueltos no me impresionan. ¿Cuánto me dura y qué ahorro con eso?»', '«Eso viene en el folleto. ¿Qué gano yo con eso a un año?»'],
+    benefit: '«Eso sí es un hecho útil: si me aguanta sin alentarse, ahorro.»',
+    nudge: '«Bien, pero dame el hecho aplicado a mi uso, no un adorno.»',
+    rebut: '«Está bien, ese dato sí aguanta. Lo concedo.»',
+    weak: ['«No me vendas humo. Dame hechos comprobables.»', '«Eso es marketing. Sin pruebas no me muevo.»'],
+    brand: ['«¿Qué garantía real tengo si se alenta a los doce meses?»', '«{brand} ya sé cómo responde. ¿OPPO qué historial tiene?»'],
+    closing: '«Está bien. Con hechos claros del {model} y su garantía, me convenciste. Me lo llevo.»'
+   },
+   'Ximena': {
+    style: 'relajada y aventurera; odia perder tiempo editando y habla como de viaje',
+    tic: 'Wey',
+    needWords: ['turistas', 'borrar', 'gente', 'borrador', 'monumentos', 'viajes', 'viaje', 'escala', 'escalas', 'vlogs', 'editar', 'edicion'],
+    open: '«Wey, siempre he cargado {brand}; en mis viajes todos usan eso. De OPPO no he visto ni uno.»',
+    featureOnly: ['«Wey, eso suena técnico. ¿Cómo me ayuda a no editar horas mis fotos?»', '«Ok, ¿y eso qué me da cuando estoy en una escala de 40 minutos?»'],
+    benefit: '«Wey, eso sí me late: me ahorra tiempo en mis viajes.»',
+    nudge: '«Va, pero cuéntamelo para mis monumentos y mis vlogs.»',
+    rebut: '«Ah wey, eso sí lo veo útil en mis viajes.»',
+    weak: ['«Wey, eso no me resuelve nada. ¿Qué cambia en mis fotos?»', '«Muy genérico. Dame algo que use en un viaje real.»'],
+    brand: ['«Si algo falla en otro país, ¿qué hago? Con {brand} hay servicio en todos lados.»', '«No conozco OPPO, wey. ¿Qué me asegura que no me deja tirada?»'],
+    closing: '«Ok wey, con el {model} borro turistas, cargo rápido y viajo ligera. Me lo llevo.»'
+   },
+   'Doña Tere': {
+    style: 'dulce y paciente, insegura con la tecnología; pide explicaciones sencillas, sin palabras raras',
+    tic: 'Mijo',
+    needWords: ['recetas', 'receta', 'nietos', 'videollamada', 'videollamadas', 'facil', 'sencillo', 'apaga', 'cocina'],
+    open: '«Mijo, yo siempre he tenido un {brand}, es el que conozco. De ese OPPO yo no he oído nada.»',
+    featureOnly: ['«Ay, mijo, de esos números yo no entiendo. ¿Para mis recetas sí sirve?»', '«Explícamelo más sencillo, mijo: ¿qué gano yo con eso?»'],
+    benefit: '«Ay, qué bueno, mijo: así sí veo mis recetas y hablo con mis nietos sin problemas.»',
+    nudge: '«Está bien, mijo, pero explícame cómo me ayuda a mí en mis recetas.»',
+    rebut: '«Ah, así sí te entiendo, mijo. Eso me da más confianza.»',
+    weak: ['«Mijo, me hablas muy complicado. Dime algo sencillo para mí.»', '«No entendí qué me conviene, mijo. Más fácil, por favor.»'],
+    brand: ['«Mi hijo me dijo que mejor compre lo conocido. ¿Y si no sé usar este?»', '«¿Y si se descompone, mijo? ¿A dónde voy?»'],
+    closing: '«Ay, mijo, con el {model} veo bien mis recetas y no me quedo sin pila con mis nietos. Me lo llevo.»'
+   },
+   'Braulio': {
+    style: 'apasionado y dramático; nerd de la fotografía de eventos, habla con emoción y exageración',
+    tic: 'Uff',
+    needWords: ['retrato', 'retratos', 'luces', 'luz', 'convencion', 'convenciones', 'disfraz', 'disfraces', 'archivos', 'pasillos', 'colores', 'cosplay'],
+    open: '«Uff, yo vivo en {brand}, es lo que usa toda la comunidad. De OPPO ni pío, ¿cómo voy a arriesgar mi cosplay?»',
+    featureOnly: ['«Uff, mucha spec, ¿pero salen firmes mis retratos con esa luz loca?»', '«¿Y eso qué me da en plena convención? Dímelo sin tecnicismos.»'],
+    benefit: '«¡Eso es épico! Si me rinde en plena convención, ahí sí.»',
+    nudge: '«Va, pero ahora aplícalo a mis disfraces y a mis archivos pesados.»',
+    rebut: '«Uff, ese punto me dejó pensando.»',
+    weak: ['«Eso no me emociona. ¿Cómo salen mis fotos con luces locas?»', '«Muy genérico. Quiero ver algo que aplique en convención.»'],
+    brand: ['«Todos mis colegas usan {brand}. ¿Por qué cambiar?»', '«¿Y si se muere a mitad de convención? ¿Quién me respalda?»'],
+    closing: '«Uff, ok: con el {model} saco retratos firmes y aguanto todo el día. Me lo llevo.»'
+   },
+   'Leticia': {
+    style: 'mandona y con prisa, ritmo de cocina; habla corto y no tolera rodeos',
+    tic: 'Órale',
+    needWords: ['cocina', 'vapor', 'humedad', 'manos', 'mojadas', 'salpicaduras', 'comandas', 'platillos', 'prisa', 'rapido', 'servicio'],
+    open: '«Órale, yo siempre he traído {brand}. En la cocina no hay tiempo para experimentos con marcas raras.»',
+    featureOnly: ['«No tengo tiempo. ¿Qué hace por mí con las manos mojadas?»', '«Muy bonito el número, pero ¿cómo me sirve con vapor y salpicaduras?»'],
+    benefit: '«Eso sí me sirve: que no se me muera a mitad del servicio.»',
+    nudge: '«Va, pero dímelo para mi cocina, no en general.»',
+    rebut: '«Ese punto sí cuenta. Rápido y claro.»',
+    weak: ['«Sin rodeos. ¿Qué me da en la cocina?»', '«No tengo tiempo. Dime algo que pueda usar hoy mismo.»'],
+    brand: ['«En mi cocina todos usan {brand}. ¿Por qué iba a cambiar?»', '«Si se me daña a mitad del servicio, ¿quién me lo resuelve?»'],
+    closing: '«Órale, ok: con el {model} aguanto el vapor y sigo trabajando. Me lo llevo.»'
+   },
+   'Gael': {
+    style: 'sarcástico y competitivo; usa jerga gamer, se aburre rápido y odia el lag',
+    tic: 'Bro',
+    needWords: ['juegos', 'jugar', 'juego', 'trabar', 'trabado', 'lento', 'camion', 'trayecto', 'trayectos', 'meses', 'fps', 'rendimiento'],
+    open: '«Bro, yo siempre juego en {brand}. OPPO ni lo veo en los torneos. ¿Se va a trabar?»',
+    featureOnly: ['«Bro, mucho número. ¿Pero se traba o no cuando juego?»', '«Ok nerd, ¿y eso qué cambia cuando estoy en el camión jugando?»'],
+    benefit: '«Bro, eso sí: si me rinde jugando sin trabarse, ahí sí me sirve.»',
+    nudge: '«Va, pero dime cómo se siente jugando, no en teoría.»',
+    rebut: '«Mmm ok, ese punto no está mal, bro.»',
+    weak: ['«Bro, eso es puro marketing. ¿Se traba o no?»', '«Meh. Dime algo que se note jugando.»'],
+    brand: ['«Todos mis compas usan {brand}. ¿Por qué me pasaría a OPPO?»', '«Si se alenta a los meses, ¿quién me responde?»'],
+    closing: '«Bro, ok: con el {model} juego sin lag y cargo rápido antes de salir. Me lo llevo.»'
+   },
+   'Marisol': {
+    style: 'serena, curiosa y lógica; piensa como maestra y pide que le expliquen con ejemplos',
+    tic: 'A ver',
+    needWords: ['sol', 'terraceria', 'caminos', 'campo', 'evidencias', 'llamadas', 'coordinacion', 'senal', 'polvo', 'senderismo', 'trabajo'],
+    open: '«A ver, yo siempre he usado {brand} en mis salidas. De OPPO no sé si resista el camino.»',
+    featureOnly: ['«A ver, explícame con un ejemplo: ¿qué cambia en el campo con eso?»', '«Eso es un dato suelto. ¿Cómo me ayuda bajo el sol?»'],
+    benefit: '«A ver, eso sí tiene sentido: si me rinde en el campo, mi trabajo avanza.»',
+    nudge: '«Bien, pero explícamelo con mis caminos de tierra y mis evidencias.»',
+    rebut: '«Con ese ejemplo sí lo entiendo.»',
+    weak: ['«Eso es muy general. Dame un ejemplo para mi trabajo.»', '«No me queda claro qué gano. Explícame mejor.»'],
+    brand: ['«Con {brand} he caminado años sin problema. ¿Y OPPO?»', '«Si falla en zona sin red, ¿qué respaldo tengo?»'],
+    closing: '«A ver, ok: con el {model} veo la pantalla con sol y tomo mis evidencias sin problema. Me lo llevo.»'
+   },
+   'César': {
+    style: 'relajado y artístico; habla de carnal y valora la claridad del sonido y la autonomía en jornadas largas',
+    tic: 'Carnal',
+    needWords: ['grabar', 'ruido', 'microfono', 'mezclas', 'autonomia', 'claridad', 'calle', 'podcast'],
+    open: '«Carnal, yo grabo todo con {brand}, es lo que usa mi banda. De OPPO no tengo referencias.»',
+    featureOnly: ['«Mucho dato. ¿Pero se oye limpio en la calle o no?»', '«¿Y eso qué me da cuando grabo en plena avenida?»'],
+    benefit: '«Eso sí: si me rinde grabando en la calle, ahorro horas de mezcla.»',
+    nudge: '«Va, pero ligalo a mis grabaciones en la calle y a mi podcast.»',
+    rebut: '«Vaya, ese punto sí me late.»',
+    weak: ['«Eso no me dice nada. ¿Cómo suena mi audio?»', '«Muy genérico. Dame algo que se note al grabar.»'],
+    brand: ['«Mi banda usa {brand}. ¿Por qué cambiaría?»', '«Si se me muere la pila en plena grabación, ¿quién me ayuda?»'],
+    closing: '«Carnal, ok: con el {model} grabo claro y aguanto el día completo. Me lo llevo.»'
+   },
+   'Patricia': {
+    style: 'analítica y formal; piensa en tiempo, productividad y retorno, y habla con precisión',
+    tic: 'Veamos',
+    needWords: ['hojas', 'excel', 'facturas', 'recibos', 'notas', 'videollamadas', 'tiempo', 'documentos', 'escanear', 'productividad', 'ahorre', 'ahorra'],
+    open: '«Veamos. Siempre he usado {brand} por la productividad y el soporte. ¿Qué razón tengo para cambiar a OPPO?»',
+    featureOnly: ['«Eso es una cifra. ¿Cuánto tiempo me ahorra al día?»', '«Una característica no es un beneficio. ¿Qué gano en mi jornada?»'],
+    benefit: '«Eso sí: si me ahorra tiempo cada día, tiene retorno.»',
+    nudge: '«Bien, pero cuantifícalo para mis facturas y mis videollamadas.»',
+    rebut: '«Ese argumento sí aguanta el análisis.»',
+    weak: ['«Eso es genérico. Necesito algo que aporte a mi productividad.»', '«Sin un beneficio claro no me convence.»'],
+    brand: ['«{brand} me da continuidad y soporte. ¿Qué me ofrece OPPO en eso?»', '«¿Qué pasa si necesito reparación sin perder días de trabajo?»'],
+    closing: '«Veamos... con el {model} gano tiempo en mi día y respaldo. Me lo llevo.»'
+   },
+   'Iván': {
+    style: 'acelerado y práctico; siempre en movimiento, habla de compa y odia perder minutos',
+    tic: 'Compa',
+    needWords: ['bici', 'lluvia', 'mapa', 'mapas', 'calor', 'minutos', 'salida', 'mensajero', 'resistencia', 'ruta', 'rutas'],
+    open: '«Compa, yo siempre he traído {brand}. Si un OPPO me falla en plena ruta, pierdo el día.»',
+    featureOnly: ['«Números no me ayudan. ¿Qué hago con eso en la bici?»', '«Ok, ¿y eso qué me da cuando me agarra la lluvia?»'],
+    benefit: '«Eso sí: si me rinde en la ruta sin fallar, me sirve.»',
+    nudge: '«Va, pero llévalo a mis rutas con el mapa abierto.»',
+    rebut: '«Ok, ese punto sí lo compro.»',
+    weak: ['«Eso no me mueve. Dime algo para la ruta.»', '«No tengo tiempo. Dame algo concreto.»'],
+    brand: ['«En mi ruta todos usan {brand}. ¿Por qué cambiar?»', '«Si se me descompone, pierdo el día. ¿Quién me respalda?»'],
+    closing: '«Compa, ok: con el {model} cargo rápido y aguanto lluvia. Me lo llevo.»'
+   }
+  };
+
   // ===== Cliente escéptico (compartido por "Cliente Difícil" y "Convence a la IA") =====
   // Es un cliente que casi nunca compra OPPO y prefiere marcas muy conocidas.
   // Cada argumento sólido recibe un contraataque con datos reales de otro equipo; la convicción sube y baja.
@@ -1535,12 +1787,15 @@
   const SKEPTIC_KNOWN_BRANDS = ['Apple', 'Samsung', 'Motorola', 'Xiaomi', 'Honor', 'vivo'];
   const SKEPTIC_PILLARS_NEEDED = 3;
   const SKEPTIC_REBUTTALS_NEEDED = 2;
+  const SKEPTIC_BENEFITS_NEEDED = 2;
+  const SKEPTIC_BENEFIT_WORDS = ['para ti', 'te permite', 'te permit', 'te ayuda', 'te ayud', 'asi puedes', 'asi podras', 'podras', 'puedes', 'evita', 'ahorra', 'sin preocup', 'no tendras', 'no te quedas', 'en tu dia', 'tu dia a dia', 'tu trabajo', 'para tu', 'para tus', 'en tus', 'significa', 'es decir', 'o sea', 'te da', 'te deja', 'tranquilidad', 'olvidate', 'sin que', 'asi no', 'para que', 'gracias a', 'te sirve', 'te conviene', 'tus clientes', 'tus fotos', 'tus videos'];
 
   function skepticResetFields(side) {
    side.objection = null;
    side.brandAddressed = false;
    side.rebuttals = 0;
    side.turns = 0;
+   side.strongBenefits = 0;
   }
 
   function skepticShort(text, max) {
@@ -1560,10 +1815,30 @@
    return String(rivalName || '').split(' ')[0] || 'una marca de renombre';
   }
 
+
+  function skepticTemper(c) {
+   const key = String((c && c.persona) || '').split(' (')[0];
+   return CLIENT_TEMPERS[key] || CLIENT_TEMPERS._default;
+  }
+
+  // Inserta la muletilla del cliente al inicio de una frase genérica para que suene como él
+  function skepticVoice(temper, line) {
+   const tic = temper && temper.tic;
+   if (!tic || !line || line[0] !== '«') return line;
+   const body = line.slice(1);
+   const first = body[0];
+   const idx = /[¿¡]/.test(first) ? 1 : 0;
+   const c1 = body[idx] || '';
+   const c2 = body[idx + 1] || '';
+   const isAcronym = /[A-ZÁÉÍÓÚÑ]/.test(c1) && /[A-ZÁÉÍÓÚÑ]/.test(c2);
+   const lowered = (/[A-ZÁÉÍÓÚÑ]/.test(c1) && !isAcronym) ? body.slice(0, idx) + c1.toLowerCase() + body.slice(idx + 1) : body;
+   return `«${tic}, ${lowered}`;
+  }
+
   function skepticOpeningLine(c) {
    const rivalObj = COMPETITORS.find((x) => String(c.rivalName || '').toLowerCase().includes(x.name.toLowerCase())) || null;
    const brand = skepticPreferredBrand(c.rivalName, rivalObj);
-   return `«Y te soy sincero: yo siempre he comprado ${brand}. De OPPO casi no conozco a nadie que tenga uno, así que tendrás que convencerme muy bien.»`;
+   return String(skepticTemper(c).open).replace(/\{brand\}/g, brand);
   }
 
   function skepticPickRival(pillar, model, norm, preferredName) {
@@ -1612,7 +1887,7 @@
     };
    }
    const c = pick.rival;
-   const label = `${c.brand} ${c.name}`;
+   const label = c.name.toLowerCase().startsWith(String(c.brand).toLowerCase()) ? c.name : `${c.brand} ${c.name}`;
    const bat = skepticShort(model.vsMetrics && model.vsMetrics.bat, 70);
    let text = '';
    if (pick.kind === 'mah') {
@@ -1630,20 +1905,29 @@
   }
 
   function skepticEvaluateTurn(side, ctx) {
-   const { raw, norm, wordCount, isDuplicate, newPillar, repeatedPillar, hasSpec, model, rivalObj } = ctx;
+   const { raw, norm, wordCount, isDuplicate, newPillar, repeatedPillar, hasSpec, model, rivalObj, activeCase } = ctx;
    side.turns = (side.turns || 0) + 1;
    side.rebuttals = side.rebuttals || 0;
+   side.strongBenefits = side.strongBenefits || 0;
+   const temper = skepticTemper(activeCase);
    const rivalName = side.currentRivalName;
    const preferred = skepticPreferredBrand(rivalName, rivalObj);
+   const fill = (t) => String(t).replace(/\{brand\}/g, preferred).replace(/\{model\}/g, model.name);
+   const V = (line) => skepticVoice(temper, line);
    const clean = norm.replace(/(\d),(\d)/g, '$1$2');
    const pickLine = (arr) => arr[(side.turns - 1) % arr.length];
    const aggressive = /(limitada|no conoces|no sabes|tonto|malo|basura|cualquiera|estupid|menso)/i.test(raw);
    const brandHit = SKEPTIC_BRAND_WORDS.some((w) => pillarKwHit(clean, w));
    const comparative = SKEPTIC_COMPARE_WORDS.some((w) => pillarKwHit(clean, w));
+   const needHit = (temper.needWords || []).some((w) => pillarKwHit(clean, w));
+   const benefitHit = SKEPTIC_BENEFIT_WORDS.some((w) => pillarKwHit(clean, w));
+   // Enfoque en beneficios: fuerte = beneficio ligado a la necesidad del cliente; parcial = una de las dos; ninguno = solo ficha técnica
+   const level = benefitHit ? (needHit ? 'strong' : 'partial') : 'none';
    const pending = side.objection;
    const pillar = newPillar || repeatedPillar || null;
    const mentionsRival = Boolean(pending && String(pending.rivalLabel).toLowerCase().split(' ').filter((t) => t.length > 2).some((t) => pillarKwHit(clean, t)));
    const before = side.conviction;
+   const needText = String((activeCase && activeCase.needDescription) || '').replace(/^Case raro:\s*/i, '');
 
    let delta = 0;
    let reaction = '';
@@ -1653,40 +1937,59 @@
    let brandNow = false;
    let unanswered = false;
    let progressed = false;
+   let featureOnlyHit = false;
+   let pillarCounted = false;
    let kindFeedback = '';
 
    if (aggressive) {
     delta = -10;
-    reaction = '«Oye, con ese tono mejor me voy a la otra tienda. Háblame con respeto y con datos.»';
+    reaction = V('«Oye, con ese tono mejor me voy a la otra tienda. Háblame con respeto y con datos.»');
     hint = 'El asesor fue grosero: muéstrate molesto y enfríate.';
     kindFeedback = '🚫 El tono cuenta: el cliente se enfrió (-10%).';
    } else if (wordCount < 4) {
     delta = -5;
-    reaction = pickLine(['«Necesito más que eso, asesor. Dame datos concretos.»', '«Eso es muy poquito. ¿Cuánto trae exactamente y contra qué lo comparas?»']);
-    hint = 'Respuesta demasiado corta: exige cifras concretas.';
+    reaction = V(pickLine(['«Necesito más que eso, asesor. Explícame qué gano yo.»', '«Eso es muy poquito. ¿Qué me cambia a mí?»']));
+    hint = 'Respuesta demasiado corta: pide que te explique el beneficio para tu vida.';
     kindFeedback = '⚠️ Respuesta muy corta: el cliente pierde interés (-5%).';
    } else if (isDuplicate) {
     delta = -6;
-    reaction = '«Eso ya me lo dijiste. Repetirlo no lo hace más convincente.»';
+    reaction = V('«Eso ya me lo dijiste. Repetirlo no lo hace más convincente.»');
     hint = 'El asesor repitió el mismo argumento: muéstrate impaciente.';
     kindFeedback = '🔁 Argumento repetido: el cliente se impacienta (-6%).';
    } else {
-    if (pending && pillar === pending.pillar && wordCount >= 6 && (hasSpec || comparative || mentionsRival)) {
+    const wantsRebut = Boolean(pending && pillar === pending.pillar && wordCount >= 6 && (hasSpec || comparative || mentionsRival));
+    if (wantsRebut && level !== 'none') {
      side.rebuttals += 1;
      side.objection = null;
-     delta += hasSpec ? 18 : 12;
+     delta += level === 'strong' ? 20 : 12;
+     if (level === 'strong') side.strongBenefits += 1;
      rebuttalOk = true;
+     progressed = true;
+    } else if (wantsRebut) {
+     featureOnlyHit = true;
+     delta += 3;
      progressed = true;
     }
     if (newPillar) {
-     if (!side.coveredPillars.includes(newPillar)) side.coveredPillars.push(newPillar);
-     delta += hasSpec ? 16 : 10;
-     progressed = true;
-     if (side.objection) {
-      delta -= 6;
-      unanswered = true;
+     if (level === 'none') {
+      // Solo recitó la ficha técnica: el pilar NO cuenta hasta que explique el beneficio
+      featureOnlyHit = true;
+      delta += 2;
+      progressed = true;
      } else {
-      newObjection = skepticBuildObjection(newPillar, model, clean, rivalName);
+      if (!side.coveredPillars.includes(newPillar)) side.coveredPillars.push(newPillar);
+      pillarCounted = true;
+      const base = hasSpec ? 16 : 10;
+      delta += level === 'strong' ? base + 4 : Math.round(base * 0.7);
+      if (level === 'strong') side.strongBenefits += 1;
+      progressed = true;
+      if (side.objection) {
+       delta -= 6;
+       unanswered = true;
+      } else {
+       newObjection = skepticBuildObjection(newPillar, model, clean, rivalName);
+       newObjection.text = V(newObjection.text);
+      }
      }
     }
     if (brandHit && !side.brandAddressed) {
@@ -1698,13 +2001,13 @@
     if (!progressed) {
      delta = repeatedPillar ? -4 : -3;
      if (pending) {
-      reaction = `«Eso no me responde lo del ${pending.rivalLabel}. Compárame datos contra ese equipo.»`;
+      reaction = V(`«Eso no me responde lo del ${pending.rivalLabel}. Compárame datos contra ese equipo.»`);
       hint = `El asesor no respondió tu objeción sobre el ${pending.rivalLabel}: insiste.`;
      } else {
-      reaction = pickLine(['«Eso me suena a discurso de vendedor. Dame cifras, no frases.»', '«No me dices nada que no diga la caja. ¿Qué dato concreto me llevo?»', '«Me estás dando vueltas. Háblame de algo que pueda comprobar.»']);
-      hint = 'El asesor no aportó datos nuevos: muéstrate escéptico.';
+      reaction = fill(pickLine(temper.weak));
+      hint = 'El asesor no aportó nada nuevo ni explicó qué ganas tú: muéstrate escéptico.';
      }
-     kindFeedback = '⚠️ Argumento sin datos nuevos: el cliente duda más (' + delta + '%).';
+     kindFeedback = '⚠️ Argumento sin beneficio nuevo: el cliente duda más (' + delta + '%).';
     }
    }
 
@@ -1713,17 +2016,20 @@
    let cap = 100;
    if (!side.brandAddressed) cap = Math.min(cap, 62);
    if (side.coveredPillars.length < SKEPTIC_PILLARS_NEEDED) cap = Math.min(cap, 78);
+   if (side.strongBenefits < SKEPTIC_BENEFITS_NEEDED) cap = Math.min(cap, 80);
    if (side.rebuttals < SKEPTIC_REBUTTALS_NEEDED) cap = Math.min(cap, 86);
    if (side.objection) cap = Math.min(cap, 84);
    let conviction = Math.max(0, Math.min(cap, before + delta));
-   const closed = side.brandAddressed && side.coveredPillars.length >= SKEPTIC_PILLARS_NEEDED && side.rebuttals >= SKEPTIC_REBUTTALS_NEEDED && !side.objection && conviction >= 85;
+   const closed = side.brandAddressed && side.coveredPillars.length >= SKEPTIC_PILLARS_NEEDED && side.strongBenefits >= SKEPTIC_BENEFITS_NEEDED && side.rebuttals >= SKEPTIC_REBUTTALS_NEEDED && !side.objection && conviction >= 85;
    if (closed) conviction = 100;
 
-   const progressLine = `Pilares ${side.coveredPillars.length}/${SKEPTIC_PILLARS_NEEDED} · Objeciones respondidas ${side.rebuttals}/${SKEPTIC_REBUTTALS_NEEDED} · Confianza de marca ${side.brandAddressed ? '✓' : 'pendiente'}`;
+   const progressLine = `Pilares ${side.coveredPillars.length}/${SKEPTIC_PILLARS_NEEDED} · Beneficios para el cliente ${Math.min(side.strongBenefits, SKEPTIC_BENEFITS_NEEDED)}/${SKEPTIC_BENEFITS_NEEDED} · Objeciones respondidas ${side.rebuttals}/${SKEPTIC_REBUTTALS_NEEDED} · Confianza de marca ${side.brandAddressed ? '✓' : 'pendiente'}`;
    const need = [];
+   if (featureOnlyHit) need.push('explica qué GANA el cliente con esa característica (di "así puedes…", "para tu…") ligado a lo que necesita');
    if (side.objection) need.push(`responde la objeción pendiente comparando datos contra ${side.objection.rivalLabel}`);
    if (!side.brandAddressed) need.push('gana su confianza en la marca (garantía OPPO Protect, soporte, respaldo)');
-   if (side.coveredPillars.length < SKEPTIC_PILLARS_NEEDED) need.push('abre otro pilar con datos reales');
+   if (side.coveredPillars.length < SKEPTIC_PILLARS_NEEDED) need.push('abre otro pilar explicando el beneficio para su vida');
+   if (side.strongBenefits < SKEPTIC_BENEFITS_NEEDED) need.push('liga el beneficio directo a su necesidad (' + skepticShort(needText, 70) + ')');
    const nextStep = need.length ? ` Siguiente: ${need[0]}.` : '';
 
    let reply = '';
@@ -1731,29 +2037,35 @@
    let counterLine = '';
 
    if (closed) {
-    reply = `«Está bien... me diste datos reales del ${model.name}, me contestaste cada duda (${side.coveredPillars.join(', ')}) y hasta lo de la marca me dejó más tranquilo. Me lo llevo.»`;
+    reply = fill(temper.closing);
     feedback = `🏆 ¡Venta difícil cerrada con ${model.name}! ${progressLine}.`;
-    hint = 'El asesor te convenció por completo: acepta comprar, con una frase breve.';
+    hint = 'El asesor te convenció por completo con beneficios reales para tu vida: acepta comprar, con una frase breve y fiel a tu personalidad.';
    } else {
     const parts = [];
     if (reaction) {
      parts.push(reaction);
     } else {
      if (rebuttalOk) {
-      parts.push(pickLine(['«Mmm... ok, eso sí no lo había visto así.»', '«Ah, vaya. Ese punto sí te lo concedo.»', '«Bueno, eso cambia un poco las cosas.»']));
-      hint = 'El asesor rebatió bien tu objeción: reconócelo en una frase sin ceder del todo.';
-      kindFeedback = `🛡️ Objeción rebatida (${pending.pillar}): el cliente subió su interés.`;
-     } else if (newPillar) {
-      parts.push(pickLine(['«Eso suena bien en papel.»', '«A ver, eso sí me interesa...»', '«Ok, eso es un punto a favor.»']));
-      hint = 'El asesor dio un buen argumento: reconócelo brevemente y contraataca con datos de un rival.';
-      kindFeedback = `✅ Pilar aceptado (${newPillar}${hasSpec ? ' + dato técnico' : ''}), pero el cliente contraatacó con un rival: respóndele.`;
+      parts.push(fill(temper.rebut));
+      if (level === 'partial') parts.push(fill(temper.nudge));
+      hint = 'El asesor rebatió bien tu objeción con un beneficio para ti: reconócelo en una frase sin ceder del todo.';
+      kindFeedback = `🛡️ Objeción rebatida (${pending.pillar}): ${level === 'strong' ? 'beneficio ligado a su necesidad, subió mucho su interés' : 'sirvió, pero ligalo mejor a su necesidad'}.`;
+     } else if (pillarCounted) {
+      parts.push(fill(temper.benefit));
+      if (level === 'partial') parts.push(fill(temper.nudge));
+      hint = 'El asesor explicó un beneficio para ti: reconócelo brevemente y contraataca con datos de un rival.';
+      kindFeedback = `✅ Pilar aceptado (${newPillar}) ${level === 'strong' ? 'con beneficio ligado a su necesidad' : 'pero el beneficio fue genérico: aterrízalo a su necesidad'}.`;
+     } else if (featureOnlyHit) {
+      parts.push(fill(pickLine(temper.featureOnly)));
+      hint = 'El asesor solo recitó especificaciones sin decir qué ganas tú: dile con tu personalidad que eso no te sirve y que te explique el beneficio para tu vida.';
+      kindFeedback = `💡 Eso es una característica, no un beneficio. Cuéntale qué gana el cliente (${skepticShort(needText, 80)}). Usa frases como "así puedes…" o "para tu…".`;
      }
      if (brandNow) {
-      parts.push('«Lo de la garantía y el respaldo me da más confianza, aunque no me quito la duda de que no es una marca de las de siempre.»');
+      parts.push(V('«Lo de la garantía y el respaldo me da más confianza, aunque no me quito la duda de que no es una marca de las de siempre.»'));
       if (!kindFeedback) kindFeedback = '🤝 Ganaste algo de confianza en la marca.';
      }
      if (unanswered) {
-      parts.push(`«Pero no me contestaste lo del ${side.objection.rivalLabel}.»`);
+      parts.push(V(`«Pero no me contestaste lo del ${side.objection.rivalLabel}.»`));
       kindFeedback += ' Dejaste sin responder la objeción anterior (-6%).';
      }
     }
@@ -1761,13 +2073,13 @@
      counterLine = newObjection.text;
      parts.push(newObjection.text);
     } else if (side.objection && !reaction && !unanswered) {
-     parts.push(`«Y sigo esperando que me respondas lo del ${side.objection.rivalLabel}.»`);
+     parts.push(V(`«Y sigo esperando que me respondas lo del ${side.objection.rivalLabel}.»`));
     }
-    if (!side.brandAddressed && side.turns % 2 === 0) {
-     parts.push(pickLine([`«Otra cosa: yo siempre he comprado ${preferred}. ¿Qué respaldo tengo si un OPPO me falla?»`, '«Todavía no me convence que sea una marca tan poco conocida. ¿Qué me asegura que no me voy a arrepentir?»']));
+    if (!side.brandAddressed && side.turns % 2 === 0 && !newObjection) {
+     parts.push(fill(pickLine(temper.brand)));
     }
     if (before >= 50 && delta < 0) {
-     parts.unshift('«Ya me estabas convenciendo, pero así me haces dudar otra vez.»');
+     parts.unshift(V('«Ya me estabas convenciendo, pero así me haces dudar otra vez.»'));
     }
     reply = parts.join(' ');
     feedback = `${kindFeedback} ${progressLine}.${nextStep}`.trim();
@@ -1781,7 +2093,8 @@
     feedback,
     hint,
     counterLine,
-    counterRivalName: newObjection ? newObjection.rivalName : ''
+    counterRivalName: newObjection ? newObjection.rivalName : '',
+    benefitLevel: level
    };
   }
 
@@ -1940,6 +2253,7 @@
     brandAddressed: false,
     rebuttals: 0,
     turns: 0,
+    strongBenefits: 0,
     coachFeedback: '',
     isRecording: false,
     recognition: null,
@@ -1961,6 +2275,7 @@
     brandAddressed: false,
     rebuttals: 0,
     turns: 0,
+    strongBenefits: 0,
     coachTip: '',
     isThinking: false,
     isRecording: false,
@@ -4916,7 +5231,8 @@
     repeatedPillar: scoredSim.repeatedKey,
     hasSpec: scoredSim.hasSpec,
     model,
-    rivalObj
+    rivalObj,
+    activeCase: CLIENT_CASES[sim.caseIdx] || CLIENT_CASES[0]
    });
 
    sim.conviction = turn.conviction;
@@ -4972,7 +5288,7 @@
      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
        <span>Convicción del Cliente</span>
-       <span class="text-[#00A859]">${sim.conviction}% · Pilares ${sim.coveredPillars.length}/3 · Objeciones ${sim.rebuttals || 0}/2 · Marca ${sim.brandAddressed ? '✓' : '…'} ${sim.conviction >= 100 ? '· ¡VENTA CERRADA!' : ''}</span>
+       <span class="text-[#00A859]">${sim.conviction}% · Pilares ${sim.coveredPillars.length}/3 · Beneficios ${Math.min(sim.strongBenefits || 0, 2)}/2 · Objeciones ${sim.rebuttals || 0}/2 · Marca ${sim.brandAddressed ? '✓' : '…'} ${sim.conviction >= 100 ? '· ¡VENTA CERRADA!' : ''}</span>
       </div>
       <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
        <div class="h-full bg-[#00A859] transition-all duration-300" style="width:${sim.conviction}%"></div>
@@ -5265,9 +5581,10 @@
 
    const modelSummary = `${model.name} (${model.segment}) — ${model.tagline} | Cámaras: ${model.vsMetrics.cam} | Batería: ${model.vsMetrics.bat} | Resistencia: ${model.vsMetrics.res} | Beneficio: ${model.heroBenefit}`;
 
+   const temperAi = skepticTemper(activeCase);
    const localReply = () => (turn ? turn.reply : buildLocalBuyerFallback({ model, activeCase, rawArg, analysis, nextConviction }));
 
-   const roleInstruction = `ACTÚA EXCLUSIVAMENTE COMO COMPRADOR ESCÉPTICO EN TIENDA (NO digas "Hola! Soy Ollie IA" ni actúes como coach). Perfil: ${activeCase.persona}. Necesidad: ${activeCase.needDescription}. Rival considerado: ${rivalSummary}. Equipo OPPO defendido: ${modelSummary}. Responde directo a lo que dijo el asesor y pide pruebas en ${analysis.missingPillars.join(', ') || 'cierre'}. DIFICULTAD ALTA: eres un cliente que casi nunca compra OPPO; prefiere marcas muy conocidas como ${skepticPreferredBrand(activeCase.rivalName, rivalObj)} y desconfía de OPPO. No cedas fácil: contrasta con datos reales de otros modelos, cambia de opinión según la calidad del argumento (sube o baja tu interés) y solo aceptas comprar cuando la convicción llegue a 100. Convicción actual: ${nextConviction}/100. Instrucción para este turno: ${turn ? turn.hint : ''}${turn && turn.counterLine ? ' Plantea este contraargumento con datos reales: ' + turn.counterLine : ''} Responde en 2-3 frases, español de México, en primera persona, sin saludar como coach.`;
+   const roleInstruction = `ACTÚA EXCLUSIVAMENTE COMO COMPRADOR ESCÉPTICO EN TIENDA (NO digas "Hola! Soy Ollie IA" ni actúes como coach). Perfil: ${activeCase.persona}. Necesidad: ${activeCase.needDescription}. Rival considerado: ${rivalSummary}. Equipo OPPO defendido: ${modelSummary}. Responde directo a lo que dijo el asesor y pide pruebas en ${analysis.missingPillars.join(', ') || 'cierre'}. DIFICULTAD ALTA: eres un cliente que casi nunca compra OPPO; prefiere marcas muy conocidas como ${skepticPreferredBrand(activeCase.rivalName, rivalObj)} y desconfía de OPPO. No cedas fácil: contrasta con datos reales de otros modelos, cambia de opinión según la calidad del argumento (sube o baja tu interés) y solo aceptas comprar cuando la convicción llegue a 100. Convicción actual: ${nextConviction}/100. Instrucción para este turno: ${turn ? turn.hint : ''}${turn && turn.counterLine ? ' Plantea este contraargumento con datos reales: ' + turn.counterLine : ''} PERSONALIDAD (respétala siempre): ${temperAi.style}. Muletilla frecuente: "${temperAi.tic || 'ninguna'}". Tu necesidad real: ${String(activeCase.needDescription || '').replace(/^Case raro:\s*/i, '')} Solo te convence lo que explica qué GANAS tú en tu vida (beneficio), no la ficha técnica: si el asesor solo recita especificaciones, dile con tu personalidad que eso no te sirve y pídele que te explique qué ganas tú. Responde en 2-3 frases, español de México, en primera persona, sin saludar como coach.`;
 
    try {
     const recentHistory = state.aiDuel.messages.slice(-6).map((m) => ({
@@ -5344,7 +5661,8 @@ Argumento del asesor: "${rawArg}"`,
     repeatedPillar: analysis.repeatedPillar,
     hasSpec: analysis.hasSpec,
     model,
-    rivalObj
+    rivalObj,
+    activeCase
    });
    const nextConviction = turn.conviction;
    const allDuelPillars = ['Batería y Carga', 'Cámara y Retrato', 'Resistencia IP69/Militar', 'Pantalla, Audio y Chip'];
