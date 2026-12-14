@@ -4914,7 +4914,7 @@ function deepVs(oppo,comp,tech){
      <div id="ollieChatFeed" style="height:clamp(360px,58dvh,780px)" class=" overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
       ${state.ollieMessages.map((msg, idx) => `
        <div class="flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}">
-        <div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${msg.from === 'user' ? 'bg-[#00A859] text-white font-semibold' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'}">${msg.from === 'user' ? esc(msg.text) : formatOllieText(msg.text)}${msg.question ? `<div class="flex flex-wrap gap-2 mt-3 text-[11px]"><button onclick="rateOli(${idx},true)" class="border rounded-lg px-2 py-1">👍 Útil</button><button onclick="rateOli(${idx},false)" class="border rounded-lg px-2 py-1">👎 Mejorar</button><span>${esc(msg.ratingStatus || '')}</span></div>` : ''}</div>
+        <div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed ${msg.from === 'user' ? 'bg-[#00A859] text-white font-semibold' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'}">${msg.from === 'user' ? esc(msg.text) : formatOllieText(msg.text)}${msg.question ? `<div class="flex flex-wrap gap-2 mt-3 text-[11px]"><button type="button" onclick="rateOli(${idx},true)" ${msg.ratingBusy?'disabled':''} class="border rounded-lg px-2 py-1">👍 Útil</button><button type="button" onclick="openOliFeedback(${idx})" ${msg.ratingBusy?'disabled':''} class="border rounded-lg px-2 py-1">👎 Mejorar</button><span role="status">${esc(msg.ratingStatus || '')}</span></div>${msg.feedbackOpen ? `<div class="mt-2 space-y-2 text-xs"><label for="oliReason${idx}">¿Qué debemos mejorar?</label><select id="oliReason${idx}" onchange="state.ollieMessages[${idx}].feedbackReason=this.value" class="w-full border rounded-lg p-2 bg-transparent">${['Sin especificar','Información incorrecta','Respuesta incompleta','No explica beneficios','Respuesta confusa','Información desactualizada','Otro motivo'].map(r=>`<option ${msg.feedbackReason===r?'selected':''}>${r}</option>`).join('')}</select><textarea id="oliCorrection${idx}" maxlength="3500" oninput="state.ollieMessages[${idx}].feedbackDraft=this.value" class="w-full border rounded-lg p-2 bg-transparent" placeholder="Corrección opcional (sin datos personales)">${esc(msg.feedbackDraft || '')}</textarea><button type="button" onclick="rateOli(${idx},false)" ${msg.ratingBusy?'disabled':''} class="bg-[#008E4B] text-white rounded-lg p-2">Guardar corrección / Reintentar</button></div>`:''}` : ''}</div>
        </div>
       `).join('')}
      </div>
@@ -4943,22 +4943,28 @@ function deepVs(oppo,comp,tech){
   }
 
   let oliBusy = false;
+  function openOliFeedback(idx) {
+   const msg=state.ollieMessages[idx];
+   if(!msg?.question || msg.ratingBusy) return;
+   msg.feedbackOpen=true;
+   rateOli(idx,false);
+  }
   async function rateOli(idx, useful) {
-   const msg = state.ollieMessages[idx];
-   if (!msg?.question || ['Enviado','Enviando…'].includes(msg.ratingStatus)) return;
-   const correction = useful ? '' : prompt('¿Qué debería corregir Ollie? (No incluyas datos personales)', '');
-   if (correction === null) return;
-   msg.ratingStatus='Enviando…'; renderOllieView();
+   const msg=state.ollieMessages[idx];
+   if(!msg?.question || msg.ratingBusy) return;
+   const correction=useful?'':[msg.feedbackReason==='Sin especificar'?'':msg.feedbackReason, msg.feedbackDraft].filter(Boolean).join(': ');
+   msg.ratingBusy=true; msg.ratingStatus='Enviando…'; renderOllieView();
    try {
-    if (!supabaseClient) throw new Error('Supabase no disponible');
-    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-    if(sessionError) throw sessionError;
-    if(!sessionData?.session) throw new Error('Inicia sesión con tu cuenta registrada y conexión a internet');
-    const {error} = await supabaseClient.rpc('oli_feedback_submit', {p_question:msg.question,p_answer:msg.text,p_useful:useful,p_correction:correction});
+    if(!supabaseClient) throw new Error('Supabase no disponible');
+    const {data,error}=await supabaseClient.auth.getSession();
     if(error) throw error;
-    msg.ratingStatus='Enviado';
-   } catch(e) { msg.ratingStatus='No enviado: '+String(e?.message || 'Error de conexión')+(e?.code ? ' ('+e.code+')' : ''); }
-   renderOllieView();
+    if(!data?.session) throw new Error('No hay sesión activa de Supabase. Conserva tu comentario y vuelve a intentar tras autenticarte.');
+    const result=await supabaseClient.rpc('oli_feedback_submit',{p_question:msg.question,p_answer:msg.text,p_useful:useful,p_correction:correction});
+    if(result.error) throw result.error;
+    msg.ratingStatus=useful?'Valoración guardada':'Valoración negativa guardada';
+    if(useful) msg.feedbackOpen=false;
+   } catch(e) { msg.ratingStatus='No enviado: '+String(e?.message || 'Error de conexión')+(e?.code?' ('+e.code+')':''); }
+   finally {msg.ratingBusy=false; if(document.getElementById('ollieChatFeed')) renderOllieView();}
   }
   function askOllieFaq(idx) {
    const item = OLLIE_FAQS[idx];
