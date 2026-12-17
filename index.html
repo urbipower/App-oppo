@@ -3150,6 +3150,7 @@
   }
 
   async function handleLogout() {
+   academyClose();
    if (supabaseSyncTimer) {
     clearTimeout(supabaseSyncTimer);
     supabaseSyncTimer = null;
@@ -3191,6 +3192,7 @@
    document.getElementById('mainApp').classList.remove('hidden');
    updateHeaderUI();
    switchMainTab('home');
+   academyRefresh();
   }
 
   function updateHeaderUI() {
@@ -5144,38 +5146,38 @@ function deepVs(oppo,comp,tech){
      : 'px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
     btn.innerHTML = recording ? '⏹️ Detener' : '🎙️ Voz';
    }
-   if (box) {
-    if (recording) {
-     if (!box.dataset.voicePlaceholder) box.dataset.voicePlaceholder = box.placeholder;
-     box.placeholder = '🎙️ Habla ahora... transcribiendo tu argumento...';
-    } else if (box.dataset.voicePlaceholder !== undefined) {
-     box.placeholder = box.dataset.voicePlaceholder;
-     delete box.dataset.voicePlaceholder;
-    }
+   if (box && recording) {
+    box.placeholder = '🎙️ Habla ahora... transcribiendo tu argumento...';
    }
   }
 
-  function voiceFallback(inputId, message) {
-   const box = document.getElementById(inputId);
-   if (box) box.focus();
-   showToast(message, 'warn');
+  async function ensureMicrophoneAccess() {
+   if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+    try {
+     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+     stream.getTracks().forEach((t) => t.stop());
+     return true;
+    } catch (err) {
+     showToast('Permiso de micrófono bloqueado. Actívalo en Ajustes de la app/navegador.', 'err');
+     return false;
+    }
+   }
+   return true;
   }
 
   async function toggleClientVoiceDictation() {
-   if (state.clientSim.recognition || state.clientSim.isRecording) {
+   if (state.clientSim.isRecording) {
     stopClientVoiceDictation(true);
     return;
    }
    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
    if (!SpeechRec) {
-    voiceFallback('clientArgInput', 'Este navegador no admite dictado integrado. Usa el micrófono del teclado o abre la página en Chrome.');
+    showToast('Dictado no disponible en este WebView; usa el micrófono de tu teclado.', 'warn');
     return;
    }
 
-   if (!window.isSecureContext) {
-    showToast('El micrófono requiere una conexión HTTPS segura.', 'err');
-    return;
-   }
+   const hasMic = await ensureMicrophoneAccess();
+   if (!hasMic) return;
 
    const inputEl = document.getElementById('clientArgInput');
    state.clientSim.baseTranscript = inputEl ? inputEl.value.trim() : '';
@@ -5188,14 +5190,12 @@ function deepVs(oppo,comp,tech){
    rec.maxAlternatives = 1;
 
    rec.onstart = () => {
-    if (state.clientSim.recognition !== rec) return;
     state.clientSim.isRecording = true;
     updateClientVoiceBtnUI(true);
     showToast('🎙️ Escuchando... habla tu argumento', 'ok');
    };
 
    rec.onresult = (ev) => {
-    if (state.clientSim.recognition !== rec) return;
     let finalChunk = '';
     let interimChunk = '';
     for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
@@ -5222,17 +5222,12 @@ function deepVs(oppo,comp,tech){
    };
 
    rec.onerror = (ev) => {
-    if (state.clientSim.recognition !== rec) return;
     state.clientSim.isRecording = false;
     state.clientSim.recognition = null;
     updateClientVoiceBtnUI(false);
     const code = ev && ev.error ? ev.error : '';
     if (code === 'not-allowed' || code === 'service-not-allowed') {
-     voiceFallback('clientArgInput', 'Permite el micrófono en los ajustes del sitio y de Android. Si usas una app WebView, prueba Chrome.');
-    } else if (code === 'audio-capture') {
-     showToast('Micrófono no disponible. Revisa permisos y cierra otras apps que lo usen.', 'err');
-    } else if (code === 'network') {
-     showToast('El servicio de dictado no tiene conexión. Revisa Internet o usa el teclado.', 'warn');
+     showToast('Micrófono sin permiso. Habilítalo en los permisos de la app.', 'err');
     } else if (code === 'no-speech') {
      showToast('No se detectó voz. Toca Voz e intenta hablar más cerca.', 'warn');
     } else if (code !== 'aborted') {
@@ -5241,7 +5236,6 @@ function deepVs(oppo,comp,tech){
    };
 
    rec.onend = () => {
-    if (state.clientSim.recognition !== rec) return;
     state.clientSim.isRecording = false;
     state.clientSim.recognition = null;
     updateClientVoiceBtnUI(false);
@@ -5251,9 +5245,6 @@ function deepVs(oppo,comp,tech){
 
    state.clientSim.recognition = rec;
    try {
-    // Iniciar directamente desde el toque para conservar la activación del usuario.
-    state.clientSim.isRecording = true;
-    updateClientVoiceBtnUI(true);
     rec.start();
    } catch (e) {
     state.clientSim.isRecording = false;
@@ -5505,32 +5496,24 @@ function deepVs(oppo,comp,tech){
      : 'px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
     btn.innerHTML = recording ? '⏹️ Detener' : '🎙️ Voz';
    }
-   if (box) {
-    if (recording) {
-     if (!box.dataset.voicePlaceholder) box.dataset.voicePlaceholder = box.placeholder;
-     box.placeholder = '🎙️ Habla ahora... transcribiendo tu argumento...';
-    } else if (box.dataset.voicePlaceholder !== undefined) {
-     box.placeholder = box.dataset.voicePlaceholder;
-     delete box.dataset.voicePlaceholder;
-    }
+   if (box && recording) {
+    box.placeholder = '🎙️ Habla ahora... transcribiendo tu argumento...';
    }
   }
 
   async function toggleAiDuelVoiceDictation() {
-   if (state.aiDuel.recognition || state.aiDuel.isRecording) {
+   if (state.aiDuel.isRecording) {
     stopAiDuelVoiceDictation(true);
     return;
    }
    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
    if (!SpeechRec) {
-    voiceFallback('aiDuelArgInput', 'Este navegador no admite dictado integrado. Usa el micrófono del teclado o abre la página en Chrome.');
+    showToast('Dictado no disponible en este WebView; usa el micrófono de tu teclado.', 'warn');
     return;
    }
 
-   if (!window.isSecureContext) {
-    showToast('El micrófono requiere una conexión HTTPS segura.', 'err');
-    return;
-   }
+   const hasMic = await ensureMicrophoneAccess();
+   if (!hasMic) return;
 
    const inputEl = document.getElementById('aiDuelArgInput');
    state.aiDuel.baseTranscript = inputEl ? inputEl.value.trim() : '';
@@ -5543,14 +5526,12 @@ function deepVs(oppo,comp,tech){
    rec.maxAlternatives = 1;
 
    rec.onstart = () => {
-    if (state.aiDuel.recognition !== rec) return;
     state.aiDuel.isRecording = true;
     updateAiDuelVoiceBtnUI(true);
     showToast('🎙️ Escuchando... habla tu argumento', 'ok');
    };
 
    rec.onresult = (ev) => {
-    if (state.aiDuel.recognition !== rec) return;
     let finalChunk = '';
     let interimChunk = '';
     for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
@@ -5577,17 +5558,12 @@ function deepVs(oppo,comp,tech){
    };
 
    rec.onerror = (ev) => {
-    if (state.aiDuel.recognition !== rec) return;
     state.aiDuel.isRecording = false;
     state.aiDuel.recognition = null;
     updateAiDuelVoiceBtnUI(false);
     const code = ev && ev.error ? ev.error : '';
     if (code === 'not-allowed' || code === 'service-not-allowed') {
-     voiceFallback('aiDuelArgInput', 'Permite el micrófono en los ajustes del sitio y de Android. Si usas una app WebView, prueba Chrome.');
-    } else if (code === 'audio-capture') {
-     showToast('Micrófono no disponible. Revisa permisos y cierra otras apps que lo usen.', 'err');
-    } else if (code === 'network') {
-     showToast('El servicio de dictado no tiene conexión. Revisa Internet o usa el teclado.', 'warn');
+     showToast('Micrófono sin permiso. Habilítalo en los permisos de la app.', 'err');
     } else if (code === 'no-speech') {
      showToast('No se detectó voz. Toca Voz e intenta hablar más cerca.', 'warn');
     } else if (code !== 'aborted') {
@@ -5596,7 +5572,6 @@ function deepVs(oppo,comp,tech){
    };
 
    rec.onend = () => {
-    if (state.aiDuel.recognition !== rec) return;
     state.aiDuel.isRecording = false;
     state.aiDuel.recognition = null;
     updateAiDuelVoiceBtnUI(false);
@@ -5606,9 +5581,6 @@ function deepVs(oppo,comp,tech){
 
    state.aiDuel.recognition = rec;
    try {
-    // Iniciar directamente desde el toque para conservar la activación del usuario.
-    state.aiDuel.isRecording = true;
-    updateAiDuelVoiceBtnUI(true);
     rec.start();
    } catch (e) {
     state.aiDuel.isRecording = false;
@@ -6586,6 +6558,12 @@ Argumento del asesor: "${rawArg}"`,
     syncUserToSupabase(state.user);
    }
   });
+
+  let academyEpoch=0;
+  function academyClose(){academyEpoch++;document.getElementById('academyAdmin')?.remove();document.getElementById('academyMode')?.remove();}
+  async function academyRefresh(){academyClose();const epoch=academyEpoch;if(!supabaseClient||!state.user||state.user.isGuest)return;const {data,error}=await supabaseClient.rpc('academy_role');if(error||epoch!==academyEpoch||!['master','supervisor'].includes(data))return;const b=document.createElement('button');b.id='academyMode';b.textContent=data==='master'?'Modo maestro':'Modo supervisor';b.style.cssText='position:fixed;top:90px;right:12px;z-index:80;background:#046a38;color:white;padding:10px;border-radius:12px;font-weight:bold';b.onclick=()=>academyPanel(data);document.body.append(b);}
+  async function academyPanel(role){document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const panel=document.createElement('section');panel.id='academyAdmin';panel.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4f7f5;color:#17251d;overflow:auto;padding:24px';document.body.append(panel);const add=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};const btn=(text,fn,parent=panel)=>{const b=add('button',text,parent);b.style.cssText='background:#046a38;color:white;padding:10px;margin:8px;border-radius:8px';b.onclick=fn;return b};btn('Volver al modo promotor',()=>panel.remove());add('h1',role==='master'?'Academy Master':'Mi equipo').style.fontSize='26px';const status=add('p','Cargando…');const {data,error}=await supabaseClient.rpc('academy_directory');if(epoch!==academyEpoch||!panel.isConnected)return;if(error){status.textContent='No se pudo consultar: '+error.message;return;}const rows=data||[];status.textContent=rows.length+' cuentas autorizadas · Datos de actividad y progreso disponibles';if(role==='master'){const form=add('div','');add('h2','Crear o editar supervisor',form);const select=add('select','',form);select.style.cssText='display:block;max-width:100%;padding:8px';for(const r of rows.filter(r=>r.role!=='master')){const o=add('option',r.email,select);o.value=r.id;}const checks={};for(const [key,label] of [['active','Acceso supervisor activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=add('label','',form);l.style.display='block';const c=add('input','',l);c.type='checkbox';checks[key]=c;l.append(' '+label);}const team=add('div','',form);const render=()=>{team.replaceChildren();const r=rows.find(x=>x.id===select.value);if(!r)return;for(const k of Object.keys(checks))checks[k].checked=r.role==='promoter'||r[k];for(const p of rows.filter(x=>x.id!==r.id&&x.role!=='master')){const l=add('label','',team);l.style.display='block';const c=add('input','',l);c.type='checkbox';c.value=p.id;c.checked=(r.assigned||[]).includes(p.id);l.append(' '+p.name+' · '+p.email);}};select.onchange=render;render();btn('Guardar supervisor y equipo',async()=>{if(!select.value)return;const {error}=await supabaseClient.rpc('academy_set_supervisor',{p_id:select.value,p_active:checks.active.checked,p_activity:checks.activity.checked,p_progress:checks.progress.checked,p_team:[...team.querySelectorAll('input:checked')].map(x=>x.value)});if(error){status.textContent=error.message;return;}academyPanel(role);},form);}
+  add('h2',role==='master'?'Directorio':'Promotores asignados');for(const r of rows){const card=add('div','');card.style.cssText='background:white;padding:14px;margin:10px 0;border-radius:12px';add('strong',r.name||r.email,card);add('p',r.email+' · '+(r.store||'Sin tienda'),card);add('p','XP: '+(r.xp??'No disponible')+' · Cursos: '+(Array.isArray(r.courses)?r.courses.length:'No disponible'),card);add('p','Última actividad: '+(r.last_active??'No disponible'),card);}}
 
   window.addEventListener('DOMContentLoaded', initAcademyApp);
  </script>
