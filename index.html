@@ -3067,14 +3067,14 @@
   function practiceHasReady(s){
    return s.brandAddressed&&(s.coveredPillars||[]).length>=SKEPTIC_PILLARS_NEEDED&&(s.strongBenefits||0)>=SKEPTIC_BENEFITS_NEEDED&&(s.rebuttals||0)>=SKEPTIC_REBUTTALS_NEEDED&&!s.objection&&(s.conviction||0)>=practiceProfile(s).close;
   }
-  function practiceStart(mode){
+  function practiceStart(mode,focusInput=true){
    const s=practiceSide(mode);if(s.practiceStarted||s.practiceOutcome)return;
    if(!s.practiceProfileId)practiceResetDynamics(s);
    s.practiceStarted=true;
    s.messages.push({from:mode==='ai'?'ai':'client',text:'«'+practiceProfile(s).opening+'»'});
    practiceClockLast=practiceNow();
    if(mode==='ai')renderPracticeAiDuel();else renderPracticeClient();
-   document.getElementById(mode==='ai'?'aiDuelArgInput':'clientArgInput')?.focus();
+   if(focusInput)document.getElementById(mode==='ai'?'aiDuelArgInput':'clientArgInput')?.focus();
   }
   function practiceTyping(mode){const s=practiceSide(mode);if(s.practiceStarted&&!s.practiceOutcome)s.practiceLastTyping=practiceNow()+6000;}
   function practiceAddCue(s,mode,text){
@@ -5111,7 +5111,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.2' : `${u.store} · OPPO MX V16.2`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.3' : `${u.store} · OPPO MX V16.3`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7037,21 +7037,50 @@ function deepVs(oppo,comp,tech){
    }
   }
 
-  // V16.2: dictado nativo en Android (permiso en tiempo de ejecución).
-  // En navegador web se conserva el reconocimiento Web Speech existente.
-  let academyNativeVoice = null;
-  function academyIsAndroidNative() {
-   const cap = window.Capacitor;
-   return !!cap && (typeof cap.getPlatform === 'function' ? cap.getPlatform() : cap.platform) === 'android';
+  // V16.3: un único flujo de voz para los dos simuladores, con diagnóstico visible.
+  let academyNativeVoice=null;
+  function academyVoiceStatus(mode,message,tone='info'){
+   const el=document.getElementById(mode==='ai'?'aiDuelVoiceStatus':'clientVoiceStatus');
+   if(!el)return;
+   el.textContent=message;
+   el.className='text-xs leading-relaxed mt-1 '+(tone==='err'?'text-rose-600 dark:text-rose-300':tone==='ok'?'text-emerald-700 dark:text-emerald-300':'text-slate-500 dark:text-slate-400');
+   el.hidden=!message;
   }
-  function academyVoicePlugin() {
+  function academyIsAndroidNative(){
+   const cap=window.Capacitor;
+   // El HTML es autónomo; el bridge inyectado no siempre expone getPlatform().
+   return !!window.androidBridge || !!cap?.Plugins?.AcademySpeech ||
+    (typeof cap?.getPlatform==='function'?cap.getPlatform()==='android':cap?.platform==='android') ||
+    (/Android/i.test(navigator.userAgent)&&/;\s*wv\b/i.test(navigator.userAgent));
+  }
+  function academyVoicePlugin(){
    const cap=window.Capacitor;
    if(!cap)return null;
-   if(cap.Plugins?.AcademySpeech)return cap.Plugins.AcademySpeech;
-   if(cap.isPluginAvailable?.('AcademySpeech'))return cap.registerPlugin?.('AcademySpeech')||null;
-   return null;
+   const proxy=cap.Plugins?.AcademySpeech;
+   const header=Array.isArray(cap.PluginHeaders)?cap.PluginHeaders.find(x=>x.name==='AcademySpeech'):null;
+   const methodExists=name=>typeof proxy?.[name]==='function'||!!header?.methods?.some(m=>m.name===name);
+   if(!proxy&&!header&&!cap.isPluginAvailable?.('AcademySpeech'))return null;
+   const invoke=(name,options={})=>{
+    if(typeof proxy?.[name]==='function')return proxy[name](options);
+    if(typeof cap.nativePromise==='function')return cap.nativePromise('AcademySpeech',name,options);
+    const registered=cap.registerPlugin?.('AcademySpeech');
+    if(typeof registered?.[name]==='function')return registered[name](options);
+    return Promise.reject(Object.assign(new Error('No existe el puente de voz'),{code:'BRIDGE'}));
+   };
+   return {invoke,systemDialog:methodExists('dictate')};
   }
-  function academyVoiceUI(session, recording, label) {
+  function academyVoiceCall(promise,ms,code){
+   let timer;
+   return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Object.assign(new Error('Sin respuesta de Android'),{code})),ms);
+   })]).finally(()=>clearTimeout(timer));
+  }
+  function academyVoiceAlive(session){
+   const s=session.state;
+   return academyNativeVoice===session&&practiceSide(session.mode)===s&&
+    s.practiceAttemptToken===session.token&&practiceActiveMode()===session.mode&&s.practiceStarted&&!s.practiceOutcome&&!s.isThinking;
+  }
+  function academyVoiceUI(session,recording,label){
    const ai=session.mode==='ai';
    (ai?updateAiDuelVoiceBtnUI:updateClientVoiceBtnUI)(recording);
    const button=document.getElementById(ai?'aiDuelVoiceBtn':'clientVoiceBtn');
@@ -7059,225 +7088,144 @@ function deepVs(oppo,comp,tech){
    const box=document.getElementById(session.inputId);
    if(box&&!recording)box.placeholder=session.placeholder;
   }
-  function academyVoiceAlive(session) {
-   const s=session.state;
-   return academyNativeVoice===session && practiceSide(session.mode)===s &&
-    s.practiceAttemptToken===session.token && practiceActiveMode()===session.mode &&
-    s.practiceStarted && !s.practiceOutcome && !s.isThinking;
-  }
-  function academyReleaseVoice(session) {
-   if(academyNativeVoice===session){
-    academyNativeVoice=null;
-    if(practiceSide(session.mode)===session.state && session.state.practiceAttemptToken===session.token){
-     session.state.practiceVoicePrompt=false;
-     session.state.isRecording=false;
-     academyVoiceUI(session,false);
-    }
-   }
-   if(session.listener){
-    Promise.resolve(session.listener.remove()).catch(()=>{});
-    session.listener=null;
-   }
-  }
-  function academyCancelNativeVoice(mode) {
-   const session=academyNativeVoice;
-   if(!session||session.mode!==mode)return;
-   academyReleaseVoice(session);
-   Promise.resolve(session.plugin.stop({sessionId:session.id,cancel:true})).catch(()=>{});
-  }
-  function academyWriteVoice(session, text) {
+  function academyWriteVoice(session,text){
    if(!academyVoiceAlive(session)||typeof text!=='string'||!text.trim())return;
    const box=document.getElementById(session.inputId);
    if(box)box.value=[session.base,text.trim()].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
    practiceTyping(session.mode);
   }
-  async function academyNativeVoiceToggle(mode) {
+  function academyReleaseVoice(session){
+   if(academyNativeVoice!==session)return;
+   academyNativeVoice=null;
+   if(practiceSide(session.mode)===session.state&&session.state.practiceAttemptToken===session.token){
+    session.state.practiceVoicePrompt=false;
+    session.state.isRecording=false;
+    academyVoiceUI(session,false);
+    practiceTyping(session.mode);
+   }
+  }
+  function academyCancelNativeVoice(mode){
+   const session=academyNativeVoice;
+   if(!session||session.mode!==mode)return;
+   academyReleaseVoice(session);
+   if(session.rec){try{session.rec.abort();}catch{}}
+   if(session.plugin&&session.phase==='listening'){
+    try{Promise.resolve(session.plugin.invoke('stop',{sessionId:session.id,cancel:true})).catch(()=>{});}catch{}
+   }
+   academyVoiceStatus(mode,'');
+  }
+  function academyVoiceError(mode,code){
+   const msg={
+    BRIDGE:'V01 · No se encontró el puente de voz de Android. Instala la APK nueva generada por Actions.',
+    PERMISSION_TIMEOUT:'V02 · Android no respondió al solicitar el permiso. Cierra y abre Academy y vuelve a intentar.',
+    PERMISSION:'V03 · No se autorizó el micrófono. Toca Voz y permite el acceso.',
+    UNAVAILABLE:'V04 · Android no encontró un servicio de dictado. Revisa si el reconocimiento de voz de Google o de tu teléfono está habilitado.',
+    ORIGIN:'V05 · Esta dirección no está autorizada para usar el micrófono nativo.',
+    DICTATION_TIMEOUT:'V06 · El servicio de voz tardó demasiado. Vuelve a pulsar Voz.',
+    'no-speech':'V07 · No se detectó voz. Toca Voz para volver a hablar.',
+    network:'V08 · El servicio de reconocimiento de voz no tiene conexión.',
+    busy:'V09 · El servicio de voz está ocupado. Intenta de nuevo.',
+    audio:'V10 · No se pudo acceder al micrófono. Cierra otras apps que lo usen.',
+    unavailable:'V04 · No hay un servicio de dictado disponible.',
+    BUSY:'V09 · Hay un dictado activo. Ciérralo e intenta de nuevo.'
+   };
+   academyVoiceStatus(mode,msg[code]||'V11 · No se pudo iniciar el dictado. Vuelve a pulsar Voz o escribe tu argumento.','err');
+  }
+  async function academyNativeVoiceToggle(mode){
    const existing=academyNativeVoice;
    if(existing?.mode===mode){
     if(existing.phase==='listening'){
-     existing.phase='stopping';
-     academyVoiceUI(existing,true,'Terminando…');
-     try{await existing.plugin.stop({sessionId:existing.id,cancel:false});}
-     catch{if(academyVoiceAlive(existing)){academyCancelNativeVoice(mode);showToast('No se pudo terminar el dictado. Intenta de nuevo.','warn');}}
-    }
+     existing.phase='stopping';academyVoiceUI(existing,true,'Terminando…');
+     academyVoiceStatus(mode,'Procesando tu argumento…');
+     try{if(existing.rec)existing.rec.stop();else await academyVoiceCall(existing.plugin.invoke('stop',{sessionId:existing.id,cancel:false}),5000,'DICTATION_TIMEOUT');}
+     catch{academyCancelNativeVoice(mode);academyVoiceError(mode,'DICTATION_TIMEOUT');}
+    }else academyVoiceStatus(mode,existing.phase==='dialog'?'Habla en la ventana de Android; el texto aparecerá al terminar.':'Espera a que Android responda…');
     return;
    }
    if(existing)academyCancelNativeVoice(existing.mode);
-   const plugin=academyVoicePlugin();
-   if(!plugin){
-    showToast('Para usar Voz en Android instala la nueva APK de Academy. Puedes escribir tu argumento mientras tanto.','warn');
-    return;
-   }
-   const s=practiceSide(mode),inputId=mode==='ai'?'aiDuelArgInput':'clientArgInput',box=document.getElementById(inputId);
-   if(!box||practiceActiveMode()!==mode||!s.practiceStarted||s.practiceOutcome||s.isThinking)return;
-   const session={mode,state:s,token:s.practiceAttemptToken,plugin,inputId,base:box.value.trim(),
-    placeholder:box.placeholder,id:Date.now()+'-'+Math.random().toString(36).slice(2),phase:'prepare',listener:null};
+   let s=practiceSide(mode);
+   if(s.practiceOutcome||s.isThinking){academyVoiceStatus(mode,'Espera a que el cliente esté disponible.');return;}
+   // Pulsar Voz antes de Atender cliente inicia la conversación deliberadamente.
+   if(!s.practiceStarted){practiceStart(mode,false);s=practiceSide(mode);}
+   const inputId=mode==='ai'?'aiDuelArgInput':'clientArgInput',box=document.getElementById(inputId);
+   academyVoiceStatus(mode,'Iniciando micrófono…');
+   if(!box||practiceActiveMode()!==mode||!s.practiceStarted){academyVoiceStatus(mode,'No se pudo iniciar esta práctica. Vuelve a Atender cliente.','err');return;}
+   const session={mode,state:s,token:s.practiceAttemptToken,inputId,base:box.value.trim(),placeholder:box.placeholder,
+    id:Date.now()+'-'+Math.random().toString(36).slice(2),phase:'prepare',plugin:null,rec:null};
    academyNativeVoice=session;
    s.practiceVoicePrompt=true;
-   academyVoiceUI(session,false,'Permitiendo…');
+   academyVoiceUI(session,false,'Iniciando…');
    try{
-    const result=await plugin.prepare();
-    if(!academyVoiceAlive(session))return;
-    if(!result.available){
-     showToast('Este teléfono no tiene un servicio de reconocimiento de voz disponible. Puedes escribir o usar tu teclado.','warn');
-     return;
-    }
-    if(!result.granted){
-     if(result.canAskAgain===false){
-      if(window.confirm('Android ha bloqueado el micrófono para Academy. ¿Quieres abrir los permisos de la aplicación para permitirlo?')){
-       await plugin.openSettings();
+    if(academyIsAndroidNative()){
+     const plugin=academyVoicePlugin();session.plugin=plugin;
+     if(!plugin)throw Object.assign(new Error('No se encontró el puente'),{code:'BRIDGE'});
+     academyVoiceStatus(mode,'Comprobando permiso de micrófono…');
+     const result=await academyVoiceCall(plugin.invoke('prepare'),60000,'PERMISSION_TIMEOUT');
+     if(!academyVoiceAlive(session))return;
+     if(!result||typeof result.granted!=='boolean')throw Object.assign(new Error('Respuesta inválida'),{code:'BRIDGE'});
+     if(!result.granted){
+      academyVoiceError(mode,'PERMISSION');
+      if(result.canAskAgain===false&&window.confirm('El permiso del micrófono está bloqueado. ¿Abrir los ajustes de Academy?')){
+       await academyVoiceCall(plugin.invoke('openSettings'),5000,'PERMISSION_TIMEOUT');
       }
-     }else showToast('Permite el micrófono cuando Android te lo solicite. Toca Voz para intentarlo de nuevo.','warn');
-     return;
+      return;
+     }
+     if(result.available===false){academyVoiceError(mode,'UNAVAILABLE');return;}
+     const useDialog=result.dialog===true||(plugin.systemDialog&&result.dialog!==false);
+     session.phase=useDialog?'dialog':'listening';
+     s.practiceVoicePrompt=useDialog;s.isRecording=true;practiceTyping(mode);
+     academyVoiceUI(session,true,useDialog?'Escuchando…':'⏹️ Detener');
+     academyVoiceStatus(mode,useDialog?'Habla en la ventana de reconocimiento de Android.':'🎙️ Escuchando. Habla y toca Detener al finalizar.');
+     const response=await academyVoiceCall(plugin.invoke(useDialog?'dictate':'start',{sessionId:session.id}),useDialog?180000:55000,'DICTATION_TIMEOUT');
+     if(!academyVoiceAlive(session))return;
+     if(!response||response.sessionId!==session.id){academyVoiceError(mode,'BRIDGE');return;}
+     if(response.status==='ok'&&response.text?.trim()){
+      academyWriteVoice(session,response.text);academyVoiceStatus(mode,'✓ Argumento transcrito. Revísalo y pulsa Enviar.','ok');
+     }else if(response.status==='cancelled')academyVoiceStatus(mode,'Dictado cancelado. Toca Voz para repetir.');
+     else academyVoiceError(mode,response.status||'no-speech');
+    }else{
+     const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+     if(!SpeechRec){academyVoiceStatus(mode,'V04 · Este navegador no admite dictado. Puedes usar el micrófono de tu teclado.','err');return;}
+     // En web, iniciar directamente SpeechRecognition: el navegador pide su propio permiso.
+     const rec=new SpeechRec();session.rec=rec;rec.lang='es-MX';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+     await academyVoiceCall(new Promise((resolve,reject)=>{
+      let heard=false,finalText='';
+      rec.onstart=()=>{if(!academyVoiceAlive(session)){try{rec.abort();}catch{}resolve();return;}
+       session.phase='listening';s.practiceVoicePrompt=false;s.isRecording=true;
+       academyVoiceUI(session,true);academyVoiceStatus(mode,'🎙️ Escuchando…');};
+      rec.onresult=ev=>{
+       if(!academyVoiceAlive(session))return;
+       let interim='';
+       for(let i=ev.resultIndex;i<ev.results.length;i++){
+        const txt=ev.results[i][0]?.transcript||'';
+        if(ev.results[i].isFinal)finalText+=' '+txt;else interim+=' '+txt;
+       }
+       const text=(finalText+' '+interim).trim();if(text){heard=true;academyWriteVoice(session,text);}
+      };
+      rec.onerror=ev=>{if(academyVoiceAlive(session)){const code=ev.error;academyVoiceError(mode,code==='not-allowed'||code==='service-not-allowed'?'PERMISSION':code==='aborted'?'no-speech':code);}resolve();};
+      rec.onend=()=>{if(academyVoiceAlive(session)&&heard)academyVoiceStatus(mode,'✓ Argumento transcrito. Revísalo y pulsa Enviar.','ok');resolve();};
+      try{rec.start();}catch(e){reject(e);}
+     }),60000,'DICTATION_TIMEOUT');
     }
-    const listener=await plugin.addListener('voicePartial',event=>{
-     if(event.sessionId===session.id)academyWriteVoice(session,event.text);
-    });
-    if(!academyVoiceAlive(session)){await listener.remove();return;}
-    session.listener=listener;
-    session.phase='listening';
-    s.practiceVoicePrompt=false;
-    s.isRecording=true;
-    practiceTyping(mode);
-    academyVoiceUI(session,true);
-    showToast('🎙️ Escuchando tu argumento…','ok');
-    const response=await plugin.start({sessionId:session.id});
-    if(!academyVoiceAlive(session)||response.sessionId!==session.id)return;
-    if(response.status==='ok')academyWriteVoice(session,response.text);
-    else if(response.status!=='cancelled'){
-     const messages={'no-speech':'No se detectó voz. Toca Voz e inténtalo de nuevo.',
-      'permission':'No se autorizó el micrófono. Toca Voz para revisar el permiso.',
-      'network':'El reconocimiento de voz no tiene conexión. Intenta de nuevo.',
-      'busy':'El servicio de voz está ocupado. Intenta de nuevo.',
-      'audio':'El micrófono no está disponible. Cierra otras apps que lo usen.'};
-     showToast(messages[response.status]||'No se pudo transcribir el audio. Intenta otra vez o escribe tu argumento.','warn');
-    }
-    practiceTyping(mode);
    }catch(error){
-    if(academyVoiceAlive(session))showToast(error?.code==='PERMISSION'?'Autoriza el micrófono y toca Voz de nuevo.':'No se pudo iniciar el dictado nativo. Inténtalo de nuevo o escribe tu argumento.','warn');
-   }finally{
-    academyReleaseVoice(session);
-   }
-  }
-  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden&&academyNativeVoice?.phase!=='prepare'&&academyNativeVoice)
-    academyCancelNativeVoice(academyNativeVoice.mode);
-  });
-
-  async function ensureMicrophoneAccess() {
-   if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
-    try {
-     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-     stream.getTracks().forEach((t) => t.stop());
-     return true;
-    } catch (err) {
-     showToast('Permiso de micrófono bloqueado. Actívalo en Ajustes de la app/navegador.', 'err');
-     return false;
-    }
-   }
-   return true;
-  }
-
-  async function toggleClientVoiceDictation() {
-   const practiceState=state.clientSim;
-   if(!practiceState.practiceStarted||practiceState.practiceOutcome||practiceState.isThinking)return;
-   if(academyIsAndroidNative()){await academyNativeVoiceToggle('client');return;}
-   if (state.clientSim.isRecording) {
-    stopClientVoiceDictation(true);
-    return;
-   }
-   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-   if (!SpeechRec) {
-    showToast('Dictado no disponible en este WebView; usa el micrófono de tu teclado.', 'warn');
-    return;
-   }
-
-   const token=practiceState.practiceAttemptToken;
-   practiceState.practiceVoicePrompt=true;
-   let hasMic=false;
-   try{hasMic=await ensureMicrophoneAccess();}finally{if(practiceState.practiceAttemptToken===token)practiceState.practiceVoicePrompt=false;}
-   if(!hasMic||practiceState.practiceAttemptToken!==token||practiceState.practiceOutcome||practiceActiveMode()!=='client')return;
-   practiceTyping('client');
-
-   const inputEl = document.getElementById('clientArgInput');
-   state.clientSim.baseTranscript = inputEl ? inputEl.value.trim() : '';
-   state.clientSim.finalTranscript = '';
-
-   const rec = new SpeechRec();
-   rec.lang = 'es-MX';
-   rec.continuous = false;
-   rec.interimResults = true;
-   rec.maxAlternatives = 1;
-
-   rec.onstart = () => {
-    if(practiceState.practiceAttemptToken!==token||practiceState.practiceOutcome){try{rec.stop();}catch{}return;}
-    state.clientSim.isRecording = true;
-    updateClientVoiceBtnUI(true);
-    showToast('🎙️ Escuchando... habla tu argumento', 'ok');
-   };
-
-   rec.onresult = (ev) => {
-    if(practiceState.practiceAttemptToken!==token||practiceState.practiceOutcome)return;
-    practiceTyping('client');
-    let finalChunk = '';
-    let interimChunk = '';
-    for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
-     const txt = ev.results[i][0] ? ev.results[i][0].transcript : '';
-     if (ev.results[i].isFinal) {
-      finalChunk += txt;
-     } else {
-      interimChunk += txt;
+    if(academyVoiceAlive(session)){
+     academyVoiceError(mode,error?.code||'BRIDGE');
+     if(session.rec){try{session.rec.abort();}catch{}}
+     if(session.plugin&&(session.phase==='listening'||session.phase==='stopping')){
+      try{Promise.resolve(session.plugin.invoke('stop',{sessionId:session.id,cancel:true})).catch(()=>{});}catch{}
      }
     }
-    if (finalChunk) {
-     state.clientSim.finalTranscript = `${state.clientSim.finalTranscript} ${finalChunk}`.trim();
-    }
-    const combined = [state.clientSim.baseTranscript, state.clientSim.finalTranscript, interimChunk.trim()]
-     .filter(Boolean)
-     .join(' ')
-     .replace(/\s+/g, ' ')
-     .trim();
+   }finally{academyReleaseVoice(session);}
+  }
+  document.addEventListener('visibilitychange',()=>{
+   // El permiso y la ventana de voz del sistema llevan Academy a segundo plano.
+   // No cancelar esas dos fases; el resultado se recupera al volver a la app.
+   const session=academyNativeVoice;
+   if(document.hidden&&session&&session.phase==='listening')academyCancelNativeVoice(session.mode);
+  });
 
-    const box = document.getElementById('clientArgInput');
-    if (box) {
-     box.value = combined;
-    }
-   };
-
-   rec.onerror = (ev) => {
-    if(practiceState.practiceAttemptToken!==token)return;
-    state.clientSim.isRecording = false;
-    state.clientSim.recognition = null;
-    updateClientVoiceBtnUI(false);
-    const code = ev && ev.error ? ev.error : '';
-    if (code === 'not-allowed' || code === 'service-not-allowed') {
-     showToast('Micrófono sin permiso. Habilítalo en los permisos de la app.', 'err');
-    } else if (code === 'no-speech') {
-     showToast('No se detectó voz. Toca Voz e intenta hablar más cerca.', 'warn');
-    } else if (code !== 'aborted') {
-     showToast('No se pudo transcribir audio; intenta de nuevo o usa el teclado.', 'warn');
-    }
-   };
-
-   rec.onend = () => {
-    if(practiceState.practiceAttemptToken!==token)return;
-    practiceTyping('client');
-    state.clientSim.isRecording = false;
-    state.clientSim.recognition = null;
-    updateClientVoiceBtnUI(false);
-    const box = document.getElementById('clientArgInput');
-    if (box) box.focus();
-   };
-
-   state.clientSim.recognition = rec;
-   try {
-    rec.start();
-   } catch (e) {
-    state.clientSim.isRecording = false;
-    state.clientSim.recognition = null;
-    updateClientVoiceBtnUI(false);
-    showToast('No se pudo iniciar el micrófono. Intenta de nuevo.', 'warn');
-   }
+  async function toggleClientVoiceDictation() {
+   await academyNativeVoiceToggle('client');
   }
 
   function stopClientVoiceDictation(rerender = true) {
@@ -7475,12 +7423,13 @@ function deepVs(oppo,comp,tech){
 
      ${!sim.practiceStarted?`<button type="button" onclick="practiceStart('client')" class="w-full rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold py-3 text-sm">Atender cliente</button><p class="text-xs text-slate-500 dark:text-slate-400">Al iniciar, el cliente reaccionará a tus argumentos y al ritmo de la conversación.</p>`:''}
      <form onsubmit="evaluateClientArgument(event)" class="flex items-center gap-1.5 w-full min-w-0">
-      <button id="clientVoiceBtn" ${!sim.practiceStarted||sim.isThinking?'disabled':''} type="button" onclick="toggleClientVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
+      <button id="clientVoiceBtn" ${sim.isThinking?'disabled':''} type="button" onclick="toggleClientVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
        ${sim.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
       </button>
       <input id="clientArgInput" oninput="practiceTyping('client')" ${!sim.practiceStarted||sim.isThinking?'disabled':''} type="text" placeholder="Argumento del ${esc(model.name)} (${sim.validArgsCount}/3)..." class="flex-1 min-w-0 px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
       <button type="submit" ${!sim.practiceStarted?'disabled':''} class="px-3 sm:px-4 py-2.5 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] disabled:opacity-40 text-white font-extrabold text-[11px] sm:text-xs shrink-0 whitespace-nowrap">Enviar</button>
      </form>
+     <p id="clientVoiceStatus" role="status" aria-live="polite" hidden class="text-xs"></p>
      <button type="button" onclick="attemptPracticeClose('client')" ${!sim.turns||!sim.practiceStarted?'disabled':''} class="w-full rounded-xl border border-[#00A859] text-[#00A859] font-bold py-2.5 text-sm disabled:opacity-40">Intentar cierre</button>
      <p class="text-[11px] text-slate-500 dark:text-slate-400">La conversación y los resultados de esta práctica se registran para el equipo autorizado de capacitación.</p>
     </div>
@@ -7534,105 +7483,7 @@ function deepVs(oppo,comp,tech){
   }
 
   async function toggleAiDuelVoiceDictation() {
-   const practiceState=state.aiDuel;
-   if(!practiceState.practiceStarted||practiceState.practiceOutcome||practiceState.isThinking)return;
-   if(academyIsAndroidNative()){await academyNativeVoiceToggle('ai');return;}
-   if (state.aiDuel.isRecording) {
-    stopAiDuelVoiceDictation(true);
-    return;
-   }
-   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-   if (!SpeechRec) {
-    showToast('Dictado no disponible en este WebView; usa el micrófono de tu teclado.', 'warn');
-    return;
-   }
-
-   const token=practiceState.practiceAttemptToken;
-   practiceState.practiceVoicePrompt=true;
-   let hasMic=false;
-   try{hasMic=await ensureMicrophoneAccess();}finally{if(practiceState.practiceAttemptToken===token)practiceState.practiceVoicePrompt=false;}
-   if(!hasMic||practiceState.practiceAttemptToken!==token||practiceState.practiceOutcome||practiceActiveMode()!=='ai')return;
-   practiceTyping('ai');
-
-   const inputEl = document.getElementById('aiDuelArgInput');
-   state.aiDuel.baseTranscript = inputEl ? inputEl.value.trim() : '';
-   state.aiDuel.finalTranscript = '';
-
-   const rec = new SpeechRec();
-   rec.lang = 'es-MX';
-   rec.continuous = false;
-   rec.interimResults = true;
-   rec.maxAlternatives = 1;
-
-   rec.onstart = () => {
-    if(practiceState.practiceAttemptToken!==token||practiceState.practiceOutcome){try{rec.stop();}catch{}return;}
-    state.aiDuel.isRecording = true;
-    updateAiDuelVoiceBtnUI(true);
-    showToast('🎙️ Escuchando... habla tu argumento', 'ok');
-   };
-
-   rec.onresult = (ev) => {
-    if(practiceState.practiceAttemptToken!==token||practiceState.practiceOutcome)return;
-    practiceTyping('ai');
-    let finalChunk = '';
-    let interimChunk = '';
-    for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
-     const txt = ev.results[i][0] ? ev.results[i][0].transcript : '';
-     if (ev.results[i].isFinal) {
-      finalChunk += txt;
-     } else {
-      interimChunk += txt;
-     }
-    }
-    if (finalChunk) {
-     state.aiDuel.finalTranscript = `${state.aiDuel.finalTranscript} ${finalChunk}`.trim();
-    }
-    const combined = [state.aiDuel.baseTranscript, state.aiDuel.finalTranscript, interimChunk.trim()]
-     .filter(Boolean)
-     .join(' ')
-     .replace(/\s+/g, ' ')
-     .trim();
-
-    const box = document.getElementById('aiDuelArgInput');
-    if (box) {
-     box.value = combined;
-    }
-   };
-
-   rec.onerror = (ev) => {
-    if(practiceState.practiceAttemptToken!==token)return;
-    state.aiDuel.isRecording = false;
-    state.aiDuel.recognition = null;
-    updateAiDuelVoiceBtnUI(false);
-    const code = ev && ev.error ? ev.error : '';
-    if (code === 'not-allowed' || code === 'service-not-allowed') {
-     showToast('Micrófono sin permiso. Habilítalo en los permisos de la app.', 'err');
-    } else if (code === 'no-speech') {
-     showToast('No se detectó voz. Toca Voz e intenta hablar más cerca.', 'warn');
-    } else if (code !== 'aborted') {
-     showToast('No se pudo transcribir audio; intenta de nuevo o usa el teclado.', 'warn');
-    }
-   };
-
-   rec.onend = () => {
-    if(practiceState.practiceAttemptToken!==token)return;
-    practiceTyping('ai');
-    state.aiDuel.isRecording = false;
-    state.aiDuel.recognition = null;
-    updateAiDuelVoiceBtnUI(false);
-    const box = document.getElementById('aiDuelArgInput');
-    if (box) box.focus();
-   };
-
-   state.aiDuel.recognition = rec;
-   try {
-    rec.start();
-   } catch (e) {
-    state.aiDuel.isRecording = false;
-    state.aiDuel.recognition = null;
-    updateAiDuelVoiceBtnUI(false);
-    showToast('No se pudo iniciar el micrófono. Intenta de nuevo.', 'warn');
-   }
+   await academyNativeVoiceToggle('ai');
   }
 
   function stopAiDuelVoiceDictation(rerender = true) {
@@ -7949,7 +7800,7 @@ Argumento del asesor: "${rawArg}"`,
 
      ${!duel.practiceStarted?`<button type="button" onclick="practiceStart('ai')" class="w-full rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold py-3 text-sm">Atender cliente</button><p class="text-xs text-slate-500 dark:text-slate-400">Al iniciar, el cliente reaccionará a tus argumentos y al ritmo de la conversación.</p>`:''}
      <form onsubmit="submitAiDuelArgument(event)" class="flex items-center gap-1.5 w-full min-w-0">
-      <button id="aiDuelVoiceBtn" ${!duel.practiceStarted||duel.isThinking?'disabled':''} type="button" onclick="toggleAiDuelVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${duel.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
+      <button id="aiDuelVoiceBtn" ${duel.isThinking?'disabled':''} type="button" onclick="toggleAiDuelVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${duel.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
        ${duel.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
       </button>
       <input id="aiDuelArgInput" oninput="practiceTyping('ai')" ${!duel.practiceStarted||duel.isThinking?'disabled':''} type="text" placeholder="Convence a la IA con ${esc(model.name)}..." class="flex-1 min-w-0 px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
@@ -7957,6 +7808,7 @@ Argumento del asesor: "${rawArg}"`,
        ${duel.isThinking ? '...' : 'Enviar'}
       </button>
      </form>
+     <p id="aiDuelVoiceStatus" role="status" aria-live="polite" hidden class="text-xs"></p>
      <button type="button" onclick="attemptPracticeClose('ai')" ${!duel.turns||duel.isThinking||!duel.practiceStarted?'disabled':''} class="w-full rounded-xl border border-[#00A859] text-[#00A859] font-bold py-2.5 text-sm disabled:opacity-40">Intentar cierre</button>
      <p class="text-[11px] text-slate-500 dark:text-slate-400">La conversación y los resultados de esta práctica se registran para el equipo autorizado de capacitación.</p>
     </div>
@@ -8730,7 +8582,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.2').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.3').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';avatar.innerHTML=buildOllieAvatarSVG('clasico',96);
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -8788,13 +8640,13 @@ Argumento del asesor: "${rawArg}"`,
    let status;
    if(masterMode){
     const header=el('header','',masterShell);header.className='am-header';
-    const brand=el('div','OPPO ACADEMY · V16.2',header);brand.className='am-brand';
+    const brand=el('div','OPPO ACADEMY · V16.3',header);brand.className='am-brand';
     const top=el('div','',header);top.className='am-header-top';
     const heading=el('h1','Master Analytics',top);heading.className='am-heading';
     const exit=button('← Volver al modo promotor',()=>p.remove(),top);exit.classList.add('am-exit');
     status=el('p','Cargando indicadores…',header);status.className='am-subtitle';status.setAttribute('role','status');
    }else{
-    el('div','OPPO ACADEMY · V16.2').style.color=accent;el('h1','Supervisor Analytics').style.cssText='font-size:28px;font-weight:800';button('Volver al modo promotor',()=>p.remove());status=el('p','Cargando indicadores…');
+    el('div','OPPO ACADEMY · V16.3').style.color=accent;el('h1','Supervisor Analytics').style.cssText='font-size:28px;font-weight:800';button('Volver al modo promotor',()=>p.remove());status=el('p','Cargando indicadores…');
    }const [dir,diag,practiceReport]=await Promise.all([supabaseClient.rpc('academy_directory'),academyRpcNew('academy_diag_report_v2','academy_diag_report'),supabaseClient.rpc('academy_practice_report')]);if(epoch!==academyEpoch||!p.isConnected)return;if(dir.error){status.textContent=dir.error.message;return;}const rows=dir.data||[], reports=diag.data||[];status.textContent=diag.error?'Diagnóstico no disponible: '+diag.error.message:'Inteligencia de capacitación · datos registrados';const people=rows.filter(r=>r.role==='promoter');const map=new Map(reports.map(r=>[r.id,r]));const total=r=>r.total||Object.values(r.categories||{}).reduce((a,v)=>a+(Number(v.total)||0),0)||15;const pct=r=>Math.round(r.score/total(r)*100);const salesPct=r=>r?.categories?.Venta?.total?Math.round(r.categories.Venta.correct/r.categories.Venta.total*100):null;const level=r=>{const n=100*r.score/total(r);return n<=100*4/15?'A1':n<=100*7/15?'A2':n<=100*10/15?'A3':n<=100*13/15?'A4':'A5';};
    const nav=el(masterMode?'nav':'div','',masterShell);let reportBar=null;
    if(masterMode){
