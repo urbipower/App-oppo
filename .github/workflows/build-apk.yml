@@ -36,6 +36,9 @@ jobs:
           package mx.oppo.academymx;
 
           import android.Manifest;
+          import android.app.Activity;
+          import android.content.ActivityNotFoundException;
+          import androidx.activity.result.ActivityResult;
           import android.content.Intent;
           import android.net.Uri;
           import android.os.Bundle;
@@ -52,6 +55,7 @@ jobs:
           import com.getcapacitor.PluginCall;
           import com.getcapacitor.PluginMethod;
           import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.ActivityCallback;
           import com.getcapacitor.annotation.Permission;
           import com.getcapacitor.annotation.PermissionCallback;
 
@@ -68,6 +72,7 @@ jobs:
               private String lastPartial = "";
               private boolean stopping = false;
               private Runnable deadline;
+              private String dialogId;
 
               private boolean isAcademyPage() {
                   try {
@@ -86,12 +91,28 @@ jobs:
                   catch (Exception e) { return false; }
               }
 
+              private Intent voiceIntent() {
+                  Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                  intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                  intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX");
+                  intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Dicta tu argumento de venta");
+                  intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                  return intent;
+              }
+
+              private boolean dialogAvailable() {
+                  try { return voiceIntent().resolveActivity(getContext().getPackageManager()) != null; }
+                  catch (Exception e) { return false; }
+              }
+
               private void permissionResult(PluginCall call) {
                   PermissionState p = getPermissionState("microphone");
                   JSObject result = new JSObject();
                   result.put("granted", p == PermissionState.GRANTED);
                   result.put("canAskAgain", p != PermissionState.DENIED);
-                  result.put("available", speechAvailable());
+                  result.put("available", dialogAvailable() || speechAvailable());
+                  result.put("dialog", dialogAvailable());
+                  result.put("voiceBuild", "16.3");
                   call.resolve(result);
               }
 
@@ -99,7 +120,7 @@ jobs:
               public void prepare(PluginCall call) {
                   getActivity().runOnUiThread(() -> {
                       if (!isAcademyPage()) { call.reject("Origen no autorizado.", "ORIGIN"); return; }
-                      if (!speechAvailable() || getPermissionState("microphone") == PermissionState.GRANTED) {
+                      if (getPermissionState("microphone") == PermissionState.GRANTED || getPermissionState("microphone") == PermissionState.DENIED) {
                           permissionResult(call);
                       } else {
                           requestPermissionForAlias("microphone", call, "microphoneCallback");
@@ -126,6 +147,48 @@ jobs:
                           call.resolve();
                       } catch (Exception e) { call.reject("No se pudieron abrir los permisos.", "SETTINGS"); }
                   });
+              }
+
+              // El reconocedor del sistema contiene su propia interfaz y devuelve la frase al finalizar.
+              // No requiere suscribirse a eventos desde el WebView.
+              @PluginMethod
+              public void dictate(PluginCall call) {
+                  getActivity().runOnUiThread(() -> {
+                      if (!isAcademyPage()) { call.reject("Origen no autorizado.", "ORIGIN"); return; }
+                      String id = call.getString("sessionId");
+                      if (id == null || id.isEmpty() || id.length() > 100) { call.reject("Sesión inválida.", "SESSION"); return; }
+                      if (getPermissionState("microphone") != PermissionState.GRANTED) { call.reject("Autoriza el micrófono.", "PERMISSION"); return; }
+                      if (dialogId != null || activeCall != null) { call.reject("Ya hay un dictado activo.", "BUSY"); return; }
+                      try {
+                          dialogId = id;
+                          startActivityForResult(call, voiceIntent(), "dictateResult");
+                      } catch (ActivityNotFoundException e) {
+                          dialogId = null;
+                          call.reject("No hay una actividad de reconocimiento de voz.", "UNAVAILABLE");
+                      } catch (Exception e) {
+                          dialogId = null;
+                          call.reject("No se pudo abrir el dictado.", "UNAVAILABLE");
+                      }
+                  });
+              }
+
+              @ActivityCallback
+              private void dictateResult(PluginCall call, ActivityResult result) {
+                  dialogId = null;
+                  if (call == null) return;
+                  JSObject ret = new JSObject();
+                  ret.put("sessionId", call.getString("sessionId"));
+                  String text = "";
+                  String status = "cancelled";
+                  if (isAcademyPage() && result != null && result.getResultCode() == Activity.RESULT_OK) {
+                      Intent data = result.getData();
+                      ArrayList<String> values = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                      if (values != null && !values.isEmpty() && values.get(0) != null) text = values.get(0).trim();
+                      status = text.isEmpty() ? "no-speech" : "ok";
+                  }
+                  ret.put("status", status);
+                  ret.put("text", text);
+                  call.resolve(ret);
               }
 
               private static String transcript(Bundle bundle) {
@@ -185,7 +248,7 @@ jobs:
                       if (id == null || id.isEmpty() || id.length() > 100) { call.reject("Sesión de voz inválida.", "SESSION"); return; }
                       if (getPermissionState("microphone") != PermissionState.GRANTED) { call.reject("Autoriza el micrófono.", "PERMISSION"); return; }
                       if (!speechAvailable()) { call.reject("No hay servicio de reconocimiento de voz.", "UNAVAILABLE"); return; }
-                      if (activeCall != null) { call.reject("Ya hay un dictado activo.", "BUSY"); return; }
+                      if (activeCall != null || dialogId != null) { call.reject("Ya hay un dictado activo.", "BUSY"); return; }
                       activeCall = call;
                       activeId = id;
                       lastPartial = "";
@@ -313,9 +376,10 @@ jobs:
           queries = root.find("queries")
           if queries is None:
               queries = ET.SubElement(root, "queries")
-          if not any(a.get(name) == "android.speech.RecognitionService" for a in queries.findall("intent/action")):
-              intent = ET.SubElement(queries, "intent")
-              ET.SubElement(intent, "action", {name: "android.speech.RecognitionService"})
+          for action in ("android.speech.RecognitionService", "android.speech.action.RECOGNIZE_SPEECH"):
+              if not any(a.get(name) == action for a in queries.findall("intent/action")):
+                  intent = ET.SubElement(queries, "intent")
+                  ET.SubElement(intent, "action", {name: action})
           ET.indent(tree, space="    ")
           tree.write(path, encoding="utf-8", xml_declaration=True)
           ACADEMY_MANIFEST
