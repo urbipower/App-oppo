@@ -216,6 +216,17 @@
 .dark #acRecovery .rec-checklist span.met{color:#79d8a2}
 </style>
 
+<style>
+.ac-pw-backdrop{position:fixed;inset:0;z-index:10030;background:#101a18b8;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;font-family:system-ui,sans-serif;color:#f4f5f4}
+.ac-pw-card{width:100%;max-width:450px;background:#20252a;border:1px solid #414a4e;border-radius:24px;padding:22px;margin:auto 0;box-sizing:border-box;box-shadow:0 18px 64px #0006}
+.ac-pw-card *{box-sizing:border-box}.ac-pw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.ac-pw-brand{font-size:11px;letter-spacing:.11em;font-weight:800;color:#9ee6b9}
+.ac-pw-card h2{font-size:24px;line-height:1.16;font-weight:800;margin:10px 0 15px}.ac-pw-name{font-size:16px;overflow-wrap:anywhere}.ac-pw-muted{font-size:13px;line-height:1.55;color:#c4cdca;margin:8px 0;overflow-wrap:anywhere}
+.ac-pw-primary,.ac-pw-secondary{padding:11px 13px;border:1px solid #55605b;border-radius:12px;font-size:13px;font-weight:750;color:#c8e9d3;background:#313a36;cursor:pointer}.ac-pw-primary{background:#008d4d;color:#fff;border-color:#008d4d;width:100%;margin:12px 0;min-height:48px}.ac-pw-card button:disabled{opacity:.5;cursor:not-allowed}
+.ac-pw-consent{display:flex;align-items:flex-start;gap:10px;background:#29362f;padding:12px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.45;cursor:pointer}.ac-pw-consent input{flex:0 0 auto;width:19px;height:19px;accent-color:#00a859}
+.ac-pw-message{font-size:12px;color:#ffe0a8;line-height:1.5;margin:10px 0}.ac-pw-message:empty{display:none}.ac-pw-secret{background:#121b16;color:#bdf7d6;border:1px solid #439166;border-radius:12px;padding:12px;width:100%;font-family:ui-monospace,monospace;font-size:15px;letter-spacing:.04em}
+.ac-pw-history{margin-top:18px;border-top:1px solid #46504b;padding-top:13px}.ac-pw-history summary{cursor:pointer;font-weight:700;font-size:13px}.ac-pw-history-line{border-top:1px solid #39443d;margin-top:9px;padding-top:9px;font-size:12px}.ac-pw-history-line p,.ac-pw-history-line small{color:#bac6bf}
+</style>
+
 </head>
 <body class="min-h-screen">
 
@@ -4420,6 +4431,7 @@
     if (supabaseClient) {
      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
      if (!error && data?.user) {
+      if(academyTempGate(data.user,true))return;
       const metaName = data.user?.user_metadata?.full_name || email.split('@')[0];
       const metaStore = data.user?.user_metadata?.store || 'Punto de Venta México';
       const metaStarter = data.user?.user_metadata?.starter_ollie || 'rana';
@@ -4671,9 +4683,10 @@
     checking:['Verificando recuperación','Espera un momento mientras confirmamos la sesión.'],
     password:['Crea una nueva contraseña','¡Ya comprobamos que la cuenta es tuya! Elige una contraseña y confírmala.'],
     success:['¡Contraseña actualizada!','Tu cuenta, tus Ollies y tu progreso permanecen intactos.'],
+    assisted:['Recupera tu acceso','Contacta a tu supervisor o al administrador de Academy para solicitar una contraseña temporal.'],
     expired:['Solicita un nuevo código','Este enlace o sesión ya no está disponible. Puedes recuperar tu acceso desde aquí.']
    }[stage]||['Recupera tu cuenta',''];
-   const fields=stage==='email'?`
+   const fields=stage==='assisted'?'<div class="rec-note">Confirma tu identidad con tu supervisor. Te entregará una contraseña temporal de forma privada. Después, Academy te pedirá crear tu nueva contraseña.</div><button id="recSubmit" class="rec-primary" type="button" onclick="recoveryExit()">Volver al inicio de sesión</button>':stage==='email'?`
     <form onsubmit="recoverySend(event)">
      <label for="recEmail">Correo electrónico registrado</label>
      <input id="recEmail" type="email" autocomplete="email" required maxlength="254" placeholder="asesor@correo.com" value="${esc(f.email)}">
@@ -4708,13 +4721,15 @@
    if(stage==='code'){recoveryUpdateResend();f.timer=setInterval(recoveryUpdateResend,1000);}
    if(step)setTimeout(()=>{if(f.active&&f.stage===stage)document.getElementById(stage==='email'?'recEmail':stage==='code'?'recCode':'recPassword')?.focus?.();},120);
   }
+  const ACADEMY_EMAIL_RECOVERY_ENABLED=false;
   function sendPasswordResetFromLogin(){
    if(recoveryFlow.active)return;
    recoveryFlow.email=String(document.getElementById('loginEmailInput')?.value||'').trim().toLowerCase();
-   recoveryRender('email');
+   recoveryRender(ACADEMY_EMAIL_RECOVERY_ENABLED?'email':'assisted');
   }
   async function recoverySend(e,resend=false){
    e?.preventDefault?.();
+   if(!ACADEMY_EMAIL_RECOVERY_ENABLED){recoveryRender('assisted');return;}
    const f=recoveryFlow;if(f.busy||!f.active||f.verifiedId)return;
    if(resend&&Date.now()<f.resendAt)return;
    const email=String(resend?f.email:document.getElementById('recEmail')?.value||'').trim().toLowerCase();
@@ -4797,7 +4812,7 @@
   async function recoveryRestart(){
    if(recoveryFlow.busy)return;
    if(!await recoveryEndSession())return;
-   recoveryRender('email');
+   recoveryRender(ACADEMY_EMAIL_RECOVERY_ENABLED?'email':'assisted');
   }
   async function recoveryExit(){
    const f=recoveryFlow;if(f.busy)return;
@@ -4846,6 +4861,162 @@
    });
   }
 
+
+  // V16.1: recuperación asistida. No guarda ni muestra contraseñas antiguas.
+  const ACADEMY_TEMP_MARKER='academy_temp_password_pending_v1';
+  const ACADEMY_TEMP_FLAG='academy_password_change_required';
+  const ACADEMY_PASSWORD_EDGE='academy-password-reset';
+  let academyTempUser=null,academyTempBusy=false,academyTempDone=false;
+  function academyTempMarker(){try{return JSON.parse(safeStorage.getItem(ACADEMY_TEMP_MARKER)||'null');}catch{return null;}}
+  async function academyPasswordEdge(body){
+   try{
+    const result=await supabaseClient.functions.invoke(ACADEMY_PASSWORD_EDGE,{body});
+    if(!result.error)return result.data;
+    let payload=null;
+    try{if(result.error.context?.json)payload=await result.error.context.json();}catch{}
+    const error=new Error(payload?.message||'No está disponible la recuperación asistida. Verifica la conexión y que la función esté instalada.');
+    error.code=payload?.code||'unavailable';throw error;
+   }catch(e){if(e?.code)throw e;throw new Error('No se pudo conectar con la recuperación asistida. Intenta nuevamente.');}
+  }
+  function academyTempGate(user,fresh=true){
+   if(!user?.id)return false;
+   const marker=academyTempMarker();
+   if(user.app_metadata?.[ACADEMY_TEMP_FLAG]!==true && !(marker?.id===user.id&&!fresh)){
+    if(fresh&&marker?.id===user.id)safeStorage.removeItem(ACADEMY_TEMP_MARKER);
+    return false;
+   }
+   if(academyTempUser?.id===user.id && recoveryFlow.active && ['temporary','temporarySuccess'].includes(recoveryFlow.stage))return true;
+   academyTempUser={id:user.id,email:String(user.email||'').toLowerCase()};
+   academyTempBusy=false;academyTempDone=false;
+   safeStorage.setItem(ACADEMY_TEMP_MARKER,JSON.stringify(academyTempUser));
+   safeStorage.removeItem(KEYS.SESSION);
+   state.user=null;
+   if(supabaseSyncTimer){clearTimeout(supabaseSyncTimer);supabaseSyncTimer=null;}
+   academyTempRender(false);
+   return true;
+  }
+  function academyTempRender(done){
+   recoveryFlow.stage=done?'temporarySuccess':'temporary';
+   recoveryFlow.active=true;recoveryFlow.busy=false;
+   clearInterval(recoveryFlow.timer);recoveryFlow.timer=null;
+   const root=document.getElementById('acRecovery'),auth=document.getElementById('authScreen'),main=document.getElementById('mainApp');
+   hideBootSplash();try{academyClose();}catch{}
+   main.hidden=true;main.classList.add('hidden');main.inert=true;auth.inert=true;
+   root.hidden=false;root.setAttribute('aria-hidden','false');
+   const passwordField=(id,label,autocomplete)=>`<label for="${id}">${label}</label><div class="rec-pass"><input id="${id}" type="password" autocomplete="${autocomplete}" required maxlength="128"><button type="button" class="rec-show" onclick="recoveryTogglePass('${id}',this)">Mostrar</button></div>`;
+   root.innerHTML=`<section class="rec-card" aria-labelledby="recTitle"><div class="rec-top"><span>OPPO ACADEMY</span>${!done?'<button class="rec-back" type="button" onclick="academyTempExit()">Cerrar sesión</button>':''}</div>
+    <div class="rec-hero"><div class="rec-ollie">${buildOllieAvatarSVG('clasico',96)}</div>${done?'<div class="rec-success">✓</div>':''}<h2 id="recTitle">${done?'¡Contraseña actualizada!':'Crea tu contraseña personal'}</h2><p>${done?'Tu cuenta y tu progreso siguen intactos.':'Tu administrador o supervisor restableció tu acceso. Elige una contraseña que solo tú conozcas.'}</p></div>
+    ${done?'<button id="recSubmit" type="button" class="rec-primary" onclick="academyTempExit()">Iniciar sesión</button>':
+    `<p class="rec-email" style="text-align:center;font-size:12px">${esc(academyTempUser?.email||'')}</p><form onsubmit="academyTempSubmit(event)">
+    ${passwordField('acTempCurrent','Contraseña temporal','current-password')}${passwordField('acTempNew','Nueva contraseña','new-password')}${passwordField('acTempConfirm','Confirma la contraseña','new-password')}
+    <div class="rec-note">Usa al menos 10 caracteres y una contraseña diferente a la temporal.</div>
+    <button id="recSubmit" class="rec-primary" type="submit">Guardar nueva contraseña</button></form>`}
+    <p id="recError" class="rec-error" role="alert" aria-live="polite"></p></section>`;
+  }
+  async function academyTempSubmit(e){
+   e?.preventDefault();if(academyTempBusy||academyTempDone||!academyTempUser)return;
+   const current=document.getElementById('acTempCurrent')?.value||'',next=document.getElementById('acTempNew')?.value||'',confirm=document.getElementById('acTempConfirm')?.value||'';
+   if(!current||next.length<10||new TextEncoder().encode(next).length>72||current===next){recoverySetError('Usa una contraseña nueva de al menos 10 caracteres, diferente de la temporal y de máximo 72 bytes.');return;}
+   if(next!==confirm){recoverySetError('Las contraseñas no coinciden.');return;}
+   academyTempBusy=true;recoverySetError();recoverySetBusy(true,'Guardando…');
+   try{
+    const data=await academyPasswordEdge({action:'complete',current_password:current,new_password:next});
+    if(!data?.ok)throw new Error('No se pudo confirmar el cambio.');
+    academyTempDone=true;
+    const accounts=getStoredAccounts(),acc=accounts[academyTempUser.email];
+    if(acc&&Object.prototype.hasOwnProperty.call(acc,'password')){delete acc.password;setStoredAccounts(accounts);}
+    safeStorage.removeItem(KEYS.SESSION);safeStorage.removeItem(ACADEMY_TEMP_MARKER);
+    academyTempRender(true);
+   }catch(e){recoverySetBusy(false);recoverySetError(e.message||'No fue posible completar el cambio.');}
+   finally{academyTempBusy=false;}
+  }
+  async function academyTempExit(){
+   if(academyTempBusy)return;
+   academyTempBusy=true;recoverySetBusy(true,'Cerrando sesión…');
+   try{
+    const result=await supabaseClient.auth.signOut({scope:'local'});
+    if(result.error && !['session_not_found','refresh_token_not_found'].includes(result.error.code) && result.error.status!==401)throw result.error;
+   }catch(e){academyTempBusy=false;recoverySetBusy(false);recoverySetError('No se pudo cerrar la sesión. Reintenta con conexión.');return;}
+   const email=academyTempUser?.email||'';
+   safeStorage.removeItem(KEYS.SESSION);if(academyTempDone)safeStorage.removeItem(ACADEMY_TEMP_MARKER);
+   academyTempUser=null;academyTempDone=false;academyTempBusy=false;state.user=null;
+   recoveryFlow.active=false;recoveryFlow.busy=false;recoveryFlow.stage='email';
+   const root=document.getElementById('acRecovery'),main=document.getElementById('mainApp'),auth=document.getElementById('authScreen');
+   root.hidden=true;root.setAttribute('aria-hidden','true');root.replaceChildren();
+   main.inert=false;main.hidden=true;main.classList.add('hidden');auth.inert=false;auth.classList.remove('hidden');
+   setAuthMode('login');document.getElementById('loginEmailInput').value=email;document.getElementById('loginPassInput').value='';
+  }
+  // Comprobar cambios de contraseña ya iniciados cuando se vuelve a la app.
+  let academyTempChecking=false;
+  async function academyTempCheckOnResume(){
+   if(academyTempChecking||recoveryFlow.active||!state.user||state.user.isGuest||!supabaseClient||navigator.onLine===false)return;
+   academyTempChecking=true;
+   try{
+    const {data,error}=await withTimeout(supabaseClient.auth.getUser(),5000);
+    if(!error&&data?.user&&String(data.user.email||'').toLowerCase()===String(state.user?.email||'').toLowerCase())academyTempGate(data.user,true);
+    else if(error&&(error.status===401||error.status===403||error.code==='session_not_found')){
+     await handleLogout();
+     showToast('Vuelve a iniciar sesión con tu contraseña actual.','warn');
+    }
+   }catch{}finally{academyTempChecking=false;}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void academyTempCheckOnResume();});
+  window.addEventListener('online',()=>{void academyTempCheckOnResume();});
+
+  function academyResetDialog(person){
+   if(!person?.id||!supabaseClient)return;
+   if(document.getElementById('academyResetDialog'))return;
+   const overlay=document.createElement('div');overlay.id='academyResetDialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Restablecer contraseña');
+   overlay.className='ac-pw-backdrop';
+   document.body.append(overlay);
+   const panel=document.createElement('section');panel.className='ac-pw-card';overlay.append(panel);
+   const el=(tag,text,parent=panel)=>{const v=document.createElement(tag);v.textContent=text;parent.append(v);return v;};
+   const mkBtn=(text,fn,parent=panel,cls='ac-pw-secondary')=>{const b=el('button',text,parent);b.type='button';b.className=cls;b.onclick=fn;return b;};
+   const close=()=>{if(!busy){overlay.remove();}};
+   let busy=false,issued=false;
+   const head=el('div','');head.className='ac-pw-head';const brand=el('span','SEGURIDAD DE CUENTA',head);brand.className='ac-pw-brand';const closeBtn=mkBtn('Cerrar',close,head);
+   const h=el('h2','Restablecer contraseña');
+   const who=el('strong',person.name||person.email||'Cuenta');who.className='ac-pw-name';const mail=el('p',person.email||'');mail.className='ac-pw-muted';
+   const content=el('div','');const msg=el('p','',content);msg.className='ac-pw-message';msg.setAttribute('role','alert');
+   const note=el('p','Se generará una contraseña temporal y la anterior dejará de funcionar para nuevos inicios de sesión. Confirma la identidad del usuario antes de continuar.');note.className='ac-pw-muted';
+   const consent=el('label','');consent.className='ac-pw-consent';const box=el('input','',consent);box.type='checkbox';el('span','He confirmado con el usuario que necesita recuperar su cuenta.',consent);
+   const generate=mkBtn('Generar contraseña temporal',generateTemporary,panel,'ac-pw-primary');generate.disabled=true;
+   box.onchange=()=>{generate.disabled=!box.checked||busy||issued;};
+   const history=el('details','');history.className='ac-pw-history';el('summary','Historial de recuperación',history);const historyBody=el('div','',history);
+   history.ontoggle=()=>{if(history.open)void loadHistory();};
+   async function loadHistory(){
+    historyBody.replaceChildren();el('p','Consultando…',historyBody);
+    try{
+     const {data,error}=await supabaseClient.rpc('academy_pw_history',{p_target:person.id});
+     if(error)throw error;
+     if(!overlay.isConnected)return;historyBody.replaceChildren();
+     if(!data?.length){el('p','Sin registros de recuperación.',historyBody);return;}
+     for(const record of data){
+      const d=el('div','',historyBody);d.className='ac-pw-history-line';
+      el('strong',record.action==='reset'?'Restablecimiento':'Cambio personal',d);
+      el('p',(record.actor_name||'Cuenta')+' · '+({success:'Completado',failed:'No completado',pending:'Pendiente'}[record.status]||'—'),d);
+      const when=new Date(record.created_at);el('small',isNaN(+when)?'':when.toLocaleString('es-MX'),d);
+     }
+    }catch{historyBody.replaceChildren();el('p','No se pudo consultar el historial. Verifica el SQL V16.1.',historyBody);}
+   }
+   async function generateTemporary(){
+    if(!box.checked||busy||issued)return;
+    busy=true;box.disabled=true;generate.disabled=true;closeBtn.disabled=true;generate.textContent='Restableciendo…';msg.textContent='';
+    try{
+     const data=await academyPasswordEdge({action:'reset',target_id:person.id});
+     if(!data?.ok||typeof data.temporary_password!=='string')throw new Error('No se pudo confirmar la contraseña temporal.');
+     issued=true;
+     if(!overlay.isConnected)return;
+     h.textContent='Contraseña temporal generada';note.textContent='Entrégala al usuario por un medio privado. Solo se muestra en esta pantalla y deberá cambiarla al iniciar sesión.';
+     consent.remove();generate.remove();
+     const field=el('input','',content);field.type='text';field.readOnly=true;field.value=data.temporary_password;field.className='ac-pw-secret';field.setAttribute('aria-label','Contraseña temporal');field.autocomplete='off';
+     const copy=mkBtn('Copiar contraseña temporal',async()=>{try{await navigator.clipboard.writeText(field.value);copy.textContent='Copiada';}catch{field.focus();field.select();copy.textContent='Seleccionada: copia manualmente';}},content,'ac-pw-primary');
+     msg.textContent=data.audit_ok===false?'Cambio realizado; no se pudo confirmar el cierre del registro de auditoría.':'Cambio realizado. El historial de capacitación permanece intacto.';
+     closeBtn.textContent='Terminar';if(history.open)void loadHistory();
+    }catch(e){msg.textContent=e.message||'No se pudo restablecer la contraseña.';}
+    finally{busy=false;closeBtn.disabled=false;if(!issued){generate.textContent='Generar contraseña temporal';box.disabled=false;generate.disabled=!box.checked;}}
+   }
+  }
 
   function handleGuestLogin() {
    let savedGuest = null;
@@ -4940,7 +5111,7 @@
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.0' : `${u.store} · OPPO MX V16.0`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.2' : `${u.store} · OPPO MX V16.2`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -6866,6 +7037,133 @@ function deepVs(oppo,comp,tech){
    }
   }
 
+  // V16.2: dictado nativo en Android (permiso en tiempo de ejecución).
+  // En navegador web se conserva el reconocimiento Web Speech existente.
+  let academyNativeVoice = null;
+  function academyIsAndroidNative() {
+   const cap = window.Capacitor;
+   return !!cap && (typeof cap.getPlatform === 'function' ? cap.getPlatform() : cap.platform) === 'android';
+  }
+  function academyVoicePlugin() {
+   const cap=window.Capacitor;
+   if(!cap)return null;
+   if(cap.Plugins?.AcademySpeech)return cap.Plugins.AcademySpeech;
+   if(cap.isPluginAvailable?.('AcademySpeech'))return cap.registerPlugin?.('AcademySpeech')||null;
+   return null;
+  }
+  function academyVoiceUI(session, recording, label) {
+   const ai=session.mode==='ai';
+   (ai?updateAiDuelVoiceBtnUI:updateClientVoiceBtnUI)(recording);
+   const button=document.getElementById(ai?'aiDuelVoiceBtn':'clientVoiceBtn');
+   if(button&&label)button.textContent=label;
+   const box=document.getElementById(session.inputId);
+   if(box&&!recording)box.placeholder=session.placeholder;
+  }
+  function academyVoiceAlive(session) {
+   const s=session.state;
+   return academyNativeVoice===session && practiceSide(session.mode)===s &&
+    s.practiceAttemptToken===session.token && practiceActiveMode()===session.mode &&
+    s.practiceStarted && !s.practiceOutcome && !s.isThinking;
+  }
+  function academyReleaseVoice(session) {
+   if(academyNativeVoice===session){
+    academyNativeVoice=null;
+    if(practiceSide(session.mode)===session.state && session.state.practiceAttemptToken===session.token){
+     session.state.practiceVoicePrompt=false;
+     session.state.isRecording=false;
+     academyVoiceUI(session,false);
+    }
+   }
+   if(session.listener){
+    Promise.resolve(session.listener.remove()).catch(()=>{});
+    session.listener=null;
+   }
+  }
+  function academyCancelNativeVoice(mode) {
+   const session=academyNativeVoice;
+   if(!session||session.mode!==mode)return;
+   academyReleaseVoice(session);
+   Promise.resolve(session.plugin.stop({sessionId:session.id,cancel:true})).catch(()=>{});
+  }
+  function academyWriteVoice(session, text) {
+   if(!academyVoiceAlive(session)||typeof text!=='string'||!text.trim())return;
+   const box=document.getElementById(session.inputId);
+   if(box)box.value=[session.base,text.trim()].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+   practiceTyping(session.mode);
+  }
+  async function academyNativeVoiceToggle(mode) {
+   const existing=academyNativeVoice;
+   if(existing?.mode===mode){
+    if(existing.phase==='listening'){
+     existing.phase='stopping';
+     academyVoiceUI(existing,true,'Terminando…');
+     try{await existing.plugin.stop({sessionId:existing.id,cancel:false});}
+     catch{if(academyVoiceAlive(existing)){academyCancelNativeVoice(mode);showToast('No se pudo terminar el dictado. Intenta de nuevo.','warn');}}
+    }
+    return;
+   }
+   if(existing)academyCancelNativeVoice(existing.mode);
+   const plugin=academyVoicePlugin();
+   if(!plugin){
+    showToast('Para usar Voz en Android instala la nueva APK de Academy. Puedes escribir tu argumento mientras tanto.','warn');
+    return;
+   }
+   const s=practiceSide(mode),inputId=mode==='ai'?'aiDuelArgInput':'clientArgInput',box=document.getElementById(inputId);
+   if(!box||practiceActiveMode()!==mode||!s.practiceStarted||s.practiceOutcome||s.isThinking)return;
+   const session={mode,state:s,token:s.practiceAttemptToken,plugin,inputId,base:box.value.trim(),
+    placeholder:box.placeholder,id:Date.now()+'-'+Math.random().toString(36).slice(2),phase:'prepare',listener:null};
+   academyNativeVoice=session;
+   s.practiceVoicePrompt=true;
+   academyVoiceUI(session,false,'Permitiendo…');
+   try{
+    const result=await plugin.prepare();
+    if(!academyVoiceAlive(session))return;
+    if(!result.available){
+     showToast('Este teléfono no tiene un servicio de reconocimiento de voz disponible. Puedes escribir o usar tu teclado.','warn');
+     return;
+    }
+    if(!result.granted){
+     if(result.canAskAgain===false){
+      if(window.confirm('Android ha bloqueado el micrófono para Academy. ¿Quieres abrir los permisos de la aplicación para permitirlo?')){
+       await plugin.openSettings();
+      }
+     }else showToast('Permite el micrófono cuando Android te lo solicite. Toca Voz para intentarlo de nuevo.','warn');
+     return;
+    }
+    const listener=await plugin.addListener('voicePartial',event=>{
+     if(event.sessionId===session.id)academyWriteVoice(session,event.text);
+    });
+    if(!academyVoiceAlive(session)){await listener.remove();return;}
+    session.listener=listener;
+    session.phase='listening';
+    s.practiceVoicePrompt=false;
+    s.isRecording=true;
+    practiceTyping(mode);
+    academyVoiceUI(session,true);
+    showToast('🎙️ Escuchando tu argumento…','ok');
+    const response=await plugin.start({sessionId:session.id});
+    if(!academyVoiceAlive(session)||response.sessionId!==session.id)return;
+    if(response.status==='ok')academyWriteVoice(session,response.text);
+    else if(response.status!=='cancelled'){
+     const messages={'no-speech':'No se detectó voz. Toca Voz e inténtalo de nuevo.',
+      'permission':'No se autorizó el micrófono. Toca Voz para revisar el permiso.',
+      'network':'El reconocimiento de voz no tiene conexión. Intenta de nuevo.',
+      'busy':'El servicio de voz está ocupado. Intenta de nuevo.',
+      'audio':'El micrófono no está disponible. Cierra otras apps que lo usen.'};
+     showToast(messages[response.status]||'No se pudo transcribir el audio. Intenta otra vez o escribe tu argumento.','warn');
+    }
+    practiceTyping(mode);
+   }catch(error){
+    if(academyVoiceAlive(session))showToast(error?.code==='PERMISSION'?'Autoriza el micrófono y toca Voz de nuevo.':'No se pudo iniciar el dictado nativo. Inténtalo de nuevo o escribe tu argumento.','warn');
+   }finally{
+    academyReleaseVoice(session);
+   }
+  }
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden&&academyNativeVoice?.phase!=='prepare'&&academyNativeVoice)
+    academyCancelNativeVoice(academyNativeVoice.mode);
+  });
+
   async function ensureMicrophoneAccess() {
    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
     try {
@@ -6883,6 +7181,7 @@ function deepVs(oppo,comp,tech){
   async function toggleClientVoiceDictation() {
    const practiceState=state.clientSim;
    if(!practiceState.practiceStarted||practiceState.practiceOutcome||practiceState.isThinking)return;
+   if(academyIsAndroidNative()){await academyNativeVoiceToggle('client');return;}
    if (state.clientSim.isRecording) {
     stopClientVoiceDictation(true);
     return;
@@ -6982,6 +7281,7 @@ function deepVs(oppo,comp,tech){
   }
 
   function stopClientVoiceDictation(rerender = true) {
+   academyCancelNativeVoice('client');
    if (state.clientSim.recognition) {
     try {
      state.clientSim.recognition.stop();
@@ -7236,6 +7536,7 @@ function deepVs(oppo,comp,tech){
   async function toggleAiDuelVoiceDictation() {
    const practiceState=state.aiDuel;
    if(!practiceState.practiceStarted||practiceState.practiceOutcome||practiceState.isThinking)return;
+   if(academyIsAndroidNative()){await academyNativeVoiceToggle('ai');return;}
    if (state.aiDuel.isRecording) {
     stopAiDuelVoiceDictation(true);
     return;
@@ -7335,6 +7636,7 @@ function deepVs(oppo,comp,tech){
   }
 
   function stopAiDuelVoiceDictation(rerender = true) {
+   academyCancelNativeVoice('ai');
    if (state.aiDuel.recognition) {
     try {
      state.aiDuel.recognition.stop();
@@ -8219,7 +8521,17 @@ Argumento del asesor: "${rawArg}"`,
      try {
       const { data: sessionData } = await withTimeout(supabaseClient.auth.getSession(), 3000);
       if(recoveryFlow.active||recoveryFlow.verifiedId)return;
-      const authUser = sessionData?.session?.user;
+      let authUser = sessionData?.session?.user;
+      let freshAuth=false;
+      if(authUser && navigator.onLine!==false){
+       try{
+        const result=await withTimeout(supabaseClient.auth.getUser(),3500);
+        if(!result.error && result.data?.user){authUser=result.data.user;freshAuth=true;}
+        else if(result.error&&(result.error.status===401||result.error.status===403||result.error.code==='session_not_found')){authUser=null;safeStorage.removeItem(KEYS.SESSION);}
+       }catch{}
+      }
+      if(!authUser&&navigator.onLine!==false)safeStorage.removeItem(KEYS.SESSION);
+      if(authUser&&academyTempGate(authUser,freshAuth))return;
       if (authUser && authUser.email) {
        const email = authUser.email.toLowerCase();
        const metaName = authUser.user_metadata?.full_name || email.split('@')[0];
@@ -8254,6 +8566,7 @@ Argumento del asesor: "${rawArg}"`,
     }
 
     if(recoveryFlow.active||recoveryFlow.verifiedId)return;
+    if(academyTempMarker())safeStorage.removeItem(KEYS.SESSION);
     let session = null;
     try {
      session = JSON.parse(safeStorage.getItem(KEYS.SESSION) || 'null');
@@ -8313,6 +8626,7 @@ Argumento del asesor: "${rawArg}"`,
    function academyClose(){
     academyEpoch++;
     document.getElementById('academyAdmin')?.remove();
+    document.getElementById('academyResetDialog')?.remove();
     document.getElementById('academyMode')?.remove();
     document.getElementById('academyDiagnostic')?.remove();
     document.getElementById('mainApp').inert=false;
@@ -8416,7 +8730,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.0').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.2').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';avatar.innerHTML=buildOllieAvatarSVG('clasico',96);
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -8474,13 +8788,13 @@ Argumento del asesor: "${rawArg}"`,
    let status;
    if(masterMode){
     const header=el('header','',masterShell);header.className='am-header';
-    const brand=el('div','OPPO ACADEMY · V16.0',header);brand.className='am-brand';
+    const brand=el('div','OPPO ACADEMY · V16.2',header);brand.className='am-brand';
     const top=el('div','',header);top.className='am-header-top';
     const heading=el('h1','Master Analytics',top);heading.className='am-heading';
     const exit=button('← Volver al modo promotor',()=>p.remove(),top);exit.classList.add('am-exit');
     status=el('p','Cargando indicadores…',header);status.className='am-subtitle';status.setAttribute('role','status');
    }else{
-    el('div','OPPO ACADEMY · V16.0').style.color=accent;el('h1','Supervisor Analytics').style.cssText='font-size:28px;font-weight:800';button('Volver al modo promotor',()=>p.remove());status=el('p','Cargando indicadores…');
+    el('div','OPPO ACADEMY · V16.2').style.color=accent;el('h1','Supervisor Analytics').style.cssText='font-size:28px;font-weight:800';button('Volver al modo promotor',()=>p.remove());status=el('p','Cargando indicadores…');
    }const [dir,diag,practiceReport]=await Promise.all([supabaseClient.rpc('academy_directory'),academyRpcNew('academy_diag_report_v2','academy_diag_report'),supabaseClient.rpc('academy_practice_report')]);if(epoch!==academyEpoch||!p.isConnected)return;if(dir.error){status.textContent=dir.error.message;return;}const rows=dir.data||[], reports=diag.data||[];status.textContent=diag.error?'Diagnóstico no disponible: '+diag.error.message:'Inteligencia de capacitación · datos registrados';const people=rows.filter(r=>r.role==='promoter');const map=new Map(reports.map(r=>[r.id,r]));const total=r=>r.total||Object.values(r.categories||{}).reduce((a,v)=>a+(Number(v.total)||0),0)||15;const pct=r=>Math.round(r.score/total(r)*100);const salesPct=r=>r?.categories?.Venta?.total?Math.round(r.categories.Venta.correct/r.categories.Venta.total*100):null;const level=r=>{const n=100*r.score/total(r);return n<=100*4/15?'A1':n<=100*7/15?'A2':n<=100*10/15?'A3':n<=100*13/15?'A4':'A5';};
    const nav=el(masterMode?'nav':'div','',masterShell);let reportBar=null;
    if(masterMode){
@@ -8772,10 +9086,12 @@ Argumento del asesor: "${rawArg}"`,
      fields('Ubicación y asignación',[['store','Tienda / sucursal'],['chain','Cadena'],['region','Región']],true);
      fields('Datos del promotor',[['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']],false);
      const edit=button('Editar perfil',()=>editProfile(x),profile);edit.classList.add('am-profile-action');
+     if(x.role!=='master'&&x.active!==false){const reset=button('Restablecer contraseña',()=>academyResetDialog(x),profile);reset.classList.add('am-profile-action');}
     }else{
      button('← Directorio',directory,body);title(x.name||x.email);el('p',x.email,body);
      const profile=card(body);
      for(const [k,label] of [['store','Tienda / sucursal'],['chain','Cadena'],['region','Región'],['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']])el('p',label+': '+(x[k]||'Sin registrar'),profile);
+     if(x.role==='promoter'&&x.active!==false)button('Restablecer contraseña',()=>academyResetDialog(x),profile);
     }
     const r=map.get(x.id);
     metric('Diagnóstico inicial',r?`${pct(r)}% · ${r.score}/${total(r)} · ${level(r)}`:'Sin evaluación',body);
@@ -8910,6 +9226,7 @@ Argumento del asesor: "${rawArg}"`,
       const actions=el('div','',c);actions.className='am-action-grid';
       const teamBtn=button('Editar equipo',()=>teamEditor(x),actions);teamBtn.classList.add('am-main-action');
       button('Editar perfil',()=>editProfile(x),actions);
+      if(x.active!==false)button('Restablecer contraseña',()=>academyResetDialog(x),actions);
       const label=el('p','Equipo de '+nameForDisplay(x),c);label.className='am-team-label-section';
       const memberList=el('div','',c);memberList.className='am-team-members';
       if(!members.length){const empty=el('p','Sin integrantes asignados',memberList);empty.className='am-team-empty';}
