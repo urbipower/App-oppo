@@ -295,7 +295,7 @@
 
 </style>
 <style>
-/* V16.7: visualizador del comparativo, aislado de los demás módulos. */
+/* V16.9: visualizador del comparativo, aislado de los demás módulos. */
 .vs-viz{--vs-green:#007d42;--vs-green-soft:#e4f7ec;--vs-blue:#1557b7;--vs-blue-soft:#e7efff;--vs-amber:#89600b;--vs-amber-soft:#fff3d6;--vs-purple:#6543af;--vs-purple-soft:#f0eafa;--vs-neutral:#475569;--vs-neutral-soft:#edf2f7;--vs-line:var(--border-card);display:grid;gap:12px;color:var(--text-main);min-width:0}
 html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;--vs-blue-soft:#162e56;--vs-amber:#f7d187;--vs-amber-soft:#3d3015;--vs-purple:#d0b7ff;--vs-purple-soft:#34254d;--vs-neutral:#c0cddc;--vs-neutral-soft:#273447;--vs-line:#344156}
 .vs-viz *{min-width:0}
@@ -364,6 +364,51 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 .vs-specsgroup{margin-top:12px}
 @media(max-width:360px){.vs-viz{gap:10px}.vs-card{padding:10px}.vs-value{padding:8px}.vs-overview{padding:11px}.vs-number{font-size:14px}}
 </style>
+<style id="academy-vs-picker-style">
+.academy-vs-select-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.academy-vs-trigger{--vs-accent:#008b51;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:14px 8px;background:var(--bg-soft);border:1px solid var(--border-card);border-radius:22px;color:var(--text-main);text-align:center;cursor:pointer;overflow:hidden}
+.academy-vs-trigger[data-vs-device-trigger="rival"]{--vs-accent:#2563eb}
+.dark .academy-vs-trigger{--vs-accent:#4ade80}
+.dark .academy-vs-trigger[data-vs-device-trigger="rival"]{--vs-accent:#93c5fd}
+.academy-vs-trigger .vs-brand{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--vs-accent)}
+.academy-vs-trigger .vs-model{font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.academy-vs-trigger .vs-change{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:9px 3px;border-radius:12px;background:var(--bg-card);color:var(--vs-accent);font-size:11px;font-weight:800;border:1px solid var(--border-card)}
+.academy-vs-trigger:focus-visible,.academy-vs-picker button:focus-visible,.academy-vs-picker input:focus-visible{outline:2px solid #00a859;outline-offset:2px}
+.academy-vs-picker{--vs-accent:#008b51;position:fixed;inset:0;z-index:10015;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,15,25,.62);padding:0;color:var(--text-main);font-family:inherit}
+.academy-vs-picker[data-mode="rival"]{--vs-accent:#2563eb}
+.dark .academy-vs-picker{--vs-accent:#4ade80}
+.dark .academy-vs-picker[data-mode="rival"]{--vs-accent:#93c5fd}
+.academy-vs-sheet{width:100%;max-width:720px;height:88vh;height:88dvh;display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--border-card);border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -14px 60px rgba(0,0,0,.24);padding-bottom:env(safe-area-inset-bottom,0px)}
+.academy-vs-header{flex:none;padding:17px 18px 12px;border-bottom:1px solid var(--border-card)}
+.academy-vs-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.academy-vs-title-row h2{margin:0;font-size:21px;font-weight:850;line-height:1.2}
+.academy-vs-title-row p{font-size:12px;color:var(--text-muted);margin:4px 0 0}
+.academy-vs-close{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--bg-soft);color:var(--text-main);font-size:25px;flex:none}
+.academy-vs-search{display:flex;align-items:center;gap:10px;padding:0 13px;background:var(--bg-soft);border:1px solid var(--border-card);border-radius:14px}
+.academy-vs-search input{min-width:0;flex:1;padding:11px 0;background:transparent;color:var(--text-main);font-size:16px;border:0}
+.academy-vs-search input::placeholder{color:var(--text-muted);font-size:14px}
+.academy-vs-search span{color:var(--text-muted);font-size:22px;line-height:1}
+.academy-vs-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.academy-vs-chip{border:1px solid var(--border-card);border-radius:999px;padding:7px 11px;background:var(--bg-soft);font-size:12px;font-weight:700;color:var(--text-muted);line-height:1.2}
+.academy-vs-chip[aria-pressed="true"]{border-color:var(--vs-accent);color:var(--vs-accent);background:var(--bg-card)}
+.academy-vs-result-count{display:block;margin-top:10px;font-size:11px;color:var(--text-muted);font-weight:650}
+.academy-vs-list{padding:14px 16px 26px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.academy-vs-group+.academy-vs-group{margin-top:24px}
+.academy-vs-group-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:800;font-size:17px}
+.academy-vs-group-title span{font-size:11px;font-weight:600;color:var(--text-muted)}
+.academy-vs-family{margin:10px 0 8px;color:var(--text-muted);font-size:11px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.academy-vs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.academy-vs-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:161px;text-align:center;padding:12px 7px;background:var(--bg-soft);color:var(--text-main);border-radius:18px;border:1.5px solid var(--border-card);cursor:pointer}
+.academy-vs-item[aria-pressed="true"]{background:var(--bg-card);border-color:var(--vs-accent);box-shadow:inset 0 0 0 1px var(--vs-accent)}
+.academy-vs-item .vs-check{position:absolute;top:10px;right:9px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--border-card);color:var(--vs-accent);font-size:12px;font-weight:900}
+.academy-vs-item[aria-pressed="true"] .vs-check{border-color:var(--vs-accent)}
+.academy-vs-item .vs-item-name{font-weight:820;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.academy-vs-item .vs-specs{display:flex;flex-direction:column;gap:2px;font-size:10px;color:var(--text-muted);line-height:1.3}
+.academy-vs-item .vs-reference{font-size:9px;line-height:1.15;color:var(--text-muted)}
+.academy-vs-empty{text-align:center;padding:38px 14px;color:var(--text-muted);font-size:14px}
+@media(min-width:640px){.academy-vs-picker{align-items:center;padding:20px}.academy-vs-sheet{height:min(86vh,740px);border-radius:26px}.academy-vs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.academy-vs-trigger{padding:18px 14px}.academy-vs-trigger .vs-model{font-size:15px}}
+@media(max-height:460px){.academy-vs-sheet{height:100vh;height:100dvh}.academy-vs-header{padding:10px 12px}.academy-vs-title-row{margin-bottom:6px}.academy-vs-filters{flex-wrap:nowrap;overflow-x:auto}.academy-vs-chip{flex:none}}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -385,7 +430,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.7</small>
+  <small>V16.9</small>
  </div>
  <script>
  (function(){
@@ -5925,7 +5970,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.7' : `${u.store} · OPPO MX V16.7`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.9' : `${u.store} · OPPO MX V16.9`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -6528,6 +6573,133 @@ function deepVs(oppo,comp,tech){
  </section>`;
 }
 
+  // Academy's own device selector; the original comparison indices and IDs are retained.
+  const academyVsCollator=new Intl.Collator('es-MX',{numeric:true,sensitivity:'base'});
+  let academyVsPickerState=null;
+  function academyVsPickerTrigger(mode,model){
+   const oppo=mode==='oppo';
+   return `<button type="button" class="academy-vs-trigger" data-vs-device-trigger="${mode}" aria-haspopup="dialog" aria-expanded="false" aria-label="Cambiar ${oppo?'equipo OPPO':'equipo de competencia'}: ${esc(model.name)}" onclick="openAcademyVsPicker('${mode}')">
+    <span class="vs-brand">${oppo?'OPPO México':esc(model.brand)}</span>
+    ${oppo?buildDeviceSVG(model.id,52,100):buildRivalRearSVG(model,52,100)}
+    <span class="vs-model">${esc(model.name)}</span>
+    <span class="vs-change">Cambiar equipo <span aria-hidden="true">›</span></span>
+   </button>`;
+  }
+  function academyVsPickerFamily(brand,name){
+   const rules={
+    Motorola:[[/^Edge/i,'Edge'],[/^Moto g/i,'Moto G'],[/^Razr/i,'Razr']],
+    Samsung:[[/^(Galaxy )?S\d/i,'Galaxy S'],[/^(Galaxy )?A\d/i,'Galaxy A'],[/^(Galaxy )?Z/i,'Galaxy Z']],
+    Xiaomi:[[/^Xiaomi/i,'Xiaomi'],[/^Redmi Note/i,'Redmi Note'],[/^Redmi/i,'Redmi'],[/^POCO/i,'POCO']],
+    Honor:[[/Magic/i,'Magic'],[/^(HONOR )?\d/i,'Serie numérica'],[/^(HONOR )?X/i,'Serie X']],
+    vivo:[[/^(vivo )?X/i,'Serie X'],[/^(vivo )?V/i,'Serie V'],[/^(vivo )?Y/i,'Serie Y']],
+    Google:[[/^Pixel/i,'Pixel']],
+    Apple:[[/^iPhone/i,'iPhone']]
+   };
+   const entries=rules[brand]||[];
+   const rank=entries.findIndex(([re])=>re.test(name));
+   return {family:rank<0?'Otros modelos':entries[rank][1],rank:rank<0?99:rank};
+  }
+  function academyVsPickerEntries(mode){
+   if(mode==='oppo')return OPPO_MODELS.map(m=>{
+    const o=academyVsOppo(m),t=OPPO_VS_PRECISE[o.id]||{};
+    const group=o.id.startsWith('find')?'Find':o.id.startsWith('reno')?'Reno':'Serie A';
+    return {key:o.id,group,family:group,model:o,brand:'OPPO',name:o.name,mah:o.mah,ram:t.ram,storage:t.storage,bat:o.vsMetrics.bat,memory:t.fieldText?.storage,rank:0,status:'mx'};
+   });
+   return COMPETITORS.map((c,i)=>{
+    const t=getCompetitorTech(c),f=academyVsPickerFamily(c.brand,c.name);
+    return {key:String(i),group:c.brand,brand:c.brand,name:c.name,model:c,...f,mah:t.mah,ram:t.ram,storage:t.storage,bat:t.bat,memory:t.memory,status:t.status,unverified:t.unverifiedFields||[]};
+   }).sort((a,b)=>academyVsCollator.compare(a.group,b.group)||a.rank-b.rank||((Number(b.name.match(/\d+/)?.[0])||0)-(Number(a.name.match(/\d+/)?.[0])||0))||b.model.tier-a.model.tier||academyVsCollator.compare(a.name,b.name));
+  }
+  function academyVsNormalize(str){return String(str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+  function academyVsPickerFilter(entries,filter,query){
+   const terms=academyVsNormalize(query).split(' ').filter(Boolean);
+   return entries.filter(e=>{
+    const hay=academyVsNormalize([e.brand,e.group,e.family,e.name,e.model.segment].filter(Boolean).join(' '));
+    return (filter==='Todos'||e.group===filter)&&terms.every(term=>hay.includes(term));
+   });
+  }
+  function academyVsPickerSpecs(e){
+   const hours=String(e.bat||'').match(/(?:hasta\s+)?\d+(?:[.,]\d+)?\s*h\b/i);
+   const battery=vsKnown(e.mah)?vsFmt(e.mah)+' mAh':hours?hours[0]+' de video':'Autonomía en ficha';
+   const mem=vsKnown(e.ram)&&vsKnown(e.storage)?vsFmt(e.ram)+' GB RAM · '+vsFmt(e.storage)+' GB':vsKnown(e.storage)?vsFmt(e.storage)+' GB de almacenamiento':vsKnown(e.ram)?vsFmt(e.ram)+' GB RAM':'Memoria en ficha';
+   return [battery,mem];
+  }
+  function academyVsPickerCards(entries,mode,selected){
+   if(!entries.length)return '<div class="academy-vs-empty"><strong>No encontramos equipos</strong><p>Prueba otro nombre o selecciona Todos.</p></div>';
+   const groups=new Map();
+   for(const e of entries){if(!groups.has(e.group))groups.set(e.group,new Map());const families=groups.get(e.group);if(!families.has(e.family))families.set(e.family,[]);families.get(e.family).push(e);}
+   return [...groups.entries()].map(([group,families])=>{
+    const total=[...families.values()].reduce((sum,items)=>sum+items.length,0);
+    return `<section class="academy-vs-group"><h3 class="academy-vs-group-title">${esc(group)} <span>${total} ${total===1?'equipo':'equipos'}</span></h3>
+     ${[...families.entries()].map(([family,items])=>`${families.size>1?`<h4 class="academy-vs-family">${esc(family)}</h4>`:''}<div class="academy-vs-grid">${items.map(e=>{
+      const current=e.key===selected, specs=academyVsPickerSpecs(e);
+      return `<button type="button" class="academy-vs-item" data-vs-key="${esc(e.key)}" aria-pressed="${current}" aria-label="Seleccionar ${esc(e.brand+' '+e.name)}">
+       <span class="vs-check" aria-hidden="true">${current?'✓':''}</span>
+       ${mode==='oppo'?buildDeviceSVG(e.model.id,44,84):buildRivalRearSVG(e.model,44,84)}
+       <span class="vs-item-name">${esc(e.name)}</span>
+       <span class="vs-specs" title="${esc([e.bat,e.memory].filter(Boolean).join(' · '))}"><span>${esc(specs[0])}</span><span>${esc(specs[1])}</span></span>
+       ${e.status!=='mx'||e.unverified?.some(k=>['mah','ram','storage'].includes(k))?`<span class="vs-reference">${e.status==='global'?'Referencia internacional':'Referencia regional'}</span>`:''}
+      </button>`;
+     }).join('')}</div>`).join('')}
+    </section>`;
+   }).join('');
+  }
+  function renderAcademyVsPicker(resetScroll=false){
+   const p=academyVsPickerState;if(!p)return;
+   const matches=academyVsPickerFilter(p.entries,p.filter,p.query);
+   p.root.querySelector('.academy-vs-result-count').textContent=matches.length+' de '+p.entries.length+' equipos';
+   p.root.querySelectorAll('[data-vs-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vsFilter===p.filter)));
+   const list=p.root.querySelector('.academy-vs-list');
+   list.innerHTML=academyVsPickerCards(matches,p.mode,p.selected);
+   if(resetScroll)list.scrollTop=0;
+  }
+  function openAcademyVsPicker(mode){
+   if(mode!=='oppo'&&mode!=='rival')return;
+   if(academyVsPickerState)closeAcademyVsPicker(false);
+   const entries=academyVsPickerEntries(mode);
+   const selected=mode==='oppo'?(OPPO_MODELS.find(m=>m.id===state.vsOppoId)||OPPO_MODELS[3]).id:String(COMPETITORS[state.vsCompIdx]?state.vsCompIdx:0);
+   const filters=['Todos',...new Set(entries.map(e=>e.group))];
+   const root=document.createElement('div');
+   root.className='academy-vs-picker';root.dataset.mode=mode;
+   root.innerHTML=`<section class="academy-vs-sheet" role="dialog" aria-modal="true" aria-labelledby="academy-vs-picker-title">
+    <header class="academy-vs-header"><div class="academy-vs-title-row"><div><h2 id="academy-vs-picker-title">${mode==='oppo'?'Elige tu OPPO':'Elige un equipo rival'}</h2><p>Selecciona un modelo para comparar</p></div><button type="button" class="academy-vs-close" data-vs-close aria-label="Cerrar selector">×</button></div>
+     <label class="academy-vs-search"><span aria-hidden="true">⌕</span><input type="search" inputmode="search" autocomplete="off" placeholder="Busca por nombre o serie" aria-label="Buscar dispositivo"></label>
+     <div class="academy-vs-filters" aria-label="${mode==='oppo'?'Filtrar por serie':'Filtrar por marca'}">${filters.map(f=>`<button type="button" class="academy-vs-chip" data-vs-filter="${esc(f)}" aria-pressed="${f==='Todos'}">${esc(f)}</button>`).join('')}</div>
+     <span class="academy-vs-result-count" aria-live="polite"></span>
+    </header><div class="academy-vs-list"></div>
+   </section>`;
+   const trigger=document.querySelector('[data-vs-device-trigger="'+mode+'"]');
+   academyVsPickerState={mode,entries,selected,filter:'Todos',query:'',root,trigger,bodyOverflow:document.body.style.overflow,htmlOverflow:document.documentElement.style.overflow};
+   document.body.appendChild(root);
+   document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+   if(trigger)trigger.setAttribute('aria-expanded','true');
+   renderAcademyVsPicker();
+   root.querySelector('input').addEventListener('input',e=>{if(!academyVsPickerState)return;academyVsPickerState.query=e.target.value;renderAcademyVsPicker(true);});
+   root.addEventListener('click',e=>{
+    if(e.target===root||e.target.closest('[data-vs-close]')){closeAcademyVsPicker();return;}
+    const chip=e.target.closest('[data-vs-filter]');
+    if(chip){academyVsPickerState.filter=chip.dataset.vsFilter;renderAcademyVsPicker(true);return;}
+    const card=e.target.closest('[data-vs-key]');
+    if(card)selectAcademyVsDevice(card.dataset.vsKey);
+   });
+   root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();closeAcademyVsPicker();return;}
+    if(e.key==='Tab'){const items=[...root.querySelectorAll('button,input')];const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+   });
+   root.querySelector('[data-vs-close]').focus({preventScroll:true});
+  }
+  function closeAcademyVsPicker(restoreFocus=true){
+   const p=academyVsPickerState;if(!p)return;
+   academyVsPickerState=null;p.root.remove();document.body.style.overflow=p.bodyOverflow;document.documentElement.style.overflow=p.htmlOverflow;
+   if(p.trigger){p.trigger.setAttribute('aria-expanded','false');if(restoreFocus)p.trigger.focus({preventScroll:true});}
+  }
+  function selectAcademyVsDevice(key){
+   const p=academyVsPickerState;if(!p||!p.entries.some(e=>e.key===key))return;
+   const mode=p.mode;closeAcademyVsPicker(false);
+   if(mode==='oppo')updateVsSelection(key,null);else updateVsSelection(null,Number(key));
+   document.querySelector('[data-vs-device-trigger="'+mode+'"]')?.focus({preventScroll:true});
+  }
+
   function renderLearnVs() {
    const box = document.getElementById('learn-content');
    const oppo = academyVsOppo(OPPO_MODELS.find((x) => x.id === state.vsOppoId) || OPPO_MODELS[3]);
@@ -6550,32 +6722,9 @@ function deepVs(oppo,comp,tech){
       <h2 class="text-lg sm:text-xl font-black">Comparativa Directa 1 vs 1</h2>
      </div>
 
-     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
-       <label class="block text-xs font-bold mb-1 text-[#00A859]">Equipo OPPO México</label>
-       <select onchange="updateVsSelection(this.value, null)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-bold">
-        ${OPPO_MODELS.map((m) => `<option value="${m.id}" ${m.id === oppo.id ? 'selected' : ''}>${m.name} (${m.segment})</option>`).join('')}
-       </select>
-      </div>
-      <div>
-       <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Equipo Competencia</label>
-       <select onchange="updateVsSelection(null, this.value)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-bold">
-        ${COMPETITORS.map((c, idx) => `<option value="${idx}" ${idx === state.vsCompIdx ? 'selected' : ''}>${c.brand} — ${c.name}</option>`).join('')}
-       </select>
-      </div>
-     </div>
-
-     <div class="grid grid-cols-2 gap-3 items-center text-center bg-slate-50 dark:bg-slate-800/60 p-4 rounded-3xl border border-slate-200/70 dark:border-slate-700/70">
-      <div class="space-y-1.5">
-       <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00A859] text-white">OPPO MX</span>
-       ${buildDeviceSVG(oppo.id, 84, 158)}
-       <div class="font-black text-xs sm:text-sm">${esc(oppo.name)}</div>
-      </div>
-      <div class="space-y-1.5">
-       <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-600 text-white">${esc(comp.brand)}</span>
-       ${buildRivalRearSVG(comp, 84, 158)}
-       <div class="font-black text-xs sm:text-sm">${esc(comp.name)}</div>
-      </div>
+     <div class="academy-vs-select-pair">
+      ${academyVsPickerTrigger('oppo',oppo)}
+      ${academyVsPickerTrigger('rival',comp)}
      </div>
 
      ${deepVs(oppo,comp,compTech)}
@@ -9456,7 +9605,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.7').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.9').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -9500,50 +9649,93 @@ Argumento del asesor: "${rawArg}"`,
   async function academyLegacyPanel(role){document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const panel=document.createElement('section');panel.id='academyAdmin';panel.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4f7f5;color:#17251d;overflow:auto;padding:24px';document.body.append(panel);const add=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};const btn=(text,fn,parent=panel)=>{const b=add('button',text,parent);b.style.cssText='background:#046a38;color:white;padding:10px;margin:8px;border-radius:8px';b.onclick=fn;return b};btn('Volver al modo promotor',()=>panel.remove());add('h1',role==='master'?'Academy Master':'Mi equipo').style.fontSize='26px';const status=add('p','Cargando…');const {data,error}=await supabaseClient.rpc('academy_directory');if(epoch!==academyEpoch||!panel.isConnected)return;if(error){status.textContent='No se pudo consultar: '+error.message;return;}const rows=data||[];status.textContent=rows.length+' cuentas autorizadas · Datos de actividad y progreso disponibles';if(role==='master'){const form=add('div','');add('h2','Crear o editar supervisor',form);const select=add('select','',form);select.style.cssText='display:block;max-width:100%;padding:8px';for(const r of rows.filter(r=>r.role!=='master')){const o=add('option',r.email,select);o.value=r.id;}const checks={};for(const [key,label] of [['active','Acceso supervisor activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=add('label','',form);l.style.display='block';const c=add('input','',l);c.type='checkbox';checks[key]=c;l.append(' '+label);}const team=add('div','',form);const render=()=>{team.replaceChildren();const r=rows.find(x=>x.id===select.value);if(!r)return;for(const k of Object.keys(checks))checks[k].checked=r.role==='promoter'||r[k];for(const p of rows.filter(x=>x.id!==r.id&&x.role!=='master')){const l=add('label','',team);l.style.display='block';const c=add('input','',l);c.type='checkbox';c.value=p.id;c.checked=(r.assigned||[]).includes(p.id);l.append(' '+p.name+' · '+p.email);}};select.onchange=render;render();btn('Guardar supervisor y equipo',async()=>{if(!select.value)return;const {error}=await supabaseClient.rpc('academy_set_supervisor',{p_id:select.value,p_active:checks.active.checked,p_activity:checks.activity.checked,p_progress:checks.progress.checked,p_team:[...team.querySelectorAll('input:checked')].map(x=>x.value)});if(error){status.textContent=error.message;return;}academyLegacyPanel(role);},form);}
   add('h2',role==='master'?'Directorio':'Promotores asignados');for(const r of rows){const card=add('div','');card.style.cssText='background:white;padding:14px;margin:10px 0;border-radius:12px';add('strong',r.name||r.email,card);add('p',r.email+' · '+(r.store||'Sin tienda'),card);add('p','XP: '+(r.xp??'No disponible')+' · Cursos: '+(Array.isArray(r.courses)?r.courses.length:'No disponible'),card);add('p','Última actividad: '+(r.last_active??'No disponible'),card);}}
 
-  async function academyPanel(role){
+  async function academyPanel(role,initialView='Inicio'){
+   if(!['master','supervisor'].includes(role))return;
    document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const p=document.createElement('section');p.id='academyAdmin';p.style.cssText='position:fixed;inset:0;z-index:9999;background:#101216;color:#f5f5f5;overflow:auto;padding:24px 18px 90px;font-family:system-ui';document.body.append(p);const accent=role==='master'?'#d4b579':'#55d6a0';const masterMode=role==='master';
    let masterShell=p;
-   if(masterMode){
-    p.classList.add('am-master');
+   {
+    p.classList.add('am-master');p.dataset.role=role;
     p.style.padding='';
     p.style.background='';p.style.color='';p.style.fontFamily='';
-    const styles=document.createElement('style');styles.textContent="#academyAdmin.am-master{background:#101115;color:#f2f1ed;box-sizing:border-box;padding:max(18px,env(safe-area-inset-top)) 16px max(90px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;line-height:1.5}\n#academyAdmin.am-master *{box-sizing:border-box;min-width:0}\n#academyAdmin.am-master .am-shell{width:100%;max-width:980px;margin:0 auto}\n#academyAdmin.am-master .am-header{padding:5px 0 19px;border-bottom:1px solid #2e3035}\n#academyAdmin.am-master .am-header-top{display:flex;justify-content:space-between;align-items:center;gap:10px}\n#academyAdmin.am-master .am-brand{font-size:10px;font-weight:800;letter-spacing:.08em;color:#d4b579;line-height:1.35}\n#academyAdmin.am-master .am-heading{font-size:clamp(27px,7vw,37px);font-weight:800;letter-spacing:-.045em;line-height:1.12;margin:15px 0 6px;color:#f6f5f1}\n#academyAdmin.am-master .am-subtitle{color:#aeb0b7;font-size:13px;margin:0;line-height:1.6}\n#academyAdmin.am-master .am-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:43px;max-width:100%;font-size:13px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;white-space:normal;text-align:center;padding:10px 14px;border:1px solid #3d3e42;border-radius:11px;color:#e3ca93;background:#222329;margin:4px 4px 4px 0;cursor:pointer;transition:background .15s,border-color .15s,color .15s}\n#academyAdmin.am-master .am-button:active{background:#323035}\n#academyAdmin.am-master .am-button:focus-visible,#academyAdmin.am-master input:focus-visible,#academyAdmin.am-master select:focus-visible{outline:2px solid #d4b579;outline-offset:2px}\n#academyAdmin.am-master .am-button:disabled{opacity:.55;cursor:wait}\n#academyAdmin.am-master .am-exit{flex:0 1 auto;min-height:36px;max-width:156px;font-size:11px;padding:7px 10px;margin:0;background:transparent;color:#c9c9cc;border-color:#3a3b3e}\n#academyAdmin.am-master .am-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}\n#academyAdmin.am-master .am-nav .am-button{width:100%;margin:0;height:60px;padding:8px 6px;font-size:12px;background:#1d1f24;border:1px solid #303238;color:#c8c9cd;border-radius:12px}\n#academyAdmin.am-master .am-nav .am-button[aria-current=\"page\"]{background:#352f24;border:1px solid #a48b58;color:#f3d89d;box-shadow:inset 0 -2px 0 #d4b579}\n#academyAdmin.am-master .am-reports{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0 16px;border-bottom:1px solid #2e3035;margin-bottom:19px}\n#academyAdmin.am-master .am-reports-label{font-size:12px;font-weight:650;color:#aaadb4}\n#academyAdmin.am-master .am-export{min-height:38px;margin:0;background:transparent;color:#e0c995;border-color:#4e4639;font-size:12px;padding:8px 12px}\n#academyAdmin.am-master .am-body{min-width:0;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-body h2{font-size:20px;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin:24px 0 12px}\n#academyAdmin.am-master .am-body h2:first-child{margin-top:0}\n#academyAdmin.am-master .am-card{background:#1b1d22;border:1px solid #2d3036;border-radius:17px;padding:16px;margin:12px 0;min-width:0;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-card p{margin:4px 0;line-height:1.5}\n#academyAdmin.am-master .am-profile{padding:18px;margin:0 0 22px}\n#academyAdmin.am-master .am-identity{padding-bottom:17px;border-bottom:1px solid #34363b}\n#academyAdmin.am-master .am-person-name{font-size:clamp(21px,5.5vw,27px);line-height:1.2;font-weight:800;letter-spacing:-.025em;margin:0;color:#f5f3ed;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-person-email{color:#aeb0b7;font-size:13px;margin:6px 0 0;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-field-section{margin-top:17px}\n#academyAdmin.am-master .am-field-heading{font-size:11px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#b6b7bd;margin:0 0 10px}\n#academyAdmin.am-master .am-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n#academyAdmin.am-master .am-location-grid .am-field:first-child{grid-column:1/-1}\n#academyAdmin.am-master .am-field{padding:10px 11px;background:#14161b;border:1px solid #303239;border-radius:11px}\n#academyAdmin.am-master .am-field-label{display:block;margin:0 0 5px;font-size:11px;font-weight:600;color:#aeb0b7}\n#academyAdmin.am-master .am-field-value{font-size:13px;line-height:1.4;font-weight:650;color:#f1efe9;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-pending{display:inline-block;max-width:100%;padding:3px 7px;background:#392f20;color:#e5ba77;font-size:11px;line-height:1.4;font-weight:650;border:1px solid #59462b;border-radius:7px;overflow-wrap:normal}\n#academyAdmin.am-master .am-profile-action{display:block;width:100%;margin:19px 0 0;color:#16130e;background:#d4b579;border-color:#d4b579;font-weight:750;min-height:46px}\n#academyAdmin.am-master .am-profile-action:active{background:#bfa268;color:#16130e}\n#academyAdmin.am-master .am-return{background:transparent;color:#c8b88c;border-color:#373737;margin:0 0 12px;font-size:12px}\n#academyAdmin.am-master .am-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 13px}\n#academyAdmin.am-master .am-filter-grid select{width:100%;min-height:43px;margin:0;padding:10px;background:#1b1d22;color:#eee;border:1px solid #34363c;border-radius:10px;font-size:12px}\n#academyAdmin.am-master .am-filter-grid select:last-child{grid-column:1/-1}\n#academyAdmin.am-master .am-list-title{font-size:16px;font-weight:750;line-height:1.24;color:#f1efe9;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-list-email{font-size:12px;color:#aeb0b7;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-list-action{display:block;width:100%;margin:12px 0 0}\n#academyAdmin.am-master .am-list-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:#b7b8be;margin:8px 0}\n#academyAdmin.am-master .am-result-count{font-size:12px;color:#b7b8be;margin:9px 0}\n@media(min-width:600px){\n #academyAdmin.am-master{padding:28px 26px 90px}\n #academyAdmin.am-master .am-nav{grid-template-columns:repeat(5,minmax(0,1fr))}\n #academyAdmin.am-master .am-nav .am-button{height:55px;font-size:13px;padding:8px}\n #academyAdmin.am-master .am-field-grid.am-location-grid{grid-template-columns:repeat(3,minmax(0,1fr))}\n #academyAdmin.am-master .am-location-grid .am-field:first-child{grid-column:auto}\n #academyAdmin.am-master .am-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}\n #academyAdmin.am-master .am-filter-grid select:last-child{grid-column:auto}\n #academyAdmin.am-master .am-profile{padding:22px}\n}\n@media(max-width:350px){\n #academyAdmin.am-master{padding-left:12px;padding-right:12px}\n #academyAdmin.am-master .am-nav{grid-template-columns:repeat(2,minmax(0,1fr))}\n #academyAdmin.am-master .am-nav .am-button{height:53px}\n #academyAdmin.am-master .am-profile{padding:14px}\n}\n\n/* Compact master analytics: isolated to the master overlay. */\n#academyAdmin.am-master .am-header{padding:2px 0 11px}\n#academyAdmin.am-master .am-header-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}\n#academyAdmin.am-master .am-heading{font-size:clamp(23px,6vw,35px);margin:0;line-height:1.12;flex:1}\n#academyAdmin.am-master .am-brand{font-size:10px}\n#academyAdmin.am-master .am-exit{flex:0 0 auto;max-width:120px;min-height:35px;font-size:10px;line-height:1.2;padding:6px 8px}\n#academyAdmin.am-master .am-subtitle{font-size:12px;line-height:1.45}\n#academyAdmin.am-master .am-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:11px 0 7px;padding:4px;background:#191b20;border:1px solid #2d2f35;border-radius:12px}\n#academyAdmin.am-master .am-nav .am-button{height:40px;min-height:40px;font-size:clamp(10px,2.8vw,13px);padding:4px 2px;border:1px solid transparent;border-radius:8px;background:transparent;white-space:nowrap;overflow-wrap:normal}\n#academyAdmin.am-master .am-nav .am-button[aria-current=\"page\"]{background:#352f24;color:#f4dba3;border-color:#5a4c31;box-shadow:none}\n#academyAdmin.am-master .am-reports{justify-content:flex-end;gap:6px;padding:0 0 10px;margin-bottom:13px}\n#academyAdmin.am-master .am-reports-label{margin-right:auto;font-size:11px}\n#academyAdmin.am-master .am-export{min-height:32px;padding:6px 10px;font-size:11px}\n#academyAdmin.am-master .am-body h2{margin:18px 0 9px;font-size:19px}\n#academyAdmin.am-master .am-body h2:first-child{margin-top:0}\n#academyAdmin.am-master .am-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n#academyAdmin.am-master .am-kpi{padding:13px;margin:0;border-radius:14px;display:flex;flex-direction:column;gap:3px}\n#academyAdmin.am-master .am-kpi-label{font-size:11px;color:#bdc0c7;font-weight:600;line-height:1.35}\n#academyAdmin.am-master .am-kpi-value{font-size:30px;line-height:1.16;letter-spacing:-.035em;color:#e2c789;font-weight:800;font-variant-numeric:tabular-nums}\n#academyAdmin.am-master .am-kpi-value.am-no-data{font-size:19px;color:#b2b5bb;letter-spacing:0}\n#academyAdmin.am-master .am-kpi-foot{font-size:10px;color:#9599a2;line-height:1.3;margin-top:2px}\n#academyAdmin.am-master .am-mini-chart{display:flex;align-items:flex-end;gap:4px;height:29px;margin:4px 0 0}\n#academyAdmin.am-master .am-mini-bar-track{flex:1;height:100%;background:#2f3035;border-radius:3px;position:relative}\n#academyAdmin.am-master .am-mini-bar{position:absolute;bottom:0;left:0;width:100%;background:#c6a971;border-radius:3px}\n#academyAdmin.am-master .am-distribution{padding:14px;margin-top:0}\n#academyAdmin.am-master .am-distribution-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:650;color:#e3e0d9}\n#academyAdmin.am-master .am-distribution-pct{color:#d4b579;font-variant-numeric:tabular-nums}\n#academyAdmin.am-master .am-dist-track{height:7px;background:#363940;border-radius:8px;margin:5px 0 12px;overflow:hidden}\n#academyAdmin.am-master .am-dist-track:last-child{margin-bottom:0}\n#academyAdmin.am-master .am-dist-fill{height:100%;background:#d4b579;border-radius:8px}\n#academyAdmin.am-master .am-person-row{display:flex;align-items:center;text-align:left;width:100%;gap:9px;padding:10px 0;border:0;border-radius:0;border-bottom:1px solid #33353b;background:transparent;color:#f1efe9;min-height:60px;margin:0}\n#academyAdmin.am-master .am-person-row:last-child{border-bottom:0}\n#academyAdmin.am-master .am-person-row:active{background:#29282b}\n#academyAdmin.am-master .am-avatar{flex:0 0 35px;width:35px;height:35px;border-radius:11px;background:#383023;color:#e5c88c;border:1px solid #544630;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}\n#academyAdmin.am-master .am-person-info{flex:1;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}\n#academyAdmin.am-master .am-row-name{font-size:13px;font-weight:750;line-height:1.25;color:#f3f1ea;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-row-sub{font-size:11px;font-weight:400;line-height:1.4;color:#b0b3bd;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-row-arrow{color:#d5b77d;font-size:24px;font-weight:500;line-height:1;flex:0 0 12px;text-align:center}\n#academyAdmin.am-master .am-compact-list{padding:3px 12px;margin-top:0}\n#academyAdmin.am-master .am-commercial{padding:15px}\n#academyAdmin.am-master .am-commercial-top{display:flex;align-items:center;justify-content:space-between;gap:12px}\n#academyAdmin.am-master .am-ring-copy{flex:1}\n#academyAdmin.am-master .am-ring-copy strong{font-size:15px;font-weight:750;color:#f2f0e9}\n#academyAdmin.am-master .am-ring-copy p{font-size:12px;color:#aeb0b7;margin-top:4px}\n#academyAdmin.am-master .am-ring{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3c3d43}\n#academyAdmin.am-master .am-ring-core{width:60px;height:60px;border-radius:50%;background:#1b1d22;display:flex;align-items:center;justify-content:center;color:#e5c88c;font-size:19px;font-weight:800}\n#academyAdmin.am-master .am-notice{display:flex;gap:8px;align-items:flex-start;margin-top:13px;padding:10px 11px;border:1px solid #54452d;background:#2e2921;color:#d8c4a1;border-radius:10px;font-size:11px;line-height:1.45}\n#academyAdmin.am-master .am-warning-symbol{font-size:15px;color:#e4b976;flex:0 0 auto;line-height:1.2}\n#academyAdmin.am-master .am-subtabs{display:flex;gap:6px;margin:0 0 11px}\n#academyAdmin.am-master .am-subtabs .am-button{flex:1;margin:0;min-height:34px;padding:6px 10px;font-size:12px;color:#bfc0c5;background:#1b1d22;border-color:#303239}\n#academyAdmin.am-master .am-subtabs .am-button[aria-current=\"page\"]{color:#f0d49a;background:#352f24;border-color:#6b5835}\n#academyAdmin.am-master .am-search{display:flex;align-items:center;gap:9px;border:1px solid #363840;border-radius:11px;background:#1b1d22;padding:0 11px;min-height:42px}\n#academyAdmin.am-master .am-search:focus-within{border-color:#d4b579}\n#academyAdmin.am-master .am-search-icon{width:15px;height:15px;position:relative;flex:0 0 15px;color:#aaaeb6}\n#academyAdmin.am-master .am-search-icon:before{content:'';width:10px;height:10px;position:absolute;border:1.6px solid currentColor;border-radius:50%;top:0;left:0}\n#academyAdmin.am-master .am-search-icon:after{content:'';width:6px;height:1.6px;background:currentColor;position:absolute;left:9px;top:11px;transform:rotate(45deg);transform-origin:left center}\n#academyAdmin.am-master .am-search input{width:100%;min-height:40px;padding:8px 0;background:transparent;color:#f0efeb;border:0;outline:none;font-size:13px}\n#academyAdmin.am-master .am-search input:focus-visible{outline:none}\n#academyAdmin.am-master .am-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 10px}\n#academyAdmin.am-master .am-filter-grid select:last-child{grid-column:auto}\n#academyAdmin.am-master .am-filter-label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:650;color:#abaeb6}\n#academyAdmin.am-master .am-filter-grid select{font-size:11px;min-height:36px;padding:7px 5px;width:100%;text-overflow:ellipsis}\n#academyAdmin.am-master .am-location-alert{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0;align-items:center}\n#academyAdmin.am-master .am-result-card{margin:8px 0;padding:12px 13px}\n#academyAdmin.am-master .am-result-card .am-list-title{font-size:15px}\n#academyAdmin.am-master .am-result-card .am-list-meta{margin:6px 0}\n#academyAdmin.am-master .am-result-card .am-list-action{min-height:38px;margin-top:9px}\n#academyAdmin.am-master .am-team-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}\n#academyAdmin.am-master .am-team-stat{margin:0;padding:10px 7px;text-align:center;border-radius:12px;background:#1b1d22;border:1px solid #303239}\n#academyAdmin.am-master .am-team-value{font-size:23px;line-height:1.15;font-weight:800;color:#e2c789;font-variant-numeric:tabular-nums}\n#academyAdmin.am-master .am-team-label{font-size:10px;line-height:1.25;color:#b6b8be;margin-top:4px;white-space:nowrap}\n#academyAdmin.am-master .am-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 13px}\n#academyAdmin.am-master .am-action-grid .am-button{width:100%;min-height:40px;margin:0;font-size:12px;padding:8px}\n#academyAdmin.am-master .am-main-action{background:#d4b579;color:#15130e;border-color:#d4b579;font-weight:800}\n#academyAdmin.am-master .am-secondary-action{background:#1d1f24;color:#d4c39f;border-color:#3d3e42}\n#academyAdmin.am-master .am-supervisor-card{padding:13px;margin-top:0}\n#academyAdmin.am-master .am-supervisor-head{display:flex;gap:9px;align-items:center}\n#academyAdmin.am-master .am-supervisor-head .am-row-name{font-size:15px}\n#academyAdmin.am-master .am-team-label-section{font-size:11px;font-weight:750;color:#bdbbb4;margin:11px 0 3px}\n#academyAdmin.am-master .am-team-members{border-top:1px solid #34363b}\n#academyAdmin.am-master .am-team-empty{font-size:12px;color:#aeb0b7;padding:8px 0}\n#academyAdmin.am-master .am-assignment-badge{display:inline-block;align-self:flex-start;color:#daba82;background:#352d20;border:1px solid #57442c;border-radius:5px;font-size:10px;line-height:1.3;padding:2px 5px;font-weight:650}\n#academyAdmin.am-master .am-supervisor-card .am-action-grid{margin:10px 0 8px}\n#academyAdmin.am-master .am-save-team{width:100%;margin:12px 0 0;background:#d4b579;color:#15130e;border-color:#d4b579;font-weight:750}\n@media(max-width:350px){\n #academyAdmin.am-master{padding-left:10px;padding-right:10px}\n #academyAdmin.am-master .am-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px}\n #academyAdmin.am-master .am-nav .am-button{height:38px;font-size:10px;padding:4px 1px}\n #academyAdmin.am-master .am-exit{max-width:106px}\n #academyAdmin.am-master .am-team-label{font-size:9px}\n #academyAdmin.am-master .am-filter-grid select{font-size:10px}\n}\n";p.append(styles);
+    const styles=document.createElement('style');styles.textContent="#academyAdmin.am-master{background:#101115;color:#f2f1ed;box-sizing:border-box;padding:max(18px,env(safe-area-inset-top)) 16px max(90px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;line-height:1.5}\n#academyAdmin.am-master *{box-sizing:border-box;min-width:0}\n#academyAdmin.am-master .am-shell{width:100%;max-width:980px;margin:0 auto}\n#academyAdmin.am-master .am-header{padding:5px 0 19px;border-bottom:1px solid #2e3035}\n#academyAdmin.am-master .am-header-top{display:flex;justify-content:space-between;align-items:center;gap:10px}\n#academyAdmin.am-master .am-brand{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--am-accent);line-height:1.35}\n#academyAdmin.am-master .am-heading{font-size:clamp(27px,7vw,37px);font-weight:800;letter-spacing:-.045em;line-height:1.12;margin:15px 0 6px;color:#f6f5f1}\n#academyAdmin.am-master .am-subtitle{color:#aeb0b7;font-size:13px;margin:0;line-height:1.6}\n#academyAdmin.am-master .am-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:43px;max-width:100%;font-size:13px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;white-space:normal;text-align:center;padding:10px 14px;border:1px solid #3d3e42;border-radius:11px;color:var(--am-accent-text);background:#222329;margin:4px 4px 4px 0;cursor:pointer;transition:background .15s,border-color .15s,color .15s}\n#academyAdmin.am-master .am-button:active{background:var(--am-active-bg)}\n#academyAdmin.am-master .am-button:focus-visible,#academyAdmin.am-master input:focus-visible,#academyAdmin.am-master select:focus-visible{outline:2px solid var(--am-accent);outline-offset:2px}\n#academyAdmin.am-master .am-button:disabled{opacity:.55;cursor:wait}\n#academyAdmin.am-master .am-exit{flex:0 1 auto;min-height:36px;max-width:156px;font-size:11px;padding:7px 10px;margin:0;background:transparent;color:#c9c9cc;border-color:#3a3b3e}\n#academyAdmin.am-master .am-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}\n#academyAdmin.am-master .am-nav .am-button{width:100%;margin:0;height:60px;padding:8px 6px;font-size:12px;background:#1d1f24;border:1px solid #303238;color:#c8c9cd;border-radius:12px}\n#academyAdmin.am-master .am-nav .am-button[aria-current=\"page\"]{background:var(--am-active-bg);border:1px solid var(--am-accent-border);color:var(--am-accent-text);box-shadow:inset 0 -2px 0 var(--am-accent)}\n#academyAdmin.am-master .am-reports{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0 16px;border-bottom:1px solid #2e3035;margin-bottom:19px}\n#academyAdmin.am-master .am-reports-label{font-size:12px;font-weight:650;color:#aaadb4}\n#academyAdmin.am-master .am-export{min-height:38px;margin:0;background:transparent;color:var(--am-accent-text);border-color:var(--am-accent-border);font-size:12px;padding:8px 12px}\n#academyAdmin.am-master .am-body{min-width:0;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-body h2{font-size:20px;line-height:1.25;font-weight:750;letter-spacing:-.02em;margin:24px 0 12px}\n#academyAdmin.am-master .am-body h2:first-child{margin-top:0}\n#academyAdmin.am-master .am-card{background:#1b1d22;border:1px solid #2d3036;border-radius:17px;padding:16px;margin:12px 0;min-width:0;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-card p{margin:4px 0;line-height:1.5}\n#academyAdmin.am-master .am-profile{padding:18px;margin:0 0 22px}\n#academyAdmin.am-master .am-identity{padding-bottom:17px;border-bottom:1px solid #34363b}\n#academyAdmin.am-master .am-person-name{font-size:clamp(21px,5.5vw,27px);line-height:1.2;font-weight:800;letter-spacing:-.025em;margin:0;color:#f5f3ed;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-person-email{color:#aeb0b7;font-size:13px;margin:6px 0 0;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-field-section{margin-top:17px}\n#academyAdmin.am-master .am-field-heading{font-size:11px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#b6b7bd;margin:0 0 10px}\n#academyAdmin.am-master .am-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n#academyAdmin.am-master .am-location-grid .am-field:first-child{grid-column:1/-1}\n#academyAdmin.am-master .am-field{padding:10px 11px;background:#14161b;border:1px solid #303239;border-radius:11px}\n#academyAdmin.am-master .am-field-label{display:block;margin:0 0 5px;font-size:11px;font-weight:600;color:#aeb0b7}\n#academyAdmin.am-master .am-field-value{font-size:13px;line-height:1.4;font-weight:650;color:#f1efe9;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-pending{display:inline-block;max-width:100%;padding:3px 7px;background:#392f20;color:#e5ba77;font-size:11px;line-height:1.4;font-weight:650;border:1px solid #59462b;border-radius:7px;overflow-wrap:normal}\n#academyAdmin.am-master .am-profile-action{display:block;width:100%;margin:19px 0 0;color:#16130e;background:var(--am-accent);border-color:var(--am-accent);font-weight:750;min-height:46px}\n#academyAdmin.am-master .am-profile-action:active{background:var(--am-accent);color:#16130e}\n#academyAdmin.am-master .am-return{background:transparent;color:var(--am-accent-text);border-color:#373737;margin:0 0 12px;font-size:12px}\n#academyAdmin.am-master .am-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 13px}\n#academyAdmin.am-master .am-filter-grid select{width:100%;min-height:43px;margin:0;padding:10px;background:#1b1d22;color:#eee;border:1px solid #34363c;border-radius:10px;font-size:12px}\n#academyAdmin.am-master .am-filter-grid select:last-child{grid-column:1/-1}\n#academyAdmin.am-master .am-list-title{font-size:16px;font-weight:750;line-height:1.24;color:#f1efe9;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-list-email{font-size:12px;color:#aeb0b7;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-list-action{display:block;width:100%;margin:12px 0 0}\n#academyAdmin.am-master .am-list-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:#b7b8be;margin:8px 0}\n#academyAdmin.am-master .am-result-count{font-size:12px;color:#b7b8be;margin:9px 0}\n@media(min-width:600px){\n #academyAdmin.am-master{padding:28px 26px 90px}\n #academyAdmin.am-master .am-nav{grid-template-columns:repeat(5,minmax(0,1fr))}\n #academyAdmin.am-master .am-nav .am-button{height:55px;font-size:13px;padding:8px}\n #academyAdmin.am-master .am-field-grid.am-location-grid{grid-template-columns:repeat(3,minmax(0,1fr))}\n #academyAdmin.am-master .am-location-grid .am-field:first-child{grid-column:auto}\n #academyAdmin.am-master .am-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}\n #academyAdmin.am-master .am-filter-grid select:last-child{grid-column:auto}\n #academyAdmin.am-master .am-profile{padding:22px}\n}\n@media(max-width:350px){\n #academyAdmin.am-master{padding-left:12px;padding-right:12px}\n #academyAdmin.am-master .am-nav{grid-template-columns:repeat(2,minmax(0,1fr))}\n #academyAdmin.am-master .am-nav .am-button{height:53px}\n #academyAdmin.am-master .am-profile{padding:14px}\n}\n\n/* Shared analytics layout; access remains enforced by server RPCs. */\n#academyAdmin.am-master .am-header{padding:2px 0 11px}\n#academyAdmin.am-master .am-header-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}\n#academyAdmin.am-master .am-heading{font-size:clamp(23px,6vw,35px);margin:0;line-height:1.12;flex:1}\n#academyAdmin.am-master .am-brand{font-size:10px}\n#academyAdmin.am-master .am-exit{flex:0 0 auto;max-width:120px;min-height:35px;font-size:10px;line-height:1.2;padding:6px 8px}\n#academyAdmin.am-master .am-subtitle{font-size:12px;line-height:1.45}\n#academyAdmin.am-master .am-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:11px 0 7px;padding:4px;background:#191b20;border:1px solid #2d2f35;border-radius:12px}\n#academyAdmin.am-master .am-nav .am-button{height:40px;min-height:40px;font-size:clamp(10px,2.8vw,13px);padding:4px 2px;border:1px solid transparent;border-radius:8px;background:transparent;white-space:nowrap;overflow-wrap:normal}\n#academyAdmin.am-master .am-nav .am-button[aria-current=\"page\"]{background:var(--am-active-bg);color:var(--am-accent-text);border-color:var(--am-accent-border);box-shadow:none}\n#academyAdmin.am-master .am-reports{justify-content:flex-end;gap:6px;padding:0 0 10px;margin-bottom:13px}\n#academyAdmin.am-master .am-reports-label{margin-right:auto;font-size:11px}\n#academyAdmin.am-master .am-export{min-height:32px;padding:6px 10px;font-size:11px}\n#academyAdmin.am-master .am-body h2{margin:18px 0 9px;font-size:19px}\n#academyAdmin.am-master .am-body h2:first-child{margin-top:0}\n#academyAdmin.am-master .am-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n#academyAdmin.am-master .am-kpi{padding:13px;margin:0;border-radius:14px;display:flex;flex-direction:column;gap:3px}\n#academyAdmin.am-master .am-kpi-label{font-size:11px;color:#bdc0c7;font-weight:600;line-height:1.35}\n#academyAdmin.am-master .am-kpi-value{font-size:30px;line-height:1.16;letter-spacing:-.035em;color:var(--am-accent-text);font-weight:800;font-variant-numeric:tabular-nums}\n#academyAdmin.am-master .am-kpi-value.am-no-data{font-size:19px;color:#b2b5bb;letter-spacing:0}\n#academyAdmin.am-master .am-kpi-foot{font-size:10px;color:#9599a2;line-height:1.3;margin-top:2px}\n#academyAdmin.am-master .am-mini-chart{display:flex;align-items:flex-end;gap:4px;height:29px;margin:4px 0 0}\n#academyAdmin.am-master .am-mini-bar-track{flex:1;height:100%;background:#2f3035;border-radius:3px;position:relative}\n#academyAdmin.am-master .am-mini-bar{position:absolute;bottom:0;left:0;width:100%;background:var(--am-accent);border-radius:3px}\n#academyAdmin.am-master .am-distribution{padding:14px;margin-top:0}\n#academyAdmin.am-master .am-distribution-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:650;color:#e3e0d9}\n#academyAdmin.am-master .am-distribution-pct{color:var(--am-accent);font-variant-numeric:tabular-nums}\n#academyAdmin.am-master .am-dist-track{height:7px;background:#363940;border-radius:8px;margin:5px 0 12px;overflow:hidden}\n#academyAdmin.am-master .am-dist-track:last-child{margin-bottom:0}\n#academyAdmin.am-master .am-dist-fill{height:100%;background:var(--am-accent);border-radius:8px}\n#academyAdmin.am-master .am-person-row{display:flex;align-items:center;text-align:left;width:100%;gap:9px;padding:10px 0;border:0;border-radius:0;border-bottom:1px solid #33353b;background:transparent;color:#f1efe9;min-height:60px;margin:0}\n#academyAdmin.am-master .am-person-row:last-child{border-bottom:0}\n#academyAdmin.am-master .am-person-row:active{background:#29282b}\n#academyAdmin.am-master .am-avatar{flex:0 0 35px;width:35px;height:35px;border-radius:11px;background:var(--am-active-bg);color:var(--am-accent-text);border:1px solid var(--am-accent-border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}\n#academyAdmin.am-master .am-person-info{flex:1;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}\n#academyAdmin.am-master .am-row-name{font-size:13px;font-weight:750;line-height:1.25;color:#f3f1ea;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-row-sub{font-size:11px;font-weight:400;line-height:1.4;color:#b0b3bd;overflow-wrap:anywhere}\n#academyAdmin.am-master .am-row-arrow{color:var(--am-accent);font-size:24px;font-weight:500;line-height:1;flex:0 0 12px;text-align:center}\n#academyAdmin.am-master .am-compact-list{padding:3px 12px;margin-top:0}\n#academyAdmin.am-master .am-commercial{padding:15px}\n#academyAdmin.am-master .am-commercial-top{display:flex;align-items:center;justify-content:space-between;gap:12px}\n#academyAdmin.am-master .am-ring-copy{flex:1}\n#academyAdmin.am-master .am-ring-copy strong{font-size:15px;font-weight:750;color:#f2f0e9}\n#academyAdmin.am-master .am-ring-copy p{font-size:12px;color:#aeb0b7;margin-top:4px}\n#academyAdmin.am-master .am-ring{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3c3d43}\n#academyAdmin.am-master .am-ring-core{width:60px;height:60px;border-radius:50%;background:#1b1d22;display:flex;align-items:center;justify-content:center;color:var(--am-accent-text);font-size:19px;font-weight:800}\n#academyAdmin.am-master .am-notice{display:flex;gap:8px;align-items:flex-start;margin-top:13px;padding:10px 11px;border:1px solid #54452d;background:#2e2921;color:#d8c4a1;border-radius:10px;font-size:11px;line-height:1.45}\n#academyAdmin.am-master .am-warning-symbol{font-size:15px;color:#e4b976;flex:0 0 auto;line-height:1.2}\n#academyAdmin.am-master .am-subtabs{display:flex;gap:6px;margin:0 0 11px}\n#academyAdmin.am-master .am-subtabs .am-button{flex:1;margin:0;min-height:34px;padding:6px 10px;font-size:12px;color:#bfc0c5;background:#1b1d22;border-color:#303239}\n#academyAdmin.am-master .am-subtabs .am-button[aria-current=\"page\"]{color:var(--am-accent-text);background:var(--am-active-bg);border-color:var(--am-accent-border)}\n#academyAdmin.am-master .am-search{display:flex;align-items:center;gap:9px;border:1px solid #363840;border-radius:11px;background:#1b1d22;padding:0 11px;min-height:42px}\n#academyAdmin.am-master .am-search:focus-within{border-color:var(--am-accent)}\n#academyAdmin.am-master .am-search-icon{width:15px;height:15px;position:relative;flex:0 0 15px;color:#aaaeb6}\n#academyAdmin.am-master .am-search-icon:before{content:'';width:10px;height:10px;position:absolute;border:1.6px solid currentColor;border-radius:50%;top:0;left:0}\n#academyAdmin.am-master .am-search-icon:after{content:'';width:6px;height:1.6px;background:currentColor;position:absolute;left:9px;top:11px;transform:rotate(45deg);transform-origin:left center}\n#academyAdmin.am-master .am-search input{width:100%;min-height:40px;padding:8px 0;background:transparent;color:#f0efeb;border:0;outline:none;font-size:13px}\n#academyAdmin.am-master .am-search input:focus-visible{outline:none}\n#academyAdmin.am-master .am-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 10px}\n#academyAdmin.am-master .am-filter-grid select:last-child{grid-column:auto}\n#academyAdmin.am-master .am-filter-label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:650;color:#abaeb6}\n#academyAdmin.am-master .am-filter-grid select{font-size:11px;min-height:36px;padding:7px 5px;width:100%;text-overflow:ellipsis}\n#academyAdmin.am-master .am-location-alert{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0;align-items:center}\n#academyAdmin.am-master .am-result-card{margin:8px 0;padding:12px 13px}\n#academyAdmin.am-master .am-result-card .am-list-title{font-size:15px}\n#academyAdmin.am-master .am-result-card .am-list-meta{margin:6px 0}\n#academyAdmin.am-master .am-result-card .am-list-action{min-height:38px;margin-top:9px}\n#academyAdmin.am-master .am-team-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}\n#academyAdmin.am-master .am-team-stat{margin:0;padding:10px 7px;text-align:center;border-radius:12px;background:#1b1d22;border:1px solid #303239}\n#academyAdmin.am-master .am-team-value{font-size:23px;line-height:1.15;font-weight:800;color:var(--am-accent-text);font-variant-numeric:tabular-nums}\n#academyAdmin.am-master .am-team-label{font-size:10px;line-height:1.25;color:#b6b8be;margin-top:4px;white-space:nowrap}\n#academyAdmin.am-master .am-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 13px}\n#academyAdmin.am-master .am-action-grid .am-button{width:100%;min-height:40px;margin:0;font-size:12px;padding:8px}\n#academyAdmin.am-master .am-main-action{background:var(--am-accent);color:#15130e;border-color:var(--am-accent);font-weight:800}\n#academyAdmin.am-master .am-secondary-action{background:#1d1f24;color:var(--am-accent-text);border-color:#3d3e42}\n#academyAdmin.am-master .am-supervisor-card{padding:13px;margin-top:0}\n#academyAdmin.am-master .am-supervisor-head{display:flex;gap:9px;align-items:center}\n#academyAdmin.am-master .am-supervisor-head .am-row-name{font-size:15px}\n#academyAdmin.am-master .am-team-label-section{font-size:11px;font-weight:750;color:#bdbbb4;margin:11px 0 3px}\n#academyAdmin.am-master .am-team-members{border-top:1px solid #34363b}\n#academyAdmin.am-master .am-team-empty{font-size:12px;color:#aeb0b7;padding:8px 0}\n#academyAdmin.am-master .am-assignment-badge{display:inline-block;align-self:flex-start;color:#daba82;background:#352d20;border:1px solid #57442c;border-radius:5px;font-size:10px;line-height:1.3;padding:2px 5px;font-weight:650}\n#academyAdmin.am-master .am-supervisor-card .am-action-grid{margin:10px 0 8px}\n#academyAdmin.am-master .am-save-team{width:100%;margin:12px 0 0;background:var(--am-accent);color:#15130e;border-color:var(--am-accent);font-weight:750}\n@media(max-width:350px){\n #academyAdmin.am-master{padding-left:10px;padding-right:10px}\n #academyAdmin.am-master .am-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px}\n #academyAdmin.am-master .am-nav .am-button{height:38px;font-size:10px;padding:4px 1px}\n #academyAdmin.am-master .am-exit{max-width:106px}\n #academyAdmin.am-master .am-team-label{font-size:9px}\n #academyAdmin.am-master .am-filter-grid select{font-size:10px}\n}\n\n#academyAdmin.am-master{--am-accent:#d4b579;--am-accent-text:#e2c789;--am-active-bg:#352f24;--am-accent-border:#5a4c31}\n#academyAdmin.am-master[data-role=\"supervisor\"]{--am-accent:#55d6a0;--am-accent-text:#8ce6ba;--am-active-bg:#19372e;--am-accent-border:#30694e}\n#academyAdmin.am-master .am-load-msg{padding:10px 12px;border:1px solid #54452d;border-radius:11px;background:#29251f;color:#e2c994;font-size:12px;margin:9px 0;line-height:1.5}\n#academyAdmin.am-master .am-report-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n#academyAdmin.am-master .am-report-status{font-size:11px;line-height:1.5;color:#aeb0b7;margin:5px 0 12px}\n#academyAdmin.am-master .am-profile-action.am-secondary-action{color:var(--am-accent-text);background:#20242a;border-color:var(--am-accent-border);margin-top:9px}\n#academyAdmin.am-master .am-report-actions button{white-space:nowrap}\n#academyAdmin.am-master .am-result-card .am-list-action{width:auto;margin-left:auto;padding:7px 14px}\n";p.append(styles);
     masterShell=document.createElement('div');masterShell.className='am-shell';p.append(masterShell);
    }
-   const el=(tag,t,parent=p)=>{const x=document.createElement(tag);x.textContent=t;parent.append(x);return x};const button=(t,fn,parent=p)=>{const x=el('button',t,parent);if(masterMode)x.className='am-button';else x.style.cssText=`padding:12px;border:1px solid #414650;border-radius:12px;color:${accent};margin:4px;background:#20242b`;x.onclick=fn;return x};const card=(parent=p)=>{const x=el('div','',parent);if(masterMode)x.className='am-card';else x.style.cssText='background:#1b1e24;border:1px solid #292d34;border-radius:18px;padding:16px;margin:10px 0';return x};
-   let status;
-   if(masterMode){
-    const header=el('header','',masterShell);header.className='am-header';
-    const brand=el('div','OPPO ACADEMY · V16.7',header);brand.className='am-brand';
-    const top=el('div','',header);top.className='am-header-top';
-    const heading=el('h1','Master Analytics',top);heading.className='am-heading';
-    const exit=button('← Volver al modo promotor',()=>p.remove(),top);exit.classList.add('am-exit');
-    status=el('p','Cargando indicadores…',header);status.className='am-subtitle';status.setAttribute('role','status');
-   }else{
-    el('div','OPPO ACADEMY · V16.7').style.color=accent;el('h1','Supervisor Analytics').style.cssText='font-size:28px;font-weight:800';button('Volver al modo promotor',()=>p.remove());status=el('p','Cargando indicadores…');
-   }const [dir,diag,practiceReport]=await Promise.all([supabaseClient.rpc('academy_directory'),academyRpcNew('academy_diag_report_v2','academy_diag_report'),supabaseClient.rpc('academy_practice_report')]);if(epoch!==academyEpoch||!p.isConnected)return;if(dir.error){status.textContent=dir.error.message;return;}const rows=dir.data||[], reports=diag.data||[];status.textContent=diag.error?'Diagnóstico no disponible: '+diag.error.message:'Inteligencia de capacitación · datos registrados';const people=rows.filter(r=>r.role==='promoter');const map=new Map(reports.map(r=>[r.id,r]));const total=r=>r.total||Object.values(r.categories||{}).reduce((a,v)=>a+(Number(v.total)||0),0)||15;const pct=r=>Math.round(r.score/total(r)*100);const salesPct=r=>r?.categories?.Venta?.total?Math.round(r.categories.Venta.correct/r.categories.Venta.total*100):null;const level=r=>{const n=100*r.score/total(r);return n<=100*4/15?'A1':n<=100*7/15?'A2':n<=100*10/15?'A3':n<=100*13/15?'A4':'A5';};
-   const nav=el(masterMode?'nav':'div','',masterShell);let reportBar=null;
-   if(masterMode){
-    nav.className='am-nav';nav.setAttribute('aria-label','Vistas del modo maestro');
-    reportBar=el('div','',masterShell);reportBar.className='am-reports';
-    const reportLabel=el('span','Datos y reportes',reportBar);reportLabel.className='am-reports-label';
+   const el=(tag,t,parent=p)=>{const x=document.createElement(tag);x.textContent=t;parent.append(x);return x};
+   const button=(t,fn,parent=p)=>{const x=el('button',t,parent);x.type='button';x.className='am-button';x.onclick=fn;return x};
+   const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
+   const alive=()=>epoch===academyEpoch&&p.isConnected;
+   const header=el('header','',masterShell);header.className='am-header';
+   const brand=el('div','OPPO ACADEMY · V16.9',header);brand.className='am-brand';
+   const top=el('div','',header);top.className='am-header-top';
+   const heading=el('h1',masterMode?'Master Analytics':'Supervisor Analytics',top);heading.className='am-heading';
+   const exit=button('← Volver al modo promotor',()=>p.remove(),top);exit.classList.add('am-exit');
+   const status=el('p','Cargando directorio…',header);status.className='am-subtitle';status.setAttribute('role','status');
+
+   // Independent, bounded RPCs. No direct reads or broader roles as a fallback.
+   async function readReport(fetcher,label){
+    try{
+     const result=await withTimeout(Promise.resolve().then(fetcher),15000);
+     if(!result||result.error)return {data:[],error:result?.error||{message:'Respuesta vacía de '+label}};
+     let data=result.data;
+     if(typeof data==='string')try{data=JSON.parse(data)}catch(_){throw new Error('Formato de datos inesperado');}
+     if(!Array.isArray(data)||data.some(row=>!row||typeof row!=='object'||typeof row.id!=='string'||!row.id))throw new Error('Formato de datos inesperado en '+label);
+     return {data,error:null};
+    }catch(e){return {data:[],error:{code:e?.code||'ACADEMY_READ',message:e?.message==='timeout'?'Se agotó el tiempo de consulta':String(e?.message||'No se pudo conectar')}};}
    }
-   const body=el('div','',masterShell);
-   if(masterMode)body.className='am-body';
-   let activeView='Inicio';const navButtons=new Map();
-   function setActive(name){activeView=name;const visible=name==='Directorio'?'Rendimiento':name;for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+   const fetchDirectory=()=>readReport(()=>supabaseClient.rpc('academy_directory'),'directorio');
+   const directoryPromise=fetchDirectory();
+   const diagPromise=readReport(()=>academyRpcNew('academy_diag_report_v2','academy_diag_report'),'diagnóstico');
+   const practicePromise=readReport(()=>supabaseClient.rpc('academy_practice_report'),'simulaciones');
+   const dir=await directoryPromise;
+   if(!alive())return;
+   if(dir.error){
+    status.textContent='El directorio no está disponible. No se modificaron los datos.';
+    const failure=card(masterShell);el('strong','No pudimos consultar los usuarios',failure);
+    el('p',String(dir.error.message||'Error de consulta')+(dir.error.code?' · '+dir.error.code:''),failure);
+    const retry=button('↻ Reintentar',()=>academyPanel(role,initialView),failure);retry.classList.add('am-main-action');
+    return;
+   }
+   const rows=dir.data, people=rows.filter(r=>r.role==='promoter');
+   let diag={data:[],error:null,pending:true},practiceReport={data:[],error:null,pending:true};
+   const map=new Map();
+   const total=r=>Number(r.total)||Object.values(r.categories||{}).reduce((a,v)=>a+(Number(v?.total)||0),0)||15;
+   const pct=r=>Math.round(Number(r.score)/total(r)*100);
+   const salesPct=r=>r?.categories?.Venta?.total?Math.round(r.categories.Venta.correct/r.categories.Venta.total*100):null;
+   const level=r=>{const n=100*r.score/total(r);return n<=100*4/15?'A1':n<=100*7/15?'A2':n<=100*10/15?'A3':n<=100*13/15?'A4':'A5';};
+   status.textContent=masterMode?'Inteligencia de capacitación · datos registrados':'Inteligencia de capacitación · únicamente tu equipo';
+   const nav=el('nav','',masterShell);nav.className='am-nav';nav.setAttribute('aria-label',masterMode?'Vistas del modo maestro':'Vistas del modo supervisor');
+   const reportBar=el('div','',masterShell);reportBar.className='am-reports';
+   const reportLabel=el('span','Datos y reportes',reportBar);reportLabel.className='am-reports-label';
+   const reportActions=el('div','',reportBar);reportActions.className='am-report-actions';
+   const reportStatus=el('p','',masterShell);reportStatus.className='am-report-status';reportStatus.setAttribute('role','status');
+   const body=el('div','',masterShell);body.className='am-body';
+   let activeView='Inicio',liveReportRender=null;const navButtons=new Map();
+   function setActive(name){activeView=name;const visible=name==='Directorio'&&masterMode?'Rendimiento':name;for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
    function goMaster(name){
-    setActive(name);
-    if(name==='Inicio')return dashboard();else if(name==='Rendimiento')return directory('performance');else if(name==='Directorio')return directory('directory');else if(name==='Gestión')return management();else if(name==='Evaluación'){evaluationView();return academyPreviewDiagnostic();}
+    if(name==='Gestión'&&!masterMode)return;
+    liveReportRender=null;setActive(name);p.scrollTop=0;
+    try{
+     if(name==='Inicio')return dashboard();else if(name==='Rendimiento')return directory('performance');else if(name==='Directorio')return directory('directory');else if(name==='Gestión')return management();else if(name==='Evaluación')return evaluationView();
+    }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name),c);}
    }
+   function reviseReportStatus(){
+    const items=[['Diagnóstico',diag],['Simulaciones',practiceReport]];
+    reportStatus.textContent=people.length+' '+(people.length===1?'promotor autorizado':'promotores autorizados')+' · '+items.map(([label,r])=>label+': '+(r.pending?'cargando…':r.error?'no disponible':'consultado')).join(' · ');
+    reportStatus.title=items.filter(([,r])=>r.error).map(([label,r])=>label+': '+r.error.message).join(' | ');
+   }
+   function refreshReportView(){
+    if(!alive())return;reviseReportStatus();
+    if(liveReportRender)try{liveReportRender()}catch(e){const warning=el('p','No se pudieron actualizar todos los indicadores: '+String(e?.message||'Error de visualización'),body);warning.className='am-load-msg';}
+   }
+   function diagnosticLabel(r){return diag.pending?'Cargando evaluación…':diag.error?'Evaluación no disponible':r?pct(r)+'% · '+level(r):'Sin evaluación';}
    function evaluationView(){
-    body.replaceChildren();title('Evaluación');
+    liveReportRender=null;body.replaceChildren();title('Evaluación');
     const c=card(body);
     el('strong','Vista previa de la evaluación',c);
     const note=el('p','Revisa las preguntas del diagnóstico sin registrar respuestas ni modificar calificaciones.',c);note.style.cssText='color:#aeb0b7;font-size:12px;margin:8px 0';
     const open=button('Abrir vista previa',academyPreviewDiagnostic,c);open.classList.add('am-list-action','am-main-action');
    }
-   function title(t,parent=body){const h=el('h2',t,parent);if(!masterMode)h.style.cssText='font-size:20px;font-weight:750;margin:18px 0 8px';}function metric(t,v,parent){const c=card(parent);el('small',t,c).style.color='#aeb4bf';el('div',String(v),c).style.cssText=`font-size:28px;font-weight:800;color:${accent}`;}
+   function title(t,parent=body){const h=el('h2',t,parent);}function metric(t,v,parent){const c=card(parent);el('small',t,c).style.color='#aeb4bf';el('div',String(v),c).style.cssText=`font-size:28px;font-weight:800;color:${accent}`;}
       function nameForDisplay(x){
     const original=String(x?.name||x?.email||'Sin nombre').trim();
     if(original.includes('@'))return original;
@@ -9624,6 +9816,7 @@ Argumento del asesor: "${rawArg}"`,
    function practiceDashboard(){
     title('Simulaciones comerciales');
     const c=card(body);
+    if(practiceReport.pending){el('p','Consultando simulaciones…',c);return;}
     if(practiceReport.error){el('p',academyMissingRpc(practiceReport.error)?'Instala el SQL V15.9 para activar las métricas de práctica.':'No se pudieron consultar las simulaciones: '+practiceReport.error.message,c);return;}
     const rr=practiceReport.data||[];
     if(!rr.length){el('p','Todavía no hay simulaciones terminadas registradas para las personas que puedes consultar.',c);return;}
@@ -9645,13 +9838,14 @@ Argumento del asesor: "${rawArg}"`,
      for(const r of flags.sort((a,b)=>a.latest_grade-b.latest_grade).slice(0,12)){
       const x=people.find(y=>y.id===r.id);if(!x)continue;const gap=practiceSkillHints(r.latest_rubric)[0];
       const subtitle=practiceModeLabel(r.mode)+' · '+r.latest_grade+'/100'+(gap?' · '+gap.label:'');
-      if(masterMode)personRow(list,x,subtitle);else button((x.name||x.email)+' · '+subtitle,()=>detail(x),list);
+      personRow(list,x,subtitle);
      }
     }
    }
    function practiceDetail(x){
     title('Práctica comercial');
     const wrap=el('div','',body);
+    if(practiceReport.pending){el('p','Consultando prácticas…',card(wrap));return;}
     if(practiceReport.error){const c=card(wrap);el('p',academyMissingRpc(practiceReport.error)?'Aplica el SQL V15.9 para consultar las prácticas.':'No se pudieron consultar los resultados.',c);return;}
     const summaries=(practiceReport.data||[]).filter(r=>r.id===x.id);
     if(!summaries.length){el('p','Sin simulaciones terminadas registradas, o no tienes permiso de progreso para este promotor.',card(wrap));return;}
@@ -9726,9 +9920,10 @@ Argumento del asesor: "${rawArg}"`,
    }
 
    function masterDashboard(){
-    body.replaceChildren();
+    liveReportRender=masterDashboard;body.replaceChildren();
     const rr=people.map(x=>map.get(x.id)).filter(Boolean);
     const average=rr.length?Math.round(rr.reduce((a,r)=>a+100*r.score/total(r),0)/rr.length):null;
+    if(diag.pending||diag.error){const notice=el('p',diag.pending?'Consultando evaluaciones…':'Diagnóstico no disponible: '+diag.error.message,body);notice.className='am-load-msg';}
     const grid=el('div','',body);grid.className='am-kpis';
     function kpi(label,value,foot){
      const c=card(grid);c.classList.add('am-kpi');const l=el('span',label,c);l.className='am-kpi-label';
@@ -9750,16 +9945,18 @@ Argumento del asesor: "${rawArg}"`,
      }
      const caption=el('small','Aciertos por categoría',knowledge);caption.className='am-kpi-foot';
     }else{const note=el('small','Sin evaluaciones registradas',knowledge);note.className='am-kpi-foot';}
-    kpi('Promotores totales',String(people.length),'Cuentas de promotor');
-    kpi('Evaluados',diag.error?'—':String(rr.length),'Diagnóstico inicial');
-    kpi('Pendientes',diag.error?'—':String(Math.max(0,people.length-rr.length)),'Sin diagnóstico terminado');
+    kpi(masterMode?'Promotores totales':'Mi equipo',String(people.length),masterMode?'Cuentas de promotor':'Promotores asignados');
+    kpi('Evaluados',diag.pending||diag.error?'—':String(rr.length),'Diagnóstico inicial');
+    kpi('Pendientes',diag.pending||diag.error?'—':String(Math.max(0,people.length-rr.length)),'Sin diagnóstico terminado');
+    const members=button(masterMode?'Consultar promotores ›':'Ver mi equipo ›',()=>goMaster('Directorio'),body);members.classList.add('am-list-action');
+    if(!people.length)el('p',masterMode?'No se encontraron cuentas de promotor en el directorio. Revisa Gestión para ver supervisores y asignaciones.':'No tienes promotores asignados. Pide al maestro revisar tu equipo.',body).className='am-load-msg';
 
     title('Distribución de conocimiento');
     const dist=card(body);dist.classList.add('am-distribution');
     for(const l of ['A1','A2','A3','A4','A5']){
      const n=rr.filter(r=>level(r)===l).length,percentage=rr.length?Math.round(100*n/rr.length):null;
      const row=el('div','',dist);row.className='am-distribution-row';
-     el('span',l+' · '+n+' '+plural(n,'promotor','promotores'),row);
+     el('span',l+' · '+(diag.pending||diag.error?'—':n+' '+plural(n,'promotor','promotores')),row);
      const val=el('span',percentage===null?'—':percentage+'%',row);val.className='am-distribution-pct';
      const track=el('div','',dist);track.className='am-dist-track';track.setAttribute('role','progressbar');track.setAttribute('aria-label',l);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');if(percentage!==null)track.setAttribute('aria-valuenow',String(percentage));
      const fill=el('div','',track);fill.className='am-dist-fill';fill.style.width=(rr.length?100*n/rr.length:0)+'%';
@@ -9779,7 +9976,7 @@ Argumento del asesor: "${rawArg}"`,
     const copy=el('div','',top);copy.className='am-ring-copy';
     el('strong','Aciertos en ventas',copy);el('p',scored.length?scored.length+' '+plural(scored.length,'promotor evaluado','promotores evaluados'):'Sin evaluaciones de ventas',copy);
     const ring=el('div','',top);ring.className='am-ring';ring.setAttribute('role','img');ring.setAttribute('aria-label',sales===null?'Sin datos de ventas':'Aciertos en ventas: '+sales+'%');
-    if(sales!==null){const amount=Math.max(0,Math.min(100,sales));ring.style.background='conic-gradient(#d4b579 0% '+amount+'%, #3c3d43 '+amount+'% 100%)';}
+    if(sales!==null){const amount=Math.max(0,Math.min(100,sales));ring.style.background='conic-gradient('+accent+' 0% '+amount+'%, #3c3d43 '+amount+'% 100%)';}
     const core=el('span',sales===null?'—':sales+'%',ring);core.className='am-ring-core';
     const notice=el('div','',comm);notice.className='am-notice';
     const warn=el('span','⚠',notice);warn.className='am-warning-symbol';warn.setAttribute('aria-hidden','true');
@@ -9787,10 +9984,10 @@ Argumento del asesor: "${rawArg}"`,
     practiceDashboard();
    }
 
-   function dashboard(){if(masterMode)return masterDashboard();body.replaceChildren();const g=el('div','',body);g.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';const rr=people.map(x=>map.get(x.id)).filter(Boolean);metric('Promotores',people.length,g);metric('Evaluados',diag.error?'—':rr.length,g);metric('Conocimiento promedio',rr.length?Math.round(rr.reduce((a,r)=>a+100*r.score/total(r),0)/rr.length)+'%':'Sin datos',g);metric('Pendientes',diag.error?'—':people.length-rr.length,g);title('Distribución de conocimiento');const c=card(body);for(const l of ['A1','A2','A3','A4','A5']){const n=rr.filter(r=>level(r)===l).length;el('p',`${l} · ${n} promotores`,c);const b=el('div','',c);b.style.cssText='height:8px;background:#353840;border-radius:8px;margin:8px 0 14px';const f=el('div','',b);f.style.cssText=`height:8px;border-radius:8px;background:${accent};width:${rr.length?n/rr.length*100:0}%`; }title('Centro de atención');const weak=people.filter(x=>map.has(x.id)&&(pct(map.get(x.id))<=47||(salesPct(map.get(x.id))??100)<60));if(!weak.length)el('p','Sin casos identificados con los datos disponibles.',body);weak.forEach(x=>button(x.name+' · '+level(map.get(x.id)),()=>detail(x),body));title('Inteligencia comercial');const sr=rr.filter(r=>salesPct(r)!==null);metric('Venta · aciertos promedio',sr.length?Math.round(sr.reduce((a,r)=>a+salesPct(r),0)/sr.length)+'%':'Sin datos',body);el('p','Diagnóstico de criterio comercial, no ventas reales. Versiones de 15 y 21 preguntas tienen diferente cobertura de ventas.',card(body));practiceDashboard();}
+   function dashboard(){return masterDashboard();}
    function detail(x){
-    body.replaceChildren();
-    if(masterMode){
+    liveReportRender=()=>detail(x);body.replaceChildren();
+    {
      const origin=activeView;
      const back=button('Volver a '+(origin==='Inicio'?'inicio':origin.toLowerCase()),()=>goMaster(origin),body);back.classList.add('am-return');
      const profile=card(body);profile.classList.add('am-profile');
@@ -9811,16 +10008,11 @@ Argumento del asesor: "${rawArg}"`,
      }
      fields('Ubicación y asignación',[['store','Tienda / sucursal'],['chain','Cadena'],['region','Región']],true);
      fields('Datos del promotor',[['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']],false);
-     const edit=button('Editar perfil',()=>editProfile(x),profile);edit.classList.add('am-profile-action');
-     if(x.role!=='master'&&x.active!==false){const reset=button('Restablecer contraseña',()=>academyResetDialog(x),profile);reset.classList.add('am-profile-action');}
-    }else{
-     button('← Directorio',directory,body);title(x.name||x.email);el('p',x.email,body);
-     const profile=card(body);
-     for(const [k,label] of [['store','Tienda / sucursal'],['chain','Cadena'],['region','Región'],['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']])el('p',label+': '+(x[k]||'Sin registrar'),profile);
-     if(x.role==='promoter'&&x.active!==false)button('Restablecer contraseña',()=>academyResetDialog(x),profile);
+     if(masterMode&&x.role!=='master'){const edit=button('Editar perfil',()=>editProfile(x),profile);edit.classList.add('am-profile-action');}
+     if(x.active!==false&&(masterMode?x.role!=='master':x.role==='promoter')){const reset=button('Restablecer contraseña',()=>academyResetDialog(x),profile);reset.classList.add('am-profile-action','am-secondary-action');}
     }
     const r=map.get(x.id);
-    metric('Diagnóstico inicial',r?`${pct(r)}% · ${r.score}/${total(r)} · ${level(r)}`:'Sin evaluación',body);
+    metric('Diagnóstico inicial',r?`${pct(r)}% · ${r.score}/${total(r)} · ${level(r)}`:diagnosticLabel(r),body);
     if(r){
      el('p',total(r)===15?'Evaluación original · 15 preguntas (2 de ventas). Conservada sin cambios.':'Evaluación ampliada · 21 preguntas (8 de ventas).',body).style.color='#aeb4bf';
      title('Conocimiento por categoría');
@@ -9860,11 +10052,10 @@ Argumento del asesor: "${rawArg}"`,
     practiceDetail(x);
     title('Actividad y progreso');metric('XP',x.xp??'No disponible',body);metric('Cursos',Array.isArray(x.courses)?x.courses.length:'No disponible',body);el('p','Última actividad: '+(x.last_active??'No disponible'),body);el('p','Evolución: requiere una segunda evaluación comparable. El diagnóstico no mide ventas reales.',card(body));
    }
-   function editProfile(x){body.replaceChildren();const back=button(masterMode?'Volver al expediente':'← Expediente',()=>detail(x),body);if(masterMode)back.classList.add('am-return');title('Editar perfil');el('p',x.email,body);const c=card(body), fields={};for(const [k,label] of [['name','Nombre completo'],['store','Tienda / sucursal'],['chain','Cadena'],['region','Región'],['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']]){const l=el('label',label,c);l.style.cssText='display:block;margin:12px 0 4px';const i=el(k==='promoter_type'?'select':'input','',l);if(k==='promoter_type')for(const v of ['','Promotor','Promotor carrier']){const o=el('option',v||'Sin registrar',i);o.value=v;}i.value=k==='name'?(x.profile_name|| (x.name===x.email?'':x.name)||''):(x[k]||'');i.maxLength=200;i.style.cssText='display:block;width:100%;box-sizing:border-box;padding:12px;background:#101216;color:white;border:1px solid #414650;border-radius:10px';fields[k]=i;}const msg=el('p','',c);const save=button('Guardar cambios',async()=>{if(save)save.disabled=true;msg.textContent='Guardando…';try{const {error}=await supabaseClient.rpc('academy_edit_profile_v2',{p_id:x.id,p_name:fields.name.value,p_store:fields.store.value,p_chain:fields.chain.value,p_region:fields.region.value,p_employee_id:fields.employee_id.value,p_promoter_type:fields.promoter_type.value});if(error)throw error;const fresh=await supabaseClient.rpc('academy_directory');if(fresh.error)throw fresh.error;const updated=(fresh.data||[]).find(y=>y.id===x.id);if(updated)Object.assign(x,updated);detail(x);}catch(e){msg.textContent='No se pudo confirmar: '+e.message;}finally{if(save)save.disabled=false;}},c);if(masterMode)save.classList.add('am-profile-action');}
+   function editProfile(x){if(!masterMode||x.role==='master')return;liveReportRender=null;body.replaceChildren();const back=button(masterMode?'Volver al expediente':'← Expediente',()=>detail(x),body);if(masterMode)back.classList.add('am-return');title('Editar perfil');el('p',x.email,body);const c=card(body), fields={};for(const [k,label] of [['name','Nombre completo'],['store','Tienda / sucursal'],['chain','Cadena'],['region','Región'],['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']]){const l=el('label',label,c);l.style.cssText='display:block;margin:12px 0 4px';const i=el(k==='promoter_type'?'select':'input','',l);if(k==='promoter_type')for(const v of ['','Promotor','Promotor carrier']){const o=el('option',v||'Sin registrar',i);o.value=v;}i.value=k==='name'?(x.profile_name|| (x.name===x.email?'':x.name)||''):(x[k]||'');i.maxLength=200;i.style.cssText='display:block;width:100%;box-sizing:border-box;padding:12px;background:#101216;color:white;border:1px solid #414650;border-radius:10px';fields[k]=i;}const msg=el('p','',c);const save=button('Guardar cambios',async()=>{if(save)save.disabled=true;msg.textContent='Guardando…';try{const {error}=await supabaseClient.rpc('academy_edit_profile_v2',{p_id:x.id,p_name:fields.name.value,p_store:fields.store.value,p_chain:fields.chain.value,p_region:fields.region.value,p_employee_id:fields.employee_id.value,p_promoter_type:fields.promoter_type.value});if(error)throw error;const fresh=await fetchDirectory();if(fresh.error)throw fresh.error;const updated=(fresh.data||[]).find(y=>y.id===x.id);if(updated)Object.assign(x,updated);detail(x);}catch(e){msg.textContent='No se pudo confirmar: '+e.message;}finally{if(save)save.disabled=false;}},c);if(masterMode)save.classList.add('am-profile-action');}
    function directory(mode='performance'){
-    if(!masterMode)return supervisorDirectory();
     const isDirectory=mode==='directory';
-    body.replaceChildren();title(isDirectory?'Directorio de promotores':'Rendimiento individual');
+    body.replaceChildren();title(isDirectory?(masterMode?'Directorio de promotores':'Mi equipo'):'Rendimiento individual');
     const subnav=el('div','',body);subnav.className='am-subtabs';
     for(const [key,label] of [['Rendimiento','Resultados'],['Directorio','Directorio']]){
      const b=button(label,()=>goMaster(key),subnav);if((isDirectory&&key==='Directorio')||(!isDirectory&&key==='Rendimiento'))b.setAttribute('aria-current','page');
@@ -9885,7 +10076,7 @@ Argumento del asesor: "${rawArg}"`,
      const query=input.value.toLowerCase().trim();
      const matching=people.filter(x=>Object.entries(filters).every(([k,v])=>!v.value||v.value===(x[k]||'Sin registrar'))&&[x.name,x.email,x.store,x.chain,x.region,x.employee_id,x.promoter_type].join(' ').toLowerCase().includes(query));
      count.textContent=matching.length+' de '+people.length+' promotores';
-     if(!matching.length){el('p','No hay promotores que coincidan con los filtros.',list);return;}
+     if(!matching.length){el('p',people.length?'No hay promotores que coincidan con los filtros.':masterMode?'No hay promotores registrados en el directorio.':'No hay promotores asignados a tu equipo.',list);return;}
      for(const x of matching){
       const c=card(list);c.classList.add('am-result-card');const n=el('h3',nameForDisplay(x),c);n.className='am-list-title';const email=el('p',x.email,c);email.className='am-list-email';
       const loc=el('div','',c);loc.className='am-list-meta';
@@ -9898,21 +10089,20 @@ Argumento del asesor: "${rawArg}"`,
       const r=map.get(x.id);
       if(!isDirectory){
        const results=el('div','',c);results.className='am-list-meta';
-       el('strong',r?`${pct(r)}% · ${level(r)}`:'Sin evaluación',results);
+       el('strong',diagnosticLabel(r),results);
        if(r&&salesPct(r)!==null)el('span','Ventas: '+salesPct(r)+'%',results);
       }
       const view=button(isDirectory?'Ver perfil':'Ver expediente',()=>detail(x),c);view.classList.add('am-list-action');
      }
     }
-    input.oninput=render;render();
+    input.oninput=render;liveReportRender=render;render();
    }
-   function supervisorDirectory(){body.replaceChildren();title('Rendimiento individual');const input=el('input','',body);input.placeholder='Buscar nombre, correo, cadena, región, tipo o tienda';input.style.cssText='width:100%;padding:12px;background:#1b1e24;border-radius:12px;color:white';const filters={};for(const [key,label] of [['chain','Todas las cadenas'],['region','Todas las regiones'],['promoter_type','Todos los tipos']]){const sel=el('select','',body);sel.style.cssText='padding:10px;background:#1b1e24;color:white;border:1px solid #414650;border-radius:10px;margin:4px 4px 4px 0;max-width:100%';const first=el('option',label,sel);first.value='';for(const v of [...new Set(people.map(x=>x[key]||'Sin registrar'))].sort()){const o=el('option',v,sel);o.value=v;}filters[key]=sel;sel.onchange=()=>render();}const list=el('div','',body);function render(){list.replaceChildren();for(const x of people.filter(x=>Object.entries(filters).every(([k,v])=>!v.value||v.value===(x[k]||'Sin registrar'))&&[x.name,x.email,x.store,x.chain,x.region,x.employee_id,x.promoter_type].join(' ').toLowerCase().includes(input.value.toLowerCase()))){const c=card(list);el('strong',x.name||x.email,c);el('p','Tienda: '+(x.store||'Sin tienda'),c);el('p','Cadena: '+(x.chain||'Sin registrar')+' · Región: '+(x.region||'Sin registrar'),c);el('p',x.promoter_type||'Tipo sin registrar',c).style.color='#aeb4bf';const r=map.get(x.id);button(r?`${pct(r)}% · ${level(r)} · Ver expediente`:'Sin evaluación · Ver expediente',()=>detail(x),c);}}input.oninput=render;render();}
    async function management(){
     if(!masterMode)return;
-    body.replaceChildren();title('Gestión de equipos');
+    liveReportRender=null;body.replaceChildren();title('Gestión de equipos');
     const msg=el('p','Consultando asignaciones…',body);
     let res;
-    try{res=await supabaseClient.rpc('academy_directory');}
+    try{res=await fetchDirectory();}
     catch(error){if(msg.isConnected){msg.textContent='No se pudo consultar: '+error.message;button('Reintentar',management,body);}return;}
     if(!p.isConnected||!msg.isConnected)return;
     if(res.error){msg.textContent='Error: '+res.error.message;button('Reintentar',management,body);return;}
@@ -9966,19 +10156,32 @@ Argumento del asesor: "${rawArg}"`,
      for(const x of free)personRow(freeList,x,location(x),{unassigned:true});
     }
     search.oninput=render;render();
-    function teamEditor(existing){body.replaceChildren();const back=button('Volver a gestión',management,body);back.classList.add('am-return');title(existing?'Editar supervisor y equipo':'Crear supervisor');const c=card(body);const select=el('select','',c);select.style.cssText='width:100%;padding:12px;background:#101216;color:white';for(const x of all.filter(x=>x.role!=='master')){const o=el('option',nameForDisplay(x),select);o.value=x.id;}if(existing)select.value=existing.id;const fields={};for(const [k,label] of [['active','Acceso activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=el('label','',c);l.style.display='block';const i=el('input','',l);i.type='checkbox';fields[k]=i;l.append(' '+label);}const team=el('div','',c);const status=el('p','',c);function load(){team.replaceChildren();const x=all.find(y=>y.id===select.value);if(!x)return;for(const k of Object.keys(fields))fields[k].checked=x.role==='promoter'||!!x[k];el('h3','Integrantes del equipo',team);for(const y of all.filter(y=>y.id!==x.id&&(y.role==='promoter'||(x.assigned||[]).includes(y.id)))){const l=el('label','',team);l.style.cssText='display:block;padding:10px 0';const i=el('input','',l);i.type='checkbox';i.value=y.id;i.checked=(x.assigned||[]).includes(y.id);l.append(' '+nameForDisplay(y)+' · '+(y.store||'Sin tienda'));}}select.onchange=load;load();const save=button('Guardar supervisor y equipo',async()=>{if(!select.value)return;save.disabled=true;status.textContent='Guardando…';try{const id=select.value;const ids=[...team.querySelectorAll('input:checked')].map(i=>i.value);const r=await supabaseClient.rpc('academy_set_supervisor',{p_id:id,p_active:fields.active.checked,p_activity:fields.activity.checked,p_progress:fields.progress.checked,p_team:ids});if(r.error)throw r.error;const check=await supabaseClient.rpc('academy_directory');if(check.error)throw check.error;const x=(check.data||[]).find(y=>y.id===id);if(!x||x.role!=='supervisor'||x.active!==fields.active.checked||x.activity!==fields.activity.checked||x.progress!==fields.progress.checked||JSON.stringify([...x.assigned||[]].sort())!==JSON.stringify([...ids].sort()))throw new Error('No se pudo verificar la asignación guardada');await management();if(body.isConnected)el('p','Cambios guardados y verificados en Supabase.',body).style.color='#55d6a0';}catch(e){status.textContent='No se pudo confirmar: '+e.message;}finally{save.disabled=false;}},c);save.classList.add('am-save-team');}
+    function teamEditor(existing){body.replaceChildren();const back=button('Volver a gestión',management,body);back.classList.add('am-return');title(existing?'Editar supervisor y equipo':'Crear supervisor');const c=card(body);const select=el('select','',c);select.style.cssText='width:100%;padding:12px;background:#101216;color:white';for(const x of all.filter(x=>x.role!=='master')){const o=el('option',nameForDisplay(x),select);o.value=x.id;}if(existing)select.value=existing.id;const fields={};for(const [k,label] of [['active','Acceso activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=el('label','',c);l.style.display='block';const i=el('input','',l);i.type='checkbox';fields[k]=i;l.append(' '+label);}const team=el('div','',c);const status=el('p','',c);function load(){team.replaceChildren();const x=all.find(y=>y.id===select.value);if(!x)return;for(const k of Object.keys(fields))fields[k].checked=x.role==='promoter'||!!x[k];el('h3','Integrantes del equipo',team);for(const y of all.filter(y=>y.id!==x.id&&(y.role==='promoter'||(x.assigned||[]).includes(y.id)))){const l=el('label','',team);l.style.cssText='display:block;padding:10px 0';const i=el('input','',l);i.type='checkbox';i.value=y.id;i.checked=(x.assigned||[]).includes(y.id);l.append(' '+nameForDisplay(y)+' · '+(y.store||'Sin tienda'));}}select.onchange=load;load();const save=button('Guardar supervisor y equipo',async()=>{if(!select.value)return;save.disabled=true;status.textContent='Guardando…';try{const id=select.value;const ids=[...team.querySelectorAll('input:checked')].map(i=>i.value);const r=await supabaseClient.rpc('academy_set_supervisor',{p_id:id,p_active:fields.active.checked,p_activity:fields.activity.checked,p_progress:fields.progress.checked,p_team:ids});if(r.error)throw r.error;const check=await fetchDirectory();if(check.error)throw check.error;const x=(check.data||[]).find(y=>y.id===id);if(!x||x.role!=='supervisor'||x.active!==fields.active.checked||x.activity!==fields.activity.checked||x.progress!==fields.progress.checked||JSON.stringify([...x.assigned||[]].sort())!==JSON.stringify([...ids].sort()))throw new Error('No se pudo verificar la asignación guardada');await management();if(body.isConnected)el('p','Cambios guardados y verificados en Supabase.',body).style.color='#55d6a0';}catch(e){status.textContent='No se pudo confirmar: '+e.message;}finally{save.disabled=false;}},c);save.classList.add('am-save-team');}
    }
-   const exportCsv=()=>{const esc=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const csv=[['ID','Nombre','Tienda','Cadena','Región','Tipo de promotor','ID empleado','Aciertos','Total preguntas','Calificación %','Nivel','Ventas aciertos','Ventas total','Ventas %'],...people.map(x=>{const r=map.get(x.id);return [x.id,x.name,x.store,x.chain,x.region,x.promoter_type,x.employee_id,r?.score,r?total(r):'',r?pct(r):'',r?level(r):'',r?.categories?.Venta?.correct,r?.categories?.Venta?.total,r?salesPct(r):''];})].map(a=>a.map(esc).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='academy-resultados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-   if(masterMode){
-    for(const name of ['Inicio','Rendimiento','Evaluación','Gestión']){
-     const b=button(name,()=>goMaster(name),nav);
-     navButtons.set(name,b);
-    }
-    const exportButton=button('↓ Exportar CSV',exportCsv,reportBar);exportButton.classList.add('am-export');
-    goMaster('Inicio');
-   }else{
-    button('Inicio',dashboard,nav);button('Rendimiento',directory,nav);button('Vista previa de evaluación',academyPreviewDiagnostic,nav);button('Exportar CSV',exportCsv,nav);dashboard();
+   const exportCsv=()=>{const esc=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const csv=[['ID','Nombre','Tienda','Cadena','Región','Tipo de promotor','ID empleado','Aciertos','Total preguntas','Calificación %','Nivel','Ventas aciertos','Ventas total','Ventas %'],...people.map(x=>{const r=map.get(x.id);return [x.id,x.name,x.store,x.chain,x.region,x.promoter_type,x.employee_id,r?.score,r?total(r):'',r?pct(r):'',r?level(r):'',r?.categories?.Venta?.correct,r?.categories?.Venta?.total,r?salesPct(r):''];})].map(a=>a.map(esc).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=masterMode?'academy-resultados.csv':'academy-mi-equipo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+   for(const name of masterMode?['Inicio','Rendimiento','Evaluación','Gestión']:['Inicio','Rendimiento','Directorio','Evaluación']){
+    const b=button(name==='Directorio'?'Mi equipo':name,()=>goMaster(name),nav);navButtons.set(name,b);
    }
+   const refreshButton=button('↻ Actualizar',()=>academyPanel(role,activeView),reportActions);refreshButton.classList.add('am-export');
+   const exportButton=button('↓ Exportar CSV',exportCsv,reportActions);exportButton.classList.add('am-export');
+   // Enabling export after diagnostic fetch completes avoids treating in-flight results as missing.
+   exportButton.disabled=true;
+   reviseReportStatus();
+   goMaster(navButtons.has(initialView)||initialView==='Directorio'?initialView:'Inicio');
+   void diagPromise.then(result=>{
+    if(!alive())return;
+    diag=result;map.clear();
+    const visibleIds=new Set(people.map(person=>person.id));
+    if(!diag.error)for(const r of diag.data)if(visibleIds.has(r.id)&&Number.isFinite(Number(r.score))&&r.score!=null)map.set(r.id,r);
+    exportButton.disabled=!!diag.error;
+    refreshReportView();
+   });
+   void practicePromise.then(result=>{
+    if(!alive())return;
+    const visibleIds=new Set(people.map(person=>person.id));
+    practiceReport={...result,data:result.data.filter(r=>visibleIds.has(r.id))};
+    refreshReportView();
+   });
   }
 
   setInterval(practiceClockTick,500);
