@@ -295,7 +295,7 @@
 
 </style>
 <style>
-/* V16.9: visualizador del comparativo, aislado de los demás módulos. */
+/* V16.10: visualizador del comparativo, aislado de los demás módulos. */
 .vs-viz{--vs-green:#007d42;--vs-green-soft:#e4f7ec;--vs-blue:#1557b7;--vs-blue-soft:#e7efff;--vs-amber:#89600b;--vs-amber-soft:#fff3d6;--vs-purple:#6543af;--vs-purple-soft:#f0eafa;--vs-neutral:#475569;--vs-neutral-soft:#edf2f7;--vs-line:var(--border-card);display:grid;gap:12px;color:var(--text-main);min-width:0}
 html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;--vs-blue-soft:#162e56;--vs-amber:#f7d187;--vs-amber-soft:#3d3015;--vs-purple:#d0b7ff;--vs-purple-soft:#34254d;--vs-neutral:#c0cddc;--vs-neutral-soft:#273447;--vs-line:#344156}
 .vs-viz *{min-width:0}
@@ -430,7 +430,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.9</small>
+  <small>V16.10</small>
  </div>
  <script>
  (function(){
@@ -4109,7 +4109,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }
   }
   function practiceSave(s,mode,model,c,o){
-   if(!state.user||state.user.isGuest)return;
+   if(!state.user||state.user.isGuest||academyMasterTrialActive())return;
    const key=practiceQueueKey(state.user.email);
    const list=practiceQueueRead(key);
    if(!list.some(x=>x.id===o.id)){
@@ -4769,6 +4769,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 
   function isOllieUnlockedForUser(userObj, ollieItem) {
    if (!ollieItem) return false;
+   if (userObj===state.user&&academyMasterTrialActive()) return true;
    if (ollieItem.id === 'clasico') return true;
    if (!userObj || userObj.isGuest) return false;
    if (STARTER_OLLIES.some(o => o.id === ollieItem.id)) return userObj.starterOllie === ollieItem.id;
@@ -5127,6 +5128,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 
   function addXp(points, reason = '') {
    if (!state.user) return;
+   if(academyMasterTrialActive()){if(reason)showToast('Prueba máster · +'+Number(points||0)+' XP simulados (no registrados)','ok');return;}
    state.user.xp = Math.max(0, (Number(state.user.xp) || 0) + Number(points || 0));
    saveUserProgress();
    if (!state.user.isGuest) {
@@ -5139,6 +5141,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 
   function markModelCourseCompleted(modelId) {
    if (!state.user) return;
+   if(academyMasterTrialActive()){showToast('Curso probado · avance real sin cambios','ok');return;}
    state.user.completedModelCourses = Array.isArray(state.user.completedModelCourses) ? state.user.completedModelCourses : [];
    const model = OPPO_MODELS.find((m) => m.id === modelId);
    const alreadyDone = state.user.completedModelCourses.includes(modelId);
@@ -5161,6 +5164,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 
   function markModelClientConvinced(modelId) {
    if (!state.user) return;
+   if(academyMasterTrialActive())return;
    state.user.convincedModelClients = Array.isArray(state.user.convincedModelClients) ? state.user.convincedModelClients : [];
    if (!state.user.convincedModelClients.includes(modelId)) {
     state.user.convincedModelClients.push(modelId);
@@ -5814,7 +5818,8 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void academyTempCheckOnResume();});
   window.addEventListener('online',()=>{void academyTempCheckOnResume();});
 
-  function academyResetDialog(person){
+  function academyResetDialog(person,previewOnly=false){
+   if(previewOnly&&!academyMasterTrialActive())return;
    if(!person?.id||!supabaseClient)return;
    if(document.getElementById('academyResetDialog'))return;
    const overlay=document.createElement('div');overlay.id='academyResetDialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Restablecer contraseña');
@@ -5825,18 +5830,18 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const mkBtn=(text,fn,parent=panel,cls='ac-pw-secondary')=>{const b=el('button',text,parent);b.type='button';b.className=cls;b.onclick=fn;return b;};
    const close=()=>{if(!busy){overlay.remove();}};
    let busy=false,issued=false;
-   const head=el('div','');head.className='ac-pw-head';const brand=el('span','SEGURIDAD DE CUENTA',head);brand.className='ac-pw-brand';const closeBtn=mkBtn('Cerrar',close,head);
+   const head=el('div','');head.className='ac-pw-head';const brand=el('span',previewOnly?'VISTA PREVIA · SIN CAMBIOS':'SEGURIDAD DE CUENTA',head);brand.className='ac-pw-brand';const closeBtn=mkBtn('Cerrar',close,head);
    const h=el('h2','Restablecer contraseña');
    const who=el('strong',person.name||person.email||'Cuenta');who.className='ac-pw-name';const mail=el('p',person.email||'');mail.className='ac-pw-muted';
    const content=el('div','');const msg=el('p','',content);msg.className='ac-pw-message';msg.setAttribute('role','alert');
-   const note=el('p','Se generará una contraseña temporal y la anterior dejará de funcionar para nuevos inicios de sesión. Confirma la identidad del usuario antes de continuar.');note.className='ac-pw-muted';
+   const note=el('p',previewOnly?'Simulación: no se generará una contraseña válida ni se modificará esta cuenta.':'Se generará una contraseña temporal y la anterior dejará de funcionar para nuevos inicios de sesión. Confirma la identidad del usuario antes de continuar.');note.className='ac-pw-muted';
    const consent=el('label','');consent.className='ac-pw-consent';const box=el('input','',consent);box.type='checkbox';el('span','He confirmado con el usuario que necesita recuperar su cuenta.',consent);
-   const generate=mkBtn('Generar contraseña temporal',generateTemporary,panel,'ac-pw-primary');generate.disabled=true;
+   const generate=mkBtn(previewOnly?'Simular generación de contraseña':'Generar contraseña temporal',generateTemporary,panel,'ac-pw-primary');generate.disabled=true;
    box.onchange=()=>{generate.disabled=!box.checked||busy||issued;};
    const history=el('details','');history.className='ac-pw-history';el('summary','Historial de recuperación',history);const historyBody=el('div','',history);
    history.ontoggle=()=>{if(history.open)void loadHistory();};
    async function loadHistory(){
-    historyBody.replaceChildren();el('p','Consultando…',historyBody);
+    historyBody.replaceChildren();if(previewOnly){el('p','El historial de recuperación no se consulta en esta simulación.',historyBody);return;}el('p','Consultando…',historyBody);
     try{
      const {data,error}=await supabaseClient.rpc('academy_pw_history',{p_target:person.id});
      if(error)throw error;
@@ -5852,6 +5857,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }
    async function generateTemporary(){
     if(!box.checked||busy||issued)return;
+    if(previewOnly){issued=true;h.textContent='Simulación completada';note.textContent='No se generó ninguna contraseña ni se modificó la cuenta.';consent.remove();generate.remove();msg.textContent='Prueba completada sin cambios en Supabase.';closeBtn.textContent='Terminar';return;}
     busy=true;box.disabled=true;generate.disabled=true;closeBtn.disabled=true;generate.textContent='Restableciendo…';msg.textContent='';
     try{
      const data=await academyPasswordEdge({action:'reset',target_id:person.id});
@@ -5961,7 +5967,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   function updateHeaderUI() {
    if (!state.user) return;
    const u = state.user;
-   const ollieId = u.activeOllie || 'clasico';
+   const ollieId = academyActiveOllieId(u);
    const subEl = document.getElementById('headerSubtitle');
    const nameEl = document.getElementById('headerUserName');
    const streakEl = document.getElementById('headerStreak');
@@ -5970,7 +5976,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.9' : `${u.store} · OPPO MX V16.9`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.10' : `${u.store} · OPPO MX V16.10`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -6021,7 +6027,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const el = document.getElementById('view-home');
    if (!el || !state.user) return;
    const u = state.user;
-   const activeOllie = OLLIE_COLLECTION.find((o) => o.id === (u.activeOllie || 'clasico')) || OLLIE_COLLECTION[0];
+   const activeOllie = OLLIE_COLLECTION.find((o) => o.id === academyActiveOllieId(u)) || OLLIE_COLLECTION[0];
    const nextOllie = OLLIE_COLLECTION.find((o) => !isOllieUnlockedForUser(u, o));
    const nextPct = nextOllie ? Math.min(100, Math.round(((u.xp || 0) / nextOllie.xp) * 100)) : 100;
    const focusModels = OPPO_MODELS.filter((m) => FOCUS_IDS.includes(m.id));
@@ -6045,7 +6051,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      <div class="p-3.5 rounded-2xl bg-black/20 backdrop-blur-sm space-y-1.5">
       <div class="flex items-center justify-between text-xs font-extrabold">
        <span>Compañero activo: ${esc(activeOllie.name)}</span>
-       <span>${nextOllie ? `Siguiente: ${esc(nextOllie.name)} (${nextOllie.xp.toLocaleString('es-MX')} XP)` : '🏆 ¡Colección Completa!'}</span>
+       <span>${nextOllie ? `Siguiente: ${esc(nextOllie.name)} (${nextOllie.xp.toLocaleString('es-MX')} XP)` : academyMasterTrialActive()?'Colección disponible · Máster':'🏆 ¡Colección Completa!'}</span>
       </div>
       <div class="h-2 rounded-full bg-white/20 overflow-hidden">
        <div class="h-full bg-amber-300 transition-all duration-300" style="width:${nextPct}%"></div>
@@ -6191,7 +6197,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const isCorrect = optIdx === item.mini_trivia.correcta_index;
 
    if (isCorrect) {
-    if (!alreadyMastered) {
+    if(academyMasterTrialActive()){
+     state.allianceTriviaFeedback[allianceId]={ok:true,msg:'✓ ¡Correcto! Alianza probada · XP y progreso sin cambios.'};
+    } else if (!alreadyMastered) {
      state.user.masteredAlliances.push(allianceId);
      addXp(item.mini_trivia.xp_recompensa || 15, `Alianza ${item.nombre} Dominada`);
      state.allianceTriviaFeedback[allianceId] = {
@@ -6466,11 +6474,11 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
      <div class="flex items-center justify-between text-xs font-bold">
       <span>Progreso para Medalla ${esc(m.name)}:</span>
-      <span class="text-[#00A859]">${courseDone && clientDone ? '🏅 Desbloqueada' : `${(courseDone ? 1 : 0) + (clientDone ? 1 : 0)}/2 requisitos`}</span>
+      <span class="text-[#00A859]">${courseDone && clientDone ? '🏅 Desbloqueada' : academyMasterTrialActive()?'Disponible para prueba':`${(courseDone ? 1 : 0) + (clientDone ? 1 : 0)}/2 requisitos`}</span>
      </div>
      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
       <button type="button" onclick="markModelCourseCompleted('${m.id}'); renderLearnModels();" class="py-3 px-3 rounded-2xl font-extrabold text-xs transition ${courseDone ? 'bg-emerald-500/15 text-[#00A859] border border-[#00A859]/30' : 'bg-[#00A859] hover:bg-[#008E4B] text-white shadow'}">
-       ${courseDone ? '✓ Curso Completado (100%)' : '🎓 Completar Curso del Modelo'}
+       ${courseDone ? '✓ Curso Completado (100%)' : academyMasterTrialActive()?'Probar finalización del curso':'🎓 Completar Curso del Modelo'}
       </button>
       <button type="button" onclick="closeDeviceModal(); launchPracticeForModel('${m.id}');" class="py-3 px-3 rounded-2xl font-extrabold text-xs transition ${clientDone ? 'bg-emerald-500/15 text-[#00A859] border border-[#00A859]/30' : 'bg-slate-900 dark:bg-slate-800 text-white'}">
        ${clientDone ? '✓ Cliente Convencido' : '🎭 Convencer Cliente en Práctica'}
@@ -7788,7 +7796,7 @@ function deepVs(oppo,comp,tech){
   function renderOllieView() {
    const el = document.getElementById('view-ollie');
    if (!el || !state.user) return;
-   const activeOllieId = state.user.activeOllie || 'clasico';
+   const activeOllieId = academyActiveOllieId();
 
    const currentTabLabel = {
     home: 'Inicio',
@@ -9110,8 +9118,8 @@ Argumento del asesor: "${rawArg}"`,
   function renderProfileSection() {
    const el = document.getElementById('view-profile');
    if (!el || !state.user) return;
-   const u = state.user;
-   const activeOllie = OLLIE_COLLECTION.find((o) => o.id === (u.activeOllie || 'clasico')) || OLLIE_COLLECTION[0];
+   const u = state.user, masterTrial=academyMasterTrialActive(), staffRole=academySessionRole();
+   const activeOllie = OLLIE_COLLECTION.find((o) => o.id === academyActiveOllieId(u)) || OLLIE_COLLECTION[0];
    const unlockedCount = OLLIE_COLLECTION.filter((o) => isOllieUnlockedForUser(u, o)).length;
 
    const completedCourses = Array.isArray(u.completedModelCourses) ? u.completedModelCourses : [];
@@ -9127,7 +9135,7 @@ Argumento del asesor: "${rawArg}"`,
      medalTitle: m.medalTitle || 'Especialista OPPO MX',
      courseDone,
      clientConvinced,
-     unlocked: courseDone && clientConvinced
+     unlocked: masterTrial || (courseDone && clientConvinced), earned:courseDone&&clientConvinced
     };
    });
 
@@ -9140,7 +9148,7 @@ Argumento del asesor: "${rawArg}"`,
        ${buildOllieAvatarSVG(activeOllie.id, 78)}
       </div>
       <div>
-       <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">${u.isGuest ? 'Cuenta Invitado' : 'Asesor Certificado OPPO MX'}</span>
+       <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">${u.isGuest ? 'Cuenta Invitado' : masterTrial?'Cuenta máster':staffRole==='supervisor'?'Cuenta supervisor':'Asesor Certificado OPPO MX'}</span>
        <h2 class="text-xl font-black mt-0.5">${esc(u.name)}</h2>
        <p class="text-xs text-slate-500 dark:text-slate-400">${esc(u.store)}</p>
        <div class="flex flex-wrap gap-2 mt-2 text-xs font-extrabold">
@@ -9156,17 +9164,29 @@ Argumento del asesor: "${rawArg}"`,
      </div>
     </div>
 
+
+    ${staffRole==='master'||staffRole==='supervisor'?`
+    <section class="rounded-3xl bg-slate-950 text-white border border-slate-700 p-4 sm:p-5 space-y-3">
+     <div class="flex items-start justify-between gap-3">
+      <div><h3 class="text-lg font-black">${masterTrial?'Centro de control':'Mi equipo'}</h3><p class="text-xs text-slate-300 mt-1">${masterTrial?'Prueba las vistas y el contenido de Academy sin modificar roles ni resultados reales.':'Consulta los resultados de los promotores asignados.'}</p></div>
+      <span class="text-[10px] font-bold px-2 py-1 rounded-lg ${masterTrial?'bg-amber-400/15 text-amber-300':'bg-emerald-400/15 text-emerald-300'}">${masterTrial?'MÁSTER':'SUPERVISOR'}</span>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      ${masterTrial?`<button type="button" onclick="academyPanel('master')" class="rounded-xl py-3 px-3 bg-amber-300 text-slate-950 font-extrabold text-sm">Master Analytics ›</button><button type="button" onclick="academyOpenSupervisorPreview()" class="rounded-xl py-3 px-3 bg-emerald-500 text-slate-950 font-extrabold text-sm">Probar modo supervisor ›</button>`:`<button type="button" onclick="academyPanel('supervisor')" class="rounded-xl py-3 px-3 bg-emerald-500 text-slate-950 font-extrabold text-sm">Supervisor Analytics ›</button>`}
+     </div>
+     ${masterTrial?`<p class="text-xs text-amber-200 border-t border-slate-700 pt-3">Acceso de prueba activo · todos los Ollies y medallas disponibles. Los XP, la colección real y las evaluaciones permanecen sin cambios.</p>`:''}
+    </section>`:''}
     <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
        <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Certificación por Equipo</span>
        <h3 class="text-lg font-black">🏅 Medallas de Especialista por Dispositivo</h3>
        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-        Completa el 100% del curso del modelo y convence exitosamente a su cliente en Práctica para desbloquear cada insignia.
+        ${masterTrial?'Todas las medallas están disponibles para prueba. Los requisitos que ya cumpliste se muestran con su estado real.':'Completa el 100% del curso del modelo y convence exitosamente a su cliente en Práctica para desbloquear cada insignia.'}
        </p>
       </div>
       <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-[#00A859] text-xs font-extrabold self-start sm:self-auto shrink-0">
-       ${earnedDeviceMedalsCount} / ${deviceMedals.length} Desbloqueadas
+       ${earnedDeviceMedalsCount} / ${deviceMedals.length} ${masterTrial?'Disponibles':'Desbloqueadas'}
       </span>
      </div>
 
@@ -9191,7 +9211,7 @@ Argumento del asesor: "${rawArg}"`,
             medal.unlocked
              ? 'bg-[#00A859] text-white'
              : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-           }">${medal.unlocked ? '🏅 Desbloqueada' : '🔒 Bloqueada'}</span>
+           }">${medal.earned?'🏅 Desbloqueada':masterTrial?'Disponible · Máster':'🔒 Bloqueada'}</span>
           </div>
           <h4 class="font-black text-sm mt-1 truncate">${esc(medal.deviceName)}</h4>
           <div class="text-[11px] font-bold text-[#00A859] truncate">${esc(medal.medalTitle)}</div>
@@ -9203,12 +9223,12 @@ Argumento del asesor: "${rawArg}"`,
           <span class="text-slate-600 dark:text-slate-300 font-medium">
            ${medal.courseDone ? '✅' : '⚪'} Curso del modelo
           </span>
-          <button type="button" onclick="${medal.courseDone ? `openDeviceModal('${medal.id}')` : `markModelCourseCompleted('${medal.id}')`}" class="font-extrabold text-[11px] ${
+          <button type="button" onclick="${masterTrial||medal.courseDone ? `openDeviceModal('${medal.id}')` : `markModelCourseCompleted('${medal.id}')`}" class="font-extrabold text-[11px] ${
            medal.courseDone
             ? 'text-[#00A859]'
             : 'text-amber-600 dark:text-amber-400 underline'
           }">
-           ${medal.courseDone ? '100% Completado' : 'Completar curso →'}
+           ${medal.courseDone ? '100% Completado' : masterTrial?'Probar curso →':'Completar curso →'}
           </button>
          </div>
          <div class="flex items-center justify-between">
@@ -9238,9 +9258,9 @@ Argumento del asesor: "${rawArg}"`,
      </div>
 
      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-      ${OLLIE_COLLECTION.filter(item => !STARTER_OLLIES.some(o => o.id === item.id) || item.id === u.starterOllie).map((item) => {
+      ${OLLIE_COLLECTION.filter(item => masterTrial || !STARTER_OLLIES.some(o => o.id === item.id) || item.id === u.starterOllie).map((item) => {
        const unlocked = isOllieUnlockedForUser(u, item);
-       const isEquipped = (u.activeOllie || 'clasico') === item.id;
+       const isEquipped = academyActiveOllieId(u) === item.id;
        return `
         <button type="button" onclick="openOlliePreviewModal('${item.id}')" class="p-3 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 ${
          isEquipped
@@ -9258,7 +9278,7 @@ Argumento del asesor: "${rawArg}"`,
            ? 'bg-emerald-500/15 text-[#00A859]'
            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
          }">
-          ${isEquipped ? '✓ Equipado' : unlocked ? 'Desbloqueado' : `🔒 ${item.xp.toLocaleString('es-MX')} XP`}
+          ${isEquipped ? '✓ Equipado' : unlocked ? (masterTrial?'Disponible':'Desbloqueado') : `🔒 ${item.xp.toLocaleString('es-MX')} XP`}
          </span>
         </button>
        `;
@@ -9271,15 +9291,15 @@ Argumento del asesor: "${rawArg}"`,
   function openOlliePreviewModal(ollieId) {
    const item = OLLIE_COLLECTION.find((o) => o.id === ollieId);
    if (!item || !state.user) return;
-   if (STARTER_OLLIES.some(o => o.id === item.id) && state.user.starterOllie !== item.id) return;
+   if (!academyMasterTrialActive() && STARTER_OLLIES.some(o => o.id === item.id) && state.user.starterOllie !== item.id) return;
    const unlocked = isOllieUnlockedForUser(state.user, item);
-   const isEquipped = (state.user.activeOllie || 'clasico') === item.id;
+   const isEquipped = academyActiveOllieId() === item.id;
    const modal = document.getElementById('olliePreviewModal');
    const body = document.getElementById('olliePreviewBody');
 
    body.innerHTML = `
     <div class="flex items-center justify-between">
-     <span class="text-xs font-extrabold text-[#00A859] uppercase">${unlocked ? '✓ Desbloqueado' : `🔒 Requiere ${item.xp.toLocaleString('es-MX')} XP`}</span>
+     <span class="text-xs font-extrabold text-[#00A859] uppercase">${unlocked ? (academyMasterTrialActive()?'✓ Disponible para prueba':'✓ Desbloqueado') : `🔒 Requiere ${item.xp.toLocaleString('es-MX')} XP`}</span>
      <button type="button" onclick="closeOlliePreviewModal()" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
     </div>
     <div class="py-3 flex justify-center bg-slate-50 dark:bg-slate-800/70 rounded-2xl">
@@ -9314,6 +9334,10 @@ Argumento del asesor: "${rawArg}"`,
 
   function equipOllieCompanion(ollieId) {
    if (!state.user || !isOllieUnlockedForUser(state.user, OLLIE_COLLECTION.find(o => o.id === ollieId))) return;
+   if(academyMasterTrialActive()){
+    academyMasterPreviewOllie=ollieId;updateHeaderUI();closeOlliePreviewModal();renderProfileSection();
+    showToast('Ollie equipado para esta sesión de prueba','ok');return;
+   }
    state.user.activeOllie = ollieId;
    saveUserProgress();
    closeOlliePreviewModal();
@@ -9322,6 +9346,7 @@ Argumento del asesor: "${rawArg}"`,
   }
 
   function demoUnlockOllie(ollieId) {
+   if(academyMasterTrialActive())return equipOllieCompanion(ollieId);
    if (!state.user || state.user.isGuest || STARTER_OLLIES.some(o => o.id === ollieId) || !OLLIE_COLLECTION.some(o => o.id === ollieId)) return;
    state.user.demoUnlockedOllies = Array.isArray(state.user.demoUnlockedOllies) ? state.user.demoUnlockedOllies : [];
    if (!state.user.demoUnlockedOllies.includes(ollieId)) {
@@ -9498,8 +9523,21 @@ Argumento del asesor: "${rawArg}"`,
   });
 
    let academyEpoch=0;
+   let academyVerifiedAccess=null,academyMasterPreviewOllie=null;
+   function academySessionRole(){
+    const u=state.user,a=academyVerifiedAccess;
+    return a&&u&&!u.isGuest&&a.epoch===academyEpoch&&a.email===String(u.email||'').trim().toLowerCase()?a.role:null;
+   }
+   function academyMasterTrialActive(){return academySessionRole()==='master';}
+   function academyActiveOllieId(userObj=state.user){
+    return userObj===state.user&&academyMasterTrialActive()&&academyMasterPreviewOllie?academyMasterPreviewOllie:(userObj?.activeOllie||'clasico');
+   }
+   function academyOpenSupervisorPreview(teamId=''){
+    if(!academyMasterTrialActive())return;
+    return academyPanel('supervisor','Inicio',teamId);
+   }
    function academyClose(){
-    academyEpoch++;
+    academyEpoch++;academyVerifiedAccess=null;academyMasterPreviewOllie=null;
     document.getElementById('academyAdmin')?.remove();
     document.getElementById('academyResetDialog')?.remove();
     document.getElementById('academyMode')?.remove();
@@ -9565,6 +9603,7 @@ Argumento del asesor: "${rawArg}"`,
       if(!alive())return;
       if(error)throw error;
       if(!data||!['master','supervisor','promoter'].includes(data.role))throw new Error('RESPUESTA');
+      academyVerifiedAccess={role:data.role,email:String(user.email||'').trim().toLowerCase(),id:user.id,epoch};
       if(['master','supervisor'].includes(data.role)){
        academyShowMain();
        const b=document.createElement('button');b.id='academyMode';b.textContent=data.role==='master'?'Modo maestro':'Modo supervisor';b.style.cssText='position:fixed;top:90px;right:12px;z-index:80;background:#046a38;color:white;padding:10px;border-radius:12px;font-weight:bold';b.onclick=()=>academyPanel(data.role);document.body.append(b);return;
@@ -9605,7 +9644,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.9').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.10').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -9649,8 +9688,22 @@ Argumento del asesor: "${rawArg}"`,
   async function academyLegacyPanel(role){document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const panel=document.createElement('section');panel.id='academyAdmin';panel.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4f7f5;color:#17251d;overflow:auto;padding:24px';document.body.append(panel);const add=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};const btn=(text,fn,parent=panel)=>{const b=add('button',text,parent);b.style.cssText='background:#046a38;color:white;padding:10px;margin:8px;border-radius:8px';b.onclick=fn;return b};btn('Volver al modo promotor',()=>panel.remove());add('h1',role==='master'?'Academy Master':'Mi equipo').style.fontSize='26px';const status=add('p','Cargando…');const {data,error}=await supabaseClient.rpc('academy_directory');if(epoch!==academyEpoch||!panel.isConnected)return;if(error){status.textContent='No se pudo consultar: '+error.message;return;}const rows=data||[];status.textContent=rows.length+' cuentas autorizadas · Datos de actividad y progreso disponibles';if(role==='master'){const form=add('div','');add('h2','Crear o editar supervisor',form);const select=add('select','',form);select.style.cssText='display:block;max-width:100%;padding:8px';for(const r of rows.filter(r=>r.role!=='master')){const o=add('option',r.email,select);o.value=r.id;}const checks={};for(const [key,label] of [['active','Acceso supervisor activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=add('label','',form);l.style.display='block';const c=add('input','',l);c.type='checkbox';checks[key]=c;l.append(' '+label);}const team=add('div','',form);const render=()=>{team.replaceChildren();const r=rows.find(x=>x.id===select.value);if(!r)return;for(const k of Object.keys(checks))checks[k].checked=r.role==='promoter'||r[k];for(const p of rows.filter(x=>x.id!==r.id&&x.role!=='master')){const l=add('label','',team);l.style.display='block';const c=add('input','',l);c.type='checkbox';c.value=p.id;c.checked=(r.assigned||[]).includes(p.id);l.append(' '+p.name+' · '+p.email);}};select.onchange=render;render();btn('Guardar supervisor y equipo',async()=>{if(!select.value)return;const {error}=await supabaseClient.rpc('academy_set_supervisor',{p_id:select.value,p_active:checks.active.checked,p_activity:checks.activity.checked,p_progress:checks.progress.checked,p_team:[...team.querySelectorAll('input:checked')].map(x=>x.value)});if(error){status.textContent=error.message;return;}academyLegacyPanel(role);},form);}
   add('h2',role==='master'?'Directorio':'Promotores asignados');for(const r of rows){const card=add('div','');card.style.cssText='background:white;padding:14px;margin:10px 0;border-radius:12px';add('strong',r.name||r.email,card);add('p',r.email+' · '+(r.store||'Sin tienda'),card);add('p','XP: '+(r.xp??'No disponible')+' · Cursos: '+(Array.isArray(r.courses)?r.courses.length:'No disponible'),card);add('p','Última actividad: '+(r.last_active??'No disponible'),card);}}
 
-  async function academyPanel(role,initialView='Inicio'){
-   if(!['master','supervisor'].includes(role))return;
+  function academySupervisorPreviewScope(directory,requested){
+   const supervisors=directory.filter(x=>x.role==='supervisor');
+   const chosen=supervisors.find(x=>x.id===requested)||(requested==='__demo__'?null:supervisors.find(x=>x.active===true)||supervisors[0]||null);
+   const demo=!chosen;
+   const active=demo||chosen.active===true;
+   const progress=active&&(demo||chosen.progress===true);
+   const activity=active&&(demo||chosen.activity===true);
+   const ids=new Set(demo?directory.filter(x=>x.role==='promoter').map(x=>x.id):active&&Array.isArray(chosen.assigned)?chosen.assigned:[]);
+   const rows=directory.filter(x=>x.role==='promoter'&&ids.has(x.id)).map(x=>({...x,assigned:[],xp:progress?x.xp:null,courses:progress?x.courses:null,last_active:activity?x.last_active:null}));
+   return {supervisors,chosen,selected:demo?'__demo__':chosen.id,active,progress,activity,rows,demo};
+  }
+  async function academyPanel(role,initialView='Inicio',previewTeamId=null){
+   const preview=role==='supervisor'&&previewTeamId!==null;
+   const actualRole=academySessionRole();
+   if(!['master','supervisor'].includes(role)||(!preview&&actualRole!==role)||(preview&&actualRole!=='master'))return;
+   if(preview)document.getElementById('academyResetDialog')?.remove();
    document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const p=document.createElement('section');p.id='academyAdmin';p.style.cssText='position:fixed;inset:0;z-index:9999;background:#101216;color:#f5f5f5;overflow:auto;padding:24px 18px 90px;font-family:system-ui';document.body.append(p);const accent=role==='master'?'#d4b579':'#55d6a0';const masterMode=role==='master';
    let masterShell=p;
    {
@@ -9665,10 +9718,12 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.9',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.10',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Master Analytics':'Supervisor Analytics',top);heading.className='am-heading';
-   const exit=button('← Volver al modo promotor',()=>p.remove(),top);exit.classList.add('am-exit');
+   const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
+   if(masterMode){const previewBtn=button('Probar modo supervisor ›',()=>academyOpenSupervisorPreview(),header);previewBtn.classList.add('am-list-action');}
+   if(preview){const banner=el('p','VISTA PREVIA · Tu sesión conserva el rol máster. Operaciones de cuenta simuladas.',header);banner.className='am-load-msg';}
    const status=el('p','Cargando directorio…',header);status.className='am-subtitle';status.setAttribute('role','status');
 
    // Independent, bounded RPCs. No direct reads or broader roles as a fallback.
@@ -9692,17 +9747,27 @@ Argumento del asesor: "${rawArg}"`,
     status.textContent='El directorio no está disponible. No se modificaron los datos.';
     const failure=card(masterShell);el('strong','No pudimos consultar los usuarios',failure);
     el('p',String(dir.error.message||'Error de consulta')+(dir.error.code?' · '+dir.error.code:''),failure);
-    const retry=button('↻ Reintentar',()=>academyPanel(role,initialView),failure);retry.classList.add('am-main-action');
+    const retry=button('↻ Reintentar',()=>academyPanel(role,initialView,previewTeamId),failure);retry.classList.add('am-main-action');
     return;
    }
-   const rows=dir.data, people=rows.filter(r=>r.role==='promoter');
+   const scope=preview?academySupervisorPreviewScope(dir.data,previewTeamId):null;
+   const rows=scope?scope.rows:dir.data,people=rows.filter(r=>r.role==='promoter');
+   if(preview){
+    previewTeamId=scope.selected;
+    const picker=el('label','Ver equipo de',header);picker.className='am-filter-label';picker.style.marginTop='10px';
+    const select=el('select','',picker);select.style.cssText='width:100%;padding:10px 12px;background:#1b1d22;border:1px solid #30694e;border-radius:11px;color:#f2f1ed;font-size:13px';select.setAttribute('aria-label','Supervisor que deseas probar');
+    for(const x of scope.supervisors){const o=el('option',(x.name||x.email)+(x.active===true?'':' (inactivo)'),select);o.value=x.id;}
+    const demoOption=el('option','Equipo de prueba · todos los promotores',select);demoOption.value='__demo__';select.value=scope.selected;
+    select.onchange=()=>academyPanel('supervisor','Inicio',select.value);
+    const perms=el('p',scope.active?('Progreso: '+(scope.progress?'permitido':'restringido')+' · Actividad: '+(scope.activity?'permitida':'restringida')):'Supervisor inactivo · sin equipo visible',header);perms.className='am-subtitle';perms.style.marginTop='7px';
+   }
    let diag={data:[],error:null,pending:true},practiceReport={data:[],error:null,pending:true};
    const map=new Map();
    const total=r=>Number(r.total)||Object.values(r.categories||{}).reduce((a,v)=>a+(Number(v?.total)||0),0)||15;
    const pct=r=>Math.round(Number(r.score)/total(r)*100);
    const salesPct=r=>r?.categories?.Venta?.total?Math.round(r.categories.Venta.correct/r.categories.Venta.total*100):null;
    const level=r=>{const n=100*r.score/total(r);return n<=100*4/15?'A1':n<=100*7/15?'A2':n<=100*10/15?'A3':n<=100*13/15?'A4':'A5';};
-   status.textContent=masterMode?'Inteligencia de capacitación · datos registrados':'Inteligencia de capacitación · únicamente tu equipo';
+   status.textContent=masterMode?'Inteligencia de capacitación · datos registrados':preview?(scope.demo?'Equipo de prueba · datos autorizados del máster':'Vista de '+(scope.chosen.name||scope.chosen.email)):'Inteligencia de capacitación · únicamente tu equipo';
    const nav=el('nav','',masterShell);nav.className='am-nav';nav.setAttribute('aria-label',masterMode?'Vistas del modo maestro':'Vistas del modo supervisor');
    const reportBar=el('div','',masterShell);reportBar.className='am-reports';
    const reportLabel=el('span','Datos y reportes',reportBar);reportLabel.className='am-reports-label';
@@ -9716,7 +9781,7 @@ Argumento del asesor: "${rawArg}"`,
     liveReportRender=null;setActive(name);p.scrollTop=0;
     try{
      if(name==='Inicio')return dashboard();else if(name==='Rendimiento')return directory('performance');else if(name==='Directorio')return directory('directory');else if(name==='Gestión')return management();else if(name==='Evaluación')return evaluationView();
-    }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name),c);}
+    }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name,previewTeamId),c);}
    }
    function reviseReportStatus(){
     const items=[['Diagnóstico',diag],['Simulaciones',practiceReport]];
@@ -9885,7 +9950,7 @@ Argumento del asesor: "${rawArg}"`,
        }else el('p','Registro anterior: sin datos de personalidad o tiempo.',d).style.cssText='font-size:11px;color:#aeb4bf';
        if(a.assessed!==false)practiceGradeBars(d,a.rubric);
        for(const gap of (a.assessed===false?[]:practiceSkillHints(a.rubric).slice(0,2)))el('p','• '+gap.hint,d).style.cssText='font-size:12px;color:#efc99e;margin:6px 0';
-       if(!a.can_transcript){el('p','El permiso de actividad es necesario para consultar la conversación completa.',d).style.cssText='font-size:12px;color:#aeb4bf';continue;}
+       if(!a.can_transcript||(preview&&!scope.activity)){el('p','El permiso de actividad es necesario para consultar la conversación completa.',d).style.cssText='font-size:12px;color:#aeb4bf';continue;}
        const dialogue=el('details','',d);dialogue.style.cssText='margin:12px 0;padding:12px;background:#171b21;border-radius:10px';
        el('summary','Conversación y evidencia de calificación',dialogue).style.cssText='font-weight:750;cursor:pointer;color:'+accent;
        const target=el('div','',dialogue);let loaded=false,busy=false;
@@ -10009,7 +10074,7 @@ Argumento del asesor: "${rawArg}"`,
      fields('Ubicación y asignación',[['store','Tienda / sucursal'],['chain','Cadena'],['region','Región']],true);
      fields('Datos del promotor',[['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']],false);
      if(masterMode&&x.role!=='master'){const edit=button('Editar perfil',()=>editProfile(x),profile);edit.classList.add('am-profile-action');}
-     if(x.active!==false&&(masterMode?x.role!=='master':x.role==='promoter')){const reset=button('Restablecer contraseña',()=>academyResetDialog(x),profile);reset.classList.add('am-profile-action','am-secondary-action');}
+     if(x.active!==false&&(masterMode?x.role!=='master':x.role==='promoter')){const reset=button('Restablecer contraseña',()=>academyResetDialog(x,preview),profile);reset.classList.add('am-profile-action','am-secondary-action');}
     }
     const r=map.get(x.id);
     metric('Diagnóstico inicial',r?`${pct(r)}% · ${r.score}/${total(r)} · ${level(r)}`:diagnosticLabel(r),body);
@@ -10158,11 +10223,11 @@ Argumento del asesor: "${rawArg}"`,
     search.oninput=render;render();
     function teamEditor(existing){body.replaceChildren();const back=button('Volver a gestión',management,body);back.classList.add('am-return');title(existing?'Editar supervisor y equipo':'Crear supervisor');const c=card(body);const select=el('select','',c);select.style.cssText='width:100%;padding:12px;background:#101216;color:white';for(const x of all.filter(x=>x.role!=='master')){const o=el('option',nameForDisplay(x),select);o.value=x.id;}if(existing)select.value=existing.id;const fields={};for(const [k,label] of [['active','Acceso activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=el('label','',c);l.style.display='block';const i=el('input','',l);i.type='checkbox';fields[k]=i;l.append(' '+label);}const team=el('div','',c);const status=el('p','',c);function load(){team.replaceChildren();const x=all.find(y=>y.id===select.value);if(!x)return;for(const k of Object.keys(fields))fields[k].checked=x.role==='promoter'||!!x[k];el('h3','Integrantes del equipo',team);for(const y of all.filter(y=>y.id!==x.id&&(y.role==='promoter'||(x.assigned||[]).includes(y.id)))){const l=el('label','',team);l.style.cssText='display:block;padding:10px 0';const i=el('input','',l);i.type='checkbox';i.value=y.id;i.checked=(x.assigned||[]).includes(y.id);l.append(' '+nameForDisplay(y)+' · '+(y.store||'Sin tienda'));}}select.onchange=load;load();const save=button('Guardar supervisor y equipo',async()=>{if(!select.value)return;save.disabled=true;status.textContent='Guardando…';try{const id=select.value;const ids=[...team.querySelectorAll('input:checked')].map(i=>i.value);const r=await supabaseClient.rpc('academy_set_supervisor',{p_id:id,p_active:fields.active.checked,p_activity:fields.activity.checked,p_progress:fields.progress.checked,p_team:ids});if(r.error)throw r.error;const check=await fetchDirectory();if(check.error)throw check.error;const x=(check.data||[]).find(y=>y.id===id);if(!x||x.role!=='supervisor'||x.active!==fields.active.checked||x.activity!==fields.activity.checked||x.progress!==fields.progress.checked||JSON.stringify([...x.assigned||[]].sort())!==JSON.stringify([...ids].sort()))throw new Error('No se pudo verificar la asignación guardada');await management();if(body.isConnected)el('p','Cambios guardados y verificados en Supabase.',body).style.color='#55d6a0';}catch(e){status.textContent='No se pudo confirmar: '+e.message;}finally{save.disabled=false;}},c);save.classList.add('am-save-team');}
    }
-   const exportCsv=()=>{const esc=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const csv=[['ID','Nombre','Tienda','Cadena','Región','Tipo de promotor','ID empleado','Aciertos','Total preguntas','Calificación %','Nivel','Ventas aciertos','Ventas total','Ventas %'],...people.map(x=>{const r=map.get(x.id);return [x.id,x.name,x.store,x.chain,x.region,x.promoter_type,x.employee_id,r?.score,r?total(r):'',r?pct(r):'',r?level(r):'',r?.categories?.Venta?.correct,r?.categories?.Venta?.total,r?salesPct(r):''];})].map(a=>a.map(esc).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=masterMode?'academy-resultados.csv':'academy-mi-equipo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+   const exportCsv=()=>{const esc=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const csv=[['ID','Nombre','Tienda','Cadena','Región','Tipo de promotor','ID empleado','Aciertos','Total preguntas','Calificación %','Nivel','Ventas aciertos','Ventas total','Ventas %'],...people.map(x=>{const r=map.get(x.id);return [x.id,x.name,x.store,x.chain,x.region,x.promoter_type,x.employee_id,r?.score,r?total(r):'',r?pct(r):'',r?level(r):'',r?.categories?.Venta?.correct,r?.categories?.Venta?.total,r?salesPct(r):''];})].map(a=>a.map(esc).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=masterMode?'academy-resultados.csv':preview?'academy-vista-previa-equipo.csv':'academy-mi-equipo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
    for(const name of masterMode?['Inicio','Rendimiento','Evaluación','Gestión']:['Inicio','Rendimiento','Directorio','Evaluación']){
     const b=button(name==='Directorio'?'Mi equipo':name,()=>goMaster(name),nav);navButtons.set(name,b);
    }
-   const refreshButton=button('↻ Actualizar',()=>academyPanel(role,activeView),reportActions);refreshButton.classList.add('am-export');
+   const refreshButton=button('↻ Actualizar',()=>academyPanel(role,activeView,previewTeamId),reportActions);refreshButton.classList.add('am-export');
    const exportButton=button('↓ Exportar CSV',exportCsv,reportActions);exportButton.classList.add('am-export');
    // Enabling export after diagnostic fetch completes avoids treating in-flight results as missing.
    exportButton.disabled=true;
@@ -10170,7 +10235,7 @@ Argumento del asesor: "${rawArg}"`,
    goMaster(navButtons.has(initialView)||initialView==='Directorio'?initialView:'Inicio');
    void diagPromise.then(result=>{
     if(!alive())return;
-    diag=result;map.clear();
+    diag=preview&&!scope.progress?{data:[],error:{message:'Sin permiso de progreso en esta vista'}}:result;map.clear();
     const visibleIds=new Set(people.map(person=>person.id));
     if(!diag.error)for(const r of diag.data)if(visibleIds.has(r.id)&&Number.isFinite(Number(r.score))&&r.score!=null)map.set(r.id,r);
     exportButton.disabled=!!diag.error;
@@ -10179,7 +10244,7 @@ Argumento del asesor: "${rawArg}"`,
    void practicePromise.then(result=>{
     if(!alive())return;
     const visibleIds=new Set(people.map(person=>person.id));
-    practiceReport={...result,data:result.data.filter(r=>visibleIds.has(r.id))};
+    practiceReport=preview&&!scope.progress?{data:[],error:{message:'Sin permiso de progreso en esta vista'}}:{...result,data:result.data.filter(r=>visibleIds.has(r.id))};
     refreshReportView();
    });
   }
