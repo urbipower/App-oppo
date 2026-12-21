@@ -12,6 +12,7 @@
  <meta name="apple-mobile-web-app-title" content="OPPO Academy MX" />
  <meta name="theme-color" content="#00A859" />
  <style>
+ #academyDailyDialog::backdrop{background:rgba(7,21,15,.72)}
  #bootSplashOverlay{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f0f8f3;color:#123428;text-align:center;padding:24px;font:600 15px system-ui,sans-serif}
  #bootSplashOverlay.hidden,#bootSplashOverlay[hidden],#academyBootRetry[hidden],#authScreen.hidden,#mainApp.hidden,#mainApp[hidden],#acRecovery[hidden]{display:none!important}
  #bootSplashOverlay[data-retry="true"]{z-index:2147483647}
@@ -6001,16 +6002,18 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    academyBackArm();
   }
   function academyBackHasDestination(){
-   return academyBackStack.length>0||state.mainTab!=='home'||!!document.getElementById('academyPathDialog')||!!document.getElementById('academyAdmin')||!!document.getElementById('academyResetDialog')||!!document.getElementById('academyClientPicker');
+   return academyBackStack.length>0||state.mainTab!=='home'||!!document.getElementById('academyDailyDialog')||!!document.getElementById('academyPathDialog')||!!document.getElementById('academyAdmin')||!!document.getElementById('academyResetDialog')||!!document.getElementById('academyClientPicker');
   }
   window.addEventListener('popstate',()=>{
    if(!academyBackReady()||history.state?.academyBackGuard)return;
    academyBackRestoring=true;
    try{
+    const daily=document.getElementById('academyDailyDialog');
     const reset=document.getElementById('academyResetDialog');
     const challenge=document.getElementById('academyPathDialog');
     const admin=document.getElementById('academyAdmin');
-    if(reset){const b=reset.querySelector('.ac-pw-head button');if(b&&!b.disabled)b.click();}
+    if(daily){if(daily.open)daily.close();daily.remove();}
+    else if(reset){const b=reset.querySelector('.ac-pw-head button');if(b&&!b.disabled)b.click();}
     else if(challenge){const b=challenge.querySelector('button');if(b)b.click();}
     else if(academyClientPickerState){closeAcademyClientPicker();}
     else if(admin){
@@ -6030,6 +6033,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   });
   function switchMainTab(tabName) {
    if(state.mainTab!==tabName)academyBackCapture();
+   const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
    if(academyClientPickerState)closeAcademyClientPicker(false);
    practiceClockLast=practiceNow();
    state.mainTab = tabName;
@@ -6066,13 +6070,6 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   // =========================================================================
   // El Camino del Máster: UI optional; grades never returned to the promoter.
   const ACADEMY_PATH_TOPICS={Venta:'Habilidades de venta',Equipos:'Características de equipos',Tecnología:'Tecnología',ColorOS:'ColorOS',Competencia:'Competencia'};
-  const ACADEMY_PATH_CONTENT={
-   Venta:[['Descubre cómo conocer a tu cliente','practice','client'],['Convierte características en beneficios','learn','models'],['Practica una objeción de venta','practice','client']],
-   Equipos:[['Explora las características de tus equipos','learn','models'],['Compara modelos y sus ventajas','learn','vs'],['Practica argumentos de producto','practice','client']],
-   Tecnología:[['Explora tecnologías y beneficios','learn','lab'],['Relaciona una tecnología con una necesidad','learn','models'],['Compara especificaciones','learn','vs']],
-   ColorOS:[['Descubre funciones de ColorOS','learn','coloros'],['Explora herramientas para el día a día','learn','coloros'],['Practica cómo explicar una función','practice','client']],
-   Competencia:[['Compara equipos con argumentos verificables','learn','vs'],['Descubre ventajas y diferencias','learn','models'],['Practica una comparación comercial','practice','client']]
-  };
   // ¿Sabías que…? — tips authored for sales practice, not an assessment or score.
   const ACADEMY_TIP_SOURCES={
    pixel:['Sony · píxeles y resolución digital','https://www.sony.com/electronics/support/compact-cameras-zv-series/articles/00342545'],
@@ -6092,6 +6089,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    if(t.tag==='Cámara'||t.tag==='Cámaras')return [ACADEMY_TIP_SOURCES.pixel,ACADEMY_TIP_SOURCES.aperture];
    if(t.tag==='NFC')return [ACADEMY_TIP_SOURCES.nfc];
    if(t.tag==='USB')return [ACADEMY_TIP_SOURCES.usb];
+   if(t.tag==='Transferencia')return [['OPPO · Clonar teléfono (guía de inicio rápido)','https://www.oppo.com/content/dam/oppo/file/quick-start-guide/CPH2207_Quick%20Start%20Guide.pdf']];
    if(t.topic==='Venta')return [ACADEMY_TIP_SOURCES.sales,ACADEMY_TIP_SOURCES.questions];
    if(t.tag==='Procesador'||t.tag==='Procesadores')return [ACADEMY_TIP_SOURCES.processor,ACADEMY_TIP_SOURCES.npu];
    if(t.tag==='IA')return [ACADEMY_TIP_SOURCES.npu];
@@ -6150,6 +6148,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    view.style.cssText='width: min(35%,132px);aspect-ratio:1;background-image:url('+ACADEMY_TIP_ART+');background-size:400% 400%;background-position:'+(idx%4*100/3)+'% '+(Math.floor(idx/4)*100/3)+'%;background-repeat:no-repeat';
    view.setAttribute('role','img');view.setAttribute('aria-label','Ilustración del tema '+t.tag+'. Imagen conceptual, no representa un modelo específico.');
   }
+  const academyDailyShown=new Set();
   async function academyTipsMount(root,preferred=''){
    const epoch=academyEpoch;
    if(!root?.isConnected||root.querySelector('[data-academy-tips]')||(!academyPathCanView()&&!academyMasterTrialActive()))return;
@@ -6159,14 +6158,32 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const copy=academyPathEl('div','',head,'flex-1');
    academyPathEl('h4','¿Sabías que…?',copy,'text-base font-black');
    academyPathEl('p','Consejo del día',copy,'text-xs text-slate-500 dark:text-slate-400');
-   const body=academyPathEl('div','Cargando consejo…',wrap,'rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 space-y-3');body.setAttribute('aria-live','polite');
+   const openButton=academyPathButton(wrap,'Leer consejo del día',()=>openDaily(false),false);openButton.setAttribute('aria-haspopup','dialog');openButton.disabled=true;openButton.classList.add('w-full');
+   const status=academyPathEl('p','Cargando consejo…',wrap,'text-xs text-slate-500 dark:text-slate-400');
    const t=await academyDailyTip();
    if(!wrap.isConnected||epoch!==academyEpoch)return;
-   body.replaceChildren();
-   if(!t){
-    academyPathEl('p','No se pudo cargar el consejo del día. Intenta nuevamente cuando tengas conexión.',body,'text-sm text-slate-500 dark:text-slate-400');
-    academyPathButton(body,'Reintentar',()=>{wrap.remove();void academyTipsMount(root,preferred);},false);return;
+   if(!t){status.textContent='No se pudo cargar el consejo del día.';openButton.textContent='Reintentar';openButton.disabled=false;openButton.onclick=()=>{wrap.remove();void academyTipsMount(root,preferred);};return;}
+   status.textContent=t.title;openButton.disabled=false;
+   const dialog=document.createElement('dialog');dialog.id='academyDailyDialog';dialog.setAttribute('aria-label','¿Sabías que…?');
+   dialog.style.cssText='width:min(92vw,560px);max-width:none;max-height:88dvh;margin:auto;padding:0;border:0;border-radius:24px;overflow:auto;overscroll-behavior:contain;color:inherit;background:transparent';
+   const shell=academyPathEl('div','',dialog,'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-4 space-y-3 rounded-3xl');
+   const bar=academyPathEl('div','',shell,'sticky top-0 z-10 flex items-center justify-between bg-white dark:bg-slate-900 py-2');
+   academyPathEl('h3','¿Sabías que…?',bar,'text-xl font-black');
+   const closeButton=academyPathButton(bar,'×',closeDaily,false);closeButton.setAttribute('aria-label','Cerrar consejo');
+   const body=academyPathEl('div','',shell,'space-y-3');
+   academyPathButton(shell,'Listo, cerrar',closeDaily).classList.add('w-full');
+   function closeDaily(){if(dialog.open)dialog.close();dialog.remove();}
+   dialog.addEventListener('close',()=>{if(dialog.open)return;dialog.remove();if(openButton.isConnected)openButton.focus({preventScroll:true});});
+   function openDaily(automatic){
+    if(!wrap.isConnected||epoch!==academyEpoch||state.mainTab!=='home'||document.getElementById('academyDailyDialog')||document.getElementById('academyPathDialog')||document.getElementById('academyAdmin'))return;
+    const key='oppo-academy:daily-popup:v3:'+academyVerifiedAccess?.id+':'+academyTipDay();
+    let seen=academyDailyShown.has(key);try{seen=seen||localStorage.getItem(key)==='1';}catch(e){}
+    if(automatic&&seen)return;
+    document.body.append(dialog);try{dialog.showModal();}catch(e){dialog.remove();return;}
+    academyBackArm();academyDailyShown.add(key);try{localStorage.setItem(key,'1');}catch(e){}
+    closeButton.focus({preventScroll:true});
    }
+   body.replaceChildren();
    const hero=academyPathEl('div','',body,'flex items-center gap-3');
    academyTipVisual(hero,t);
    const heroText=academyPathEl('div','',hero,'min-w-0 space-y-2');
@@ -6180,6 +6197,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const sell=academyPathEl('div','',body,'space-y-1');academyPathEl('p','Cómo venderlo',sell,'text-xs font-bold text-[#008E4B]');academyPathEl('p',t.pitch,sell,'text-sm leading-relaxed');
    const demo=academyPathEl('div','',body,'rounded-xl bg-white dark:bg-slate-900 p-3 space-y-1');academyPathEl('p','En piso',demo,'text-xs font-bold text-slate-500 dark:text-slate-400');academyPathEl('p',t.demo,demo,'text-sm leading-relaxed');
    const refs=academyTipReferences(t);if(refs.length){const details=academyPathEl('details','',body,'text-xs text-slate-500 dark:text-slate-400');academyPathEl('summary','Referencias para ampliar el tema',details,'cursor-pointer font-semibold');for(const [name,url] of refs){const link=academyPathEl('a',name,details,'block mt-2 underline');link.href=url;link.target='_blank';link.rel='noopener noreferrer';}}
+   openDaily(true);
   }
 
   let academyFocusTimer=null;
@@ -6204,9 +6222,93 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   function academyPathDate(v){if(!v)return 'Sin fecha';const d=new Date(v);return Number.isNaN(d.getTime())?'Sin fecha':d.toLocaleDateString('es-MX');}
   function academyPathTitle(root,title,sub){academyPathEl('h3',title,root,'text-lg font-black');academyPathEl('p',sub,root,'text-xs text-slate-500 dark:text-slate-400 mt-1');}
   function academyPathCanView(){return state.user&&!state.user.isGuest&&academySessionRole()==='promoter';}
+  // Reto formativo (independiente del examen): el servidor elige el contenido y conserva los avances.
+  function academyQuestValid(q){return !!q&&typeof q.title==='string'&&typeof q.summary==='string'&&typeof q.tag==='string'&&Number.isInteger(q.stage)&&q.stage>=0&&q.stage<=4&&(academyMasterTrialActive()?q.run_id===null:typeof q.run_id==='string');}
+  async function academyQuestMount(root){
+   const epoch=academyEpoch;
+   if(!root?.isConnected||root.querySelector('[data-academy-quest]'))return;
+   const card=academyPathEl('section','Preparando tu reto…',root,'mt-3 rounded-3xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-3');card.dataset.academyQuest='true';
+   try{
+    const q=await academyPathRpc('academy_quest_current');
+    if(!card.isConnected||epoch!==academyEpoch)return;
+    if(!academyQuestValid(q))throw Error('Reto no disponible');
+    card.replaceChildren();
+    const top=academyPathEl('div','',card,'flex items-center gap-3');academyTipVisual(top,q);
+    const words=academyPathEl('div','',top,'min-w-0 space-y-1');
+    academyPathEl('p',q.stage===4?'Reto completado':q.stage>0?'Tu reto te espera':'¿Aceptas el reto?',words,'text-xs font-extrabold text-[#008E4B]');
+    academyPathEl('h4',q.title,words,'text-lg font-black leading-tight');
+    academyPathEl('span',q.tag,words,'text-xs text-slate-500 dark:text-slate-400');
+    academyPathEl('p',q.summary,card,'text-sm leading-relaxed');
+    if(q.stage===4){
+     academyPathEl('p','🏅 Medalla de dominio conseguida. Tu siguiente reto estará disponible mañana.',card,'text-sm font-bold text-emerald-700 dark:text-emerald-300');
+    }else{
+     academyPathButton(card,q.stage>0?'Continuar reto':'Aceptar el reto',()=>academyQuestOpen(q)).classList.add('w-full');
+     academyPathEl('p','A tu ritmo · Puedes continuar después',card,'text-xs text-center text-slate-500 dark:text-slate-400');
+    }
+   }catch(e){if(card.isConnected&&epoch===academyEpoch){card.replaceChildren();academyPathEl('p','Tu reto no está disponible en este momento.',card,'text-sm');academyPathButton(card,'Reintentar',()=>{card.remove();void academyQuestMount(root);},false);}}
+  }
+  async function academyQuestOpen(initial){
+   if((!academyPathCanView()&&!academyMasterTrialActive())||!academyQuestValid(initial))return;
+   document.getElementById('academyPathDialog')?.remove();
+   const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
+   const epoch=academyEpoch;
+   const overlay=academyPathEl('section','',document.body,'fixed inset-0 z-[10005] bg-black/60 flex items-center justify-center p-3');overlay.id='academyPathDialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Reto del Camino del Máster');academyBackArm();
+   const box=academyPathEl('div','',overlay,'w-full max-w-md max-h-[92dvh] overflow-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 p-5 space-y-4');
+   const alive=()=>overlay.isConnected&&epoch===academyEpoch&&(academyPathCanView()||academyMasterTrialActive());
+   let q=initial,busy=false;
+   function close(){overlay.remove();if(state.mainTab==='profile')renderProfileSection();else if(state.mainTab==='home')renderHomeSection();}
+   function base(){
+    box.replaceChildren();
+    const top=academyPathEl('div','',box,'flex items-center justify-between gap-2');
+    academyPathEl('h3','El Camino del Máster',top,'text-sm font-black text-[#008E4B]');
+    const closeBtn=academyPathButton(top,'×',close,false);closeBtn.setAttribute('aria-label','Cerrar y continuar después');
+    const bar=academyPathEl('div','',box,'grid grid-cols-3 gap-2');
+    for(let i=1;i<=3;i++){academyPathEl('div','',bar,'h-2 rounded-full '+(q.stage>=i?'bg-emerald-500':'bg-slate-200 dark:bg-slate-700'));}
+   }
+   function panel(title,text){
+    const c=academyPathEl('section','',box,'rounded-2xl bg-slate-50 dark:bg-slate-800 p-4 space-y-1');
+    academyPathEl('h4',title,c,'text-xs font-extrabold text-[#008E4B]');
+    academyPathEl('p',text,c,'text-sm leading-relaxed');
+   }
+   async function advance(choice=null){
+    if(busy||!alive())return;busy=true;
+    const active=Array.from(box.querySelectorAll('button')).slice(1);active.forEach(b=>b.disabled=true);
+    try{
+     const result=await academyPathRpc('academy_quest_step',{p_run:q.run_id,p_stage:q.stage,p_choice:choice});
+     if(!alive())return;if(!academyQuestValid(result))throw Error('Respuesta inválida');q=result;draw();
+    }catch(e){if(alive()){active.forEach(b=>b.disabled=false);academyPathEl('p','No se pudo guardar el avance. Inténtalo de nuevo.',box,'text-sm text-rose-600');}}
+    finally{busy=false;}
+   }
+   function draw(){
+    if(!alive())return;base();
+    const stageLabel=['Aceptar el reto','Descubre la técnica','Domina la técnica','Demuestra tu dominio','Reto completado'][q.stage];
+    academyPathEl('p',q.stage>0&&q.stage<4?'Etapa '+q.stage+' de 3 · '+stageLabel:stageLabel,box,'text-xs font-bold text-slate-500 dark:text-slate-400');
+    academyPathEl('h2',q.title,box,'text-2xl font-black leading-tight');
+    if(q.feedback)academyPathEl('p',q.feedback,box,'rounded-xl p-3 text-sm '+(q.retry?'bg-amber-500/10 text-amber-800 dark:text-amber-300':'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'));
+    if(q.stage===0){academyPathEl('p',q.summary,box,'text-sm');academyPathButton(box,'Comenzar',()=>advance()).classList.add('w-full');}
+    if(q.stage===1){
+     const hero=academyPathEl('div','',box,'flex items-center gap-3');academyTipVisual(hero,q);
+     academyPathEl('p',q.concept,hero,'text-sm leading-relaxed');
+     panel('Ejemplo cotidiano',q.example);panel('Cómo venderlo',q.sell);panel('En piso',q.demo);
+     academyPathButton(box,'Dominar la técnica ›',()=>advance()).classList.add('w-full');
+    }
+    if(q.stage===2||q.stage===3){
+     academyPathEl('p',q.question,box,'text-base font-semibold leading-relaxed');
+     if(!Array.isArray(q.options)||q.options.length!==3){academyPathEl('p','Actividad no disponible.',box,'text-sm');return;}
+     for(const [i,o] of q.options.entries())academyPathButton(box,o,()=>advance(i),false).classList.add('block','w-full','text-left','border','border-slate-200','dark:border-slate-700');
+    }
+    if(q.stage===4){
+     academyPathEl('div','🏅',box,'text-6xl text-center');
+     academyPathEl('p','¡Dominaste la técnica!',box,'text-center text-xl font-black');
+     academyPathEl('p',academyMasterTrialActive()?'Puedes seguir explorando Academy.':'Has conseguido una medalla de dominio. Encuentra tus medallas en Mi crecimiento.',box,'text-sm text-center');
+     academyPathButton(box,'Listo',close).classList.add('w-full');
+    }
+   }
+   draw();if(q.stage===0)await advance();
+  }
   async function academyPathRenderHome(){
    const root=document.getElementById('academyPathHome');if(!root)return;
-   if(academyMasterTrialActive()){academyPathEl('h3','El Camino del Máster',root,'text-lg font-black');academyTipsMount(root);return;}
+   if(academyMasterTrialActive()){academyPathEl('h3','El Camino del Máster',root,'text-lg font-black');void academyQuestMount(root);void academyTipsMount(root);return;}
    if(!academyPathCanView())return;
    academyPathTitle(root,'El Camino del Máster','Ollie te acompaña a tu ritmo.');
    const epoch=academyEpoch;
@@ -6214,17 +6316,11 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     const data=await academyPathRpc('academy_path_status');if(!root.isConnected||epoch!==academyEpoch)return;
     root.replaceChildren();const header=academyPathEl('div','',root,'flex items-center gap-3');const avatar=academyPathEl('div','',header,'shrink-0');avatar.innerHTML=buildOllieAvatarSVG(academyActiveOllieId(state.user),56);
     const heading=academyPathEl('div','',header);academyPathTitle(heading,'El Camino del Máster','Explora, practica y crece a tu ritmo.');
-    const recommendation=academyPathEl('div','',root,'rounded-2xl bg-emerald-500/10 p-4 mt-3 space-y-2');
-    const topic=ACADEMY_PATH_CONTENT[data.topic]?data.topic:'Equipos';
-    const content=ACADEMY_PATH_CONTENT[topic];const index=Number(data.content_index||0)%content.length;const [title,tab,sub]=content[index];
-    academyPathEl('strong',title,recommendation,'block text-sm');academyPathEl('p',data.personalized?'Una sugerencia preparada para ti.':'También puedes explorar libremente todas las herramientas.',recommendation,'text-xs text-slate-500 dark:text-slate-400');
-    const actions=academyPathEl('div','',recommendation,'flex flex-wrap gap-2');
-    academyPathButton(actions,'Explorar contenido',()=>{void academyPathRpc('academy_path_explore',{p_topic:topic,p_step:index}).catch(()=>{});switchMainTab(tab);if(tab==='learn')setLearnTab(sub);else setPracticeTab(sub);});
-    academyPathButton(actions,'Más tarde',()=>{recommendation.replaceChildren();academyPathEl('p','Tu recomendación estará aquí cuando quieras volver.',recommendation,'text-sm');},false);
-    if(data.challenge_available||data.in_progress){academyPathButton(root,data.in_progress?'Continuar desafío':'Explorar desafío de conocimiento',academyPathOpenChallenge,false).classList.add('mt-3');}
+    const questRoot=academyPathEl('div','',root);void academyQuestMount(questRoot);
+    if(data.challenge_available||data.in_progress){academyPathButton(root,data.in_progress?'Continuar evaluación de seguimiento':'Evaluación de seguimiento',academyPathOpenChallenge,false).classList.add('mt-3');}
     academyPathButton(root,'Mi crecimiento ›',()=>switchMainTab('profile'),false).classList.add('mt-3');
-    academyTipsMount(root,topic);
-   }catch(e){if(root.isConnected&&epoch===academyEpoch){academyPathEl('p','Explora los equipos y herramientas a tu ritmo. Las recomendaciones personalizadas aún no están disponibles.',root,'text-sm text-slate-500 mt-2');academyPathButton(root,'Explorar equipos',()=>{switchMainTab('learn');setLearnTab('models');});academyTipsMount(root);}}
+    academyTipsMount(root);
+   }catch(e){if(root.isConnected&&epoch===academyEpoch){academyPathEl('p','Explora a tu ritmo.',root,'text-sm text-slate-500 mt-2');void academyQuestMount(root);academyTipsMount(root);}}
   }
   async function academyPathRenderProfile(){
    const root=document.getElementById('academyPathProfile');if(!root||!academyPathCanView())return;
@@ -6233,8 +6329,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    try{const data=await academyPathRpc('academy_path_status');if(!root.isConnected||epoch!==academyEpoch)return;
     const grid=academyPathEl('div','',root,'grid grid-cols-2 gap-2 mt-4');
     for(const [label,val] of [['Contenidos explorados',data.explored_count],['Desafíos realizados',data.challenge_count]]){const c=academyPathEl('div','',grid,'p-3 rounded-2xl bg-slate-100 dark:bg-slate-800');academyPathEl('strong',String(val??0),c,'block text-2xl font-black text-[#00A859]');academyPathEl('span',label,c,'text-xs');}
+    const medalBox=academyPathEl('div','',root,'mt-3');void academyPathRpc('academy_quest_current').then(q=>{if(medalBox.isConnected&&epoch===academyEpoch&&academyQuestValid(q)){const n=academyPathEl('div','',medalBox,'rounded-2xl bg-emerald-500/10 p-3');academyPathEl('strong','🏅 '+Number(q.medals||0)+' medallas de dominio',n,'block text-sm font-extrabold');academyPathEl('span','Retos formativos completados',n,'text-xs text-slate-500 dark:text-slate-400');}}).catch(()=>{});
     const note=data.challenge_available?'Hay un desafío disponible si deseas practicar.':data.in_progress?'Puedes retomar tu desafío cuando quieras.':'Puedes seguir explorando el contenido libremente.';
-    academyPathEl('p',note,root,'text-sm mt-3');if(data.challenge_available||data.in_progress)academyPathButton(root,data.in_progress?'Continuar desafío':'Iniciar desafío',academyPathOpenChallenge,false).classList.add('mt-2');
+    academyPathEl('p',note,root,'text-sm mt-3');if(data.challenge_available||data.in_progress)academyPathButton(root,data.in_progress?'Continuar evaluación':'Realizar evaluación de seguimiento',academyPathOpenChallenge,false).classList.add('mt-2');
     academyPathButton(root,'Ver recomendación de Ollie',()=>switchMainTab('home'),false).classList.add('mt-2');
    }catch(e){if(root.isConnected&&epoch===academyEpoch)academyPathEl('p','El seguimiento personalizado todavía no está disponible.',root,'text-xs mt-2 text-slate-500');}
   }
@@ -9795,6 +9892,7 @@ Argumento del asesor: "${rawArg}"`,
    }
    function academyClose(){
     academyEpoch++;academyVerifiedAccess=null;academyMasterPreviewOllie=null;academyBackStack.length=0;
+    const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
     document.getElementById('academyAdmin')?.remove();
     document.getElementById('academyResetDialog')?.remove();
     document.getElementById('academyMode')?.remove();
