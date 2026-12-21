@@ -12,7 +12,8 @@
  <meta name="apple-mobile-web-app-title" content="OPPO Academy MX" />
  <meta name="theme-color" content="#00A859" />
  <style>
- #academyDailyDialog::backdrop{background:rgba(7,21,15,.72)}
+ #academyDailyDialog::backdrop,#academyRetoResultDialog::backdrop{background:rgba(7,21,15,.76)}
+ #academyRetoResultDialog{width:min(94vw,450px);max-width:none;max-height:90dvh;margin:auto;padding:0;border:0;border-radius:24px;background:#10151d;color:#fff;overflow:auto;overscroll-behavior:contain} #academyRetoResultDialog:not([open]){display:none}
  #bootSplashOverlay{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f0f8f3;color:#123428;text-align:center;padding:24px;font:600 15px system-ui,sans-serif}
  #bootSplashOverlay.hidden,#bootSplashOverlay[hidden],#academyBootRetry[hidden],#authScreen.hidden,#mainApp.hidden,#mainApp[hidden],#acRecovery[hidden]{display:none!important}
  #bootSplashOverlay[data-retry="true"]{z-index:2147483647}
@@ -6950,7 +6951,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    academyBackArm();
   }
   function academyBackHasDestination(){
-   return academyBackStack.length>0||state.mainTab!=='home'||!!document.getElementById('academyDailyDialog')||!!document.getElementById('academyPathDialog')||!!document.getElementById('academyAdmin')||!!document.getElementById('academyResetDialog')||!!document.getElementById('academyClientPicker');
+   return academyBackStack.length>0||state.mainTab!=='home'||!!document.getElementById('academyDailyDialog')||!!document.getElementById('academyPathDialog')||!!document.getElementById('academyAdmin')||!!document.getElementById('academyResetDialog')||!!document.getElementById('academyClientPicker')||!!document.getElementById('academyRetoResultDialog');
   }
   window.addEventListener('popstate',()=>{
    if(!academyBackReady()||history.state?.academyBackGuard)return;
@@ -6960,7 +6961,8 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     const reset=document.getElementById('academyResetDialog');
     const challenge=document.getElementById('academyPathDialog');
     const admin=document.getElementById('academyAdmin');
-    if(daily){if(daily.open)daily.close();daily.remove();}
+    if(document.getElementById('academyRetoResultDialog')){retoCloseResultDialog();}
+    else if(daily){if(daily.open)daily.close();daily.remove();}
     else if(reset){const b=reset.querySelector('.ac-pw-head button');if(b&&!b.disabled)b.click();}
     else if(challenge){const b=challenge.querySelector('button');if(b)b.click();}
     else if(academyClientPickerState){closeAcademyClientPicker();}
@@ -6980,6 +6982,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }
   });
   function switchMainTab(tabName) {
+   if(tabName!=='practice')retoCloseResultDialog(false);
    if(state.mainTab!==tabName)academyBackCapture();
    const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
    if(academyClientPickerState)closeAcademyClientPicker(false);
@@ -9355,7 +9358,7 @@ function deepVs(oppo,comp,tech){
    if(academyClientPickerState)closeAcademyClientPicker(false);
    practiceClockLast=practiceNow();
    state.practiceTab = sub;
-   if (sub !== 'reto') stopRetoVibration();
+   if (sub !== 'reto'){stopRetoVibration();retoCloseResultDialog(false);}
    if (sub !== 'client') stopClientVoiceDictation(false);
    if (sub !== 'ai_duel') stopAiDuelVoiceDictation(false);
 
@@ -10488,6 +10491,7 @@ Argumento del asesor: "${rawArg}"`,
   }
 
   function startReto(levelId) {
+   retoCloseResultDialog(false);
    stopRetoVibration();
    retoUnlockAudio();
    if (state.reto.intervalId) {
@@ -10609,6 +10613,7 @@ Argumento del asesor: "${rawArg}"`,
 
   function finishReto(timedOut) {
    const r = state.reto;
+   if(!r.running)return;
    if (r.intervalId) {
     clearInterval(r.intervalId);
     r.intervalId = null;
@@ -10630,12 +10635,72 @@ Argumento del asesor: "${rawArg}"`,
     pct,
     earnedXp,
     timedOut,
-    reaction: retoResultReaction(r.score,total,lvl.id)
+    reaction: retoResultReaction(r.score,total,lvl.id),
+    popupPending:true
    };
 
    addXp(earnedXp, `${lvl.name} (${pct}%)`);
    if(state.mainTab==='practice'&&state.practiceTab==='reto')renderPracticeReto();
   }
+
+  function retoResultScreenActive(){
+   return academyBackReady()&&state.mainTab==='practice'&&state.practiceTab==='reto'&&!document.hidden&&!state.reto.running;
+  }
+  function retoCloseResultDialog(restoreFocus=true){
+   const dialog=document.getElementById('academyRetoResultDialog');
+   if(!dialog)return;
+   if(dialog.open&&typeof dialog.close==='function')dialog.close();
+   dialog.remove();
+   if(restoreFocus)document.getElementById('retoViewResult')?.focus({preventScroll:true});
+  }
+  function retoOpenResultDialog(){
+   const summary=state.reto.summary;
+   if(!summary||!retoResultScreenActive()||document.getElementById('academyRetoResultDialog'))return;
+   const reaction=summary.reaction||(summary.reaction=retoResultReaction(summary.score,summary.total,summary.levelId||state.reto.levelId));
+   const dialog=document.createElement('dialog');
+   dialog.id='academyRetoResultDialog';
+   dialog.setAttribute('aria-labelledby','retoResultTitle');
+   const levelId=RETO_LEVELS.some(l=>l.id===summary.levelId)?summary.levelId:state.reto.levelId;
+   dialog.innerHTML=`
+    <section class="rounded-3xl overflow-hidden text-white text-center" style="background:linear-gradient(165deg,${reaction.color},#090d15);border:1px solid ${reaction.accent}55">
+     <div class="flex items-center justify-between gap-2 px-4 pt-3">
+      <span class="rounded-full px-3 py-1 text-xs font-black" style="color:${reaction.accent};background:#ffffff15">${esc(summary.levelName)} · ${summary.timedOut?'Tiempo agotado':'Ronda finalizada'}</span>
+      <button type="button" data-reto-close class="w-10 h-10 rounded-full bg-white/15 text-xl font-bold shrink-0" aria-label="Cerrar resultado">×</button>
+     </div>
+     <div class="mx-auto w-full aspect-square mt-2 rounded-2xl overflow-hidden" role="img" aria-label="${esc(reaction.label)}" style="width:min(74vw,29dvh,300px);background-image:url('${RETO_MOOD_ART}');background-size:300% 200%;background-position:${(reaction.mood%3)*50}% ${Math.floor(reaction.mood/3)*100}%;background-repeat:no-repeat"></div>
+     <div class="p-4 pt-1 space-y-2">
+      <h2 id="retoResultTitle" class="font-black text-2xl" style="color:${reaction.accent}">${esc(reaction.title)}</h2>
+      <p class="text-sm leading-relaxed">${esc(reaction.line)}</p>
+      <div class="flex items-center justify-center gap-4 pt-2">
+       <div><strong class="block text-3xl font-black">${summary.score}/${summary.total}</strong><span class="text-xs text-white/80">Aciertos</span></div>
+       <div class="h-10 w-px bg-white/20"></div>
+       <div><strong class="block text-3xl font-black">${summary.pct}%</strong><span class="text-xs text-white/80">Resultado</span></div>
+       <div class="h-10 w-px bg-white/20"></div>
+       <div><strong class="block text-lg font-black" style="color:${reaction.accent}">+${summary.earnedXp}</strong><span class="text-xs text-white/80">XP</span></div>
+      </div>
+      <button type="button" data-reto-retry class="mt-3 w-full py-3 rounded-xl font-black text-sm" style="color:#09121a;background:${reaction.accent}">${reaction.mood===5?'Jugar otra ronda':'Intentar de nuevo'}</button>
+      <button type="button" data-reto-exit class="w-full py-2 rounded-xl text-sm font-bold text-white/90">Volver a los niveles</button>
+     </div>
+    </section>`;
+   dialog.querySelector('[data-reto-close]').onclick=()=>retoCloseResultDialog();
+   dialog.querySelector('[data-reto-exit]').onclick=()=>retoCloseResultDialog();
+   dialog.querySelector('[data-reto-retry]').onclick=()=>{retoCloseResultDialog(false);if(retoResultScreenActive()&&state.reto.summary===summary)startReto(levelId);};
+   dialog.addEventListener('cancel',e=>{e.preventDefault();retoCloseResultDialog();});
+   dialog.addEventListener('close',()=>{if(dialog.isConnected&&!dialog.open){dialog.remove();document.getElementById('retoViewResult')?.focus({preventScroll:true});}});
+   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)retoCloseResultDialog();}});
+   document.body.append(dialog);
+   try{dialog.showModal();}catch(e){
+    // WebViews sin dialog nativo conservan el resultado como panel visible.
+    dialog.setAttribute('open','');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','false');
+    dialog.style.cssText+=';position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10006;box-shadow:0 0 0 100vmax #000a';
+   }
+   summary.popupPending=false;
+   academyBackArm();
+   dialog.querySelector('[data-reto-close]').focus({preventScroll:true});
+  }
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&state.reto.summary?.popupPending)retoOpenResultDialog();
+  });
 
   function renderPracticeReto() {
    const box = document.getElementById('practice-content');
@@ -10674,7 +10739,6 @@ Argumento del asesor: "${rawArg}"`,
     return;
    }
 
-   const reaction=r.summary?(r.summary.reaction||(r.summary.reaction=retoResultReaction(r.summary.score,r.summary.total,r.summary.levelId||r.levelId))):null;
    box.innerHTML = `
     <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
      <div>
@@ -10684,24 +10748,10 @@ Argumento del asesor: "${rawArg}"`,
      </div>
 
      ${r.summary ? `
-      <section class="rounded-3xl overflow-hidden text-white text-center" style="background:linear-gradient(165deg,${reaction.color},#090d15);border:1px solid ${reaction.accent}55">
-       <div class="p-4 pb-0">
-        <span class="inline-block rounded-full px-3 py-1 text-xs font-black" style="color:${reaction.accent};background:#ffffff15">${esc(r.summary.levelName)} · ${r.summary.timedOut?'Tiempo agotado':'Ronda finalizada'}</span>
-       </div>
-       <div class="mx-auto w-full max-w-[300px] aspect-square mt-2 rounded-2xl overflow-hidden" role="img" aria-label="${esc(reaction.label)}" style="background-image:url('${RETO_MOOD_ART}');background-size:300% 200%;background-position:${(reaction.mood%3)*50}% ${Math.floor(reaction.mood/3)*100}%;background-repeat:no-repeat"></div>
-       <div class="p-4 pt-1 sm:p-5 space-y-2">
-        <div class="font-black text-2xl" style="color:${reaction.accent}">${esc(reaction.title)}</div>
-        <p class="text-sm leading-relaxed">${esc(reaction.line)}</p>
-        <div class="flex items-center justify-center gap-4 pt-2">
-         <div><strong class="block text-3xl font-black">${r.summary.score}/${r.summary.total}</strong><span class="text-xs text-white/80">Aciertos</span></div>
-         <div class="h-10 w-px bg-white/20"></div>
-         <div><strong class="block text-3xl font-black">${r.summary.pct}%</strong><span class="text-xs text-white/80">Precisión</span></div>
-         <div class="h-10 w-px bg-white/20"></div>
-         <div><strong class="block text-lg font-black" style="color:${reaction.accent}">+${r.summary.earnedXp}</strong><span class="text-xs text-white/80">XP</span></div>
-        </div>
-        <button type="button" onclick="startReto('${r.levelId}')" class="mt-3 w-full py-3 rounded-xl font-black text-sm" style="color:#09121a;background:${reaction.accent}">${reaction.mood===5?'Jugar otra ronda':'Intentar de nuevo'}</button>
-       </div>
-      </section>
+      <button id="retoViewResult" type="button" onclick="retoOpenResultDialog()" aria-haspopup="dialog" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-left">
+       <span><span class="block font-black text-sm">Último resultado · ${esc(r.summary.levelName)}</span><span class="text-xs text-slate-500 dark:text-slate-400">${r.summary.score}/${r.summary.total} aciertos · +${r.summary.earnedXp} XP</span></span>
+       <span class="shrink-0 text-[#008E4B] text-xs font-black">Ver resultado ›</span>
+      </button>
      ` : ''}
 
      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
@@ -10724,6 +10774,7 @@ Argumento del asesor: "${rawArg}"`,
      </div>
     </div>
    `;
+   if(r.summary?.popupPending)retoOpenResultDialog();
   }
 
   // =========================================================================
@@ -11153,6 +11204,7 @@ Argumento del asesor: "${rawArg}"`,
     return academyPanel('supervisor','Inicio',teamId);
    }
    function academyClose(){
+    retoCloseResultDialog(false);
     stopRetoVibration();
     academyEpoch++;academyVerifiedAccess=null;academyMasterPreviewOllie=null;academyBackStack.length=0;
     const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
