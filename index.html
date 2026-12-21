@@ -4520,9 +4520,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   }
 
   const RETO_LEVELS = [
-   { id: 'reto', name: 'Nivel 1 · Velocidad', subtitle: 'Calentamiento Comercial', count: 15, secs: 60, xp: 100, flash: 'none' },
-   { id: 'master', name: 'Nivel 2 · Reno Máster', subtitle: 'Presión de Piso', count: 20, secs: 45, xp: 180, flash: 'last10' },
-   { id: 'legend', name: 'Nivel 3 · Reno Legendario', subtitle: 'Modo Extremo', count: 25, secs: 35, xp: 280, flash: 'always' }
+   { id: 'reto', name: 'Normal', subtitle: 'Conceptos y características', count: 15, secs: 60, xp: 100, flash: 'none' },
+   { id: 'master', name: 'Alta presión', subtitle: 'Comparaciones técnicas', count: 20, secs: 45, xp: 180, flash: 'last10' },
+   { id: 'legend', name: 'Punto crítico', subtitle: 'Casos complejos de venta', count: 25, secs: 35, xp: 280, flash: 'always' }
   ];
 
   // Ajuste de tiempo del reto: +3 s por acierto, -5 s por error
@@ -4530,46 +4530,993 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   const RETO_TIME_PENALTY = 5;
 
   const RETO_BANKS = {
-   reto: [
-    { cat: 'Reno16 F 5G', q: '¿Qué resolución tiene la cámara frontal del OPPO Reno16 F 5G?', opts: ['50 MP', '16 MP', '8 MP', '12 MP'], ans: 0 },
-    { cat: 'Reno16 F 5G', q: '¿Cuál es la batería, carga rápida y procesador del OPPO Reno16 F 5G?', opts: ['7,000 mAh · 80 W SUPERVOOC · Dimensity 7300', '5,000 mAh · 25 W · Helio G99', '4,500 mAh · 18 W · Snapdragon 680', '5,200 mAh · 33 W · Dimensity 6100+'], ans: 0 },
-    { cat: 'Alianzas', q: '¿De qué país es Dirac y qué hace en los equipos OPPO?', opts: ['Suecia · Corrección acústica digital y claridad de sonido en tiempo real', 'Corea del Sur · Fabricación de paneles LCD', 'Japón · Sensores ultrasónicos de huella', 'Alemania · Vidrio templado de pantalla'], ans: 0 },
-    { cat: 'Reno16 5G', q: '¿Qué procesador y configuración de memoria integra el OPPO Reno16 5G en México?', opts: ['Snapdragon 7 Gen 4 · hasta 24 GB RAM (8+16) / 256 GB (sin microSD)', 'Helio G85 · 4 GB / 64 GB', 'Exynos 1380 · 6 GB / 128 GB', 'Snapdragon 4 Gen 2 · 4 GB / 128 GB'], ans: 0 },
-    { cat: 'OPPO A6', q: '¿Qué batería, carga y memoria tiene el OPPO A6?', opts: ['6,550 mAh · 45 W SUPERVOOC · 6 GB RAM / 256 GB', '5,000 mAh · 15 W · 4 GB / 64 GB', '4,800 mAh · 20 W · 4 GB / 128 GB', '5,500 mAh · 18 W · 6 GB / 128 GB'], ans: 0 },
-    { cat: 'A7 Pro 5G', q: '¿Qué capacidad de batería y certificación extrema tiene el OPPO A7 Pro 5G?', opts: ['8,000 mAh · IP69K + Grado Militar', '5,000 mAh · Solo IP52', '6,000 mAh · Sin certificación', '4,500 mAh · IP54'], ans: 0 },
-    { cat: 'ColorOS', q: '¿Qué función de ColorOS permite llamadas de voz por Bluetooth sin señal celular ni Wi-Fi?', opts: ['BeaconLink', 'AirDrop', 'Quick Share', 'Smart View'], ans: 0 },
-    { cat: 'Flagship', q: '¿Con qué firma fotográfica colabora la cámara del OPPO Find X9 Pro?', opts: ['Hasselblad', 'Leica', 'ZEISS', 'Schneider'], ans: 0 },
-    { cat: 'Serie A', q: '¿Qué procesador comparten OPPO A6, OPPO A6k y OPPO A6t?', opts: ['Qualcomm Snapdragon 685 (6 nm)', 'MediaTek Helio G35', 'Exynos 850', 'Unisoc T606'], ans: 0 },
-    { cat: 'ColorOS', q: '¿Cuál es el código secreto en el marcador telefónico para abrir la bóveda de Ocultar Apps en ColorOS?', opts: ['#1234#', '*#06#', '#0000#', '*123*'], ans: 0 },
-    { cat: 'ColorOS', q: '¿Cómo se llama la app oficial de OPPO para migrar fotos, chats y contactos desde Android o iPhone sin gastar datos?', opts: ['Clone Phone OPPO', 'Smart Switch', 'Move to iOS', 'Mi Mover'], ans: 0 },
-    { cat: 'Find X10', q: '¿Qué capacidad de batería y carga tiene el OPPO Find X10?', opts: ['7,000 mAh + 80 W SUPERVOOC + 50 W AIRVOOC', '5,000 mAh + 45 W cable', '6,000 mAh + 33 W cable', '4,800 mAh + 65 W cable'], ans: 0 },
-    { cat: 'Alianzas', q: '¿De qué país es Dynaudio y cuál es su especialidad?', opts: ['Dinamarca · Monitores de estudio y afinación acústica Hi-Fi', 'Italia · Motores de autos deportivos', 'Francia · Lentes cinematográficos', 'Suiza · Relojería mecánica'], ans: 0 },
-    { cat: 'Serie A', q: '¿Qué certificación contra agua y polvo tienen OPPO A6k y OPPO A6t?', opts: ['IP64 + Splash Touch', 'IP69K sumergible', 'Sin certificación IP', 'IPX8 únicamente'], ans: 0 },
-    { cat: 'Find X9 Pro', q: '¿Qué capacidad de batería integra el OPPO Find X9 Pro?', opts: ['7,500 mAh + 80 W SUPERVOOC', '5,000 mAh + 65 W', '6,200 mAh + 45 W', '5,400 mAh + 100 W'], ans: 0 }
-   ],
-   master: [
-    { cat: 'Duelo 1 vs 1', q: 'Frente a los 5,200 mAh y 68 W del Motorola Edge 70 Fusion, ¿qué ofrece OPPO Reno16 F 5G?', opts: ['7,000 mAh + 80 W SUPERVOOC + IP69K', '5,000 mAh + 33 W + IP54', '5,500 mAh + 45 W + IP64', '4,900 mAh + 25 W + IP67'], ans: 0 },
-    { cat: 'Alianzas', q: '¿Cuál es la ventaja técnica clave de Dirac frente a Dolby Atmos en el uso diario?', opts: ['Dirac calibra la acústica del equipo en cualquier audio (TikTok, llamadas, Spotify) sin requerir pistas Atmos', 'Dirac solo funciona con audífonos alámbricos', 'Dolby Atmos no funciona en películas', 'Dirac aumenta únicamente el brillo de pantalla'], ans: 0 },
-    { cat: 'Óptica Reno16', q: '¿Qué lente telefoto dedicado integra el OPPO Reno16 5G en gama media premium?', opts: ['Telefoto 50 MP con zoom óptico 3.5x', 'Solo lente macro de 2 MP', 'No incluye lente telefoto', 'Telefoto 8 MP 2x digital'], ans: 0 },
-    { cat: 'Duelo 1 vs 1', q: 'Frente a los 5,000 mAh y 25 W del Samsung Galaxy A18, ¿qué ofrece el OPPO A6?', opts: ['6,550 mAh + 45 W SUPERVOOC + 6/256 GB + IP69', '5,000 mAh + 15 W + 4/128 GB + IP54', '4,800 mAh + 20 W + 4/64 GB', '5,100 mAh + 18 W + IP64'], ans: 0 },
-    { cat: 'Conectividad MX', q: '¿Cuáles modelos del catálogo OPPO México SÍ cuentan con ranura para tarjeta microSD?', opts: ['Reno16 F 5G, A7 Pro 5G, OPPO A6, OPPO A6k y OPPO A6t', 'Únicamente Find X10 y Find X9 Pro', 'Todos los 8 modelos incluyen microSD', 'Ningún modelo OPPO admite microSD'], ans: 0 },
-    { cat: 'Conectividad MX', q: '¿Qué modelos OPPO México soportan Dual Nano-SIM + eSIM (según operador/versión MX)?', opts: ['Find X10, Find X9 Pro, Reno16 5G y Reno16 F 5G', 'OPPO A6k y OPPO A6t únicamente', 'Solo OPPO A6', 'Ningún modelo tiene eSIM'], ans: 0 },
-    { cat: 'Cámara A7 Pro', q: '¿Qué ángulo de visión y resolución tiene la cámara frontal del OPPO A7 Pro 5G?', opts: ['50 MP ultra gran angular de 100°', '8 MP de 75°', '16 MP de 80°', '5 MP enfoque fijo'], ans: 0 },
-    { cat: 'Pantallas', q: '¿Cuál es el brillo máximo HBM y tasa de refresco de OPPO A6, OPPO A6k y OPPO A6t?', opts: ['1,125 nits HBM y 120 Hz en pantalla LCD 6.75"', '600 nits y 60 Hz en pantalla 6.1"', '2,000 nits y 90 Hz AMOLED', '850 nits y 144 Hz'], ans: 0 },
-    { cat: 'Duelo 1 vs 1', q: 'Frente a los 60 Hz de pantalla y carga de ~20 W del iPhone 15, ¿qué ofrece OPPO Reno16 5G?', opts: ['AMOLED 120 Hz + 6,000 mAh + 80 W SUPERVOOC + Telefoto 3.5x', 'Pantalla 60 Hz + 3,500 mAh + 20 W', 'LCD 90 Hz + 4,500 mAh + 33 W', 'AMOLED 60 Hz + 5,000 mAh + 25 W'], ans: 0 },
-    { cat: 'ColorOS IA', q: '¿Qué tecnología de ColorOS evita la degradación de lectura UFS y mantiene fluidez por 48 a 72 meses?', opts: ['Trinity Engine (RAM + ROM Vitalization)', 'Mini Capsule', 'Air Gestures', 'Modo Bolsillo'], ans: 0 }
-   ],
-   legend: [
-    { cat: 'Precisión Técnica', q: '¿Cuál es el almacenamiento interno de serie de OPPO A6, OPPO A6k y OPPO A6t en México?', opts: ['256 GB en A6 y A6k; 128 GB en A6t', '256 GB en los tres modelos', '128 GB en los tres modelos', '64 GB en A6k/A6t y 128 GB en A6'], ans: 0 },
-    { cat: 'Precisión Técnica', q: '¿Qué brillo pico máximo alcanzan OPPO Find X10 y OPPO Find X9 Pro en sus paneles AMOLED LTPO?', opts: ['3,600 nits', '1,400 nits', '2,000 nits', '2,600 nits'], ans: 0 },
-    { cat: 'Óptica Flagship', q: '¿Qué diferencia al telefoto periscópico de Find X10 frente al de Find X9 Pro según sus fichas?', opts: ['Find X10 es 200 MP 3.5x óptico; Find X9 Pro es 200 MP 3x óptico calibrado con Hasselblad', 'Ambos son 50 MP 2x sin estabilización', 'Find X9 Pro no tiene telefoto', 'Find X10 solo tiene zoom digital 5x'], ans: 0 },
-    { cat: 'Arquitectura', q: '¿Qué procesador y grosor de cuerpo distingue al OPPO Reno16 5G?', opts: ['Snapdragon 7 Gen 4 (4 nm) en cuerpo ultraligero de 7.42 mm (~185 g)', 'Dimensity 6360 MAX en cuerpo de 9.2 mm', 'Snapdragon 685 en cuerpo de 8.8 mm', 'Dimensity 9500 en cuerpo de 8.5 mm'], ans: 0 },
-    { cat: 'Infrarrojo & NFC', q: '¿Qué tres modelos del catálogo OPPO México integran puerto Infrarrojo (IR) además de NFC?', opts: ['Find X10, Find X9 Pro y Reno16 5G', 'OPPO A6, OPPO A6k y OPPO A6t', 'Reno16 F 5G, A7 Pro 5G y A6t', 'Solo OPPO A7 Pro 5G'], ans: 0 },
-    { cat: 'Garantía & Vida Útil', q: '¿Cuántos años de vida útil proyectada de batería destaca la ficha del OPPO A7 Pro 5G con 8,000 mAh y 45 W?', opts: ['Hasta 6 años de vida útil', 'Solo 1 año de vida útil', 'Hasta 2 años', '10 años sin carga rápida'], ans: 0 },
-    { cat: 'Duelo Avanzado', q: 'Frente al Samsung Galaxy S26 FE (4,900 mAh, 45 W, 8 GB RAM sin microSD), ¿qué ventaja clave tiene Find X9 Pro?', opts: ['7,500 mAh (+2,600 mAh) + 80 W cable / 50 W AIRVOOC + Hasselblad 200 MP + IP69', '4,500 mAh + 25 W + pantalla 60 Hz', '5,000 mAh + 33 W + IP64', '4,900 mAh + 45 W + sin telefoto'], ans: 0 },
-    { cat: 'Sensores', q: '¿Qué sensor principal y apertura integra el OPPO Find X10?', opts: ['Principal 50 MP f/1.6 OIS (sensor 1/1.28") + Periscópico 200 MP + UGA 50 MP', 'Principal 108 MP f/2.0 sin OIS', 'Principal 50 MP f/1.8 sin gran angular', 'Principal 64 MP f/1.9'], ans: 0 }
-   ]
-  };
+  "reto": [
+    {
+      "cat": "Reno16 F 5G",
+      "q": "¿Qué resolución tiene la cámara frontal del OPPO Reno16 F 5G?",
+      "opts": [
+        "50 MP",
+        "16 MP",
+        "8 MP"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Reno16 F 5G",
+      "q": "¿Cuál es la batería, carga rápida y procesador del OPPO Reno16 F 5G?",
+      "opts": [
+        "5,000 mAh · 25 W · Helio G99",
+        "4,500 mAh · 18 W · Snapdragon 680",
+        "7,000 mAh · 80 W SUPERVOOC · Dimensity 7300"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Alianzas",
+      "q": "¿De qué país es Dirac y qué hace en los equipos OPPO?",
+      "opts": [
+        "Japón · Sensores ultrasónicos de huella",
+        "Suecia · Corrección acústica digital y claridad de sonido en tiempo real",
+        "Corea del Sur · Fabricación de paneles LCD"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Reno16 5G",
+      "q": "¿Qué procesador y configuración de memoria integra el OPPO Reno16 5G en México?",
+      "opts": [
+        "Snapdragon 7 Gen 4 · hasta 24 GB RAM (8+16) / 256 GB (sin microSD)",
+        "Helio G85 · 4 GB / 64 GB",
+        "Exynos 1380 · 6 GB / 128 GB"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "OPPO A6",
+      "q": "¿Qué batería, carga y memoria tiene el OPPO A6?",
+      "opts": [
+        "5,000 mAh · 15 W · 4 GB / 64 GB",
+        "4,800 mAh · 20 W · 4 GB / 128 GB",
+        "6,550 mAh · 45 W SUPERVOOC · 6 GB RAM / 256 GB"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "A7 Pro 5G",
+      "q": "¿Qué capacidad de batería y certificación extrema tiene el OPPO A7 Pro 5G?",
+      "opts": [
+        "6,000 mAh · Sin certificación",
+        "8,000 mAh · IP69K + Grado Militar",
+        "5,000 mAh · Solo IP52"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué función de ColorOS permite llamadas de voz por Bluetooth sin señal celular ni Wi-Fi?",
+      "opts": [
+        "BeaconLink",
+        "AirDrop",
+        "Quick Share"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Flagship",
+      "q": "¿Con qué firma fotográfica colabora la cámara del OPPO Find X9 Pro?",
+      "opts": [
+        "Leica",
+        "ZEISS",
+        "Hasselblad"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Serie A",
+      "q": "¿Qué procesador comparten OPPO A6, OPPO A6k y OPPO A6t?",
+      "opts": [
+        "Exynos 850",
+        "Qualcomm Snapdragon 685 (6 nm)",
+        "MediaTek Helio G35"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Cuál es el código secreto en el marcador telefónico para abrir la bóveda de Ocultar Apps en ColorOS?",
+      "opts": [
+        "#1234#",
+        "*#06#",
+        "#0000#"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Cómo se llama la app oficial de OPPO para migrar fotos, chats y contactos desde Android o iPhone sin gastar datos?",
+      "opts": [
+        "Smart Switch",
+        "Move to iOS",
+        "Clone Phone OPPO"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Find X10",
+      "q": "¿Qué capacidad de batería y carga tiene el OPPO Find X10?",
+      "opts": [
+        "6,000 mAh + 33 W cable",
+        "7,000 mAh + 80 W SUPERVOOC + 50 W AIRVOOC",
+        "5,000 mAh + 45 W cable"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Alianzas",
+      "q": "¿De qué país es Dynaudio y cuál es su especialidad?",
+      "opts": [
+        "Dinamarca · Monitores de estudio y afinación acústica Hi-Fi",
+        "Italia · Motores de autos deportivos",
+        "Francia · Lentes cinematográficos"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Serie A",
+      "q": "¿Qué certificación contra agua y polvo tienen OPPO A6k y OPPO A6t?",
+      "opts": [
+        "IP69K sumergible",
+        "Sin certificación IP",
+        "IP64 + Splash Touch"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Find X9 Pro",
+      "q": "¿Qué capacidad de batería integra el OPPO Find X9 Pro?",
+      "opts": [
+        "6,200 mAh + 45 W",
+        "7,500 mAh + 80 W SUPERVOOC",
+        "5,000 mAh + 65 W"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Qué describe la resolución de una foto?",
+      "opts": [
+        "Cantidad de puntos que forman la imagen",
+        "Velocidad de enfoque de la cámara",
+        "Distancia de acercamiento óptico"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Procesador",
+      "q": "¿Qué componente coordina gran parte de las operaciones del teléfono?",
+      "opts": [
+        "Pantalla",
+        "Batería",
+        "Procesador"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Memoria",
+      "q": "¿Para qué sirve principalmente la RAM?",
+      "opts": [
+        "Aumentar capacidad de batería",
+        "Mantener datos de aplicaciones en uso",
+        "Guardar fotos permanentemente"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Memoria",
+      "q": "¿Qué consume espacio de almacenamiento interno?",
+      "opts": [
+        "Videos y aplicaciones guardados",
+        "Brillo de pantalla",
+        "Tasa de refresco"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Pantalla",
+      "q": "¿Qué mide la frecuencia de refresco en Hz?",
+      "opts": [
+        "Puntos que forman una foto",
+        "Potencia de carga",
+        "Actualizaciones de pantalla por segundo"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Pantalla",
+      "q": "¿Qué expresa el brillo en nits?",
+      "opts": [
+        "Frecuencia de actualización",
+        "Luminancia de pantalla",
+        "Resolución de pantalla"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Carga",
+      "q": "¿Qué expresa la potencia de carga en W?",
+      "opts": [
+        "Energía transferida por unidad de tiempo",
+        "Capacidad total de batería",
+        "Porcentaje de batería"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Batería",
+      "q": "¿Qué indican los mAh en una batería?",
+      "opts": [
+        "Velocidad máxima de carga",
+        "Brillo máximo de pantalla",
+        "Capacidad de carga eléctrica"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Para qué sirve OIS?",
+      "opts": [
+        "Cambiar la frecuencia de pantalla",
+        "Compensar movimiento de la cámara",
+        "Aumentar memoria interna"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Conectividad",
+      "q": "¿Qué tecnología puede facilitar pagos sin contacto compatibles?",
+      "opts": [
+        "NFC",
+        "GPS",
+        "Infrarrojo"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Qué lente permite encuadrar sujetos lejanos con mayor acercamiento óptico?",
+      "opts": [
+        "Ultra gran angular",
+        "Macro",
+        "Telefoto"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Resistencia",
+      "q": "¿Qué describe una clasificación IP?",
+      "opts": [
+        "Capacidad de almacenamiento",
+        "Protección contra ingreso de sólidos y agua bajo pruebas concretas",
+        "Rendimiento del procesador"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Software",
+      "q": "¿Qué conviene hacer antes de migrar datos importantes?",
+      "opts": [
+        "Verificar respaldo y espacio disponible",
+        "Activar brillo máximo",
+        "Desinstalar todas las aplicaciones"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Sonido",
+      "q": "¿Qué hace un ecualizador?",
+      "opts": [
+        "Aumenta resolución de fotos",
+        "Mide la velocidad de red",
+        "Ajusta niveles de distintas frecuencias de audio"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Ventas",
+      "q": "¿Qué conviene preguntar antes de recomendar un celular?",
+      "opts": [
+        "Qué marca tiene más publicidad",
+        "Qué usos y presupuesto tiene el cliente",
+        "Qué color prefiere exclusivamente"
+      ],
+      "ans": 1
+    }
+  ],
+  "master": [
+    {
+      "cat": "Procesador",
+      "q": "Dos chips tienen ocho núcleos. ¿Qué comparación sirve para elegir para juegos?",
+      "opts": [
+        "FPS sostenidos y temperatura en el mismo juego",
+        "Frecuencia máxima sin medir rendimiento sostenido",
+        "Cantidad de núcleos y frecuencia sin pruebas"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Procesador",
+      "q": "Un juego va bien al inicio y pierde fluidez tras 15 min. ¿Qué revisar primero?",
+      "opts": [
+        "Pico inicial de rendimiento",
+        "Velocidad de carga mientras está apagado",
+        "Temperatura y rendimiento sostenido"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Memoria",
+      "q": "Un cliente cambia entre apps que se recargan. ¿Qué revisar?",
+      "opts": [
+        "Tasa de refresco y brillo",
+        "RAM disponible y gestión de apps",
+        "Almacenamiento libre como único criterio"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Memoria",
+      "q": "¿Qué describe mejor la RAM virtual?",
+      "opts": [
+        "Usa almacenamiento como apoyo a la RAM; no iguala su velocidad",
+        "Suma memoria con la misma velocidad que RAM física",
+        "Aumenta la RAM física con una configuración"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Almacenamiento",
+      "q": "Para videos largos, ¿qué diferencia hay entre 128 y 256 GB?",
+      "opts": [
+        "Más espacio y necesariamente más RAM",
+        "Más capacidad y necesariamente más velocidad",
+        "Más espacio útil; no implica más RAM"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Pantalla",
+      "q": "Cliente usa mapas al sol. ¿Qué comparar?",
+      "opts": [
+        "Solo resolución y frecuencia de refresco",
+        "Brillo sostenido al aire libre y legibilidad",
+        "Brillo pico HDR de una zona pequeña"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Pantalla",
+      "q": "¿Qué mejora principalmente una pantalla de 120 Hz frente a 60 Hz?",
+      "opts": [
+        "Fluidez de movimiento si el contenido lo permite",
+        "Detalle de imagen fija sin cambiar resolución",
+        "Fotogramas de todas las apps aunque no los generen"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Pantalla",
+      "q": "¿Qué aporta una tasa adaptativa?",
+      "opts": [
+        "Mantiene el máximo para reducir consumo",
+        "Reduce resolución y deja siempre el mismo refresco",
+        "Ajusta refresco según contenido para equilibrar fluidez y consumo"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Qué prueba compara mejor cámaras para retratos nocturnos?",
+      "opts": [
+        "Comparar solo los megapíxeles anunciados",
+        "Misma luz, distancia, enfoque y movimiento",
+        "Foto diurna a distancia distinta"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "50 MP frente a 108 MP: ¿qué conclusión es válida?",
+      "opts": [
+        "Resolución potencial distinta; la calidad depende de varios factores",
+        "108 MP siempre produce mejor exposición",
+        "50 MP siempre captura mejor movimiento"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Qué diferencia principal tiene zoom óptico frente a recorte digital?",
+      "opts": [
+        "Ambos recortan igual y solo cambia la etiqueta",
+        "El óptico amplía exclusivamente por software",
+        "Usa óptica para acercar; el digital recorta o procesa"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Cámara",
+      "q": "OIS ayuda en foto con poca luz. ¿Qué no resuelve por sí solo?",
+      "opts": [
+        "Trepidación propia de la cámara",
+        "Movimiento del sujeto fotografiado",
+        "Pequeños movimientos de la mano del usuario"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Qué implica una apertura f/1.6 frente a f/2.0, a igualdad de condiciones?",
+      "opts": [
+        "Abertura relativa mayor; puede captar más luz",
+        "Abertura relativa menor; capta más luz",
+        "Igual abertura relativa si tienen mismos MP"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Batería",
+      "q": "Dos equipos tienen 6,000 mAh. ¿Qué determina su autonomía real?",
+      "opts": [
+        "Solo el valor de mAh, por ser idéntico",
+        "Solo la potencia máxima del cargador",
+        "Consumo de pantalla, chip, red y uso"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Carga",
+      "q": "¿Por qué 80 W no asegura mitad de tiempo frente a 40 W?",
+      "opts": [
+        "La potencia máxima se sostiene idéntica todo el ciclo",
+        "La potencia varía durante el ciclo y por temperatura",
+        "La capacidad de batería garantiza una relación exacta"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Carga",
+      "q": "¿Qué debes comprobar para ofrecer carga rápida?",
+      "opts": [
+        "Compatibilidad de equipo, cargador y cable",
+        "Potencia del cargador aunque el cable no sea compatible",
+        "Puerto USB-C sin importar protocolo"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Conectividad",
+      "q": "Cliente quiere usar eSIM. ¿Qué compruebas?",
+      "opts": [
+        "Modelo y tamaño de pantalla",
+        "Solo que el equipo tenga 5G",
+        "Modelo, variante, operador y plan compatibles"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Conectividad",
+      "q": "¿Qué necesita un pago NFC móvil además del chip?",
+      "opts": [
+        "Solo que el equipo tenga Bluetooth",
+        "Servicio de pago, tarjeta y terminal compatibles",
+        "Solo que el comercio tenga internet"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Resistencia",
+      "q": "¿Cómo explicar IP68 o IP69 en ventas?",
+      "opts": [
+        "Protección bajo pruebas específicas; revisar límites del fabricante",
+        "Autorización de uso en cualquier agua a igual profundidad",
+        "Garantía automática por todo daño de líquidos"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Migración",
+      "q": "Antes de transferir WhatsApp entre sistemas, ¿qué verificas?",
+      "opts": [
+        "Que ambos tengan NFC activado",
+        "Solo que las fotos se vean en la galería",
+        "Método compatible, respaldo y requisitos de la app"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Audio",
+      "q": "¿Cómo comparar claridad de voces entre dos equipos?",
+      "opts": [
+        "Solo cantidad de altavoces y potencia anunciada",
+        "Mismo audio, volumen comparable y entorno",
+        "Volumen máximo distinto para cada equipo"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Ventas",
+      "q": "Un cliente pide más megapíxeles por fotos de niños. ¿Qué demostrar?",
+      "opts": [
+        "Enfoque y captura de movimiento en condiciones similares",
+        "Una foto estática ampliada al máximo",
+        "Solo la resolución en ficha"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Ventas",
+      "q": "Cliente pide el celular que carga más rápido. ¿Qué preguntar?",
+      "opts": [
+        "Qué potencia nominal prefiere sin saber hábitos",
+        "Qué batería tiene su celular sin preguntar uso",
+        "Cuánto tiempo tiene para cargar y qué autonomía necesita"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Ventas",
+      "q": "Cliente guarda 90 GB y muchos videos. ¿Qué revisar?",
+      "opts": [
+        "Solo frecuencia de pantalla y capacidad nominal",
+        "Espacio utilizable y crecimiento de archivos",
+        "Solo RAM y capacidad nominal"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Software",
+      "q": "¿Qué distingue una actualización de seguridad?",
+      "opts": [
+        "Corrige vulnerabilidades aunque no cambie la interfaz",
+        "Solo incorpora un diseño diferente",
+        "Solo aumenta la capacidad física de RAM"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Conectividad",
+      "q": "Cliente se queja de llamadas en mala señal. ¿Qué probar?",
+      "opts": [
+        "Solo velocidad Wi-Fi máxima",
+        "Solo cantidad de antenas anunciada",
+        "Calidad de red y llamadas en escenarios comparables"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Procesador",
+      "q": "¿Qué diferencia hay entre CPU y GPU en juegos?",
+      "opts": [
+        "CPU y GPU siempre hacen exactamente lo mismo",
+        "CPU procesa lógica; GPU renderiza gráficos",
+        "CPU renderiza todos los gráficos; GPU guarda apps"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "¿Qué ventaja puede aportar combinar píxeles en poca luz?",
+      "opts": [
+        "Mejor señal por píxel resultante a menor resolución de salida",
+        "Mayor resolución de salida sin cambiar la señal",
+        "Zoom óptico adicional sin cambiar lente"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Pantalla",
+      "q": "¿Qué diferencia 240 Hz táctiles de 120 Hz de refresco?",
+      "opts": [
+        "Ambas miden únicamente fotogramas por segundo",
+        "Ambas miden exclusivamente resolución visual",
+        "Medición de entradas frente a actualización de imagen"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Seguridad",
+      "q": "¿Cómo explicar las actualizaciones de un modelo específico?",
+      "opts": [
+        "Suponer que todas las variantes reciben lo mismo",
+        "Consultar política oficial de región y modelo",
+        "Usar el plazo del último flagship para toda la marca"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Reno16 F 5G",
+      "q": "Según la ficha de Academy, ¿qué conjunto corresponde al Reno16 F 5G?",
+      "opts": [
+        "7,000 mAh + 80 W + Dimensity 7300",
+        "7,000 mAh + 45 W + Dimensity 7300",
+        "6,000 mAh + 80 W + Dimensity 7300"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Cámara",
+      "q": "Si un retrato de día sale nítido y de noche movido, ¿qué comparar?",
+      "opts": [
+        "Solo resolución a pleno día",
+        "Solo distancia focal y color de carcasa",
+        "Obturación, luz y estabilidad del sujeto"
+      ],
+      "ans": 2
+    }
+  ],
+  "legend": [
+    {
+      "cat": "Procesador",
+      "q": "A: 90 FPS al inicio, 42 al minuto 20. B: 60 y 58. Cliente juega media hora. ¿Qué evidencia pesa más?",
+      "opts": [
+        "B, por FPS sostenidos en esa prueba",
+        "A, por el máximo inicial",
+        "A, por promedio de sus dos mediciones"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Procesador",
+      "q": "A y B logran 60 FPS; A consume 20% y B 13% en la misma prueba. Cliente prioriza batería. ¿Qué eliges?",
+      "opts": [
+        "A, porque ambos entregan 60 FPS",
+        "B, aunque los ajustes gráficos sean distintos",
+        "B, si temperatura, ajuste y duración son equivalentes"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Procesador",
+      "q": "Un chip de 4 nm y otro de 6 nm dan resultados similares. ¿Qué puedes afirmar?",
+      "opts": [
+        "El de 6 nm necesariamente sostiene más rendimiento",
+        "El nodo no basta; compara consumo y rendimiento real",
+        "El de 4 nm necesariamente consume menos en todo uso"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Memoria",
+      "q": "A: 8 GB físicos + 8 virtuales; B: 12 físicos. Cliente multitarea pesada. ¿Qué es más sólido?",
+      "opts": [
+        "Comparar recargas de apps y RAM física; 16 GB combinados no equivalen a 16 GB físicos",
+        "Elegir A porque 16 supera a 12 sin otra prueba",
+        "Elegir B solo por RAM sin probar gestión de apps"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Memoria",
+      "q": "A dispone de 105 GB libres de 128; B 225 de 256. Cliente ya usa 95 y crece 15 al mes. ¿Qué recomendar?",
+      "opts": [
+        "A; capacidad nominal excede 95 GB",
+        "B solo si aumenta RAM virtual a 16 GB",
+        "B; A no cubre ni un mes adicional completo"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Memoria",
+      "q": "A tiene 256 GB sin expansión; B 128 con microSD. Cliente almacena apps grandes y videos. ¿Qué verificar?",
+      "opts": [
+        "Preferir microSD por velocidad siempre superior",
+        "Qué datos admiten microSD y espacio interno real",
+        "Sumar capacidades como si todas las apps pudieran moverse"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Pantalla",
+      "q": "A: pico 3,000 nits; B: HBM 1,500; uso a pleno sol prolongado. ¿Qué comparación es válida?",
+      "opts": [
+        "Medir brillo sostenido de pantalla completa en sol",
+        "Elegir A, porque 3,000 es el doble",
+        "Elegir B, porque el HBM siempre supera cualquier pico"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Pantalla",
+      "q": "A tiene 120 Hz, juego limitado a 60 FPS. ¿Qué promesa es correcta?",
+      "opts": [
+        "Duplica necesariamente fotogramas del juego",
+        "Reduce a la mitad la latencia total sin otras pruebas",
+        "Puede mejorar interfaz; no convierte juego limitado en 120 FPS"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Pantalla",
+      "q": "Jugador nota retraso y ambos equipos tienen 120 Hz. ¿Qué prueba adicional importa?",
+      "opts": [
+        "Solo tamaño y resolución de pantalla",
+        "Latencia táctil a visual y FPS sostenidos",
+        "Solo tasa de refresco anunciada"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Pantalla",
+      "q": "Cliente lee texto fijo durante horas. ¿Qué evaluar para menor consumo?",
+      "opts": [
+        "Consumo real con brillo igual y refresco adaptativo compatible",
+        "Elegir la mayor frecuencia para todo texto",
+        "Forzar 120 Hz y reducir resolución como único criterio"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Cámara",
+      "q": "A: 108 MP y ruido alto en interiores; B: 50 MP y captura nítida. Cliente fotografía niños. ¿Qué pesa más?",
+      "opts": [
+        "A si permite recortar mejor de día",
+        "A si la foto tiene más píxeles aunque esté movida",
+        "B si captura movimiento de forma repetible"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Cámara",
+      "q": "A: OIS, exposición larga; B: exposición corta con menos luz. Niño corre. ¿Qué compara mejor?",
+      "opts": [
+        "Detalle de objetos quietos en una toma",
+        "Nitidez del sujeto en varias tomas bajo igual luz",
+        "OIS como prueba de congelar movimiento"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "A: tele óptico 3x; B: 3x por recorte de sensor. Cliente hace retratos lejanos. ¿Qué demostrar?",
+      "opts": [
+        "Detalle y perspectiva a igual encuadre y distancia",
+        "Solo número 3x sin distinguir método",
+        "Solo megapíxeles de cámara principal"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Cámara",
+      "q": "En una escena con ventana brillante y cara oscura, ¿qué prueba importa?",
+      "opts": [
+        "Brillo global de la foto sin revisar rostro",
+        "Resolución máxima sin comprobar contraste",
+        "Detalle en altas luces y rostro con HDR en igual escena"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Cámara",
+      "q": "Dos teléfonos anuncian 200 MP. Uno usa diferente óptica. ¿Qué comparación evita una promesa falsa?",
+      "opts": [
+        "Comparar únicamente recortes a distinto zoom",
+        "Prueba de detalle a misma distancia y luz, incluido enfoque",
+        "Dar por idéntico el resultado por resolución"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "A: video 4K 60 sin OIS disponible; B: 4K 30 estabilizado. Cliente camina grabando. ¿Qué hacer?",
+      "opts": [
+        "Probar ambos modos y priorizar estabilidad según su uso",
+        "Elegir 60 FPS sin revisar vibración",
+        "Elegir 30 FPS porque siempre estabiliza mejor"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Batería",
+      "q": "A: 7,000 mAh dura 10 h de prueba; B: 6,000 dura 11 h. Cliente quiere duración similar. ¿Qué evidencia pesa?",
+      "opts": [
+        "A por 1,000 mAh extra",
+        "A por capacidad aunque su duración medida sea menor",
+        "B en esa prueba comparable"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Carga",
+      "q": "A llega 30%→70% en 14 min; B 0%→100% en 38 min. Cliente dispone de 15 min con 30%. ¿Qué verificar?",
+      "opts": [
+        "Comparar solo potencia máxima anunciada",
+        "Comparar ambos del mismo 30% durante los 15 min",
+        "Extrapolar linealmente los 38 min de B"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Carga",
+      "q": "A anuncia 80 W y B 65 W, ambos tardan 38 min en prueba. ¿Qué vender?",
+      "opts": [
+        "El tiempo medido y condiciones; no afirmar A más rápido",
+        "A como más rápido por potencia pico",
+        "B como más rápido por usar menos vatios"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Carga",
+      "q": "Cliente tiene un cargador USB-C de 100 W. ¿Qué promesa es segura?",
+      "opts": [
+        "Prometer 100 W porque es USB-C",
+        "Prometer velocidad máxima del equipo por capacidad del cargador",
+        "Validar protocolo, cable y potencia negociada"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Batería",
+      "q": "Cliente juega conectado en ambiente cálido. ¿Qué consejo es sólido?",
+      "opts": [
+        "Prometer que cualquier carga lenta elimina el calor",
+        "Vigilar temperatura y seguir recomendaciones del fabricante",
+        "Aumentar brillo para reducir carga térmica"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Conectividad",
+      "q": "A y B tienen 5G. Cliente usa un operador con bandas concretas. ¿Qué comprobación falta?",
+      "opts": [
+        "Bandas y variante, cobertura y compatibilidad del operador",
+        "Solo que ambos indiquen 5G",
+        "Solo velocidad máxima teórica del módem"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Conectividad",
+      "q": "Cliente quiere eSIM más SIM física activa; modelo ofrece eSIM. ¿Qué falta?",
+      "opts": [
+        "Asumir ambas activas por tener eSIM",
+        "Asumir tres líneas activas por admitir perfiles eSIM",
+        "Comprobar combinaciones simultáneas y compatibilidad regional"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Resistencia",
+      "q": "Cliente pide grabar en piscina: equipo IP69. ¿Qué responder?",
+      "opts": [
+        "IP69 implica resistencia ilimitada al cloro",
+        "No equivale a permiso de inmersión recreativa; revisar instrucciones",
+        "IP69 garantiza cualquier profundidad de piscina"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Resistencia",
+      "q": "Un equipo resiste chorro de agua bajo prueba. ¿Qué puedes asegurar?",
+      "opts": [
+        "Solo las condiciones certificadas, no golpes ni agua salada",
+        "Que resiste agua salada si el chorro fue fuerte",
+        "Que cualquier caída mantiene intacto el sellado"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Migración",
+      "q": "Cliente cambia iPhone→Android y necesita chats. ¿Qué paso reduce mejor el riesgo de perder chats?",
+      "opts": [
+        "Transferir solo fotos y asumir que chats pasan",
+        "Copiar carpeta de WhatsApp suponiendo restauración entre sistemas",
+        "Identificar método oficial, requisitos y respaldo antes de iniciar"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Migración",
+      "q": "Cliente tiene 100 GB y equipo nuevo 128 GB nominal. ¿Qué verificar antes de mover?",
+      "opts": [
+        "Que ambos equipos conecten por Wi-Fi y ya",
+        "Espacio libre real, datos esenciales y respaldo",
+        "Que 128 supera 100 sin considerar sistema"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Audio",
+      "q": "A suena más fuerte; B tiene voces más claras a igual volumen. Cliente oye podcasts. ¿Qué elegir?",
+      "opts": [
+        "B si la claridad se mantiene en prueba comparable",
+        "A por máximo volumen sin atender distorsión",
+        "A si tiene más altavoces sin probar voz"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Ventas",
+      "q": "Cliente exige 120 FPS porque vio 120 Hz. ¿Respuesta precisa?",
+      "opts": [
+        "Garantizar 120 FPS por la pantalla",
+        "Afirmar 60 FPS máximos para todos los juegos",
+        "120 Hz permite mayor refresco; verificar FPS del juego real"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Ventas",
+      "q": "Presupuesto limita; cliente prioriza fotos familiares, carga y espacio. A gana potencia, B gana las tres pruebas. ¿Qué recomendar?",
+      "opts": [
+        "A porque más potencia garantiza mejores fotos",
+        "B si satisface esas necesidades y presupuesto",
+        "A por ser el procesador más potente"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Ventas",
+      "q": "Una ficha dice 6 años de batería. ¿Qué aclarar?",
+      "opts": [
+        "Condiciones de ensayo y significado de la estimación; no garantía universal",
+        "6 años de autonomía con una sola carga",
+        "6 años de salud idéntica para todos los usuarios"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Software",
+      "q": "Dos equipos tienen la misma versión Android, pero políticas distintas. ¿Qué comparar?",
+      "opts": [
+        "Solo número de versión actual",
+        "Asumir igual soporte por compartir versión",
+        "Compromiso de actualizaciones por variante y seguridad"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Seguridad",
+      "q": "Cliente pide teléfono seguro para pagos. ¿Qué conjunto revisar?",
+      "opts": [
+        "Solo almacenamiento cifrado sin parches",
+        "Actualizaciones, bloqueo, app de pago compatible y configuración",
+        "Solo NFC y reconocimiento facial"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "Cámara",
+      "q": "Cliente fotografía conciertos; 200 MP y zoom alto no bastan. ¿Qué prueba vende mejor?",
+      "opts": [
+        "Foco, detalle y ruido a distancia y luz similar",
+        "Cantidad máxima de zoom sin evaluar foto",
+        "Foto a pleno sol con cámara principal"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "Conectividad",
+      "q": "Una llamada se corta al entrar en tienda. Otro equipo tiene mejor Wi-Fi. ¿Qué evidencia es relevante?",
+      "opts": [
+        "Comparar Wi-Fi para concluir que la voz móvil mejora",
+        "Comparar velocidad de descarga máxima en otro lugar",
+        "Probar la red de llamadas y operador en ese lugar"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "Procesador",
+      "q": "A exporta video 10% más rápido, B mantiene temperatura y batería mejores. Cliente edita mucho sin enchufe. ¿Qué recomendar?",
+      "opts": [
+        "B solo por tener batería mayor sin medir exportación",
+        "Comparar rendimiento total, consumo y temperatura en sesiones reales",
+        "A solo por exportar más rápido"
+      ],
+      "ans": 1
+    }
+  ]
+};
 
   // =========================================================================
   // 7. COLECCIÓN DE 18 COMPAÑEROS OLLIE
@@ -9346,26 +10293,17 @@ Argumento del asesor: "${rawArg}"`,
   }
 
   function buildShuffledRetoQuestions(levelId, count) {
-   const primaryPool = (RETO_BANKS[levelId] || RETO_BANKS.reto || []).slice().sort(() => Math.random() - 0.5);
-   const secondaryPool = levelId === 'legend'
-    ? [...(RETO_BANKS.master || []), ...(RETO_BANKS.reto || [])].sort(() => Math.random() - 0.5)
-    : levelId === 'master'
-    ? [...(RETO_BANKS.reto || [])].sort(() => Math.random() - 0.5)
-    : [];
-   const combined = [...primaryPool, ...secondaryPool];
-   const out = [];
-   for (let i = 0; i < count; i += 1) {
-    const base = combined[i % combined.length];
-    const correctText = base.opts[base.ans];
-    const shuffled = base.opts.slice().sort(() => Math.random() - 0.5);
-    out.push({
-     cat: base.cat,
-     q: base.q,
-     opts: shuffled,
-     ans: shuffled.indexOf(correctText)
-    });
+   // Cada dificultad tiene su propio banco; no se rellena con preguntas más fáciles.
+   function shuffle(items) {
+    const out=items.slice();
+    for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+    return out;
    }
-   return out;
+   const pool=RETO_BANKS[levelId]||RETO_BANKS.reto;
+   return shuffle(pool).slice(0,count).map(base=>{
+    const opts=shuffle(base.opts);
+    return {cat:base.cat,q:base.q,opts,ans:opts.indexOf(base.opts[base.ans])};
+   });
   }
 
   function startReto(levelId) {
