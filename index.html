@@ -6223,26 +6223,30 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   function academyPathTitle(root,title,sub){academyPathEl('h3',title,root,'text-lg font-black');academyPathEl('p',sub,root,'text-xs text-slate-500 dark:text-slate-400 mt-1');}
   function academyPathCanView(){return state.user&&!state.user.isGuest&&academySessionRole()==='promoter';}
   // Reto formativo (independiente del examen): el servidor elige el contenido y conserva los avances.
+  const ACADEMY_QUEST_LEVELS=['','Básico','Avanzado','Extremo'];
+  function academyQuestLevel(q){return Number(q.level||1);}
   function academyQuestValid(q){return !!q&&typeof q.title==='string'&&typeof q.summary==='string'&&typeof q.tag==='string'&&Number.isInteger(q.stage)&&q.stage>=0&&q.stage<=4&&(academyMasterTrialActive()?q.run_id===null:typeof q.run_id==='string');}
   async function academyQuestMount(root){
    const epoch=academyEpoch;
    if(!root?.isConnected||root.querySelector('[data-academy-quest]'))return;
    const card=academyPathEl('section','Preparando tu reto…',root,'mt-3 rounded-3xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-3');card.dataset.academyQuest='true';
    try{
-    const q=await academyPathRpc('academy_quest_current');
+    const q=await academyPathRpc('academy_quest_levels_current');
     if(!card.isConnected||epoch!==academyEpoch)return;
     if(!academyQuestValid(q))throw Error('Reto no disponible');
     card.replaceChildren();
     const top=academyPathEl('div','',card,'flex items-center gap-3');academyTipVisual(top,q);
     const words=academyPathEl('div','',top,'min-w-0 space-y-1');
-    academyPathEl('p',q.stage===4?'Reto completado':q.stage>0?'Tu reto te espera':'¿Aceptas el reto?',words,'text-xs font-extrabold text-[#008E4B]');
+    academyPathEl('p',q.stage===4&&academyQuestLevel(q)===3?'Reto completado':q.stage>0?'Tu reto te espera':'¿Aceptas el reto?',words,'text-xs font-extrabold text-[#008E4B]');
     academyPathEl('h4',q.title,words,'text-lg font-black leading-tight');
-    academyPathEl('span',q.tag,words,'text-xs text-slate-500 dark:text-slate-400');
+    academyPathEl('span',q.tag+' · Nivel '+academyQuestLevel(q)+' de 3 · '+ACADEMY_QUEST_LEVELS[academyQuestLevel(q)],words,'text-xs text-slate-500 dark:text-slate-400');
     academyPathEl('p',q.summary,card,'text-sm leading-relaxed');
-    if(q.stage===4){
-     academyPathEl('p','🏅 Medalla de dominio conseguida. Tu siguiente reto estará disponible mañana.',card,'text-sm font-bold text-emerald-700 dark:text-emerald-300');
+    const levels=academyPathEl('div','',card,'grid grid-cols-3 gap-2');
+    for(let i=1;i<=3;i++){const done=i<academyQuestLevel(q)||(i===academyQuestLevel(q)&&q.stage===4);academyPathEl('span',(done?'✓ ':'')+ACADEMY_QUEST_LEVELS[i],levels,'text-[10px] text-center font-bold rounded-lg p-2 '+(done?'bg-emerald-500/15 text-[#008E4B]':i===academyQuestLevel(q)?'bg-emerald-500 text-white':'bg-slate-100 dark:bg-slate-800 text-slate-500'));}
+    if(q.stage===4&&academyQuestLevel(q)===3){
+     academyPathEl('p','🏅 Dominio extremo completado. Tu siguiente reto estará disponible mañana.',card,'text-sm font-bold text-emerald-700 dark:text-emerald-300');
     }else{
-     academyPathButton(card,q.stage>0?'Continuar reto':'Aceptar el reto',()=>academyQuestOpen(q)).classList.add('w-full');
+     academyPathButton(card,academyQuestLevel(q)>1?'Continuar nivel '+ACADEMY_QUEST_LEVELS[academyQuestLevel(q)]:q.stage>0?'Continuar reto':'Aceptar el reto',()=>academyQuestOpen(q)).classList.add('w-full');
      academyPathEl('p','A tu ritmo · Puedes continuar después',card,'text-xs text-center text-slate-500 dark:text-slate-400');
     }
    }catch(e){if(card.isConnected&&epoch===academyEpoch){card.replaceChildren();academyPathEl('p','Tu reto no está disponible en este momento.',card,'text-sm');academyPathButton(card,'Reintentar',()=>{card.remove();void academyQuestMount(root);},false);}}
@@ -6263,7 +6267,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     academyPathEl('h3','El Camino del Máster',top,'text-sm font-black text-[#008E4B]');
     const closeBtn=academyPathButton(top,'×',close,false);closeBtn.setAttribute('aria-label','Cerrar y continuar después');
     const bar=academyPathEl('div','',box,'grid grid-cols-3 gap-2');
-    for(let i=1;i<=3;i++){academyPathEl('div','',bar,'h-2 rounded-full '+(q.stage>=i?'bg-emerald-500':'bg-slate-200 dark:bg-slate-700'));}
+    for(let i=1;i<=3;i++){const done=i<academyQuestLevel(q)||(i===academyQuestLevel(q)&&q.stage===4);const color=done?'bg-emerald-500 text-white':i===academyQuestLevel(q)?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300':'bg-slate-100 dark:bg-slate-800 text-slate-500';academyPathEl('span',(done?'✓ ':'')+ACADEMY_QUEST_LEVELS[i],bar,'text-[10px] font-bold text-center p-2 rounded-lg '+color);}
    }
    function panel(title,text){
     const c=academyPathEl('section','',box,'rounded-2xl bg-slate-50 dark:bg-slate-800 p-4 space-y-1');
@@ -6274,19 +6278,23 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     if(busy||!alive())return;busy=true;
     const active=Array.from(box.querySelectorAll('button')).slice(1);active.forEach(b=>b.disabled=true);
     try{
-     const result=await academyPathRpc('academy_quest_step',{p_run:q.run_id,p_stage:q.stage,p_choice:choice});
+     const result=await academyPathRpc('academy_quest_levels_step',{p_run:q.run_id,p_level:academyQuestLevel(q),p_stage:q.stage,p_position:Number(q.position||0),p_choice:choice});
      if(!alive())return;if(!academyQuestValid(result))throw Error('Respuesta inválida');q=result;draw();
     }catch(e){if(alive()){active.forEach(b=>b.disabled=false);academyPathEl('p','No se pudo guardar el avance. Inténtalo de nuevo.',box,'text-sm text-rose-600');}}
     finally{busy=false;}
    }
    function draw(){
     if(!alive())return;base();
-    const stageLabel=['Aceptar el reto','Descubre la técnica','Domina la técnica','Demuestra tu dominio','Reto completado'][q.stage];
-    academyPathEl('p',q.stage>0&&q.stage<4?'Etapa '+q.stage+' de 3 · '+stageLabel:stageLabel,box,'text-xs font-bold text-slate-500 dark:text-slate-400');
+    const stageLabel=['Aceptar el reto','Descubre la técnica','Domina la técnica','Demuestra tu dominio','Nivel completado'][q.stage];
+    const lvl=academyQuestLevel(q);
+    academyPathEl('p','Nivel '+lvl+' de 3 · '+ACADEMY_QUEST_LEVELS[lvl]+(lvl>1&&q.stage===2?' · Caso '+q.position+' de '+q.question_count:' · '+stageLabel),box,'text-xs font-bold text-slate-500 dark:text-slate-400');
     academyPathEl('h2',q.title,box,'text-2xl font-black leading-tight');
     if(q.feedback)academyPathEl('p',q.feedback,box,'rounded-xl p-3 text-sm '+(q.retry?'bg-amber-500/10 text-amber-800 dark:text-amber-300':'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'));
     if(q.stage===0){academyPathEl('p',q.summary,box,'text-sm');academyPathButton(box,'Comenzar',()=>advance()).classList.add('w-full');}
-    if(q.stage===1){
+    if(q.stage===1&&lvl>1){
+     const hero=academyPathEl('div','',box,'flex items-center gap-3');academyTipVisual(hero,q);academyPathEl('p',q.intro||'Resuelve cuatro situaciones de venta.',hero,'text-sm leading-relaxed');academyPathButton(box,'Comenzar nivel',()=>advance()).classList.add('w-full');
+    }
+    if(q.stage===1&&lvl===1){
      const hero=academyPathEl('div','',box,'flex items-center gap-3');academyTipVisual(hero,q);
      academyPathEl('p',q.concept,hero,'text-sm leading-relaxed');
      panel('Ejemplo cotidiano',q.example);panel('Cómo venderlo',q.sell);panel('En piso',q.demo);
@@ -6299,9 +6307,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     }
     if(q.stage===4){
      academyPathEl('div','🏅',box,'text-6xl text-center');
-     academyPathEl('p','¡Dominaste la técnica!',box,'text-center text-xl font-black');
-     academyPathEl('p',academyMasterTrialActive()?'Puedes seguir explorando Academy.':'Has conseguido una medalla de dominio. Encuentra tus medallas en Mi crecimiento.',box,'text-sm text-center');
-     academyPathButton(box,'Listo',close).classList.add('w-full');
+     academyPathEl('p',lvl===3?'¡Dominio extremo alcanzado!':'¡Nivel '+ACADEMY_QUEST_LEVELS[lvl]+' completado!',box,'text-center text-xl font-black');
+     if(lvl<3){
+      academyPathEl('p','Has desbloqueado el nivel '+ACADEMY_QUEST_LEVELS[lvl+1]+'. Puedes continuar ahora o después.',box,'text-sm text-center');
+      const next=academyPathButton(box,'Continuar al nivel '+ACADEMY_QUEST_LEVELS[lvl+1],async()=>{if(busy||!alive())return;busy=true;next.disabled=true;try{const v=await academyPathRpc('academy_quest_levels_current',{p_preview_level:academyMasterTrialActive()?lvl+1:1});if(!alive())return;if(!academyQuestValid(v))throw Error('Nivel no disponible');q=v;draw();}catch(e){if(alive()){next.disabled=false;academyPathEl('p','No se pudo cargar el nivel. Reintenta.',box,'text-sm text-rose-600');}}finally{busy=false;}});next.classList.add('w-full');
+      academyPathButton(box,'Continuar más tarde',close,false).classList.add('w-full');
+     }else{academyPathEl('p','Completaste los tres niveles. Tu siguiente reto se desbloquea mañana.',box,'text-sm text-center');academyPathButton(box,'Listo',close).classList.add('w-full');}
     }
    }
    draw();if(q.stage===0)await advance();
@@ -6329,7 +6340,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    try{const data=await academyPathRpc('academy_path_status');if(!root.isConnected||epoch!==academyEpoch)return;
     const grid=academyPathEl('div','',root,'grid grid-cols-2 gap-2 mt-4');
     for(const [label,val] of [['Contenidos explorados',data.explored_count],['Desafíos realizados',data.challenge_count]]){const c=academyPathEl('div','',grid,'p-3 rounded-2xl bg-slate-100 dark:bg-slate-800');academyPathEl('strong',String(val??0),c,'block text-2xl font-black text-[#00A859]');academyPathEl('span',label,c,'text-xs');}
-    const medalBox=academyPathEl('div','',root,'mt-3');void academyPathRpc('academy_quest_current').then(q=>{if(medalBox.isConnected&&epoch===academyEpoch&&academyQuestValid(q)){const n=academyPathEl('div','',medalBox,'rounded-2xl bg-emerald-500/10 p-3');academyPathEl('strong','🏅 '+Number(q.medals||0)+' medallas de dominio',n,'block text-sm font-extrabold');academyPathEl('span','Retos formativos completados',n,'text-xs text-slate-500 dark:text-slate-400');}}).catch(()=>{});
+    const medalBox=academyPathEl('div','',root,'mt-3');void academyPathRpc('academy_quest_levels_current').then(q=>{if(medalBox.isConnected&&epoch===academyEpoch&&academyQuestValid(q)){const n=academyPathEl('div','',medalBox,'rounded-2xl bg-emerald-500/10 p-3');academyPathEl('strong','🏅 '+Number(q.medals||0)+' medallas de dominio',n,'block text-sm font-extrabold');academyPathEl('span','Retos formativos completados',n,'text-xs text-slate-500 dark:text-slate-400');}}).catch(()=>{});
     const note=data.challenge_available?'Hay un desafío disponible si deseas practicar.':data.in_progress?'Puedes retomar tu desafío cuando quieras.':'Puedes seguir explorando el contenido libremente.';
     academyPathEl('p',note,root,'text-sm mt-3');if(data.challenge_available||data.in_progress)academyPathButton(root,data.in_progress?'Continuar evaluación':'Realizar evaluación de seguimiento',academyPathOpenChallenge,false).classList.add('mt-2');
     academyPathButton(root,'Ver recomendación de Ollie',()=>switchMainTab('home'),false).classList.add('mt-2');
@@ -6347,6 +6358,37 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     academyPathEl('p','Pregunta '+q.index+' de '+q.total,box,'text-xs font-bold text-[#00A859]');academyPathEl('strong',q.question,box,'block text-lg');for(const [i,o] of [...q.options,'No lo sé'].entries()){academyPathButton(box,o,async()=>{const btns=[...box.querySelectorAll('button')];btns.forEach(b=>b.disabled=true);try{show(await academyPathRpc('academy_path_answer',{p_attempt:q.attempt_id,p_index:q.index,p_answer:i}));}catch(e){if(alive()){btns.forEach(b=>b.disabled=false);academyPathEl('p','No se pudo registrar. Reintenta o cierra para continuar después.',box,'text-xs text-red-500');}}},false).classList.add('block','w-full','text-left');}}
    base();academyPathEl('p','Preparando desafío…',box);
    try{show(await academyPathRpc('academy_path_start'));}catch(e){if(alive()){base();academyPathEl('p','El desafío no está disponible en este momento. Puedes continuar usando Academy.',box,'text-sm');}}
+  }
+  function academyQuestStaffMount(root,persons,detail=false){
+   const panel=academyPathEl('section','',root,'am-card');
+   const heading=academyPathEl('div','',panel,'am-meter-line');
+   academyPathEl('strong','Retos formativos · Camino del Máster',heading);
+   const content=academyPathEl('div','',panel);
+   const reload=academyPathEl('button','Actualizar',heading,'am-button');reload.type='button';reload.onclick=load;
+   async function load(){
+    if(!panel.isConnected)return;reload.disabled=true;content.replaceChildren();academyPathEl('p','Consultando niveles…',content,'am-muted');
+    try{
+     const data=await academyPathRpc('academy_quest_staff_report');if(!panel.isConnected)return;content.replaceChildren();
+     const allowed=new Map(persons.map(x=>[String(x.id),x.name||x.email||'Élite']));
+     const rows=(Array.isArray(data)?data:[]).filter(x=>allowed.has(String(x.uid)));
+     const summary=academyPathEl('div','',content,'am-detail-grid');
+     for(const [label,value] of [['Retos iniciados',rows.reduce((n,x)=>n+Number(x.accepted||0),0)],['Básico completado',rows.reduce((n,x)=>n+Number(x.basic||0),0)],['Avanzado completado',rows.reduce((n,x)=>n+Number(x.advanced||0),0)],['Extremo completado',rows.reduce((n,x)=>n+Number(x.extreme||0),0)]]){
+      const c=academyPathEl('div','',summary,'am-card');academyPathEl('strong',String(value),c);academyPathEl('p',label,c,'am-muted');
+     }
+     if(!rows.length){academyPathEl('p','Sin retos iniciados registrados para esta vista.',content,'am-muted');return;}
+     for(const row of rows){
+      if(!detail)academyPathEl('p',allowed.get(String(row.uid))+' · '+row.accepted+' iniciados · '+row.extreme+' extremos',content,'am-muted');
+      if(detail)for(const h of row.history||[]){
+       const item=academyPathEl('div','',content,'am-card');academyPathEl('strong',h.title,item);academyPathEl('p',h.topic+' · Asignado '+academyPathDate(h.offered_at),item,'am-muted');
+       const levs=Array.isArray(h.levels)?h.levels:[];
+       academyPathEl('p','Básico: '+(h.stage===4?'Completado · '+academyPathDate(h.basic_completed_at):'En progreso'),item);
+       for(const lvl of [2,3]){const l=levs.find(x=>Number(x.level)===lvl);const st=l?.completed_at?'Completado · '+academyPathDate(l.completed_at):l?.started_at?'En progreso · '+Math.max(0,Number(l.position)-1)+'/4 casos':l?'Disponible':'Pendiente';academyPathEl('p',ACADEMY_QUEST_LEVELS[lvl]+': '+st,item);}
+      }
+     }
+    }catch(e){if(panel.isConnected){content.replaceChildren();academyPathEl('p','Datos de retos no disponibles o sin permiso de progreso.',content,'am-muted');}}
+    finally{if(panel.isConnected)reload.disabled=false;}
+   }
+   void load();
   }
   async function academyPathStaffDetail(root,id){
    const c=academyPathEl('div','Consultando evolución…',root,'am-card');
@@ -9435,13 +9477,13 @@ Argumento del asesor: "${rawArg}"`,
     <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
      <div>
       <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Agilidad Mental en Piso</span>
-      <h2 class="text-lg sm:text-xl font-black">Reto Contrarreloj OPPO MX</h2>
+      <h2 class="text-lg sm:text-xl font-black">Contrarreloj OPPO MX</h2>
       <p class="text-xs text-slate-500 dark:text-slate-400">Elige un nivel y responde antes de que el reloj llegue a cero para ganar XP. Cada acierto suma 3 s y cada error resta 5 s.</p>
      </div>
 
      ${r.summary ? `
       <div class="p-4 rounded-2xl bg-gradient-to-r from-[#046A38] to-[#00A859] text-white space-y-1">
-       <div class="text-xs font-extrabold uppercase">${r.summary.timedOut ? '⏰ Tiempo agotado' : '🏁 ¡Reto Completado!'} · ${esc(r.summary.levelName)}</div>
+       <div class="text-xs font-extrabold uppercase">${r.summary.timedOut ? '⏰ Tiempo agotado' : '🏁 ¡Contrarreloj completado!'} · ${esc(r.summary.levelName)}</div>
        <div class="text-xl font-black">${r.summary.score} / ${r.summary.total} aciertos (${r.summary.pct}%) · +${r.summary.earnedXp} XP</div>
       </div>
      ` : ''}
@@ -10377,6 +10419,7 @@ Argumento del asesor: "${rawArg}"`,
     kpi('Evaluados',ready?String(rr.length):'—','Diagnóstico inicial');
     kpi('Pendientes',ready?String(Math.max(0,people.length-rr.length)):'—','Sin diagnóstico terminado','am-kpi-pending');
     kpi('Promedio de conocimiento',average!==null?average+'%':'Sin datos','Promedio de evaluados','am-kpi-average');
+    if(!(preview&&!scope.progress))academyQuestStaffMount(body,people.map(x=>({id:x.id,name:nameForDisplay(x)})));
     const coverage=card(body);coverage.classList.add('am-coverage');
     const covered=ready&&people.length?Math.round(100*rr.length/people.length):null;
     meter(coverage,'Cobertura de evaluación',covered,covered===null?'—':covered+'% · '+rr.length+'/'+people.length);
@@ -10490,7 +10533,7 @@ Argumento del asesor: "${rawArg}"`,
      for(const {d} of groups.values())d.addEventListener('toggle',()=>{if(d.open)loadAnswers();});
     }
     const pathSection=section(body,'El Camino del Máster · evolución');
-    if(preview&&!scope.progress)el('p','Sin permiso de progreso.',card(pathSection));else void academyPathStaffDetail(pathSection,x.id);
+    if(preview&&!scope.progress)el('p','Sin permiso de progreso.',card(pathSection));else {academyQuestStaffMount(pathSection,[{id:x.id,name:nameForDisplay(x)}],true);void academyPathStaffDetail(pathSection,x.id);}
     practiceDetail(x);
     const activity=section(body,'Actividad y progreso');const activityGrid=el('div','',activity);activityGrid.className='am-detail-grid';
     metric('XP',x.xp??'No disponible',activityGrid);metric('Cursos',Array.isArray(x.courses)?x.courses.length:'No disponible',activityGrid);
@@ -10500,6 +10543,7 @@ Argumento del asesor: "${rawArg}"`,
    function directory(mode='performance'){
     const isDirectory=mode==='directory';
     body.replaceChildren();title(isDirectory?(masterMode?'Directorio de Élites':'Mi equipo de Élites'):'Rendimiento individual');
+    if(!isDirectory&&!(preview&&!scope.progress))academyQuestStaffMount(body,people.map(x=>({id:x.id,name:nameForDisplay(x)})));
     const subnav=el('div','',body);subnav.className='am-subtabs';
     for(const [key,label] of [['Rendimiento','Resultados'],['Directorio',masterMode?'Directorio':'Mi equipo'],...(masterMode?[['Gestión','Equipos']]:[])]){
      const b=button(label,()=>goMaster(key),subnav);if((isDirectory&&key==='Directorio')||(!isDirectory&&key==='Rendimiento'))b.setAttribute('aria-current','page');
