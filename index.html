@@ -7183,6 +7183,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    if(!root?.isConnected||root.querySelector('[data-academy-quest]'))return;
    const card=academyPathEl('section','Preparando tu reto…',root,'mt-3 rounded-3xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-3');card.dataset.academyQuest='true';
    try{
+    if(!academyMasterTrialActive())await retoAnalyticsFlush();
     const q=await academyPathRpc('academy_quest_levels_current');
     if(!card.isConnected||epoch!==academyEpoch)return;
     if(!academyQuestValid(q))throw Error('Reto no disponible');
@@ -7338,6 +7339,62 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
       }
      }
     }catch(e){if(panel.isConnected){content.replaceChildren();academyPathEl('p','Datos de retos no disponibles o sin permiso de progreso.',content,'am-muted');}}
+    finally{if(panel.isConnected)reload.disabled=false;}
+   }
+   void load();
+  }
+  function academyCRStaffMount(root,persons,detail=false){
+   const panel=academyPathEl('section','',root,'am-card');
+   const head=academyPathEl('div','',panel,'am-meter-line');
+   academyPathEl('strong','Contrarreloj · análisis de respuestas',head);
+   const reload=academyPathEl('button','Actualizar',head,'am-button');reload.type='button';reload.onclick=load;
+   const content=academyPathEl('div','',panel);
+   const levels={reto:'Normal',master:'Alta presión',legend:'Punto crítico'};
+   function entry(parent,label,value){
+    const c=academyPathEl('div','',parent,'am-card');academyPathEl('strong',String(value),c);academyPathEl('p',label,c,'am-muted');
+   }
+   async function load(){
+    if(!panel.isConnected)return;reload.disabled=true;content.replaceChildren();academyPathEl('p','Consultando Contrarreloj…',content,'am-muted');
+    try{
+     const args=detail&&persons.length===1?{p_uid:persons[0].id}:{};
+     const data=await academyPathRpc('academy_cr_staff_report',args);
+     if(!panel.isConnected)return;content.replaceChildren();
+     const allowed=new Map(persons.map(x=>[String(x.id),x.name||'Élite']));
+     const rows=(Array.isArray(data)?data:[]).filter(x=>allowed.has(String(x.uid)));
+     academyPathEl('p','Últimos 30 días · partidas registradas desde esta actualización.',content,'am-muted');
+     const grid=academyPathEl('div','',content,'am-detail-grid');
+     for(const [label,key] of [['Partidas','rounds'],['Aciertos','correct'],['Errores reales','wrong'],['Sin responder','unanswered']])entry(grid,label,rows.reduce((n,x)=>n+Number(x[key]||0),0));
+     if(!rows.length){academyPathEl('p','Todavía no hay partidas registradas para esta vista.',content,'am-muted');return;}
+     const cats=new Map(),questions=new Map();
+     for(const r of rows){
+      for(const t of r.topics||[]){const v=cats.get(t.category)||{answered:0,wrong:0,unanswered:0};v.answered+=Number(t.answered||0);v.wrong+=Number(t.wrong||0);v.unanswered+=Number(t.unanswered||0);cats.set(t.category,v);}
+      for(const q of r.errors||[]){const v=questions.get(q.id)||{...q,count:0};v.count+=Number(q.count||0);questions.set(q.id,v);}
+     }
+     const ordered=[...cats.entries()].filter(x=>x[1].wrong>0).sort((a,b)=>b[1].wrong-a[1].wrong);
+     if(ordered.length){
+      const topics=academyPathEl('div','',content,'am-card');academyPathEl('strong','Temas con más errores',topics);
+      for(const [cat,v] of ordered){const line=academyPathEl('div','',topics,'am-meter-line');academyPathEl('span',cat,line);academyPathEl('strong',v.wrong+'/'+v.answered+' respuestas incorrectas',line);}
+     }
+     if(questions.size){
+      const fold=academyPathEl('details','',content,'am-card');academyPathEl('summary','Preguntas más falladas',fold,'font-bold');
+      for(const q of [...questions.values()].sort((a,b)=>b.count-a.count).slice(0,detail?98:15)){const c=academyPathEl('div','',fold,'am-card');academyPathEl('strong',q.question,c);academyPathEl('p',q.category+' · '+q.count+' errores',c,'am-muted');academyPathEl('p','Respuesta correcta: '+q.expected,c);}
+     }
+     for(const row of rows){
+      const person=academyPathEl('div','',content,'am-card');academyPathEl('strong',allowed.get(String(row.uid)),person);
+      academyPathEl('p',row.rounds+' partidas · '+row.wrong+' errores · '+row.unanswered+' sin responder',person,'am-muted');
+      academyPathEl('p',row.focus?'Prioridad detectada para Ollie: '+row.focus:'Sin prioridad nueva por Contrarreloj',person);
+      if(detail){
+       academyPathEl('strong','Historial reciente · respuestas incorrectas',person);
+       for(const h of row.history||[]){
+        const fold=academyPathEl('details','',person,'am-card');
+        academyPathEl('summary',(levels[h.level]||h.level)+' · '+academyPathDate(h.date)+' · '+h.score+'/'+h.total+' aciertos',fold);
+        academyPathEl('p',(h.timed_out?'Tiempo agotado':'Ronda finalizada')+' · '+h.unanswered+' sin responder',fold,'am-muted');
+        if(!h.wrong?.length)academyPathEl('p','Sin respuestas incorrectas.',fold);
+        for(const q of h.wrong||[]){const c=academyPathEl('div','',fold,'am-card');academyPathEl('strong',q.question,c);academyPathEl('p','Tema: '+q.category,c,'am-muted');academyPathEl('p','Respondió: '+q.chosen,c,'am-muted').style.color='#fda4af';academyPathEl('p','Respuesta correcta: '+q.expected,c).style.color='#86efac';}
+       }
+      }
+     }
+    }catch(e){if(panel.isConnected){content.replaceChildren();academyPathEl('p','No se pudieron consultar las partidas o no tienes permiso de progreso.',content,'am-muted');}}
     finally{if(panel.isConnected)reload.disabled=false;}
    }
    void load();
@@ -10521,12 +10578,55 @@ Argumento del asesor: "${rawArg}"`,
     for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
     return out;
    }
-   const pool=RETO_BANKS[levelId]||RETO_BANKS.reto;
+   const bankLevel=RETO_BANKS[levelId]?levelId:'reto';
+   const pool=RETO_BANKS[bankLevel].map((base,index)=>({...base,id:'cr-v1-'+bankLevel+'-'+index}));
    return shuffle(pool).slice(0,count).map(base=>{
     const opts=shuffle(base.opts);
-    return {cat:base.cat,q:base.q,opts,ans:opts.indexOf(base.opts[base.ans])};
+    return {id:base.id,cat:base.cat,q:base.q,opts,ans:opts.indexOf(base.opts[base.ans]),optionMap:opts.map(o=>base.opts.indexOf(o))};
    });
   }
+
+  // Cola por cuenta autenticada: solo informa partidas reales de promotores.
+  const retoAnalyticsLocks=new Map();
+  function retoAnalyticsOwner(){
+   return academySessionRole()==='promoter'&&academyVerifiedAccess?.id?String(academyVerifiedAccess.id):null;
+  }
+  function retoAnalyticsKey(uid){return 'academy-cr-queue-v1:'+uid;}
+  function retoAnalyticsRead(uid){
+   try{const rows=JSON.parse(safeStorage.getItem(retoAnalyticsKey(uid))||'[]');return Array.isArray(rows)?rows:[];}catch(e){return [];}
+  }
+  function retoAnalyticsWrite(uid,rows){safeStorage.setItem(retoAnalyticsKey(uid),JSON.stringify(rows));}
+  function retoAnalyticsId(){
+   try{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}catch(e){return null;}
+  }
+  function retoAnalyticsFlush(){
+   const uid=retoAnalyticsOwner();
+   if(!uid||!supabaseClient)return Promise.resolve(false);
+   if(retoAnalyticsLocks.has(uid))return retoAnalyticsLocks.get(uid);
+   if(!retoAnalyticsRead(uid).length)return Promise.resolve(true);
+   const task=(async()=>{
+    try{
+     while(retoAnalyticsOwner()===uid){
+      const item=retoAnalyticsRead(uid)[0];if(!item)return true;
+      const result=await academyPathRpc('academy_cr_submit_owned',item);
+      if(result?.saved!==true)throw Error('Sin confirmación');
+      retoAnalyticsWrite(uid,retoAnalyticsRead(uid).filter(q=>q.p_id!==item.p_id));
+     }
+    }catch(e){console.warn('Contrarreloj: sincronización pendiente',e?.code||e?.message||'');}
+    return false;
+   })();
+   retoAnalyticsLocks.set(uid,task);task.finally(()=>{if(retoAnalyticsLocks.get(uid)===task)retoAnalyticsLocks.delete(uid);});return task;
+  }
+  function retoAnalyticsSave(r,timedOut){
+   const owner=r.analyticsOwner;
+   if(!owner||owner!==retoAnalyticsOwner()||!r.analyticsId)return;
+   const rows=retoAnalyticsRead(owner);
+   const item={p_owner:owner,p_id:r.analyticsId,p_level:r.levelId,p_items:r.questions.map((q,i)=>({id:q.id,choice:r.analyticsChoices[i]??null})),p_timed_out:!!timedOut};
+   if(!rows.some(x=>x.p_id===item.p_id))retoAnalyticsWrite(owner,[...rows,item]);
+   void retoAnalyticsFlush();
+  }
+  window.addEventListener('online',()=>{void retoAnalyticsFlush();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void retoAnalyticsFlush();});
 
   function startReto(levelId) {
    retoCloseResultDialog(false);
@@ -10545,6 +10645,7 @@ Argumento del asesor: "${rawArg}"`,
     score: 0,
     lastFeedback: null,
     questions: buildShuffledRetoQuestions(lvl.id, lvl.count),
+    analyticsOwner:retoAnalyticsOwner(),analyticsId:retoAnalyticsId(),analyticsChoices:[],
     summary: null,
     intervalId: null
    };
@@ -10575,7 +10676,9 @@ Argumento del asesor: "${rawArg}"`,
    const r = state.reto;
    if (!r.running) return;
    const q = r.questions[r.qIdx];
-   if (!q) return;
+   if (!q||!Number.isInteger(optIdx)||optIdx<0||optIdx>=q.opts.length) return;
+   if(!Array.isArray(r.analyticsChoices))r.analyticsChoices=[];
+   r.analyticsChoices[r.qIdx]=q.optionMap?.[optIdx]??null;
 
    if (optIdx === q.ans) {
     r.score += 1;
@@ -10677,6 +10780,7 @@ Argumento del asesor: "${rawArg}"`,
     popupPending:true
    };
 
+   retoAnalyticsSave(r,timedOut);
    addXp(earnedXp, `${lvl.name} (${pct}%)`);
    if(state.mainTab==='practice'&&state.practiceTab==='reto')renderPracticeReto();
   }
@@ -11310,6 +11414,7 @@ Argumento del asesor: "${rawArg}"`,
       if(error)throw error;
       if(!data||!['master','supervisor','promoter'].includes(data.role))throw new Error('RESPUESTA');
       academyVerifiedAccess={role:data.role,email:String(user.email||'').trim().toLowerCase(),id:user.id,epoch};
+      if(data.role==='promoter')void retoAnalyticsFlush();
       if(['master','supervisor'].includes(data.role)){
        academyShowMain();
        return;
@@ -11726,7 +11831,7 @@ Argumento del asesor: "${rawArg}"`,
     kpi('Evaluados',ready?String(rr.length):'—','Diagnóstico inicial');
     kpi('Pendientes',ready?String(Math.max(0,people.length-rr.length)):'—','Sin diagnóstico terminado','am-kpi-pending');
     kpi('Promedio de conocimiento',average!==null?average+'%':'Sin datos','Promedio de evaluados','am-kpi-average');
-    if(!(preview&&!scope.progress))academyQuestStaffMount(body,people.map(x=>({id:x.id,name:nameForDisplay(x)})));
+    if(!(preview&&!scope.progress)){const members=people.map(x=>({id:x.id,name:nameForDisplay(x)}));academyQuestStaffMount(body,members);academyCRStaffMount(body,members);}
     const coverage=card(body);coverage.classList.add('am-coverage');
     const covered=ready&&people.length?Math.round(100*rr.length/people.length):null;
     meter(coverage,'Cobertura de evaluación',covered,covered===null?'—':covered+'% · '+rr.length+'/'+people.length);
@@ -11840,7 +11945,7 @@ Argumento del asesor: "${rawArg}"`,
      for(const {d} of groups.values())d.addEventListener('toggle',()=>{if(d.open)loadAnswers();});
     }
     const pathSection=section(body,'El Camino del Máster · evolución');
-    if(preview&&!scope.progress)el('p','Sin permiso de progreso.',card(pathSection));else {academyQuestStaffMount(pathSection,[{id:x.id,name:nameForDisplay(x)}],true);void academyPathStaffDetail(pathSection,x.id);}
+    if(preview&&!scope.progress)el('p','Sin permiso de progreso.',card(pathSection));else {academyQuestStaffMount(pathSection,[{id:x.id,name:nameForDisplay(x)}],true);academyCRStaffMount(pathSection,[{id:x.id,name:nameForDisplay(x)}],true);void academyPathStaffDetail(pathSection,x.id);}
     practiceDetail(x);
     const activity=section(body,'Actividad y progreso');const activityGrid=el('div','',activity);activityGrid.className='am-detail-grid';
     metric('XP',x.xp??'No disponible',activityGrid);metric('Cursos',Array.isArray(x.courses)?x.courses.length:'No disponible',activityGrid);
@@ -11850,7 +11955,7 @@ Argumento del asesor: "${rawArg}"`,
    function directory(mode='performance'){
     const isDirectory=mode==='directory';
     body.replaceChildren();title(isDirectory?(masterMode?'Directorio de Élites':'Mi equipo de Élites'):'Rendimiento individual');
-    if(!isDirectory&&!(preview&&!scope.progress))academyQuestStaffMount(body,people.map(x=>({id:x.id,name:nameForDisplay(x)})));
+    if(!isDirectory&&!(preview&&!scope.progress)){const members=people.map(x=>({id:x.id,name:nameForDisplay(x)}));academyQuestStaffMount(body,members);academyCRStaffMount(body,members);}
     const subnav=el('div','',body);subnav.className='am-subtabs';
     for(const [key,label] of [['Rendimiento','Resultados'],['Directorio',masterMode?'Directorio':'Mi equipo'],...(masterMode?[['Gestión','Equipos']]:[])]){
      const b=button(label,()=>goMaster(key),subnav);if((isDirectory&&key==='Directorio')||(!isDirectory&&key==='Rendimiento'))b.setAttribute('aria-current','page');
