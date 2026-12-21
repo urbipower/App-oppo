@@ -10199,8 +10199,8 @@ Argumento del asesor: "${rawArg}"`,
   }
 
   // Contrarreloj: Android nativo primero, Web Audio / vibración web como respaldo.
-  let retoAudioContext=null, retoWarningTimer=null, retoWarningBand=0, retoSoundEnabled=true;
-  let retoFeedbackEpoch=0, retoTestActive=false;
+  let retoAudioContext=null, retoWarningTimer=null, retoWarningBand=0;
+  let retoFeedbackEpoch=0;
   const retoAudioNodes=new Set();
   function retoOnScreen(){
    const main=document.getElementById('mainApp');
@@ -10226,7 +10226,6 @@ Argumento del asesor: "${rawArg}"`,
   function retoUnlockAudio(){
    const native=retoNativeFeedback();
    if(native)try{native('prepare').catch(()=>{});}catch(e){}
-   if(!retoSoundEnabled)return;
    try{
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio)return;
@@ -10239,14 +10238,14 @@ Argumento del asesor: "${rawArg}"`,
     source.onended=()=>source.disconnect();
    }catch(e){}
   }
-  function retoPlayTick(test=false){
-   if(!retoSoundEnabled||(!test&&!retoOnScreen())||!retoAudioContext||retoAudioContext.state!=='running')return false;
+  function retoPlayTick(){
+   if(!retoOnScreen()||!retoAudioContext||retoAudioContext.state!=='running')return false;
    try{
     const ctx=retoAudioContext, t=ctx.currentTime;
     for(const [delay,frequency,volume] of [[0,1600,.23],[.037,870,.13]]){
      const start=t+delay,oscillator=ctx.createOscillator(),gain=ctx.createGain();
      oscillator.type='triangle';
-     oscillator.frequency.setValueAtTime(frequency*(state.reto.timeLeft<=3&&!test?1.18:1),start);
+     oscillator.frequency.setValueAtTime(frequency*(state.reto.timeLeft<=3?1.18:1),start);
      oscillator.frequency.exponentialRampToValueAtTime(frequency*.68,start+.045);
      gain.gain.setValueAtTime(.001,start);
      gain.gain.linearRampToValueAtTime(volume,start+.003);
@@ -10259,40 +10258,29 @@ Argumento del asesor: "${rawArg}"`,
     return true;
    }catch(e){return false;}
   }
-  async function retoPulseFeedback(band,test=false){
+  async function retoPulseFeedback(band){
    const epoch=retoFeedbackEpoch,duration=band===3?180:band===2?140:110;
-   const valid=()=>epoch===retoFeedbackEpoch&&(test?retoTestActive:retoCountdownBand()>0);
+   const valid=()=>epoch===retoFeedbackEpoch&&retoCountdownBand()>0;
    if(!valid())return {audio:false,vibration:false};
    let result={audio:false,vibration:false};
    const native=retoNativeFeedback();
    if(native){
-    try{result=await native('pulse',{duration,sound:retoSoundEnabled,urgent:band===3})||result;}catch(e){}
+    try{result=await native('pulse',{duration,sound:true,urgent:band===3})||result;}catch(e){}
    }
    if(!valid())return {audio:false,vibration:false};
    if(!result.vibration)result.vibration=retoVibrate(duration);
-   if(retoSoundEnabled&&!result.audio)result.audio=retoPlayTick(test);
+   if(!result.audio)result.audio=retoPlayTick();
    return result;
   }
   function stopRetoVibration(){
    if(retoWarningTimer!==null){clearTimeout(retoWarningTimer);retoWarningTimer=null;}
    retoWarningBand=0;
-   retoFeedbackEpoch++;retoTestActive=false;
+   retoFeedbackEpoch++;
    const native=retoNativeFeedback();
    if(native)try{native('stop').catch(()=>{});}catch(e){}
    retoVibrate(0);
    for(const node of retoAudioNodes){try{node.stop();}catch(e){}}
    retoAudioNodes.clear();
-  }
-  async function retoTestFeedback(){
-   if(state.reto.running||retoTestActive)return;
-   stopRetoVibration();retoUnlockAudio();retoTestActive=true;
-   const epoch=retoFeedbackEpoch;
-   await new Promise(resolve=>setTimeout(resolve,250));
-   if(epoch!==retoFeedbackEpoch||!retoTestActive||document.hidden)return;
-   const result=await retoPulseFeedback(3,true);
-   if(epoch!==retoFeedbackEpoch)return;
-   retoTestActive=false;
-   showToast('Prueba: '+(result.vibration?'vibración enviada':'vibración no disponible')+' · '+(!retoSoundEnabled?'sonido desactivado':result.audio?'tictac enviado':'sonido no disponible')+'. Revisa el volumen multimedia y la vibración del dispositivo.',result.audio||result.vibration?'ok':'warn');
   }
   function retoCountdownBand(){
    const t=state.reto.timeLeft;
@@ -10804,18 +10792,13 @@ Argumento del asesor: "${rawArg}"`,
       </button>
      ` : ''}
 
-     <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-      <input type="checkbox" ${retoSoundEnabled?'checked':''} onchange="retoSoundEnabled=this.checked" class="accent-[#00A859] w-4 h-4">
-      Tictac de cuenta regresiva (últimos 10 s)
-     </label>
-     <button type="button" onclick="retoTestFeedback()" class="w-full rounded-xl border border-[#00A859]/40 text-[#008E4B] py-2 text-sm font-bold">Probar sonido y vibración</button>
      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       ${RETO_LEVELS.map((lvl) => `
        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-3">
         <div class="space-y-1">
          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">+${lvl.xp} XP Máx</span>
          <h3 class="font-black text-sm">${esc(lvl.name)}</h3>
-         <p class="text-xs text-slate-500 dark:text-slate-400">${esc(lvl.subtitle)} · ${lvl.count} preguntas en ${lvl.secs}s · +3 s por acierto, -5 s por error · vibración en los últimos 10 s</p>
+         <p class="text-xs text-slate-500 dark:text-slate-400">${esc(lvl.subtitle)} · ${lvl.count} preguntas en ${lvl.secs}s · +3 s por acierto, -5 s por error · tictac y vibración en los últimos 10 s</p>
         </div>
         <button type="button" onclick="startReto('${lvl.id}')" class="w-full py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs transition">
          Iniciar Nivel
