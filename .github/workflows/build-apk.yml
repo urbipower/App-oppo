@@ -348,6 +348,160 @@ jobs:
               }
           }
           ACADEMY_PLUGIN
+          cat > "$JAVA_DIR/AcademyFeedbackPlugin.java" <<'ACADEMY_FEEDBACK'
+          package mx.oppo.academymx;
+          
+          import android.content.Context;
+          import android.media.AudioAttributes;
+          import android.media.SoundPool;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.os.VibratorManager;
+          import android.os.SystemClock;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          
+          @CapacitorPlugin(name = "AcademyFeedback")
+          public class AcademyFeedbackPlugin extends Plugin {
+              private SoundPool pool;
+              private int tick;
+              private int stream;
+              private volatile boolean loaded;
+              private long lastPulse;
+          
+              private boolean allowed() {
+                  try {
+                      String u = getBridge().getWebView().getUrl();
+                      if (u == null) return false;
+                      Uri uri = Uri.parse(u);
+                      String path = uri.getPath();
+                      return "https".equals(uri.getScheme())
+                          && "urbipower.github.io".equalsIgnoreCase(uri.getHost())
+                          && ("/App-oppo/".equals(path) || "/App-oppo/index.html".equals(path) || "/App-oppo".equals(path));
+                  } catch (Exception ignored) { return false; }
+              }
+          
+              private Vibrator vibrator() {
+                  if (Build.VERSION.SDK_INT >= 31) {
+                      VibratorManager manager = (VibratorManager) getContext().getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                      return manager == null ? null : manager.getDefaultVibrator();
+                  }
+                  return (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+              }
+          
+              private void initSound() {
+                  if (pool != null) return;
+                  loaded = false;
+                  AudioAttributes attrs = new AudioAttributes.Builder()
+                      .setUsage(AudioAttributes.USAGE_GAME)
+                      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+                  pool = new SoundPool.Builder().setMaxStreams(1).setAudioAttributes(attrs).build();
+                  pool.setOnLoadCompleteListener((sp, id, status) -> {
+                      if (pool == sp && id == tick) loaded = status == 0;
+                  });
+                  tick = pool.load(getContext(), R.raw.academy_tick, 1);
+              }
+          
+              private void silence() {
+                  try { Vibrator v = vibrator(); if (v != null) v.cancel(); } catch (Exception ignored) {}
+                  try { if (pool != null && stream != 0) pool.stop(stream); } catch (Exception ignored) {}
+                  stream = 0;
+              }
+          
+              @PluginMethod
+              public void prepare(PluginCall call) {
+                  getActivity().runOnUiThread(() -> {
+                      if (!allowed()) { call.reject("Origen no autorizado.", "ORIGIN"); return; }
+                      try { initSound(); } catch (Exception ignored) {}
+                      JSObject ret = new JSObject();
+                      ret.put("audioReady", loaded);
+                      try { Vibrator v = vibrator(); ret.put("vibrationAvailable", v != null && v.hasVibrator()); }
+                      catch (Exception ignored) { ret.put("vibrationAvailable", false); }
+                      call.resolve(ret);
+                  });
+              }
+          
+              @PluginMethod
+              public void pulse(PluginCall call) {
+                  getActivity().runOnUiThread(() -> {
+                      if (!allowed()) { call.reject("Origen no autorizado.", "ORIGIN"); return; }
+                      JSObject ret = new JSObject();
+                      boolean vib = false, sound = false;
+                      int duration = Math.max(0, Math.min(200, call.getInt("duration", 100)));
+                      boolean wantsSound = Boolean.TRUE.equals(call.getBoolean("sound", true));
+                      boolean urgent = Boolean.TRUE.equals(call.getBoolean("urgent", false));
+                      long now = SystemClock.elapsedRealtime();
+                      if (now - lastPulse < 180) { ret.put("vibration", false); ret.put("audio", false); call.resolve(ret); return; }
+                      lastPulse = now;
+                      try {
+                          Vibrator v = vibrator();
+                          if (duration > 0 && v != null && v.hasVibrator()) {
+                              if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE));
+                              else v.vibrate(duration);
+                              vib = true;
+                          }
+                      } catch (Exception ignored) {}
+                      if (wantsSound) {
+                          try {
+                              initSound();
+                              if (loaded) {
+                                  if (stream != 0) pool.stop(stream);
+                                  stream = pool.play(tick, 0.8f, 0.8f, 1, 0, urgent ? 1.18f : 1f);
+                                  sound = stream != 0;
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                      ret.put("vibration", vib);
+                      ret.put("audio", sound);
+                      call.resolve(ret);
+                  });
+              }
+          
+              @PluginMethod
+              public void stop(PluginCall call) {
+                  getActivity().runOnUiThread(() -> { silence(); call.resolve(); });
+              }
+          
+              @Override protected void handleOnPause() {
+                  silence();
+                  super.handleOnPause();
+              }
+          
+              @Override protected void handleOnDestroy() {
+                  silence();
+                  if (pool != null) { pool.release(); pool = null; }
+                  loaded = false;
+                  super.handleOnDestroy();
+              }
+          }
+          ACADEMY_FEEDBACK
+          python3 - <<'ACADEMY_TICK'
+          # Short original two-part mechanical clock tick, mono PCM.
+          from pathlib import Path
+          import math, random, struct, wave
+          rate=22050
+          random.seed(227)
+          out=Path('android/app/src/main/res/raw/academy_tick.wav')
+          out.parent.mkdir(parents=True,exist_ok=True)
+          samples=[]
+          for i in range(int(rate*.115)):
+              t=i/rate
+              v=0
+              for delay,frequency,vol in ((0.,1600,.76),(.037,870,.47)):
+                  x=t-delay
+                  if 0<=x<.068:
+                      envelope=min(1,x/.002)*math.exp(-x*77)
+                      v+=vol*envelope*(.62*math.sin(2*math.pi*frequency*x)+.19*math.sin(2*math.pi*frequency*1.62*x)+.19*random.uniform(-1,1))
+              samples.append(struct.pack('<h',int(max(-1,min(1,v))*32767)))
+          with wave.open(str(out),'wb') as f:
+              f.setparams((1,2,rate,0,'NONE','not compressed'))
+              f.writeframes(b''.join(samples))
+          ACADEMY_TICK
           cat > "$JAVA_DIR/MainActivity.java" <<'ACADEMY_ACTIVITY'
           package mx.oppo.academymx;
 
@@ -358,6 +512,7 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(AcademySpeechPlugin.class);
+                  registerPlugin(AcademyFeedbackPlugin.class);
                   super.onCreate(savedInstanceState);
               }
           }
@@ -373,6 +528,8 @@ jobs:
           name = "{" + ns + "}name"
           if not any(e.get(name) == "android.permission.RECORD_AUDIO" for e in root.findall("uses-permission")):
               root.insert(0, ET.Element("uses-permission", {name: "android.permission.RECORD_AUDIO"}))
+          if not any(e.get(name) == "android.permission.VIBRATE" for e in root.findall("uses-permission")):
+              root.insert(0, ET.Element("uses-permission", {name: "android.permission.VIBRATE"}))
           queries = root.find("queries")
           if queries is None:
               queries = ET.SubElement(root, "queries")
