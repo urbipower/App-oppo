@@ -4520,9 +4520,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   }
 
   const RETO_LEVELS = [
-   { id: 'reto', name: 'Nivel 1 · Reto', subtitle: 'Calentamiento Comercial', count: 15, secs: 60, xp: 100, flash: 'none' },
+   { id: 'reto', name: 'Nivel 1 · Velocidad', subtitle: 'Calentamiento Comercial', count: 15, secs: 60, xp: 100, flash: 'none' },
    { id: 'master', name: 'Nivel 2 · Reno Máster', subtitle: 'Presión de Piso', count: 20, secs: 45, xp: 180, flash: 'last10' },
-   { id: 'legend', name: 'Nivel 3 · Reno Legendario', subtitle: 'Modo Extremo', count: 25, secs: 35, xp: 280, flash: 'always', vibrate: true }
+   { id: 'legend', name: 'Nivel 3 · Reno Legendario', subtitle: 'Modo Extremo', count: 25, secs: 35, xp: 280, flash: 'always' }
   ];
 
   // Ajuste de tiempo del reto: +3 s por acierto, -5 s por error
@@ -5907,6 +5907,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     state.reto.intervalId = null;
    }
    state.reto.running = false;
+   stopRetoVibration();
    updateChallengeFlashOverlay(false);
    stopClientVoiceDictation(false);
    stopAiDuelVoiceDictation(false);
@@ -6037,6 +6038,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    if(academyClientPickerState)closeAcademyClientPicker(false);
    practiceClockLast=practiceNow();
    state.mainTab = tabName;
+   if (tabName !== 'practice') stopRetoVibration();
    if (tabName !== 'practice') {
     stopClientVoiceDictation(false);
     stopAiDuelVoiceDictation(false);
@@ -8406,6 +8408,7 @@ function deepVs(oppo,comp,tech){
    if(academyClientPickerState)closeAcademyClientPicker(false);
    practiceClockLast=practiceNow();
    state.practiceTab = sub;
+   if (sub !== 'reto') stopRetoVibration();
    if (sub !== 'client') stopClientVoiceDictation(false);
    if (sub !== 'ai_duel') stopAiDuelVoiceDictation(false);
 
@@ -8424,6 +8427,8 @@ function deepVs(oppo,comp,tech){
     renderPracticeAiDuel();
    } else {
     renderPracticeReto();
+    syncRetoWarning();
+    updateChallengeFlashOverlay(shouldFlashChallenge());
    }
   }
 
@@ -9243,14 +9248,85 @@ Argumento del asesor: "${rawArg}"`,
    if (feed) feed.scrollTop = feed.scrollHeight;
   }
 
+  // Contrarreloj: audio sintetizado local, sin descargas. Se activa desde el gesto de inicio.
+  let retoAudioContext=null, retoWarningTimer=null, retoWarningBand=0, retoSoundEnabled=true;
+  const retoAudioNodes=new Set();
+  function retoOnScreen(){
+   const main=document.getElementById('mainApp');
+   return state.reto.running&&state.mainTab==='practice'&&state.practiceTab==='reto'&&!document.hidden&&!!state.user&&!!main&&!main.hidden&&!main.inert&&!main.classList.contains('hidden');
+  }
   function retoVibrate(ms) {
    try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(ms);
    } catch (e) {}
   }
-
+  function retoUnlockAudio(){
+   if(!retoSoundEnabled)return;
+   try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    if(!retoAudioContext||retoAudioContext.state==='closed')retoAudioContext=new Audio();
+    if(retoAudioContext.state!=='running')Promise.resolve(retoAudioContext.resume()).catch(()=>{});
+   }catch(e){}
+  }
+  function retoPlayTick(){
+   if(!retoSoundEnabled||!retoOnScreen()||!retoAudioContext||retoAudioContext.state!=='running')return;
+   try{
+    const ctx=retoAudioContext, t=ctx.currentTime;
+    const oscillator=ctx.createOscillator(), gain=ctx.createGain();
+    oscillator.type='triangle';
+    oscillator.frequency.setValueAtTime(state.reto.timeLeft<=3?1350:1000,t);
+    oscillator.frequency.exponentialRampToValueAtTime(460,t+0.055);
+    gain.gain.setValueAtTime(0.001,t);
+    gain.gain.linearRampToValueAtTime(0.10,t+0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001,t+0.075);
+    oscillator.connect(gain);gain.connect(ctx.destination);
+    retoAudioNodes.add(oscillator);
+    oscillator.onended=()=>{retoAudioNodes.delete(oscillator);oscillator.disconnect();gain.disconnect();};
+    oscillator.start(t);oscillator.stop(t+0.08);
+   }catch(e){}
+  }
   function stopRetoVibration() {
+   if(retoWarningTimer!==null){clearTimeout(retoWarningTimer);retoWarningTimer=null;}
+   retoWarningBand=0;
    retoVibrate(0);
+   for(const node of retoAudioNodes){try{node.stop();}catch(e){}}
+   retoAudioNodes.clear();
+  }
+  function retoCountdownBand(){
+   const t=state.reto.timeLeft;
+   return retoOnScreen()&&t>0&&t<=10?(t<=3?3:t<=6?2:1):0;
+  }
+  function syncRetoWarning(){
+   const band=retoCountdownBand();
+   if(!band){if(retoWarningBand)stopRetoVibration();return;}
+   if(retoWarningBand===band&&retoWarningTimer!==null)return;
+   if(retoWarningTimer!==null)clearTimeout(retoWarningTimer);
+   retoWarningBand=band;
+   function pulse(){
+    retoWarningTimer=null;
+    const nextBand=retoCountdownBand();
+    if(!nextBand){stopRetoVibration();return;}
+    retoWarningBand=nextBand;
+    retoVibrate(nextBand===3?160:nextBand===2?115:90);
+    retoPlayTick();
+    retoWarningTimer=setTimeout(pulse,nextBand===3?330:nextBand===2?550:1000);
+   }
+   pulse();
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRetoVibration();updateChallengeFlashOverlay(false);}else{syncRetoWarning();updateChallengeFlashOverlay(shouldFlashChallenge());}});
+  window.addEventListener('pagehide',stopRetoVibration);
+
+  // La imagen solo representa la reacción: no desbloquea ni entrega un Ollie.
+  function retoResultReaction(score,total){
+   const pct=total>0?score/total:0;
+   if(pct===1)return {ollie:'campeon-mx',line:'¡Impecable! Ni el reloj pudo contigo.'};
+   if(pct>=0.85)return {ollie:'dragon',line:'¡Modo leyenda! Estuviste a nada de la perfección.'};
+   if(pct>=0.70)return {ollie:'llamas',line:'¡Vas con todo! La próxima puedes romper tu récord.'};
+   if(pct>=0.50)return {ollie:'gamer',line:'Nada mal. ¡Todavía hay espacio para superarte!'};
+   if(pct>=0.30)return {ollie:'explorador',line:'Hay potencial… ¡pero no te confíes del reloj!'};
+   if(score===0)return {ollie:'clasico',line:'¡Uy! El reloj ganó esta ronda. Vamos por la revancha.'};
+   return {ollie:'hipopotamo',line:'¿Solo '+score+'? Creí que venías en modo Máster. ¡Vamos de nuevo!'};
   }
 
   function shouldFlashChallenge() {
@@ -9293,6 +9369,8 @@ Argumento del asesor: "${rawArg}"`,
   }
 
   function startReto(levelId) {
+   stopRetoVibration();
+   retoUnlockAudio();
    if (state.reto.intervalId) {
     clearInterval(state.reto.intervalId);
     state.reto.intervalId = null;
@@ -9316,13 +9394,15 @@ Argumento del asesor: "${rawArg}"`,
      finishReto(true);
      return;
     }
-    // Nivel más difícil: el celular vibra cada segundo durante los últimos 10 s
-    if (lvl.vibrate && state.reto.timeLeft <= 10) retoVibrate(state.reto.timeLeft <= 3 ? 400 : 150);
-    updateChallengeFlashOverlay(shouldFlashChallenge());
+    syncRetoWarning();
+    updateChallengeFlashOverlay(!document.hidden&&shouldFlashChallenge());
     const timerEl = document.getElementById('retoTimerBadge');
     if (timerEl) {
      timerEl.textContent = `⏱️ ${state.reto.timeLeft}s`;
-     if (shouldFlashChallenge()) timerEl.classList.add('animate-flash-yr');
+     timerEl.classList.toggle('animate-flash-yr',shouldFlashChallenge());
+     timerEl.classList.toggle('bg-rose-600',state.reto.timeLeft<=10);
+     timerEl.classList.toggle('bg-slate-900',state.reto.timeLeft>10);
+     timerEl.classList.add('text-white');
     }
    }, 1000);
 
@@ -9351,7 +9431,7 @@ Argumento del asesor: "${rawArg}"`,
     finishReto(true);
    } else {
     r.qIdx += 1;
-    if (r.timeLeft > 10) stopRetoVibration();
+    syncRetoWarning();
     updateChallengeFlashOverlay(shouldFlashChallenge());
     renderPracticeReto();
    }
@@ -9433,7 +9513,7 @@ Argumento del asesor: "${rawArg}"`,
    };
 
    addXp(earnedXp, `${lvl.name} (${pct}%)`);
-   renderPracticeReto();
+   if(state.mainTab==='practice'&&state.practiceTab==='reto')renderPracticeReto();
   }
 
   function renderPracticeReto() {
@@ -9448,7 +9528,7 @@ Argumento del asesor: "${rawArg}"`,
       <div class="flex items-center justify-between gap-2">
        <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-[#00A859] text-xs font-extrabold">Pregunta ${r.qIdx + 1} / ${r.questions.length} · ${esc(q.cat)}</span>
        <div class="flex items-center gap-2 shrink-0">
-        <span id="retoTimerBadge" class="px-3.5 py-1.5 rounded-full text-xs font-black ${flashNow ? 'animate-flash-yr' : 'bg-slate-900 text-white'}">⏱️ ${r.timeLeft}s</span>
+        <span id="retoTimerBadge" class="px-3.5 py-1.5 rounded-full text-xs font-black text-white ${r.timeLeft<=10?'bg-rose-600':'bg-slate-900'} ${flashNow?'animate-flash-yr':''}">⏱️ ${r.timeLeft}s</span>
         <button type="button" onclick="cancelReto()" class="px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">✕ Cancelar</button>
        </div>
       </div>
@@ -9473,6 +9553,7 @@ Argumento del asesor: "${rawArg}"`,
     return;
    }
 
+   const reaction=r.summary?retoResultReaction(r.summary.score,r.summary.total):null;
    box.innerHTML = `
     <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
      <div>
@@ -9482,19 +9563,29 @@ Argumento del asesor: "${rawArg}"`,
      </div>
 
      ${r.summary ? `
-      <div class="p-4 rounded-2xl bg-gradient-to-r from-[#046A38] to-[#00A859] text-white space-y-1">
-       <div class="text-xs font-extrabold uppercase">${r.summary.timedOut ? '⏰ Tiempo agotado' : '🏁 ¡Contrarreloj completado!'} · ${esc(r.summary.levelName)}</div>
-       <div class="text-xl font-black">${r.summary.score} / ${r.summary.total} aciertos (${r.summary.pct}%) · +${r.summary.earnedXp} XP</div>
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-[#046A38] to-[#00A859] text-white">
+       <div class="flex items-center gap-3">
+        <div class="shrink-0 rounded-2xl bg-white/20 p-1">${buildOllieAvatarSVG(reaction.ollie,96)}</div>
+        <div class="min-w-0 space-y-1">
+         <div class="text-xs font-extrabold uppercase">${r.summary.timedOut ? '⏰ Tiempo agotado' : '🏁 ¡Contrarreloj completado!'} · ${esc(r.summary.levelName)}</div>
+         <p class="font-black text-lg leading-tight">${esc(reaction.line)}</p>
+         <div class="text-sm font-bold">${r.summary.score} / ${r.summary.total} aciertos (${r.summary.pct}%) · +${r.summary.earnedXp} XP</div>
+        </div>
+       </div>
       </div>
      ` : ''}
 
+     <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+      <input type="checkbox" ${retoSoundEnabled?'checked':''} onchange="retoSoundEnabled=this.checked" class="accent-[#00A859] w-4 h-4">
+      Tictac de cuenta regresiva (últimos 10 s)
+     </label>
      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       ${RETO_LEVELS.map((lvl) => `
        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-3">
         <div class="space-y-1">
          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">+${lvl.xp} XP Máx</span>
          <h3 class="font-black text-sm">${esc(lvl.name)}</h3>
-         <p class="text-xs text-slate-500 dark:text-slate-400">${esc(lvl.subtitle)} · ${lvl.count} preguntas en ${lvl.secs}s · +3 s por acierto, -5 s por error${lvl.vibrate ? ' · vibra en los últimos 10 s' : ''}</p>
+         <p class="text-xs text-slate-500 dark:text-slate-400">${esc(lvl.subtitle)} · ${lvl.count} preguntas en ${lvl.secs}s · +3 s por acierto, -5 s por error · vibración en los últimos 10 s</p>
         </div>
         <button type="button" onclick="startReto('${lvl.id}')" class="w-full py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs transition">
          Iniciar Nivel
@@ -9933,6 +10024,7 @@ Argumento del asesor: "${rawArg}"`,
     return academyPanel('supervisor','Inicio',teamId);
    }
    function academyClose(){
+    stopRetoVibration();
     academyEpoch++;academyVerifiedAccess=null;academyMasterPreviewOllie=null;academyBackStack.length=0;
     const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
     document.getElementById('academyAdmin')?.remove();
