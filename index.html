@@ -441,7 +441,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.15</small>
+  <small>V16.16</small>
  </div>
  <script>
  (function(){
@@ -542,39 +542,48 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 
    <!-- Formulario Regístrate -->
    <form id="registerForm" onsubmit="handleProfileLogin(event)" class="space-y-3.5 hidden">
-    <div>
-     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nombre del Asesor</label>
-     <input id="regNameInput" type="text" placeholder="Ej. Carlos Hernández" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-    </div>
-    <div>
-     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tienda / sucursal</label>
-     <input id="regStoreInput" type="text" placeholder="Ej. Plaza Satélite" maxlength="200" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <section class="space-y-3">
+     <h3 class="text-sm font-black text-slate-800 dark:text-slate-100">Datos personales</h3>
+     <div>
+      <label for="regNameInput" class="block text-xs font-bold mb-1">Nombre(s)</label>
+      <input id="regNameInput" type="text" autocomplete="given-name" required maxlength="100" placeholder="Ej. Eduardo José" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+     </div>
+     <div>
+      <label for="regLastNameInput" class="block text-xs font-bold mb-1">Apellidos</label>
+      <input id="regLastNameInput" type="text" autocomplete="family-name" required maxlength="99" placeholder="Ej. García Hernández" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Escribe tu nombre completo tal como aparece en tu registro laboral.</p>
+     </div>
+     <div>
+      <label for="regEmailInput" class="block text-xs font-bold mb-1">Correo electrónico</label>
+      <input id="regEmailInput" type="email" autocomplete="email" required oninput="updateStarterUnlockState()" placeholder="nombre@correo.com" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div><label for="regPassInput" class="block text-xs font-bold mb-1">Contraseña</label>
+       <input id="regPassInput" type="password" autocomplete="new-password" required minlength="6" oninput="updateStarterUnlockState()" placeholder="Mín. 6 caracteres" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
+      <div><label for="regPassConfirmInput" class="block text-xs font-bold mb-1">Confirmar contraseña</label>
+       <input id="regPassConfirmInput" type="password" autocomplete="new-password" required minlength="6" oninput="updateStarterUnlockState()" placeholder="Repite contraseña" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
+     </div>
+    </section>
+    <section class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+     <h3 class="text-sm font-black text-slate-800 dark:text-slate-100">Región y punto de venta</h3>
+     <div class="grid grid-cols-2 gap-2.5">
+      <div><label for="regRegionInput" class="block text-xs font-bold mb-1">Región</label>
+       <select id="regRegionInput" required onchange="academyRegistrationLocation()" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]"><option value="R9" selected>R9</option></select></div>
+      <div><label for="regSubregionInput" class="block text-xs font-bold mb-1">Subregión</label>
+       <select id="regSubregionInput" disabled class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]"><option value="">Elige región</option></select></div>
+     </div>
      <div><label for="regChainInput" class="block text-xs font-bold mb-1">Cadena</label>
-      <input id="regChainInput" list="academyChains" placeholder="Ej. Telcel" maxlength="100" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-      <datalist id="academyChains"><option value="Telcel"></option><option value="AT&T"></option><option value="Movistar"></option><option value="Sears"></option><option value="Suburbia"></option><option value="Liverpool"></option><option value="Coppel"></option><option value="Elektra"></option><option value="Walmart"></option><option value="Palacio de Hierro"></option><option value="Sanborns"></option><option value="Distribuidor independiente"></option></datalist></div>
-     <div><label for="regRegionInput" class="block text-xs font-bold mb-1">Región</label>
-      <input id="regRegionInput" placeholder="Ej. Centro / CDMX" maxlength="100" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
-    </div>
-    <div><label for="regPromoterType" class="block text-xs font-bold mb-1">Tipo de promotor</label>
-     <select id="regPromoterType" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]"><option value="">Selecciona tu tipo</option><option value="Promotor">Promotor</option><option value="Promotor carrier">Promotor carrier</option></select>
-     <p class="text-[11px] text-slate-500 mt-1">Selecciona tu función comercial, no un permiso de acceso.</p>
-    </div>
-    <div>
-     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Correo Electrónico</label>
-     <input id="regEmailInput" type="email" oninput="updateStarterUnlockState()" placeholder="carlos@tiendamx.com" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-     <div>
-      <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Contraseña</label>
-      <input id="regPassInput" type="password" oninput="updateStarterUnlockState()" placeholder="Mín. 6 caracteres" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+      <select id="regChainInput" required onchange="academyRegistrationLocation()" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]"><option value="">Selecciona tu cadena</option><option value="Telcel">Telcel</option><option value="AT&amp;T">AT&amp;T</option><option value="Movistar">Movistar</option><option value="Sears">Sears</option><option value="Suburbia">Suburbia</option><option value="Liverpool">Liverpool</option><option value="Coppel">Coppel</option><option value="Elektra">Elektra</option><option value="Walmart">Walmart</option><option value="Palacio de Hierro">Palacio de Hierro</option><option value="Sanborns">Sanborns</option><option value="Distribuidor independiente">Distribuidor independiente</option><option value="__other__">Otra cadena</option></select>
+      <div id="regOtherChainWrap" class="hidden mt-2"><label for="regOtherChainInput" class="block text-xs font-bold mb-1">Nombre de la cadena</label><input id="regOtherChainInput" type="text" maxlength="100" disabled class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" placeholder="Escribe la cadena" /></div>
      </div>
-     <div>
-      <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Verificar Contraseña</label>
-      <input id="regPassConfirmInput" type="password" oninput="updateStarterUnlockState()" placeholder="Repite contraseña" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+     <div><label for="regStoreInput" class="block text-xs font-bold mb-1">Nombre de la tienda / sucursal</label>
+      <input id="regStoreInput" type="text" required placeholder="Ej. Lindavista, Plaza Aragón" maxlength="200" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Escribe solo el nombre de tu sucursal, sin repetir la cadena. Puede haber personas en la misma tienda.</p>
      </div>
-    </div>
+     <div><label for="regPromoterType" class="block text-xs font-bold mb-1">Tipo de promotor</label>
+      <select id="regPromoterType" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]"><option value="">Selecciona tu tipo</option><option value="Promotor">Promotor</option><option value="Promotor carrier">Promotor carrier</option></select>
+     </div>
+    </section>
 
     <div class="pt-1">
      <div class="flex items-center justify-between mb-1.5">
@@ -741,12 +750,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    </div>
    <form onsubmit="saveEditedProfile(event)" class="space-y-3">
     <div>
-     <label class="block text-xs font-bold mb-1">Nombre del Asesor</label>
-     <input id="editNameInput" type="text" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+     <label for="editNameInput" class="block text-xs font-bold mb-1">Nombre completo (nombre(s) y apellidos)</label>
+     <input id="editNameInput" type="text" required maxlength="200" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
     </div>
     <div>
-     <label class="block text-xs font-bold mb-1">Punto de Venta o Cadena</label>
-     <input id="editStoreInput" type="text" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+     <label for="editStoreInput" class="block text-xs font-bold mb-1">Nombre de la sucursal</label>
+     <input id="editStoreInput" type="text" required maxlength="200" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
     </div>
     <button type="submit" class="w-full py-3 rounded-2xl bg-[#00A859] text-white font-extrabold text-sm">Guardar Cambios</button>
    </form>
@@ -6149,7 +6158,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     if (regForm) regForm.classList.remove('hidden');
     if (tabReg) tabReg.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white dark:bg-slate-900 text-[#00A859] shadow-sm';
     if (tabLogin) tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 dark:text-slate-400';
-    renderStarterOllies();
+    academyRegistrationLocation();renderStarterOllies();
    }
   }
 
@@ -6285,13 +6294,70 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }
   }
 
+  // Clasificación común para registro, edición y directorio, sin alterar registros previos.
+  const ACADEMY_CHAINS=['Telcel','AT&T','Movistar','Sears','Suburbia','Liverpool','Coppel','Elektra','Walmart','Palacio de Hierro','Sanborns','Distribuidor independiente'];
+  const ACADEMY_REGIONS=['R9'];
+  const ACADEMY_SUBREGIONS={'R9':['A','B','C','D','E','F','G']};
+  const academyClean=value=>String(value??'').trim().replace(/\s+/g,' ');
+  const academyFold=value=>academyClean(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const academyChainKey=value=>academyFold(value).replace(/[^a-z0-9]/g,'');
+  function academyCanonicalChain(value){
+   const v=academyClean(value);if(!v||['sin registrar','sin cadena','no registrado','no disponible'].includes(academyFold(v)))return '';
+   return ACADEMY_CHAINS.find(c=>academyChainKey(c)===academyChainKey(v))||v;
+  }
+  function academyCanonicalRegion(value){
+   const raw=academyClean(value);if(!raw||['sin registrar','sin region','no registrado','no disponible'].includes(academyFold(raw)))return {base:'',sub:'',label:'',complete:false,legacy:false};
+   const m=raw.toUpperCase().match(/^R\s*([1-9])(?:[\s\-_.]*([A-Z]))?$/);
+   if(!m)return {base:'',sub:'',label:raw,complete:false,legacy:true};
+   const base='R'+m[1],sub=m[2]||'',choices=ACADEMY_SUBREGIONS[base]||[];
+   return {base,sub,label:base+(sub?'-'+sub:''),complete:ACADEMY_REGIONS.includes(base)&&choices.includes(sub),legacy:!ACADEMY_REGIONS.includes(base)||!!sub&&!choices.includes(sub)};
+  }
+  function academyRegionFromSelection(base,sub){
+   if(!ACADEMY_REGIONS.includes(base))return '';
+   const choices=ACADEMY_SUBREGIONS[base]||[];
+   return choices.length?(choices.includes(sub)?base+'-'+sub:''):base;
+  }
+  function academyBranchOnly(value,chain){
+   const v=academyClean(value),c=academyCanonicalChain(chain);
+   if(!v||!c||academyFold(v)===academyFold(c))return v;
+   if(academyFold(v.slice(0,c.length))===academyFold(c)&&/^[\s:–—-]/.test(v.slice(c.length))){
+    const rest=v.slice(c.length).replace(/^[\s:–—-]+/,'').trim();return rest||v;
+   }return v;
+  }
+  function academyHasFullName(value){const s=academyClean(value);return !s.includes('@')&&s.split(/\s+/).filter(part=>/\p{L}/u.test(part)).length>=2;}
+  function academyProfileNeeds(row){
+   const missing=[];
+   if(!academyHasFullName(row.name))missing.push('Nombre incompleto');
+   if(!academyCanonicalRegion(row.region).complete)missing.push('Región por completar');
+   if(!academyCanonicalChain(row.chain)||!academyClean(row.store)||['sin tienda','sin registrar','no registrado','no disponible'].includes(academyFold(row.store)))missing.push('Ubicación por completar');
+   return missing;
+  }
+  function academyDirectoryLocation(row){
+   const chain=academyCanonicalChain(row.chain),region=academyCanonicalRegion(row.region).label;
+   return {...row,_raw_store:row.store,_raw_chain:row.chain,_raw_region:row.region,chain,region,store:academyBranchOnly(row.store,chain)};
+  }
+  function academySetSubregions(select,base,previous='',allowLegacy=false){
+   const choices=ACADEMY_SUBREGIONS[base]||[];select.replaceChildren();
+   const empty=document.createElement('option');empty.value='';empty.textContent=choices.length?'Selecciona':allowLegacy&&previous?'Sin subregión':'No aplica';select.append(empty);
+   for(const v of choices){const option=document.createElement('option');option.value=v;option.textContent=v;select.append(option);}
+   if(allowLegacy&&previous&&!choices.includes(previous)){const option=document.createElement('option');option.value=previous;option.textContent=previous+' (anterior)';select.append(option);}
+   select.disabled=!choices.length&&!(allowLegacy&&previous);select.required=!!choices.length;
+   select.value=(choices.includes(previous)||(allowLegacy&&previous))?previous:'';
+  }
+  function academyRegistrationLocation(){
+   const base=document.getElementById('regRegionInput'),sub=document.getElementById('regSubregionInput'),chain=document.getElementById('regChainInput'),other=document.getElementById('regOtherChainInput'),wrap=document.getElementById('regOtherChainWrap');
+   if(base&&sub){const prev=sub.dataset.region===base.value?sub.value:'';academySetSubregions(sub,base.value,prev);sub.dataset.region=base.value;}
+   if(chain&&other&&wrap){const custom=chain.value==='__other__';other.disabled=!custom;other.required=custom;wrap.classList.toggle('hidden',!custom);}
+  }
+
   async function handleProfileLogin(e) {
    if (e && e.preventDefault) e.preventDefault();
-   const name = (document.getElementById('regNameInput')?.value || '').trim();
-   const store = (document.getElementById('regStoreInput')?.value || '').trim();
-   const rawChain=(document.getElementById('regChainInput')?.value||'').trim();
-   const chain=[...document.querySelectorAll('#academyChains option')].find(x=>x.value.toLowerCase()===rawChain.toLowerCase())?.value||rawChain;
-   const region=(document.getElementById('regRegionInput')?.value||'').trim();
+   const givenName=academyClean(document.getElementById('regNameInput')?.value),lastName=academyClean(document.getElementById('regLastNameInput')?.value);
+   const name=academyClean(givenName+' '+lastName);
+   const choice=document.getElementById('regChainInput')?.value||'';
+   const chain=academyCanonicalChain(choice==='__other__'?document.getElementById('regOtherChainInput')?.value:choice);
+   const store=academyBranchOnly(document.getElementById('regStoreInput')?.value,chain);
+   const region=academyRegionFromSelection(document.getElementById('regRegionInput')?.value,document.getElementById('regSubregionInput')?.value||'');
    const promoterType=document.getElementById('regPromoterType')?.value||'';
    const email = (document.getElementById('regEmailInput')?.value || '').trim().toLowerCase();
    const pass = document.getElementById('regPassInput')?.value || '';
@@ -6299,9 +6365,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const errEl = document.getElementById('regErrorText');
    const btn = document.getElementById('btnSubmitRegister');
 
-   if (!name || !store || !chain || !region || !['Promotor','Promotor carrier'].includes(promoterType) || !email.includes('@')) {
+   if (!givenName || !lastName || !/\p{L}/u.test(givenName) || !/\p{L}/u.test(lastName) || !academyHasFullName(name) || name.length>200 || !store || !chain || !region || !['Promotor','Promotor carrier'].includes(promoterType) || !email.includes('@')) {
     if (errEl) {
-     errEl.textContent = 'Completa nombre, tienda, cadena, región, tipo de promotor y correo válido.';
+     errEl.textContent = 'Completa nombre(s) y apellidos, correo, región y subregión cuando aplique, cadena, sucursal y tipo de promotor.';
      errEl.classList.remove('hidden');
     }
     return;
@@ -6335,6 +6401,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     isGuest: false,
     starterOllie: starter
    });
+   Object.assign(userObj,{chain,region,promoter_type:promoterType});
 
    try {
     if (supabaseClient) {
@@ -6386,6 +6453,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      name,
      store,
      email,
+     chain,region,promoter_type:promoterType,
      starterOllie: starter,
      progress: userObj
     };
@@ -6924,7 +6992,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.15' : `${u.store} · OPPO MX V16.15`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.16' : `${u.store} · OPPO MX V16.16`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -11190,9 +11258,10 @@ Argumento del asesor: "${rawArg}"`,
   async function saveEditedProfile(e) {
    if (e && e.preventDefault) e.preventDefault();
    if (!state.user || state.user.isGuest) return;
-   const n = (document.getElementById('editNameInput')?.value || '').trim();
-   const s = (document.getElementById('editStoreInput')?.value || '').trim();
-   if (!n || !s) return;
+   const n = academyClean(document.getElementById('editNameInput')?.value);
+   const s = academyBranchOnly(document.getElementById('editStoreInput')?.value,state.user.chain);
+   if(!academyHasFullName(n)){showToast('Escribe tu nombre completo con apellido.','warn');return;}
+   if (!s) return;
    state.user.name = n;
    state.user.store = s;
    if (supabaseClient) {
@@ -11467,7 +11536,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.15').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.16').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -11618,6 +11687,14 @@ Argumento del asesor: "${rawArg}"`,
 #academyAdmin .am-history-profile .am-field-section{margin:9px 0}
 #academyAdmin .am-history-profile .am-person-email{font-size:12px;overflow-wrap:anywhere}
 #academyAdmin .am-analysis-panel .am-section{margin:7px 0}
+#academyAdmin .am-profile-incomplete{color:#e7bd78!important;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#academyAdmin .am-roster-identity .am-directory-email{color:#c8d4e0;overflow-wrap:anywhere}
+#academyAdmin .am-filter-label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;font-weight:650}
+#academyAdmin .am-edit-label{margin:10px 0 4px;font-size:12px!important}
+#academyAdmin .am-edit-label[hidden]{display:none!important}
+#academyAdmin .am-edit-label .am-team-input{font-size:14px;min-height:42px}
+#academyAdmin .am-pending-filter{display:block;margin:6px 0;font-size:12px!important;padding:6px 10px!important;border-color:#b99452!important;color:#e7bd78!important;min-height:35px!important}
+#academyAdmin .am-pending-filter[aria-pressed="true"]{background:#3c3424!important;outline:1px solid #e7bd78}
 #academyAdmin .am-directory-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
 #academyAdmin.am-master .am-directory-controls select{width:100%;font-size:11px;padding:6px;min-height:37px}
 #academyAdmin .am-band-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:9px 0}
@@ -11685,7 +11762,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.15',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.16',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Master Analytics':'Supervisor Analytics',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
@@ -11704,7 +11781,7 @@ Argumento del asesor: "${rawArg}"`,
      return {data,error:null};
     }catch(e){return {data:[],error:{code:e?.code||'ACADEMY_READ',message:e?.message==='timeout'?'Se agotó el tiempo de consulta':String(e?.message||'No se pudo conectar')}};}
    }
-   const fetchDirectory=()=>readReport(()=>supabaseClient.rpc('academy_directory'),'directorio');
+   const fetchDirectory=async()=>{const result=await readReport(()=>supabaseClient.rpc('academy_directory'),'directorio');return result.error?result:{...result,data:result.data.map(academyDirectoryLocation)};};
    const directoryPromise=fetchDirectory();
    const diagPromise=readReport(()=>academyRpcNew('academy_diag_report_v2','academy_diag_report'),'diagnóstico');
    const practicePromise=readReport(()=>supabaseClient.rpc('academy_practice_report'),'simulaciones');
@@ -11903,7 +11980,7 @@ Argumento del asesor: "${rawArg}"`,
        const changed=fresh.data.find(r=>r.id===x.id);
        if(!changed||changed.role!==next)throw Error('No se pudo verificar el nuevo rol; actualiza Usuarios.');
        if(!alive())return;
-       const savedState={...directoryState,directory:{...(directoryState.directory||{group:'role',sort:'name',band:'',filters:{}}),query:directoryState.directory?.query||directoryState.performance?.query||'',roleFilter:'all'}};
+       const savedState={...directoryState,directory:{...(directoryState.directory||{group:'chain',sort:'name',band:'',filters:{}}),query:directoryState.directory?.query||directoryState.performance?.query||'',roleFilter:'all'}};
        showToast(promote?'Supervisor asignado.':'Rol de supervisor eliminado.','success');
        await academyPanel('master','Directorio',null,savedState);
       }catch(e){if(alive()){showToast('No se pudo confirmar el cambio: '+String(e?.message||e)+'. Actualiza Usuarios antes de reintentar.','warn');}}
@@ -12207,7 +12284,42 @@ Argumento del asesor: "${rawArg}"`,
     }
     draw();
    }
-   function editProfile(x){if(!masterMode||x.role==='master')return;liveReportRender=null;body.replaceChildren();const back=button(masterMode?'Volver al expediente':'← Expediente',()=>detail(x),body);if(masterMode)back.classList.add('am-return');title('Editar perfil');el('p',x.email,body);const c=card(body), fields={};for(const [k,label] of [['name','Nombre completo'],['store','Tienda / sucursal'],['chain','Cadena'],['region','Región'],['promoter_type','Tipo de promotor'],['employee_id','ID de empleado']]){const l=el('label',label,c);l.style.cssText='display:block;margin:12px 0 4px';const i=el(k==='promoter_type'?'select':'input','',l);if(k==='promoter_type')for(const v of ['','Promotor','Promotor carrier']){const o=el('option',v||'Sin registrar',i);o.value=v;}i.value=k==='name'?(x.profile_name|| (x.name===x.email?'':x.name)||''):(x[k]||'');i.maxLength=200;i.style.cssText='display:block;width:100%;box-sizing:border-box;padding:12px;background:#101216;color:white;border:1px solid #414650;border-radius:10px';fields[k]=i;}const msg=el('p','',c);const save=button('Guardar cambios',async()=>{if(save)save.disabled=true;msg.textContent='Guardando…';try{const {error}=await supabaseClient.rpc('academy_edit_profile_v2',{p_id:x.id,p_name:fields.name.value,p_store:fields.store.value,p_chain:fields.chain.value,p_region:fields.region.value,p_employee_id:fields.employee_id.value,p_promoter_type:fields.promoter_type.value});if(error)throw error;const fresh=await fetchDirectory();if(fresh.error)throw fresh.error;const updated=(fresh.data||[]).find(y=>y.id===x.id);if(updated)Object.assign(x,updated);detail(x);}catch(e){msg.textContent='No se pudo confirmar: '+e.message;}finally{if(save)save.disabled=false;}},c);if(masterMode)save.classList.add('am-profile-action');}
+   function editProfile(x){
+    if(!masterMode||x.role==='master')return;
+    liveReportRender=null;body.replaceChildren();button('Volver al expediente',()=>detail(x),body).classList.add('am-return');
+    title('Editar perfil');el('p',x.email,body);
+    const c=card(body), fields={};
+    const needs=academyProfileNeeds(x);if(needs.length){const p=el('p',needs.join(' · '),c);p.className='am-profile-incomplete';}
+    function field(parent,label,tag='input'){const l=el('label',label,parent);l.className='am-filter-label am-edit-label';const i=el(tag,'',l);i.className='am-team-input';i.style.cssText='display:block;width:100%;box-sizing:border-box;min-width:0';if(tag==='input')i.maxLength=200;return i;}
+    const option=(select,value,label=value)=>{const o=el('option',label,select);o.value=value;return o;};
+    const oldName=x.profile_name||(x.name===x.email?'':x.name)||'';
+    fields.name=field(c,'Nombre completo (nombre(s) y apellidos)');fields.name.value=oldName;fields.name.autocomplete='name';
+    const location=el('div','',c);location.className='am-directory-controls';
+    const original=academyCanonicalRegion(x.region),base=field(location,'Región','select'),sub=field(location,'Subregión','select');
+    option(base,'','Selecciona');for(const r of ACADEMY_REGIONS)option(base,r);
+    const legacy=original.label&&!ACADEMY_REGIONS.includes(original.base);if(legacy)option(base,'__legacy__',original.label+' (anterior)');
+    base.value=legacy?'__legacy__':original.base;academySetSubregions(sub,base.value,legacy?'':original.sub,true);
+    let regionTouched=false;base.onchange=()=>{regionTouched=true;academySetSubregions(sub,base.value,base.value===original.base?original.sub:'',true);};sub.onchange=()=>{regionTouched=true;};
+    const originalChain=academyCanonicalChain(x.chain),chain=field(c,'Cadena','select');option(chain,'','Selecciona');for(const v of ACADEMY_CHAINS)option(chain,v);option(chain,'__other__','Otra cadena');
+    const other=field(c,'Nombre de la cadena');other.value=originalChain&&!ACADEMY_CHAINS.includes(originalChain)?originalChain:'';
+    chain.value=originalChain?(ACADEMY_CHAINS.includes(originalChain)?originalChain:'__other__'):'';
+    const toggleOther=()=>{const custom=chain.value==='__other__';other.parentElement.hidden=!custom;other.disabled=!custom;};chain.onchange=toggleOther;toggleOther();
+    fields.store=field(c,'Nombre de tienda / sucursal');fields.store.value=academyBranchOnly(x.store,originalChain);fields.store.placeholder='Ej. Lindavista, Plaza Aragón';
+    fields.promoter_type=field(c,'Tipo de promotor','select');for(const v of ['','Promotor','Promotor carrier'])option(fields.promoter_type,v,v||'Sin registrar');
+    if(x.promoter_type&&!['Promotor','Promotor carrier'].includes(x.promoter_type))option(fields.promoter_type,x.promoter_type,x.promoter_type+' (anterior)');fields.promoter_type.value=x.promoter_type||'';
+    fields.employee_id=field(c,'ID de empleado');fields.employee_id.value=x.employee_id||'';
+    const msg=el('p','',c);msg.setAttribute('role','status');
+    const save=button('Guardar cambios',async()=>{
+     const name=academyClean(fields.name.value),newChain=academyCanonicalChain(chain.value==='__other__'?other.value:chain.value),store=academyBranchOnly(fields.store.value,newChain);
+     const region=regionTouched?(base.value==='__legacy__'?original.label:academyRegionFromSelection(base.value,sub.value)):original.label;
+     if(!academyHasFullName(name)&&name!==academyClean(oldName)){msg.textContent='Escribe nombre(s) y apellidos.';return;}
+     if(regionTouched&&!region){msg.textContent='Selecciona la región y la subregión.';return;}
+     if(chain.value==='__other__'&&!newChain){msg.textContent='Escribe el nombre de la cadena.';return;}
+     if((!newChain&&originalChain)||(!store&&academyClean(x.store))){msg.textContent='Completa cadena y sucursal.';return;}
+     save.disabled=true;msg.textContent='Guardando…';
+     try{const {error}=await supabaseClient.rpc('academy_edit_profile_v2',{p_id:x.id,p_name:name,p_store:store,p_chain:newChain,p_region:region,p_employee_id:fields.employee_id.value,p_promoter_type:fields.promoter_type.value});if(error)throw error;const fresh=await fetchDirectory();if(fresh.error)throw fresh.error;const updated=(fresh.data||[]).find(y=>y.id===x.id);if(updated){Object.assign(x,updated);for(const y of [...rows,...people])if(y.id===x.id)Object.assign(y,updated);}detail(x);}catch(e){msg.textContent='No se pudo confirmar: '+e.message;}finally{save.disabled=false;}
+    },c);save.classList.add('am-profile-action');
+   }
    function directory(mode='performance'){
     const isDirectory=mode==='directory';
     body.replaceChildren();title(isDirectory?(masterMode?'Usuarios registrados':'Mi equipo'):'Rendimiento individual');
@@ -12216,9 +12328,9 @@ Argumento del asesor: "${rawArg}"`,
      const b=button(label,()=>goMaster(key),subnav);if((isDirectory&&key==='Directorio')||(!isDirectory&&key==='Rendimiento'))b.setAttribute('aria-current','page');
     }
     if(!masterMode)button('＋ Agregar promotor',()=>academyPathTeamRequest(body,preview,()=>academyPanel(role,'Directorio',previewTeamId)),body).classList.add('am-main-action');
-    const state=directoryState[mode]||(directoryState[mode]={group:masterMode?(isDirectory?'role':'supervisor'):'chain',query:'',sort:'name',band:'',filters:{},roleFilter:'all'});
+    const state=directoryState[mode]||(directoryState[mode]={group:masterMode?(isDirectory?'chain':'supervisor'):'chain',query:'',sort:'name',band:'',filters:{},roleFilter:'all'});
     const allPeople=masterMode&&isDirectory?rows.filter(x=>['promoter','supervisor'].includes(x.role)):people;
-    const input=searchField(body,'Buscar nombre, correo o tienda',masterMode&&isDirectory?'Buscar usuario':'Buscar promotor');input.value=state.query;
+    const input=searchField(body,'Buscar nombre, correo, cadena, sucursal o región',masterMode&&isDirectory?'Buscar usuario':'Buscar promotor');input.value=state.query;
     const supervisors=rows.filter(x=>x.role==='supervisor');
     const owner=new Map();for(const s of supervisors)for(const id of s.assigned||[]){const names=owner.get(String(id))||[];names.push(nameForDisplay(s));owner.set(String(id),names);}
     const supervisorName=x=>(owner.get(String(x.id))||[]).sort((a,b)=>a.localeCompare(b,'es-MX')).join(' / ')||'Sin supervisor asignado';
@@ -12231,15 +12343,40 @@ Argumento del asesor: "${rawArg}"`,
      }
     }
     const controls=el('div','',body);controls.className='am-directory-controls';
-    function selectControl(parent,label,options,value,onChange){const l=el('label',label,parent);l.className='am-filter-label';const s=el('select','',l);s.className='am-sort';for(const [id,name] of options){const o=el('option',name,s);o.value=id;}s.value=value;s.onchange=()=>{onChange(s.value);render();};return s;}
-    selectControl(controls,'Agrupar por',[...(masterMode&&isDirectory?[['role','Rol']]:[]),...(masterMode?[['supervisor','Supervisor']]:[]),['chain','Cadena'],['region','Región'],['none','Sin agrupación']],state.group,v=>state.group=v);
-    selectControl(controls,'Ordenar por',isDirectory?[['name','Nombre A–Z']]:[['name','Nombre A–Z'],['low','Menor diagnóstico'],['high','Mayor diagnóstico'],['pending','Sin evaluación primero']],state.sort,v=>state.sort=v);
-    const filterDetails=el('details','',body);filterDetails.className='am-inline-fold';el('summary','Filtros de ubicación y tipo',filterDetails);
-    const filterGrid=el('div','',filterDetails);filterGrid.className='am-filter-grid';
-    for(const [key,label] of [['chain','Cadena'],['region','Región'],['promoter_type','Tipo']]){
-     const vals=[...new Set(allPeople.map(x=>isMissing(x[key])?'Sin registrar':x[key]))].sort((a,b)=>a.localeCompare(b,'es-MX'));
-     selectControl(filterGrid,label,[['','Todos'],...vals.map(v=>[v,v])],state.filters[key]||'',v=>state.filters[key]=v);
+    state.filters=state.filters||{};
+    const regionKey=x=>{const r=academyCanonicalRegion(x.region);return r.base||r.label||'Sin registrar';};
+    const subKey=x=>academyCanonicalRegion(x.region).sub||'Sin subregión';
+    const optionsFor=vals=>[['','Todas'],...[...new Set(vals)].sort((a,b)=>a.localeCompare(b,'es-MX')).map(v=>[v,v])];
+    function selectControl(parent,label,options,value,onChange){const l=el('label',label,parent);l.className='am-filter-label';const s=el('select','',l);s.className='am-sort';for(const [id,name] of options){const o=el('option',name,s);o.value=id;}s.value=value||'';s.onchange=()=>{onChange(s.value);render();};return s;}
+    if(state.filters.region&&!state.filters.regionBase){const previous=academyCanonicalRegion(state.filters.region);state.filters.regionBase=previous.base||previous.label;state.filters.subregion=previous.sub||'';}delete state.filters.region;
+    const regionOptions=optionsFor([...ACADEMY_REGIONS,...allPeople.map(regionKey)]);
+    if(!regionOptions.some(o=>o[0]===state.filters.regionBase))state.filters.regionBase='';
+    const regionFilter=selectControl(controls,'Región',regionOptions,state.filters.regionBase,v=>{state.filters.regionBase=v;state.filters.subregion='';updateSubregions();});
+    const subFilter=selectControl(controls,'Subregión',[['','Todas']],state.filters.subregion,v=>state.filters.subregion=v);
+    function updateSubregions(){
+     const chosen=state.filters.regionBase||'';
+     const values=chosen?[...(ACADEMY_SUBREGIONS[chosen]||[]),...allPeople.filter(x=>regionKey(x)===chosen).map(subKey)]:[];
+     subFilter.replaceChildren();const opts=optionsFor(values);
+     for(const [v,label] of opts){const o=el('option',v?label:chosen?'Todas':'Elige región',subFilter);o.value=v;}
+     subFilter.disabled=!chosen||!values.length;
+     if(!opts.some(o=>o[0]===state.filters.subregion))state.filters.subregion='';
+     subFilter.value=state.filters.subregion||'';
     }
+    updateSubregions();
+    const chainKey=x=>isMissing(x.chain)?'Sin registrar':x.chain;
+    const typeKey=x=>isMissing(x.promoter_type)?'Sin registrar':x.promoter_type;
+    const chainOptions=optionsFor(allPeople.map(chainKey));
+    if(!chainOptions.some(o=>o[0]===state.filters.chain))state.filters.chain='';
+    const chainFilter=selectControl(controls,'Cadena',chainOptions,state.filters.chain,v=>state.filters.chain=v);
+    selectControl(controls,'Agrupar por',[['chain','Cadena'],['region','Región'],...(masterMode?[['supervisor','Supervisor']]:[]),...(masterMode&&isDirectory?[['role','Rol']]:[]),['none','Sin agrupación']],state.group,v=>state.group=v);
+    const filterDetails=el('details','',body);filterDetails.className='am-inline-fold';el('summary','Más filtros y orden',filterDetails);
+    const filterGrid=el('div','',filterDetails);filterGrid.className='am-filter-grid';
+    const orderFilter=selectControl(filterGrid,'Ordenar por',isDirectory?[['name','Nombre A–Z']]:[['name','Nombre A–Z'],['low','Menor diagnóstico'],['high','Mayor diagnóstico'],['pending','Sin evaluación primero']],state.sort,v=>state.sort=v);
+    const types=optionsFor(allPeople.map(typeKey));if(!types.some(o=>o[0]===state.filters.promoter_type))state.filters.promoter_type='';
+    const typeFilter=selectControl(filterGrid,'Tipo',types,state.filters.promoter_type,v=>state.filters.promoter_type=v);
+    const pendingCount=allPeople.filter(x=>academyProfileNeeds(x).length).length;
+    let pendingButton=null;if(masterMode&&isDirectory&&pendingCount){pendingButton=button('Datos por completar · '+pendingCount,()=>{state.incomplete=!state.incomplete;render();},body);pendingButton.classList.add('am-pending-filter');}
+    const nameCounts=new Map();for(const x of allPeople){const k=academyFold(nameForDisplay(x));nameCounts.set(k,(nameCounts.get(k)||0)+1);}
     const getBand=x=>{const r=map.get(x.id);return !r?'pending':pct(r)>=80?'high':pct(r)>=60?'medium':'low';};
     const bandBtns=new Map();
     if(!isDirectory){const bands=el('div','',body);bands.className='am-band-strip';for(const [key,label] of [['high','Alto'],['medium','Refuerzo'],['low','Atención'],['pending','Pendiente']]){
@@ -12251,14 +12388,23 @@ Argumento del asesor: "${rawArg}"`,
      const ready=!diag.pending&&!diag.error;
      for(const [key,b] of roleBtns)b.setAttribute('aria-pressed',String((state.roleFilter||'all')===key));
      for(const [key,{b,v}] of bandBtns){v.textContent=ready?String(people.filter(x=>getBand(x)===key).length):'—';b.disabled=!ready;b.setAttribute('aria-pressed',String(state.band===key));b.style.setProperty('--band',({high:'#55d6a0',medium:'#e4ba65',low:'#f18b85',pending:'#8993a0'})[key]);}
-     const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-     const query=normalize(input.value);state.query=input.value;
-     const matching=allPeople.filter(x=>(!masterMode||!isDirectory||!state.roleFilter||state.roleFilter==='all'||x.role===state.roleFilter)&&(!state.band||!ready||getBand(x)===state.band)&&Object.entries(state.filters).every(([k,v])=>!v||v===(isMissing(x[k])?'Sin registrar':x[k]))&&normalize([nameForDisplay(x),x.email,x.store,x.chain,x.region,x.employee_id,x.promoter_type,supervisorName(x)].join(' ')).includes(query));
+     if(pendingButton)pendingButton.setAttribute('aria-pressed',String(!!state.incomplete));
+     const query=academyFold(input.value);state.query=input.value;
+     const words=query.split(/\s+/).filter(Boolean);
+     const matching=allPeople.filter(x=>{
+      if(masterMode&&isDirectory&&state.roleFilter&&state.roleFilter!=='all'&&x.role!==state.roleFilter)return false;
+      if(state.band&&ready&&getBand(x)!==state.band)return false;
+      if(state.incomplete&&masterMode&&isDirectory&&!academyProfileNeeds(x).length)return false;
+      const f=state.filters;
+      if(f.chain&&chainKey(x)!==f.chain||f.regionBase&&regionKey(x)!==f.regionBase||f.subregion&&subKey(x)!==f.subregion||f.promoter_type&&typeKey(x)!==f.promoter_type)return false;
+      const hay=academyFold([nameForDisplay(x),x.email,x.store,x.chain,x.region,String(x.region||'').replace(/[-\s]/g,''),x._raw_store,x._raw_chain,x._raw_region,x.employee_id,x.promoter_type,supervisorName(x)].join(' '));
+      return words.every(word=>hay.includes(word));
+     });
      matching.sort((a,b)=>{const ar=map.get(a.id),br=map.get(b.id),n=nameForDisplay(a).localeCompare(nameForDisplay(b),'es-MX');
       if(state.sort==='pending')return Number(!!ar)-Number(!!br)||n;
       if(state.sort==='low'||state.sort==='high'){if(!ar||!br)return Number(!ar)-Number(!br)||n;return (state.sort==='low'?pct(ar)-pct(br):pct(br)-pct(ar))||n;}return n;});
      count.textContent=matching.length+' de '+allPeople.length+(masterMode&&isDirectory?' usuarios':' promotores');
-     if(!matching.length){el('p',allPeople.length?'No hay coincidencias con los filtros.':masterMode?'No hay usuarios registrados.':'No tienes promotores asignados.',list).className='am-muted';return;}
+     if(!matching.length){el('p',allPeople.length?'No hay coincidencias con los filtros.':masterMode?'No hay usuarios registrados.':'No tienes promotores asignados.',list).className='am-muted';if(allPeople.length)button('Limpiar filtros',()=>{state.filters={};state.incomplete=false;state.band='';state.roleFilter='all';input.value='';regionFilter.value='';chainFilter.value='';typeFilter.value='';updateSubregions();render();},list);return;}
      const groups=new Map();for(const x of matching){const k=state.group==='role'?(x.role==='supervisor'?'Supervisores':'Promotores'):state.group==='supervisor'?(x.role==='supervisor'?'Supervisores':supervisorName(x)):state.group==='chain'?(isMissing(x.chain)?'Sin cadena registrada':x.chain):state.group==='region'?(isMissing(x.region)?'Sin región registrada':x.region):'Todos los usuarios';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
      for(const [label,members] of [...groups].sort(([a],[b])=>Number(b==='Supervisores')-Number(a==='Supervisores')||Number(a.startsWith('Sin '))-Number(b.startsWith('Sin '))||a.localeCompare(b,'es-MX'))){
       const group=el('section','',list);group.className='am-roster-group';
@@ -12267,8 +12413,10 @@ Argumento del asesor: "${rawArg}"`,
       for(const x of members){
        const r=map.get(x.id);const wrap=masterMode?el('div','',group):group;if(masterMode)wrap.className='am-roster-role-row'+(isDirectory?' am-roster-role-directory':' am-roster-role-performance');const row=button('',()=>detail(x),wrap);row.className='am-roster-row'+(isDirectory?' am-roster-directory':'');row.setAttribute('aria-label','Ver historial de '+nameForDisplay(x));
        const identity=el('span','',row);identity.className='am-roster-identity';el('strong',nameForDisplay(x),identity);
+       if((nameCounts.get(academyFold(nameForDisplay(x)))>1||!academyHasFullName(x.name))&&x.email&&x.email!==nameForDisplay(x))el('small',x.email,identity).className='am-directory-email';
        if(masterMode&&isDirectory&&state.group!=='role'){const chip=el('span',x.role==='supervisor'?'Supervisor':'Promotor',identity);chip.className='am-role-chip'+(x.role==='supervisor'?' is-supervisor':'');}
        const metadata=[!isMissing(x.store)?x.store:'Sin tienda',state.group!=='chain'&&!isMissing(x.chain)?x.chain:'',state.group!=='region'&&!isMissing(x.region)?x.region:''].filter(Boolean);el('small',metadata.join(' · '),identity);
+       if(masterMode&&isDirectory){const needs=academyProfileNeeds(x);if(needs.length)el('small',needs.join(' · '),identity).className='am-profile-incomplete';}
        if(masterMode&&isDirectory){const context=x.role==='supervisor'?(x.active===false?'Inactivo · ':'')+(x.assigned||[]).length+' integrantes':state.group==='supervisor'?'':supervisorName(x);if(context)el('small',context,identity).className='am-assignment-context';}
        if(!isDirectory){const score=el('span',ready&&r?pct(r)+'%':'—',row);score.className='am-roster-score';score.style.color=({high:'#55d6a0',medium:'#e4ba65',low:'#f18b85',pending:'#aeb4bf'})[getBand(x)];const sale=el('span',ready&&r&&salesPct(r)!==null?salesPct(r)+'%':'—',row);sale.className='am-roster-score';if(r)el('small','Nivel '+level(r)+' · '+bankLabel(r),identity);}
        el('span','›',row).className='am-roster-arrow';
