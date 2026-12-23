@@ -456,7 +456,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.22</small>
+  <small>V16.23</small>
  </div>
  <script>
  (function(){
@@ -3954,7 +3954,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    return s.brandAddressed&&(s.coveredPillars||[]).length>=SKEPTIC_PILLARS_NEEDED&&(s.strongBenefits||0)>=SKEPTIC_BENEFITS_NEEDED&&(s.rebuttals||0)>=SKEPTIC_REBUTTALS_NEEDED&&!s.objection&&(s.conviction||0)>=practiceProfile(s).close;
   }
   function practiceStart(mode,focusInput=true){
-   if(mode==='ai'){void startFreeAiBuyer();return;}
+   if(mode==='ai'){state.aiDuel.engineTrainingFocus='';void startFreeAiBuyer();return;}
    const s=practiceSide(mode);if(s.practiceStarted||s.practiceOutcome)return;
    if(!s.practiceProfileId)practiceResetDynamics(s);
    s.practiceStarted=true;
@@ -4219,6 +4219,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   }
 
   function skepticResetFields(side) {
+   side.engineTrainingFocus='';
    side.objection = null;
    side.brandAddressed = false;
    side.rebuttals = 0;
@@ -7049,7 +7050,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.22' : `${u.store} · OPPO MX V16.22`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.23' : `${u.store} · OPPO MX V16.23`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7211,7 +7212,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const day=academyTipDay();const key='oppo-academy:daily-tip:v2:'+uid;
    // The server owns the date and selection. Cache just today's advice for intermittent connections.
    try{
-    const rows=await academyPathRpc('academy_path_tips');
+    const rows=await academyPathRpc('academy_engine_daily_tip');
     if(Array.isArray(rows)&&rows.length===1&&academyValidDailyTip(rows[0])){
      const tip=rows[0];try{localStorage.setItem(key,JSON.stringify({day,tip}));}catch(e){}return tip;
     }
@@ -7316,7 +7317,162 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   const ACADEMY_QUEST_LEVELS=['','Básico','Avanzado','Extremo'];
   function academyQuestLevel(q){return Number(q.level||1);}
   function academyQuestValid(q){return !!q&&typeof q.title==='string'&&typeof q.summary==='string'&&typeof q.tag==='string'&&Number.isInteger(q.stage)&&q.stage>=0&&q.stage<=4&&(academyMasterTrialActive()?q.run_id===null:typeof q.run_id==='string');}
+
+  // Ollie Engine: progress and scoring belong to the server; only the active question is returned.
+  const ACADEMY_ENGINE_BANDS=['Aprendiz','Especialista','Estratega','Élite','Máster'];
+  function academyEngineProgress(host,steps){
+   const grid=academyPathEl('div','',host,'grid grid-cols-5 gap-1 mt-3');
+   for(let i=0;i<5;i++){
+    const band=academyPathEl('div','',grid,'text-center min-w-0');
+    academyPathEl('p',ACADEMY_ENGINE_BANDS[i],band,'text-[9px] sm:text-xs font-bold truncate '+(steps>=4*(i+1)?'text-[#00A859]':'text-slate-500 dark:text-slate-400'));
+    const cells=academyPathEl('div','',band,'grid grid-cols-4 gap-0.5 mt-1.5');
+    for(let k=1;k<=4;k++){const n=i*4+k,done=steps>=n,active=steps+1===n;
+     const cell=academyPathEl('span',done?'✓':'',cells,'h-3.5 sm:h-4 rounded-sm text-[9px] leading-3.5 text-white '+(done?'bg-[#008E4B]':active?'bg-amber-400 ring-1 ring-amber-300':'bg-slate-200 dark:bg-slate-700'));cell.setAttribute('aria-label','Misión '+n+': '+(done?'completada':active?'actual':'pendiente'));
+    }
+   }
+  }
   async function academyQuestMount(root){
+   if(!root?.isConnected||root.querySelector('[data-academy-engine]'))return;
+   const epoch=academyEpoch,preview=academyMasterTrialActive();
+   if(!preview&&!academyPathCanView())return;
+   const card=academyPathEl('section','Preparando tu camino…',root,'mt-3 rounded-3xl border border-emerald-500/25 bg-emerald-500/5 p-4 space-y-3');
+   card.dataset.academyEngine='true';
+   try{
+    if(!preview)await retoAnalyticsFlush();
+    const status=preview?{steps:0,preview:true}:await academyPathRpc('academy_engine_status');
+    if(!card.isConnected||epoch!==academyEpoch)return;
+    card.replaceChildren();
+    const steps=Math.max(0,Math.min(20,Number(status.steps||0))),band=ACADEMY_ENGINE_BANDS[Math.min(4,Math.floor(steps/4))];
+    const row=academyPathEl('div','',card,'flex items-center justify-between gap-2');
+    academyPathEl('span',preview?'VISTA PREVIA · SIN REGISTRO':steps===20?'CAMINO COMPLETADO':band.toUpperCase(),row,'text-xs font-extrabold text-[#008E4B] dark:text-emerald-400');
+    academyPathEl('strong',steps+'/20',row,'text-xl font-black');
+    academyPathEl('h4',steps===20?'¡Lo lograste, Máster!':steps===0?'Tu aventura comienza aquí':'¡Vamos por la siguiente misión!',card,'text-lg font-black leading-tight');
+    academyPathEl('p',steps===20?'Tu camino queda guardado. Puedes comenzar otro cuando quieras.':'Una misión a la vez. Ollie prepara cada nuevo paso para ti.',card,'text-sm text-slate-600 dark:text-slate-300');
+    academyEngineProgress(card,steps);
+    academyPathButton(card,preview?'Probar misión de ejemplo':steps===20?'Iniciar otro camino':status.pending?'Continuar misión '+(steps+1):steps===0?'Comenzar mi camino':'Jugar misión '+(steps+1),()=>academyEngineOpen(steps===20,preview)).classList.add('w-full');
+    if(!preview&&Number(status.completed_journeys)>0)academyPathEl('p','🏅 '+status.completed_journeys+' camino(s) completado(s)',card,'text-xs font-bold text-emerald-600 dark:text-emerald-400');
+    const previous=academyPathEl('details','',card,'border-t border-slate-200 dark:border-slate-700 pt-2');
+    academyPathEl('summary','Retos y medallas anteriores',previous,'text-xs font-bold cursor-pointer text-slate-500 dark:text-slate-400');
+    const old=academyPathEl('div','',previous);previous.addEventListener('toggle',()=>{if(previous.open)void academyLegacyQuestMount(old);});
+   }catch(e){
+    if(!card.isConnected||epoch!==academyEpoch)return;
+    card.replaceChildren();academyPathEl('p','No se pudo consultar tu camino. Tu avance está guardado.',card,'text-sm');
+    academyPathButton(card,'Reintentar',()=>{card.remove();void academyQuestMount(root);},false);
+   }
+  }
+  function academyEngineOpen(newJourney=false,preview=false){
+   if(!preview&&!academyPathCanView())return;
+   document.getElementById('academyPathDialog')?.remove();
+   const epoch=academyEpoch,overlay=academyPathEl('section','',document.body,'fixed inset-0 z-[10005] bg-black/60 flex items-center justify-center p-3');overlay.id='academyPathDialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Misión del Camino del Máster');academyBackArm();
+   const box=academyPathEl('div','',overlay,'w-full max-w-md max-h-[92dvh] overflow-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 p-5 space-y-4');
+   const alive=()=>overlay.isConnected&&epoch===academyEpoch&&(preview?academyMasterTrialActive():academyPathCanView());
+   let busy=false,mission=null;
+   function close(){overlay.remove();if(state.mainTab==='profile')renderProfileSection();else if(state.mainTab==='home')renderHomeSection();}
+   function base(){box.replaceChildren();const row=academyPathEl('div','',box,'flex items-center justify-between gap-2');academyPathEl('strong',preview?'Ollie Engine · Prueba':'El Camino del Máster',row,'text-sm font-black');academyPathButton(row,'Cerrar',close,false);}
+   function renderMission(q){
+    if(!alive())return;mission=q;base();
+    if(q.finished){academyPathEl('h2','🏅 ¡Camino completado!',box,'text-2xl font-black');academyEngineProgress(box,20);academyPathButton(box,'Volver',close).classList.add('w-full');return;}
+    if(!q.id||!Array.isArray(q.options)||q.options.length<2)throw Error('Misión no disponible');
+    academyPathEl('p','MISIÓN '+q.step+' / 20 · '+ACADEMY_ENGINE_BANDS[Math.min(4,Math.max(0,Number(q.difficulty)-1))],box,'text-xs font-black text-[#008E4B] dark:text-emerald-400');
+    academyEngineProgress(box,Number(q.step)-1);academyPathEl('h2',q.question,box,'text-lg font-black leading-snug');
+    const answers=academyPathEl('div','',box,'space-y-2');q.options.forEach((opt,i)=>{const b=academyPathButton(answers,opt,()=>answer(i),false);b.classList.add('w-full','text-left','leading-relaxed');});
+    if(q.hint){const help=academyPathEl('details','',box,'rounded-xl bg-slate-100 dark:bg-slate-800 p-3');academyPathEl('summary','Pedir una pista a Ollie',help,'text-xs font-bold cursor-pointer');academyPathEl('p',q.hint,help,'text-sm mt-2');}
+   }
+   async function answer(i){
+    if(busy||!alive()||!mission)return;busy=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{
+     const a=preview?{passed:i===1,steps:i===1?1:0,correct_option:mission.options[1],explanation:'Primero identifica qué necesita el cliente. Explica un beneficio verificable que responda a su uso.'}:await academyPathRpc('academy_engine_answer_mission',{p_id:mission.id,p_choice:i});
+     if(!alive())return;base();
+     academyPathEl('h2',a.passed?'¡Misión superada!':'¡Vamos a intentarlo de nuevo!',box,'text-2xl font-black '+(a.passed?'text-[#00A859]':'text-amber-600 dark:text-amber-300'));
+     academyPathEl('p',a.explanation||'Sigue practicando y aplica el beneficio en una situación real.',box,'text-sm leading-relaxed');
+     if(!a.passed&&a.correct_option)academyPathEl('p','La mejor respuesta: '+a.correct_option,box,'text-sm rounded-xl bg-slate-100 dark:bg-slate-800 p-3');
+     academyEngineProgress(box,Number(a.steps||0));
+     if(preview)academyPathEl('p','Ejemplo de la experiencia. No se registró ningún resultado.',box,'text-xs text-slate-500');
+     if(a.finished)academyPathEl('h3','🏅 ¡Has completado las 20 misiones!',box,'text-lg font-black');
+     academyPathButton(box,preview||a.finished?'Volver':a.passed?'Siguiente misión':'Intentar otra misión',preview||a.finished?close:()=>loadMission(false)).classList.add('w-full');
+     if(!preview&&!a.finished)academyPathButton(box,'Continuar después',close,false).classList.add('w-full');
+    }catch(e){if(alive()){base();academyPathEl('p','No pudimos confirmar tu respuesta. Tu progreso se conserva.',box,'text-sm');academyPathButton(box,'Reintentar',()=>loadMission(false),false).classList.add('w-full');}}
+    finally{busy=false;}
+   }
+   async function loadMission(startNew){if(busy||!alive())return;busy=true;base();academyPathEl('p','Ollie está preparando tu misión…',box,'text-sm');
+    try{
+     if(!preview)await retoAnalyticsFlush();
+     const q=preview?{id:'preview',step:1,difficulty:1,question:'Un cliente usa su teléfono para trabajar y se queda sin batería antes de salir. ¿Qué le preguntarías primero?',options:['¿Cuál es tu marca favorita?','¿Durante cuántas horas lo usas y qué aplicaciones utilizas?','¿Quieres comprar el equipo más caro?'],hint:'Relaciona el uso cotidiano con el beneficio.'}:await academyPathRpc('academy_engine_start_mission',{p_new:!!startNew});
+     if(alive())renderMission(q);
+    }catch(e){if(alive()){base();academyPathEl('p','No se pudo cargar esta misión. Inténtalo de nuevo.',box,'text-sm');academyPathButton(box,'Reintentar',()=>loadMission(startNew),false);}}
+    finally{busy=false;}
+   }
+   void loadMission(newJourney);
+  }
+  async function academyEngineRecommend(){
+   if(!academyPathCanView()||academyMasterTrialActive())return null;
+   try{await retoAnalyticsFlush();const r=await academyPathRpc('academy_engine_recommendation');return Array.isArray(r?.topics)?r:null;}catch(_){return null;}
+  }
+  function academyEngineGuidedBtn(mode,level=''){
+   if(!academyPathCanView()||academyMasterTrialActive())return '';
+   return '<button type="button" data-engine-guided="true" onclick="academyEngineGuidedPractice(this,\''+mode+'\',\''+level+'\')" class="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-[#008E4B] dark:text-emerald-300 font-extrabold py-2.5 text-xs">Practicar con Ollie</button>';
+  }
+  async function academyEngineGuidedPractice(button,mode,level){
+   if(!academyPathCanView()||button.disabled)return;
+   const epoch=academyEpoch,tab=state.practiceTab,side=mode==='ai'?state.aiDuel:state.clientSim,token=side?.practiceAttemptToken;
+   button.disabled=true;button.textContent='Preparando práctica…';
+   const rec=await academyEngineRecommend();
+   if(epoch!==academyEpoch||state.mainTab!=='practice'||state.practiceTab!==tab||!button.isConnected)return;
+   if(!rec){button.disabled=false;button.textContent='Reintentar práctica con Ollie';return;}
+   if(mode==='reto'){if(!state.reto.running)startReto(level,rec.cr_ids||[]);return;}
+   if(side.practiceStarted||side.practiceOutcome||side.isThinking||side.practiceAttemptToken!==token){button.disabled=false;button.textContent='Practicar con Ollie';return;}
+   const topic=rec.topics[0],sub=rec.subtopics?.[0]||'';
+   if(mode==='ai'){
+    side.engineTrainingFocus=rec.topics.filter(t=>['Venta','Equipos','Tecnología','ColorOS','Competencia'].includes(t)).join(' | ');
+    void startFreeAiBuyer();return;
+   }
+   const bySub={'color-transfer':[7,10],'color-privacy':[7,10],'color-focus':[7,9],'color-simple':[10,7],'eq-camera':[0,3,9,11],'eq-battery':[1,2,5],'eq-storage':[2,7,13],'eq-performance':[13,8,2],'eq-resistance':[4,12,1],'tech-charge':[1,5,9],'tech-connect':[6,1,13],'tech-battery':[1,4,5],'tech-screen':[10,4,13],'sale-needs':[10,7,2],'sale-close':[8,2,3],'sale-price':[2,8,13],'sale-brand':[8,3,9],'sale-camera':[0,9,11]};
+   const byTopic={'Venta':[8,2,10,7],'Equipos':[0,1,2,3,11,13],'Tecnología':[4,5,6,13],'ColorOS':[7,9,10],'Competencia':[8,3,0,9]};
+   const choices=(bySub[sub]||byTopic[topic]||[0,1,2,3]).filter(i=>CLIENT_CASES[i]);
+   const pool=choices.filter(i=>i!==side.caseIdx),arr=pool.length?pool:choices;resetClientCase(arr[Math.floor(Math.random()*arr.length)]??0);
+   practiceStart('client');
+  }
+  function academyEngineStaffMount(root,persons,detail,onOpen){
+   const panel=academyPathEl('section','',root,'am-module-flat');const head=academyPathEl('div','',panel,'am-module-head');
+   academyPathEl('strong',detail?'Ollie Engine · evolución individual':'Ollie Engine · 20 misiones',head);
+   const reload=academyPathEl('button','Actualizar',head,'am-button');reload.type='button';
+   const body=academyPathEl('div','',panel);let offset=0;
+   const people=new Map(persons.map(p=>[String(p.id),p.name||p.email||'Promotor']));
+   const ids=[...people.keys()].filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+   const table=(host,headers,rows)=>{const t=academyPathEl('table','',host,'am-compact-table');const tr=academyPathEl('tr','',academyPathEl('thead','',t));headers.forEach(x=>academyPathEl('th',x,tr));const tb=academyPathEl('tbody','',t);rows.forEach(row=>{const r=academyPathEl('tr','',tb);row.forEach(cell=>{const c=academyPathEl('td','',r);if(typeof cell==='function')cell(c);else c.textContent=String(cell??'—');});});return t;};
+   async function load(){
+    if(!panel.isConnected)return;reload.disabled=true;body.replaceChildren();academyPathEl('p','Consultando avance…',body,'am-muted');
+    try{
+     if(detail&&ids[0]){
+      const d=await academyPathRpc('academy_engine_staff_detail',{p_uid:ids[0]});if(!body.isConnected)return;body.replaceChildren();
+      academyPathEl('strong',(d.steps||0)+'/20 misiones · '+(d.journeys||0)+' caminos completados',body,'am-module-title');
+      academyEngineProgress(body,Number(d.steps)||0);
+      academyPathEl('h3','Conocimiento estimado',body,'am-module-title');const rings=academyPathEl('div','',body,'am-compact-rings');
+      for(const item of d.topics||[])academyPercentRing(rings,item.topic,item.mastery,Math.round(Number(item.observations||0))+' evidencias','#77a9e7');
+      academyPathEl('p','Estimación de prácticas recientes; sin datos suficientes aparece —.',body,'am-muted');
+      if(d.months?.length){academyPathEl('h3','Evolución mensual',body,'am-module-title');table(body,['Periodo','Tema','Resultado','Evidencias'],d.months.map(x=>[x.month_key,x.topic,x.mastery+'%',Math.round(Number(x.observations))]));}
+      if(d.sources?.length){academyPathEl('h3','Fuentes de aprendizaje',body,'am-module-title');table(body,['Actividad','Evidencias (90 días)'],d.sources.map(x=>[x.source,Math.round(Number(x.observations))]));}
+     }else{
+      const d=await academyPathRpc('academy_engine_staff_scope',{p_ids:ids,p_offset:offset,p_limit:20});if(!body.isConnected)return;body.replaceChildren();
+      const rings=academyPathEl('div','',body,'am-compact-rings');
+      academyPercentRing(rings,'Participación',d.count?100*d.started/d.count:null,d.started+'/'+d.count+' promotores','#77a9e7');academyPercentRing(rings,'Camino completado',d.started?100*d.finished/d.started:null,d.finished+'/'+d.started+' iniciados','#55d6a0');
+      table(body,['Promotor','Misiones','Etapa'],(d.rows||[]).map(x=>[cell=>{const name=people.get(String(x.uid))||'Promotor';if(onOpen){const b=academyPathEl('button',name,cell,'am-name-link');b.type='button';b.onclick=()=>onOpen(x.uid);}else cell.textContent=name;},x.started_at?Number(x.steps||0)+'/20':'—',x.finished?'Máster':x.started_at?ACADEMY_ENGINE_BANDS[Math.min(4,Math.floor(Number(x.steps||0)/4))]:'Sin iniciar']));
+      const nav=academyPathEl('div','',body,'am-module-head');const prev=academyPathEl('button','Anterior',nav,'am-button');prev.disabled=offset===0;prev.onclick=()=>{offset=Math.max(0,offset-20);void load();};
+      academyPathEl('span',d.count?String(offset+1)+'–'+Math.min(offset+20,d.count)+' de '+d.count:'0 promotores',nav,'am-muted');
+      const next=academyPathEl('button','Siguiente',nav,'am-button');next.disabled=offset+20>=d.count;next.onclick=()=>{offset+=20;void load();};
+      if(academySessionRole()==='master'&&!academyMasterTrialActive()){
+       const group=academyPathEl('details','',body,'am-module-flat');academyPathEl('summary','Tendencias globales · 90 días',group,'am-module-title');const trends=academyPathEl('div','',group);
+       group.addEventListener('toggle',async()=>{if(!group.open||trends.dataset.loaded)return;trends.dataset.loaded='true';academyPathEl('p','Calculando tendencias…',trends,'am-muted');
+        try{const rows=await academyPathRpc('academy_engine_collective');if(!trends.isConnected)return;trends.replaceChildren();const chart=academyPathEl('div','',trends,'am-compact-rings');for(const x of rows||[])academyPercentRing(chart,x.topic,x.mastery,x.participants==null?'Muestra insuficiente':x.participants+' evaluados','#55d6a0');academyPathEl('p','Promedios por participante, sin mostrar grupos con menos de 5 personas. Actualización diaria.',trends,'am-muted');}catch(e){if(trends.isConnected){trends.replaceChildren();delete trends.dataset.loaded;academyPathEl('p','Tendencias no disponibles. Cierra y vuelve a abrir.',trends,'am-muted');}}});
+      }
+     }
+    }catch(e){if(body.isConnected){body.replaceChildren();academyPathEl('p','No hay datos disponibles o no tienes permiso para consultar el progreso.',body,'am-muted');}}
+    finally{if(reload.isConnected)reload.disabled=false;}
+   }
+   reload.onclick=()=>void load();void load();
+  }
+
+  async function academyLegacyQuestMount(root){
    const epoch=academyEpoch;
    if(!root?.isConnected||root.querySelector('[data-academy-quest]'))return;
    const card=academyPathEl('section','Preparando tu reto…',root,'mt-3 rounded-3xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-3');card.dataset.academyQuest='true';
@@ -7340,7 +7496,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      academyPathButton(card,academyQuestLevel(q)>1?'Continuar nivel '+ACADEMY_QUEST_LEVELS[academyQuestLevel(q)]:q.stage>0?'Continuar reto':'Aceptar el reto',()=>academyQuestOpen(q)).classList.add('w-full');
      academyPathEl('p','A tu ritmo · Puedes continuar después',card,'text-xs text-center text-slate-500 dark:text-slate-400');
     }
-   }catch(e){if(card.isConnected&&epoch===academyEpoch){card.replaceChildren();academyPathEl('p','Tu reto no está disponible en este momento.',card,'text-sm');academyPathButton(card,'Reintentar',()=>{card.remove();void academyQuestMount(root);},false);}}
+   }catch(e){if(card.isConnected&&epoch===academyEpoch){card.replaceChildren();academyPathEl('p','Tu reto no está disponible en este momento.',card,'text-sm');academyPathButton(card,'Reintentar',()=>{card.remove();void academyLegacyQuestMount(root);},false);}}
   }
   async function academyQuestOpen(initial){
    if((!academyPathCanView()&&!academyMasterTrialActive())||!academyQuestValid(initial))return;
@@ -7427,6 +7583,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   async function academyPathRenderProfile(){
    const root=document.getElementById('academyPathProfile');if(!root||!academyPathCanView())return;
    academyPathTitle(root,'Mi crecimiento','El Camino del Máster · a tu ritmo.');
+   void academyQuestMount(root);
    const epoch=academyEpoch;
    try{const data=await academyPathRpc('academy_path_status');if(!root.isConnected||epoch!==academyEpoch)return;
     const grid=academyPathEl('div','',root,'grid grid-cols-2 gap-2 mt-4');
@@ -7451,9 +7608,11 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    try{show(await academyPathRpc('academy_path_start'));}catch(e){if(alive()){base();academyPathEl('p','El desafío no está disponible en este momento. Puedes continuar usando Academy.',box,'text-sm');}}
   }
   function academyQuestStaffMount(root,persons,detail=false,onOpen=null){
-   const panel=academyPathEl('section','',root,'am-module-flat');
+   academyEngineStaffMount(root,persons,detail,onOpen);
+   const legacy=academyPathEl('details','',root,'am-module-flat');academyPathEl('summary','Retos anteriores · historial',legacy,'am-module-title');
+   const panel=academyPathEl('section','',legacy,'am-module-flat');
    const head=academyPathEl('div','',panel,'am-module-head');
-   academyPathEl('strong',detail?'Retos registrados':'Camino del Máster',head);
+   academyPathEl('strong',detail?'Retos registrados':'Camino anterior',head);
    const reload=academyPathEl('button','Actualizar',head,'am-button');reload.type='button';reload.onclick=load;
    const content=academyPathEl('div','',panel);
    async function load(){
@@ -7490,7 +7649,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     }catch(e){if(panel.isConnected){content.replaceChildren();academyPathEl('p','Datos de retos no disponibles o sin permiso de progreso.',content,'am-muted');}}
     finally{if(panel.isConnected)reload.disabled=false;}
    }
-   void load();
+   legacy.addEventListener('toggle',()=>{if(legacy.open&&!legacy.dataset.loaded){legacy.dataset.loaded='true';void load();}});
   }
   function academyPercentRing(parent,label,value,foot,color){
    const c=academyPathEl('div','',parent,'am-card am-compact-ring');
@@ -10107,7 +10266,7 @@ function deepVs(oppo,comp,tech){
       </div>
      ` : ''}
 
-     ${!sim.practiceStarted?`<button type="button" onclick="practiceStart('client')" class="w-full rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold py-3 text-sm">Atender cliente</button><p class="text-xs text-slate-500 dark:text-slate-400">Al iniciar, el cliente reaccionará a tus argumentos y al ritmo de la conversación.</p>`:''}
+     ${!sim.practiceStarted?`<button type="button" onclick="practiceStart('client')" class="w-full rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold py-3 text-sm">Atender cliente</button><p class="text-xs text-slate-500 dark:text-slate-400">Al iniciar, el cliente reaccionará a tus argumentos y al ritmo de la conversación.</p>${academyEngineGuidedBtn('client')}`:''}
      <form onsubmit="evaluateClientArgument(event)" class="flex items-center gap-1.5 w-full min-w-0">
       ${ACADEMY_VOICE_UI_ENABLED? `<button id="clientVoiceBtn" ${sim.isThinking?'disabled':''} type="button" onclick="toggleClientVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${sim.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
        ${sim.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
@@ -10142,12 +10301,12 @@ function deepVs(oppo,comp,tech){
   async function freeAiCall(s,model,opening,raw=''){
    const modelSummary=model.name+' · '+model.tagline+' · '+model.vsMetrics.cam+' · '+model.vsMetrics.bat+' · '+model.vsMetrics.res+' · '+model.heroBenefit;
    const history=s.messages.slice(-30).map(m=>({role:m.from==='user'?'advisor':'buyer',text:m.text}));
-   const answer=await withTimeout(invokeOppoAiFunction({mode:'free_buyer_v1',phase:opening?'opening':'turn',question:opening?'Genera un cliente nuevo':raw,buyerPersona:s.freeCase?.persona,buyerNeed:s.freeCase?.needDescription,rivalModel:s.freeCase?.rivalName,focusedModel:modelSummary,history,seed:opening?Math.random().toString(36).slice(2):undefined}),25000);
+   const answer=await withTimeout(invokeOppoAiFunction({mode:'free_buyer_v1',phase:opening?'opening':'turn',question:opening?'Genera un cliente nuevo':raw,trainingFocus:opening?s.engineTrainingFocus||'':undefined,buyerPersona:s.freeCase?.persona,buyerNeed:s.freeCase?.needDescription,rivalModel:s.freeCase?.rivalName,focusedModel:modelSummary,history,seed:opening?Math.random().toString(36).slice(2):undefined}),25000);
    const ai=aiBuyerJson(answer);if(ai.unstructured)throw Error('Respuesta sin datos estructurados');return ai;
   }
   async function startFreeAiBuyer(){
    const s=state.aiDuel;if(s.isThinking||s.practiceStarted||s.practiceOutcome)return;
-   if(!s.practiceProfileId)skepticResetFields(s);
+   if(!s.practiceProfileId){const focus=s.engineTrainingFocus;skepticResetFields(s);s.engineTrainingFocus=focus||'';}
    const token=s.practiceAttemptToken,model=OPPO_MODELS.find(m=>m.id===s.modelId)||OPPO_MODELS[3];
    s.isThinking=true;s.aiError='';renderPracticeAiDuel();
    try{
@@ -10434,7 +10593,7 @@ Argumento del asesor: "${rawArg}"`,
       </div>
      ` : ''}
 
-     ${!duel.practiceStarted?`<button type="button" onclick="practiceStart('ai')" ${duel.isThinking?'disabled':''} class="w-full rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold py-3 text-sm">${duel.isThinking?'Generando cliente…':'Atender cliente nuevo'}</button>`:''}
+     ${!duel.practiceStarted?`<button type="button" onclick="practiceStart('ai')" ${duel.isThinking?'disabled':''} class="w-full rounded-2xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold py-3 text-sm">${duel.isThinking?'Generando cliente…':'Atender cliente nuevo'}</button>${!duel.isThinking?academyEngineGuidedBtn('ai'):''}`:''}
      <form onsubmit="submitAiDuelArgument(event)" class="flex items-center gap-1.5 w-full min-w-0">
       ${ACADEMY_VOICE_UI_ENABLED? `<button id="aiDuelVoiceBtn" ${duel.isThinking?'disabled':''} type="button" onclick="toggleAiDuelVoiceDictation()" class="px-2.5 sm:px-3 py-2.5 rounded-2xl font-extrabold text-[11px] sm:text-xs shrink-0 transition ${duel.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}" title="Dictar argumento por voz">
        ${duel.isRecording ? '⏹️ Detener' : '🎙️ Voz'}
@@ -10770,7 +10929,7 @@ Argumento del asesor: "${rawArg}"`,
    else ov.classList.add('hidden');
   }
 
-  function buildShuffledRetoQuestions(levelId, count) {
+  function buildShuffledRetoQuestions(levelId, count, priorityIds=[]) {
    // Cada dificultad tiene su propio banco; no se rellena con preguntas más fáciles.
    function shuffle(items) {
     const out=items.slice();
@@ -10779,7 +10938,9 @@ Argumento del asesor: "${rawArg}"`,
    }
    const bankLevel=RETO_BANKS[levelId]?levelId:'reto';
    const pool=RETO_BANKS[bankLevel].map((base,index)=>({...base,id:'cr-v1-'+bankLevel+'-'+index}));
-   return shuffle(pool).slice(0,count).map(base=>{
+   const ids=new Set(Array.isArray(priorityIds)?priorityIds:[]),recommended=shuffle(pool.filter(q=>ids.has(q.id))).slice(0,Math.ceil(count*0.6)),chosen=new Set(recommended.map(q=>q.id));
+   const selected=priorityIds.length?shuffle([...recommended,...shuffle(pool.filter(q=>!chosen.has(q.id))).slice(0,count-recommended.length)]):shuffle(pool).slice(0,count);
+   return selected.map(base=>{
     const opts=shuffle(base.opts);
     return {id:base.id,cat:base.cat,q:base.q,opts,ans:opts.indexOf(base.opts[base.ans]),optionMap:opts.map(o=>base.opts.indexOf(o))};
    });
@@ -10827,7 +10988,7 @@ Argumento del asesor: "${rawArg}"`,
   window.addEventListener('online',()=>{void retoAnalyticsFlush();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void retoAnalyticsFlush();});
 
-  function startReto(levelId) {
+  function startReto(levelId, priorityIds=[]) {
    retoCloseResultDialog(false);
    stopRetoVibration();
    retoUnlockAudio();
@@ -10843,7 +11004,7 @@ Argumento del asesor: "${rawArg}"`,
     qIdx: 0,
     score: 0,
     lastFeedback: null,
-    questions: buildShuffledRetoQuestions(lvl.id, lvl.count),
+    questions: buildShuffledRetoQuestions(lvl.id, lvl.count, priorityIds),
     analyticsOwner:retoAnalyticsOwner(),analyticsId:retoAnalyticsId(),analyticsChoices:[],
     summary: null,
     intervalId: null
@@ -11087,6 +11248,7 @@ Argumento del asesor: "${rawArg}"`,
         <button type="button" onclick="startReto('${lvl.id}')" class="w-full py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008E4B] text-white font-extrabold text-xs transition">
          Iniciar Nivel
         </button>
+        ${academyEngineGuidedBtn('reto',lvl.id)}
        </div>
       `).join('')}
      </div>
@@ -11650,7 +11812,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.22').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.23').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -11991,7 +12153,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.22',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.23',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
