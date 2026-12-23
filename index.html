@@ -519,7 +519,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.27</small>
+  <small>V16.28</small>
  </div>
  <script>
  (function(){
@@ -7093,7 +7093,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.27' : `${u.store} · OPPO MX V16.27`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.28' : `${u.store} · OPPO MX V16.28`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7935,8 +7935,10 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   // Competencia: available only after a server-verified owner capability.
   // Dossiers are fetched from the protected RPC and never stored in localStorage.
   let academyCompetitionCapability=null, academyCompetitionPending=null, academyCompetitionBrand='samsung', academyCompetitionView='compare', academyCompetitionRender=0;
+  // Paused for now. Keep the protected dossier, animations and renderers intact.
+  const ACADEMY_COMPETITION_ENABLED=false;
   function academyCompetitionKey(){
-   return academySessionRole()==='master'&&academyVerifiedAccess?.id?academyEpoch+':'+String(academyVerifiedAccess.id):null;
+   return ACADEMY_COMPETITION_ENABLED&&academySessionRole()==='master'&&academyVerifiedAccess?.id?academyEpoch+':'+String(academyVerifiedAccess.id):null;
   }
   function academyCompetitionAllowed(){
    const key=academyCompetitionKey();return !!key&&academyCompetitionCapability?.key===key&&academyCompetitionCapability.allowed===true;
@@ -12126,7 +12128,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.27').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.28').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -12467,7 +12469,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.27',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.28',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
