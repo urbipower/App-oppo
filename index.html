@@ -519,7 +519,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.26</small>
+  <small>V16.27</small>
  </div>
  <script>
  (function(){
@@ -7093,7 +7093,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.26' : `${u.store} · OPPO MX V16.26`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.27' : `${u.store} · OPPO MX V16.27`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -8100,7 +8100,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      if(!current())return;
      academyCompetitionStopMotion();
      const brand=rows.find(x=>x.id===academyCompetitionBrand)||rows.find(x=>x.id!=='oppo')||oppo;
-     if(brand.id==='oppo'&&academyCompetitionView==='compare')academyCompetitionView='functions';
+     if(brand.id==='oppo'&&!['functions','sales'].includes(academyCompetitionView))academyCompetitionView='functions';
      brands.replaceChildren();
      for(const item of rows){
       const active=item.id===brand.id,b=el('button','',brands,'rounded-xl px-3 py-2.5 text-left min-w-0 border transition '+(active?'bg-emerald-500/10 border-emerald-500/70':'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'));
@@ -8112,8 +8112,8 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      const name=el('div','',line);el('h2',brand.brand,name,'text-xl font-black');el('p',brand.os+' · '+brand.ai,name,'text-xs font-bold text-[#008E4B] dark:text-emerald-300 mt-1');
      if(brand.id==='oppo')el('span','REFERENCIA',line,'text-[10px] font-black text-[#008E4B] dark:text-emerald-400');
      el('p',brand.intro,overview,'text-sm leading-relaxed text-slate-700 dark:text-slate-200');
-     const tabs=el('div','',overview,(brand.id==='oppo'?'grid grid-cols-3':'grid grid-cols-4')+' gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800');
-     const options=brand.id==='oppo'?[['functions','Funciones'],['limits','Límites'],['sales','Venta']]:[['compare','VS OPPO'],['functions','Funciones'],['limits','Límites'],['sales','Venta']];
+     const tabs=el('div','',overview,(brand.id==='oppo'?'grid grid-cols-2':'grid grid-cols-4')+' gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800');
+     const options=brand.id==='oppo'?[['functions','Funciones'],['sales','Venta']]:[['compare','VS OPPO'],['functions','Funciones'],['limits','Límites'],['sales','Venta']];
      for(const [id,label] of options){const active=academyCompetitionView===id,b=el('button',label,tabs,'rounded-lg py-2 px-0.5 text-[10px] sm:text-xs font-extrabold '+(active?'bg-[#008E4B] text-white':'text-slate-600 dark:text-slate-300'));b.type='button';b.setAttribute('aria-pressed',String(active));b.onclick=()=>{academyCompetitionView=id;draw();};}
      const detail=section(panel);
      if(academyCompetitionView==='compare'){
@@ -8137,7 +8137,6 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      }else if(academyCompetitionView==='limits'){
       heading(detail,'Limitaciones de '+brand.brand);
       const warning=el('div','',detail,'rounded-xl border border-amber-500/25 bg-amber-500/5 p-3');list(warning,brand.limits);
-      if(brand.id!=='oppo'){heading(detail,'Limitaciones de OPPO');caption(detail,'También aplican restricciones a nuestra IA.');list(detail,oppo.limits);}
      }else{
       heading(detail,'Argumento comercial');
       el('p',brand.pitch,detail,'border border-emerald-500/25 bg-emerald-500/5 rounded-xl p-3 text-sm leading-relaxed');
@@ -12127,7 +12126,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.26').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.27').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -12468,7 +12467,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.26',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.27',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
