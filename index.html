@@ -435,6 +435,69 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 #academyAdmin.am-master .am-kpis button.am-kpi{cursor:pointer;color:#f6f5f1}
 @media(prefers-reduced-motion:reduce){#academyFocusTrack{scroll-behavior:auto!important}}
 </style>
+<style>
+
+/* Competencia: original conceptual motion demonstrations, not replicas of brand UIs. */
+.acdv{border-top:1px solid rgba(148,163,184,.24);padding:10px 11px}
+.acdv>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:12px;font-weight:850;color:#008e4b;list-style:none;min-height:34px}
+.dark .acdv>summary{color:#6ee7b7}
+.acdv>summary::-webkit-details-marker{display:none}
+.acdv>summary:after{content:'▶';font-size:11px;opacity:.85}
+.acdv[open]>summary:after{content:'▾'}
+.acdv-player{margin-top:8px;display:grid;gap:10px}
+.acdv-stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.acdv-stage-grid.single{grid-template-columns:minmax(0,1fr)}
+.acdv-side{min-width:0;padding:9px 7px;border-radius:17px;background:#f1f5f9;border:1px solid #dbe2ea;display:flex;flex-direction:column;gap:7px}
+.dark .acdv-side{background:#18232f;border-color:#334155}.acdv-side.oppo{background:#eaf8f1;border-color:#92d1b1}.dark .acdv-side.oppo{background:#132b23;border-color:#285944}
+.acdv-brand{font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:900;color:#64748b}.dark .acdv-brand{color:#94a3b8}.acdv-side.oppo .acdv-brand{color:#008e4b}.dark .acdv-side.oppo .acdv-brand{color:#6ee7b7}
+.acdv-feature{font-size:12px;font-weight:900;min-height:32px;line-height:1.25;overflow-wrap:anywhere}
+.acdv-device{width:100%;max-width:184px;aspect-ratio:0.82;margin:auto;border:3px solid #263849;border-radius:21px;overflow:hidden;background:linear-gradient(150deg,#172940,#0f172a);color:#f8fafc;position:relative;isolation:isolate;box-shadow:0 7px 16px #0f172a19}
+.acdv-side.oppo .acdv-device{border-color:#286048;background:linear-gradient(150deg,#134235,#0c1e1a)}
+.acdv-device-top{position:absolute;top:7px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;font-size:8px;letter-spacing:.3px;color:#b5c8d9;z-index:3}.acdv-device-top i{display:block;width:21%;height:4px;background:#cbd5e1;border-radius:12px}
+.acdv-scene{position:absolute;inset:25px 8px 8px;overflow:hidden;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.acdv-badge{font-size:9px;letter-spacing:.01em;font-weight:800;text-align:center;border-radius:8px;padding:5px 6px;background:#ffffff12;color:#f8fafc;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+.acdv-scene .acdv-unit,.acdv-scene .acdv-tray,.acdv-scene .acdv-object,.acdv-scene .acdv-ring,.acdv-scene .acdv-scan,.acdv-scene .acdv-event,.acdv-scene .acdv-marker,.acdv-scene .acdv-indicator,.acdv-scene .acdv-file,.acdv-scene .acdv-device-panel,.acdv-scene .acdv-bubble,.acdv-scene .acdv-textsheet,.acdv-scene .acdv-highlight,.acdv-scene .acdv-clock,.acdv-scene .acdv-shortcuts,.acdv-scene .acdv-sign,.acdv-scene .acdv-light,.acdv-scene .acdv-sidekey{transition:transform .65s cubic-bezier(.2,.72,.24,1),opacity .55s ease,background-color .55s ease,width .65s ease,border-color .5s ease}
+.acdv-unit{background:#ffffff12;border:1px solid #ffffff22;border-radius:11px;min-height:42px;width:90%;padding:8px;display:grid;gap:5px;position:relative}
+.acdv-lines{display:grid;gap:5px;width:100%}.acdv-lines span{display:block;height:4px;border-radius:12px;background:#94a3b8;opacity:.85}.acdv-lines span:nth-child(2){width:68%}.acdv-lines span:nth-child(3){width:83%}
+.acdv-memory .acdv-unit{transform:translateY(0)}.acdv-memory .acdv-tray{width:85%;padding:6px 0;text-align:center;border-radius:9px;border:1px solid #7dd3fc70;background:#0b506944;color:#a5e7fa;font-size:9px;font-weight:800;opacity:.3;transform:translateY(9px)}
+.acdv-side.oppo .acdv-memory .acdv-tray{color:#b4fbd1;border-color:#48d59a80;background:#0d745b44}
+.acdv-device[data-stage="1"] .acdv-memory .acdv-unit{transform:translateY(17px) scale(.74);opacity:.62}
+.acdv-device[data-stage="1"] .acdv-memory .acdv-tray{transform:translateY(-8px);opacity:1}
+.acdv-device[data-stage="2"] .acdv-memory .acdv-unit{transform:translateY(-1px);border-color:#67e8b6;box-shadow:0 0 0 2px #34d3992c}
+.acdv-device[data-stage="2"] .acdv-memory .acdv-tray{opacity:1;transform:translateY(0)}
+.acdv-photo-art{width:100%;aspect-ratio:1.18;position:relative;border-radius:10px;overflow:hidden;background:linear-gradient(#6badc6 0%,#c4ced6 47%,#9e9873 48%,#647f55 100%)}
+.acdv-photo-art .acdv-hill{position:absolute;inset:12% 0 24%;background:linear-gradient(135deg,#334155,#879e92);clip-path:polygon(0 100%,28% 19%,41% 54%,66% 0,100% 90%,100% 100%)}
+.acdv-photo-art .acdv-sun{position:absolute;right:12%;top:12%;width:16%;aspect-ratio:1;background:#fce8a5;border-radius:50%;box-shadow:0 0 12px #fef3c755}
+.acdv-photo-art .acdv-object{position:absolute;bottom:13%;left:15%;width:15%;height:33%;border-radius:4px 4px 6px 6px;background:#bd654b;box-shadow:0 3px 6px #17252533}
+.acdv-photo-art .acdv-object:before{content:'';position:absolute;width:70%;aspect-ratio:1;top:-34%;left:15%;background:#e4bd88;border-radius:50%}
+.acdv-photo-art .acdv-ring{position:absolute;left:8%;bottom:8%;width:29%;height:47%;border:2px dashed #fef3c7;border-radius:8px;opacity:0}
+.acdv-photo-art .acdv-scan{position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#c8ffeea0 49%,transparent 65%);transform:translateX(-105%);opacity:0}
+.acdv-device[data-stage="1"] .acdv-photo-art .acdv-ring{opacity:1}.acdv-device[data-stage="1"] .acdv-photo-art .acdv-scan{opacity:1;transform:translateX(90%)}
+.acdv-device[data-stage="2"] .acdv-photo-art .acdv-object{opacity:0;transform:scale(.6)}.acdv-device[data-stage="2"] .acdv-photo-art .acdv-ring{opacity:0}
+.acdv-theme{background:linear-gradient(155deg,#1e3a8a,#5e6f9c 49%,#e6b4a2);gap:7px;justify-content:center;transition:background .65s ease}.acdv-device[data-stage="1"] .acdv-theme{background:linear-gradient(155deg,#653d94,#b26a8b,#efb46e)}.acdv-device[data-stage="2"] .acdv-theme{background:linear-gradient(155deg,#075f5e,#569b86 45%,#cbedb9)}
+.acdv-clock{font-size:clamp(19px,5.4vw,34px);font-weight:900;line-height:1;color:white;letter-spacing:-1px;text-shadow:0 1px 4px #0004}.acdv-device[data-stage="1"] .acdv-clock{transform:translateY(-8px) scale(.92)}.acdv-device[data-stage="2"] .acdv-clock{transform:translateY(-12px);font-weight:650}
+.acdv-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:78%;opacity:.45;transform:translateY(9px)}.acdv-shortcuts span{aspect-ratio:1.25;border-radius:7px;background:#ffffff33;border:1px solid #ffffff33}.acdv-device[data-stage="2"] .acdv-shortcuts{opacity:1;transform:translateY(2px)}.acdv-device[data-stage="2"] .acdv-shortcuts span{background:#ffffff88}
+.acdv-activity .acdv-event{width:94%;border-radius:12px;background:#ffffff15;padding:8px;color:#bfdbfe;font-size:9px;text-align:center;font-weight:800}.acdv-activity .acdv-event .acdv-indicator{display:block;width:27%;height:4px;background:#67e8f9;border-radius:10px;margin-top:9px}.acdv-device[data-stage="1"] .acdv-activity .acdv-event .acdv-indicator{width:66%}.acdv-device[data-stage="2"] .acdv-activity .acdv-event .acdv-indicator{width:96%}.acdv-device[data-stage="2"] .acdv-activity .acdv-event{transform:translateY(-8px);background:#1d4ed86b}
+.acdv-context .acdv-unit{border-style:solid}.acdv-context .acdv-option-list{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:92%;opacity:.24;transition:opacity .5s ease,transform .5s ease}.acdv-context .acdv-option-list span{display:block;aspect-ratio:1;border-radius:9px;background:#2b4357;border:1px solid #b6d2e33b;box-shadow:inset 0 0 0 4px #ffffff0c}.acdv-device[data-stage="1"] .acdv-context .acdv-option-list{opacity:1}.acdv-device[data-stage="2"] .acdv-context .acdv-option-list{opacity:1;transform:scale(.94)}.acdv-device[data-stage="2"] .acdv-context .acdv-option-list span:nth-child(2){background:#087f5b;border:2px solid #b6f7cc}
+.acdv-bubble{width:90%;min-height:29px;border-radius:10px;padding:7px 8px;background:#334155;font-size:9px;line-height:1.2;color:#e5eef8;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}.acdv-bubble.out{align-self:flex-end;background:#246c57;color:#dcfae9;opacity:.16;transform:translateY(10px)}.acdv-device[data-stage="1"] .acdv-bubble.out{opacity:.55;transform:translateY(2px)}.acdv-device[data-stage="2"] .acdv-bubble.out{opacity:1;transform:translateY(0)}
+.acdv-audio .acdv-wave{display:flex;align-items:center;justify-content:center;gap:3px;height:36%;width:94%}.acdv-wave i{width:5px;background:#6ee7b7;height:24%;border-radius:6px;transition:height .55s ease}.acdv-wave i:nth-child(3n){height:64%}.acdv-wave i:nth-child(2n){height:42%}.acdv-device[data-stage="1"] .acdv-wave i{animation:acdWave .86s ease-in-out infinite alternate;animation-delay:var(--wave-delay)}.acdv-device[data-stage="2"] .acdv-wave i{height:14%;opacity:.45}@keyframes acdWave{to{height:85%}}
+.acdv-audio .acdv-unit{opacity:.2;transform:translateY(4px)}.acdv-device[data-stage="2"] .acdv-audio .acdv-unit{opacity:1;transform:translateY(0)}
+.acdv-text .acdv-textsheet{width:88%;min-height:62%;padding:10px 7px;background:#e1e9e8;border-radius:10px;position:relative;display:grid;align-content:center;gap:8px}.acdv-text .acdv-lines span{background:#536b74}.acdv-text .acdv-highlight{position:absolute;left:6px;right:6px;top:36%;height:7px;border-radius:4px;background:#77e7a5;opacity:0}.acdv-device[data-stage="1"] .acdv-text .acdv-highlight{opacity:.65}.acdv-device[data-stage="2"] .acdv-text .acdv-textsheet{background:#bff7da}.acdv-device[data-stage="2"] .acdv-text .acdv-lines span:nth-child(2){width:89%}
+.acdv-transfer .acdv-transfer-pair{display:flex;gap:6px;width:100%;height:54%;align-items:center;justify-content:center;position:relative}.acdv-device-panel{width:39%;height:77%;border:2px solid #8ca3b3;border-radius:8px;background:#172c40;position:relative}.acdv-device-panel:nth-child(2){border-radius:6px;height:59%;width:46%}.acdv-file{position:absolute;left:16%;top:35%;width:20%;height:37%;border-radius:5px;background:#9ee9c4;border:1px solid #def9e8;box-shadow:0 4px 8px #0004;display:grid;place-items:center;color:#13563a;font-size:15px;font-weight:900}.acdv-device[data-stage="1"] .acdv-file{transform:translateX(90%);opacity:.65}.acdv-device[data-stage="2"] .acdv-file{transform:translateX(245%);opacity:1}
+.acdv-gesture .acdv-gesture-phone{width:42%;height:66%;border:2px solid #b0c4d3;border-radius:9px;position:relative;background:#243747;transition:transform .55s}.acdv-gesture .acdv-sidekey{position:absolute;right:-5px;top:34%;width:5px;height:22%;border-radius:3px;background:#fbbf24;opacity:.3}.acdv-gesture .acdv-light{position:absolute;left:-70%;right:-70%;top:-25%;height:40%;background:linear-gradient(0deg,#fde68a55,transparent);clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);opacity:0}.acdv-device[data-stage="1"] .acdv-gesture .acdv-gesture-phone{transform:rotate(-12deg)}.acdv-device[data-stage="1"] .acdv-gesture .acdv-sidekey{opacity:1;box-shadow:0 0 10px #fbbf24}.acdv-device[data-stage="2"] .acdv-gesture .acdv-light{opacity:1}.acdv-device[data-stage="2"] .acdv-gesture .acdv-unit{opacity:1}
+.acdv-unavailable .acdv-sign{font-size:26px;font-weight:900;color:#cbd5e1;border-radius:50%;border:2px solid #94a3b8;width:48px;aspect-ratio:1;display:grid;place-items:center;background:#334155;line-height:1}.acdv-device[data-stage="1"] .acdv-unavailable .acdv-sign{transform:scale(.9);color:#fde68a;border-color:#fbbf24}.acdv-device[data-stage="2"] .acdv-unavailable .acdv-sign{color:#fecaca;border-color:#f87171;background:#552b35;transform:scale(1.03)}
+.acdv-step-name{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;letter-spacing:.03em}.dark .acdv-step-name{color:#cbd5e1}
+.acdv-step-detail{font-size:11px;line-height:1.35;font-weight:650;overflow-wrap:anywhere;min-height:43px}
+.acdv-control{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+.acdv-control button{font-size:11px;font-weight:800;border-radius:10px;padding:9px 4px;min-height:36px;line-height:1.1}.acdv-control button:disabled{opacity:.4}
+.acdv-steps{display:flex;justify-content:center;align-items:center;gap:6px}.acdv-steps span{width:21px;height:5px;border-radius:6px;background:#cbd5e1}.dark .acdv-steps span{background:#475569}.acdv-steps span.on{background:#00a859}
+.acdv-note{font-size:10px;color:#64748b;line-height:1.4}.dark .acdv-note{color:#94a3b8}
+.acdv-conclusion{margin:0 0 0;padding:10px 12px;background:#ecfdf5;border-top:1px solid #b3e5cc;color:#14532d;font-size:12px;line-height:1.45}.dark .acdv-conclusion{background:#0c3026;color:#b9f7d4;border-color:#285944}.acdv-conclusion strong{font-size:10px;text-transform:uppercase;letter-spacing:.025em;display:block;margin-bottom:4px;font-weight:900}
+@media (prefers-reduced-motion:reduce){.acdv-device *{transition:none!important;animation:none!important}}
+
+.ac-pw-personal-form{display:grid;gap:12px;margin-top:16px}.ac-pw-personal-form label{display:grid;gap:5px;font-size:13px;font-weight:700}.ac-pw-personal-form input{width:100%;min-height:44px;border-radius:12px;padding:10px 12px;border:1px solid #546067;background:#171c20;color:#f4f7f5;font-size:16px}.ac-pw-personal-form input:focus{outline:2px solid #56d68b;outline-offset:1px}.ac-pw-personal-form .ac-pw-message{margin:0;color:#ffd19e;line-height:1.4}.ac-pw-personal-form .ac-pw-primary{width:100%;min-height:44px}
+
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -456,7 +519,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.24</small>
+  <small>V16.25</small>
  </div>
  <script>
  (function(){
@@ -756,26 +819,6 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="olliePreviewBody" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4"></div>
  </div>
 
- <!-- MODAL DE PERFIL (#profileModal) -->
- <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="if(event.target===this) closeProfileModal()">
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-   <div class="flex items-center justify-between">
-    <h3 class="text-lg font-extrabold">Editar Perfil de Asesor</h3>
-    <button type="button" onclick="closeProfileModal()" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">Cerrar</button>
-   </div>
-   <form onsubmit="saveEditedProfile(event)" class="space-y-3">
-    <div>
-     <label for="editNameInput" class="block text-xs font-bold mb-1">Nombre completo (nombre(s) y apellidos)</label>
-     <input id="editNameInput" type="text" required maxlength="200" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-    </div>
-    <div>
-     <label for="editStoreInput" class="block text-xs font-bold mb-1">Nombre de la sucursal</label>
-     <input id="editStoreInput" type="text" required maxlength="200" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-    </div>
-    <button type="submit" class="w-full py-3 rounded-2xl bg-[#00A859] text-white font-extrabold text-sm">Guardar Cambios</button>
-   </form>
-  </div>
- </div>
 
  <script>
   // =========================================================================
@@ -7050,7 +7093,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.24' : `${u.store} · OPPO MX V16.24`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.25' : `${u.store} · OPPO MX V16.25`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7110,6 +7153,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }
   });
   function switchMainTab(tabName) {
+   if(tabName!=='learn')academyCompetitionStopMotion();
    if(tabName!=='practice')retoCloseResultDialog(false);
    if(state.mainTab!==tabName)academyBackCapture();
    const daily=document.getElementById('academyDailyDialog');if(daily){if(daily.open)daily.close();daily.remove();}
@@ -7142,7 +7186,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    else if (tabName === 'learn') setLearnTab(state.learnTab || 'models');
    else if (tabName === 'ollie') renderOllieView();
    else if (tabName === 'practice') setPracticeTab(state.practiceTab || 'reto');
-   else if (tabName === 'profile') renderProfileSection();
+   else if (tabName === 'profile') {renderProfileSection();void academyRefreshOwnIdentity();}
   }
 
   // =========================================================================
@@ -7898,6 +7942,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const key=academyCompetitionKey();return !!key&&academyCompetitionCapability?.key===key&&academyCompetitionCapability.allowed===true;
   }
   function academyCompetitionReset(){
+   academyCompetitionStopMotion();
    academyCompetitionCapability=null;academyCompetitionPending=null;academyCompetitionRender++;
    academyCompetitionBrand='samsung';academyCompetitionView='compare';
    document.getElementById('academyCompetitionTab')?.remove();
@@ -7928,7 +7973,96 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }catch(e){if(academyCompetitionKey()===key)academyCompetitionUpdateNav();}
    finally{if(academyCompetitionPending===key)academyCompetitionPending=null;}
   }
+
+  // Animated comparison is a conceptual demonstration of the protected dossier, not a real vendor screen.
+  let academyCompetitionStopAnimation=null;
+  function academyCompetitionStopMotion(){if(academyCompetitionStopAnimation){const stop=academyCompetitionStopAnimation;academyCompetitionStopAnimation=null;stop();}}
+  function academyCompetitionDemo(host,demo,brandName){
+   if(!demo?.right||!Array.isArray(demo.right.steps)||demo.right.steps.length!==3)return;
+   const E=(tag,txt,parent,cls='')=>academyPathEl(tag,String(txt??''),parent,cls);
+   const details=E('details','',host,'acdv');
+   E('summary','Ver ejemplo animado',details);
+   const mount=E('div','',details,'acdv-player');let built=false,timer=null,playing=false,stage=0,refresh=null;
+   const stop=()=>{if(timer!==null)clearInterval(timer);timer=null;playing=false;if(refresh)refresh();if(academyCompetitionStopAnimation===stop)academyCompetitionStopAnimation=null;};
+   function build(){
+    if(built)return;built=true;
+    E('p',demo.scenario,mount,'text-xs font-bold leading-snug');
+    const pair=E('div','',mount,'acdv-stage-grid'+(demo.left?'':' single'));
+    const views=[];
+    function device(side,brand,oppo){
+     if(!Array.isArray(side.steps)||side.steps.length!==3)return;
+     const card=E('div','',pair,'acdv-side'+(oppo?' oppo':''));
+     E('span',brand,card,'acdv-brand');E('h4',side.title,card,'acdv-feature');
+     const phone=E('div','',card,'acdv-device');phone.dataset.stage='0';phone.setAttribute('aria-hidden','true');
+     const top=E('div','',phone,'acdv-device-top');E('span','9:41',top);E('i','',top);E('span','●',top);
+     const kind=side.kind==='photoPrompt'?'photo':side.kind,scene=E('div','',phone,'acdv-scene acdv-'+kind);
+     const lines=(p)=>{const l=E('div','',p,'acdv-lines');for(let n=0;n<3;n++)E('span','',l);return l;};
+     const badge=t=>E('div',t,scene,'acdv-badge');
+     const unit=()=>{const u=E('div','',scene,'acdv-unit');lines(u);return u;};
+     let sceneBadge=null,sceneText=null,sign=null;
+     if(kind==='photo'){
+      const art=E('div','',scene,'acdv-photo-art');E('div','',art,'acdv-hill');E('div','',art,'acdv-sun');E('div','',art,'acdv-object');E('div','',art,'acdv-ring');E('div','',art,'acdv-scan');sceneBadge=badge('Original');
+     }else if(kind==='theme'){
+      E('div','9:41',scene,'acdv-clock');const shortcuts=E('div','',scene,'acdv-shortcuts');for(let k=0;k<3;k++)E('span','',shortcuts);sceneBadge=badge('Estilo actual');
+     }else if(kind==='memory'){
+      unit();sceneBadge=E('div','Guardar contenido',scene,'acdv-tray');
+     }else if(kind==='activity'){
+      E('div','Actividad',scene,'acdv-badge');const ev=E('div','Temporizador',scene,'acdv-event');E('span','',ev,'acdv-indicator');sceneBadge=badge('En curso');
+     }else if(kind==='context'){
+      unit();const opts=E('div','',scene,'acdv-option-list');for(let k=0;k<3;k++)E('span','',opts);sceneBadge=badge('Contenido');
+     }else if(kind==='audio'){
+      const wave=E('div','',scene,'acdv-wave');for(let k=0;k<9;k++){const bar=E('i','',wave);bar.style.setProperty('--wave-delay',(k*.08)+'s');}
+      unit();sceneBadge=badge('Audio');
+     }else if(kind==='text'){
+      const paper=E('div','',scene,'acdv-textsheet');lines(paper);E('span','',paper,'acdv-highlight');lines(paper);sceneBadge=badge('Borrador');
+     }else if(kind==='translate'||kind==='assistant'){
+      E('div',kind==='translate'?'Hello, how can I help?':'Tu consulta',scene,'acdv-bubble');sceneText=E('div',kind==='translate'?'Hola, ¿cómo puedo ayudarte?':'Respuesta contextual',scene,'acdv-bubble out');sceneBadge=badge(kind==='translate'?'Entrada de voz':'Consulta');
+     }else if(kind==='transfer'){
+      const devs=E('div','',scene,'acdv-transfer-pair');E('div','',devs,'acdv-device-panel');E('div','',devs,'acdv-device-panel');E('div','▤',devs,'acdv-file');sceneBadge=badge('Archivo');
+     }else if(kind==='gesture'){
+      const gesture=E('div','',scene,'acdv-gesture-phone');
+      if(oppo)E('div','',gesture,'acdv-sidekey');else E('div','',gesture,'acdv-light');
+      const u=E('div','',gesture,'acdv-unit');u.style.cssText='position:absolute;inset:6px;width:auto;min-height:0;opacity:.45';lines(u);
+      sceneBadge=badge('Acceso rápido');
+     }else if(kind==='unavailable'){
+      sign=E('div','?',scene,'acdv-sign');sceneBadge=badge('Revisar requisitos');
+     }else{unit();sceneBadge=badge('Ejemplo');}
+     const name=E('p','',card,'acdv-step-name'),desc=E('p','',card,'acdv-step-detail');desc.setAttribute('aria-live','polite');
+     views.push({side,phone,name,desc,sceneBadge,sceneText,sign});
+    }
+    if(demo.left)device(demo.left,brandName,false);device(demo.right,'OPPO',true);
+    const progress=E('div','',mount,'acdv-steps');progress.setAttribute('aria-label','Progreso de la demostración');
+    const dots=[0,1,2].map(()=>E('span','',progress));
+    const ctrl=E('div','',mount,'acdv-control');
+    const prev=E('button','‹ Anterior',ctrl,'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200');prev.type='button';
+    const play=E('button','▶ Reproducir',ctrl,'bg-[#008E4B] text-white');play.type='button';
+    const next=E('button','Siguiente ›',ctrl,'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200');next.type='button';
+    E('p','Animación conceptual. No reproduce una interfaz real ni mide tiempos, precisión o rendimiento. Verifica la función en ambos equipos.',mount,'acdv-note');
+    function paint(){
+     for(const v of views){
+      const [name,desc]=v.side.steps[stage];v.phone.dataset.stage=String(stage);v.name.textContent=(stage+1)+' · '+name;v.desc.textContent=desc;
+      if(v.sceneBadge)v.sceneBadge.textContent=name;
+      if(v.sign)v.sign.textContent=['?','…','×'][stage];
+     }
+     dots.forEach((d,i)=>d.classList.toggle('on',i<=stage));progress.setAttribute('aria-label','Paso '+(stage+1)+' de 3');
+     prev.disabled=stage===0;next.disabled=stage===2;play.textContent=playing?'Ⅱ Pausar':stage===2?'↻ Repetir':'▶ Reproducir';play.setAttribute('aria-pressed',String(playing));
+    }
+    refresh=paint;
+    const active=()=>details.open&&details.isConnected&&!document.hidden&&academyCompetitionAllowed()&&state.mainTab==='learn'&&state.learnTab==='competition';
+    function begin(){if(!active())return;academyCompetitionStopMotion();if(stage===2)stage=0;
+     playing=true;academyCompetitionStopAnimation=stop;paint();timer=setInterval(()=>{if(!active()){stop();return;}if(stage<2){stage++;paint();}else stop();},2350);
+    }
+    play.onclick=()=>playing?stop():begin();prev.onclick=()=>{stop();stage=Math.max(0,stage-1);paint();};next.onclick=()=>{stop();stage=Math.min(2,stage+1);paint();};paint();
+   }
+   details.addEventListener('toggle',()=>{if(details.open){academyCompetitionStopMotion();build();}else stop();});
+  }
+  function academyCompetitionConclusion(host,demo){
+   if(!demo?.conclusion)return;
+   const box=academyPathEl('div','',host,'acdv-conclusion');academyPathEl('strong','Conclusión comercial OPPO',box);academyPathEl('p',demo.conclusion,box);
+  }
+
   async function renderLearnCompetition(){
+   academyCompetitionStopMotion();
    const box=document.getElementById('learn-content');if(!box)return;
    const renderToken=++academyCompetitionRender,key=academyCompetitionKey();
    box.replaceChildren();
@@ -7963,6 +8097,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     function brandSelected(id){academyCompetitionBrand=id;academyCompetitionView=id==='oppo'?'functions':'compare';draw();}
     function draw(){
      if(!current())return;
+     academyCompetitionStopMotion();
      const brand=rows.find(x=>x.id===academyCompetitionBrand)||rows.find(x=>x.id!=='oppo')||oppo;
      if(brand.id==='oppo'&&academyCompetitionView==='compare')academyCompetitionView='functions';
      brands.replaceChildren();
@@ -7982,7 +8117,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      const detail=section(panel);
      if(academyCompetitionView==='compare'){
       heading(detail,'Comparativa por experiencia');
-      caption(detail,'Funciones de modelos compatibles; no es una declaración de superioridad universal.');
+      caption(detail,'Abre Ver ejemplo animado para comparar los pasos. Las ventajas dependen del modelo, versión y requisitos de cada función.');
       for(const [topic,rival,ours,check] of brand.comparisons){
        const row=el('div','',detail,'border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden');
        el('h4',topic,row,'font-extrabold text-sm p-3 border-b border-slate-200 dark:border-slate-700');
@@ -7991,11 +8126,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
         const cell=el('div','',halves,'min-w-0 px-2.5 py-3 '+(isOppo?'bg-emerald-500/5':'bg-slate-50 dark:bg-slate-800/30'));el('p',name,cell,'text-[10px] uppercase font-extrabold '+(isOppo?'text-[#008E4B] dark:text-emerald-300':'text-slate-500 dark:text-slate-400'));el('p',desc,cell,'mt-1 text-xs sm:text-sm leading-relaxed break-words');
        }
        const compare=el('div','',row,'px-3 py-2.5 border-t border-slate-200 dark:border-slate-700');el('strong','Diferencia y qué comprobar',compare,'block text-[10px] font-black text-amber-700 dark:text-amber-300');el('p',check,compare,'text-xs leading-relaxed mt-1');
+       const demo=brand.visuals?.find(x=>x.topic===topic);if(demo){academyCompetitionDemo(row,demo,brand.brand);academyCompetitionConclusion(row,demo);}
       }
       const limitBtn=academyPathButton(detail,'Ver limitantes de '+brand.brand,()=>{academyCompetitionView='limits';draw();},false);limitBtn.classList.add('w-full');
      }else if(academyCompetitionView==='functions'){
       heading(detail,'Qué puede hacer');
-      for(const [label,description] of brand.features){const c=el('article','',detail,'rounded-xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700 p-3');el('strong',label,c,'text-sm font-black');el('p',description,c,'text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-200');}
+      for(const [label,description] of brand.features){const c=el('article','',detail,'rounded-xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700 p-3');el('strong',label,c,'text-sm font-black');el('p',description,c,'text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-200');const demo=brand.visuals?.find(x=>x.topic===label);if(demo){academyCompetitionDemo(c,demo,brand.brand);academyCompetitionConclusion(c,demo);}}
      }else if(academyCompetitionView==='limits'){
       heading(detail,'Limitaciones de '+brand.brand);
       const warning=el('div','',detail,'rounded-xl border border-amber-500/25 bg-amber-500/5 p-3');list(warning,brand.limits);
@@ -8021,7 +8157,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 
   function setLearnTab(sub) {
    if(sub==='competition'&&!academyCompetitionAllowed())sub='models';
-   if(sub!=='competition')academyCompetitionRender++;
+   if(sub!=='competition'){academyCompetitionRender++;academyCompetitionStopMotion();}
    void academyCompetitionSyncNav();
    if(state.mainTab==='learn'&&state.learnTab!==sub)academyBackCapture();
    state.learnTab = sub;
@@ -11440,8 +11576,8 @@ Argumento del asesor: "${rawArg}"`,
      </div>
 
      <div class="flex sm:flex-col gap-2 w-full sm:w-auto">
-      ${!u.isGuest ? `<button type="button" onclick="openProfileModal()" class="flex-1 py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">✏️ Editar Perfil</button>` : ''}
-      <button type="button" onclick="handleLogout()" class="flex-1 py-2.5 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">🚪 Cerrar Sesión</button>
+      ${!u.isGuest ? `<button type="button" onclick="academyOpenChangePassword()" class="flex-1 py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">Cambiar contraseña</button>` : ''}
+      <button type="button" onclick="handleLogout()" class="flex-1 py-2.5 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">Cerrar sesión</button>
      </div>
     </div>
 
@@ -11643,35 +11779,75 @@ Argumento del asesor: "${rawArg}"`,
    showToast('🎉 ¡Nuevo compañero Ollie desbloqueado y equipado!', 'ok');
   }
 
-  function openProfileModal() {
-   if (!state.user || state.user.isGuest) return;
-   document.getElementById('editNameInput').value = state.user.name || '';
-   document.getElementById('editStoreInput').value = state.user.store || '';
-   document.getElementById('profileModal').classList.remove('hidden');
+
+  async function academyRefreshOwnIdentity(){
+   const u=state.user,access=academyVerifiedAccess,epoch=academyEpoch;
+   if(!u||u.isGuest||!access?.id||!supabaseClient)return;
+   try{
+    const data=await academyPathRpc('academy_personal_identity');
+    if(!data||state.user!==u||academyEpoch!==epoch||academyVerifiedAccess?.id!==access.id)return;
+    let changed=false;
+    for(const field of ['name','store','chain','region','promoter_type']){
+     if(typeof data[field]==='string'&&data[field].trim()&&data[field]!==u[field]){u[field]=data[field];changed=true;}
+    }
+    if(changed){saveUserProgress();if(state.mainTab==='profile')renderProfileSection();}
+   }catch(_){/* Keep the existing profile available when offline. */}
   }
 
-  function closeProfileModal() {
-   document.getElementById('profileModal').classList.add('hidden');
-  }
-
-  async function saveEditedProfile(e) {
-   if (e && e.preventDefault) e.preventDefault();
-   if (!state.user || state.user.isGuest) return;
-   const n = academyClean(document.getElementById('editNameInput')?.value);
-   const s = academyBranchOnly(document.getElementById('editStoreInput')?.value,state.user.chain);
-   if(!academyHasFullName(n)){showToast('Escribe tu nombre completo con apellido.','warn');return;}
-   if (!s) return;
-   state.user.name = n;
-   state.user.store = s;
-   if (supabaseClient) {
-    try {
-     await supabaseClient.auth.updateUser({ data: { full_name: n, store: s } });
-    } catch (_) {}
-   }
-   saveUserProgress();
-   closeProfileModal();
-   renderProfileSection();
-   showToast('Perfil actualizado', 'ok');
+  function academyOpenChangePassword(){
+   const u=state.user,access=academyVerifiedAccess,epoch=academyEpoch;
+   if(!u||u.isGuest||!access?.id||!supabaseClient){showToast('Inicia sesión para cambiar tu contraseña.','warn');return;}
+   if(document.getElementById('academyResetDialog'))return;
+   const overlay=document.createElement('div');overlay.id='academyResetDialog';overlay.className='ac-pw-backdrop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','academyOwnPasswordTitle');document.body.append(overlay);academyBackArm();
+   const el=(tag,txt,parent,cls='')=>academyPathEl(tag,txt,parent,cls);
+   const panel=el('section','',overlay,'ac-pw-card'),head=el('div','',panel,'ac-pw-head');
+   el('span','SEGURIDAD DE CUENTA',head,'ac-pw-brand');
+   const closeBtn=el('button','Cerrar',head,'ac-pw-secondary');closeBtn.type='button';
+   const title=el('h2','Cambiar contraseña',panel);title.id='academyOwnPasswordTitle';
+   el('p','Confirma tu contraseña actual. Después del cambio, vuelve a iniciar sesión con la nueva.',panel,'ac-pw-muted');
+   const form=el('form','',panel,'ac-pw-personal-form');
+   function field(label,autocomplete,min){const lab=el('label',label,form);const e=el('input','',lab);e.type='password';e.required=true;e.autocomplete=autocomplete;e.minLength=min;return e;}
+   const current=field('Contraseña actual','current-password',1),next=field('Nueva contraseña (mínimo 8 caracteres)','new-password',8),repeat=field('Confirmar nueva contraseña','new-password',8);
+   const msg=el('p','',form,'ac-pw-message');msg.setAttribute('role','alert');
+   const submit=el('button','Actualizar contraseña',form,'ac-pw-primary');submit.type='submit';
+   let busy=false;
+   const valid=()=>overlay.isConnected&&state.user===u&&academyEpoch===epoch&&academyVerifiedAccess?.id===access.id;
+   const setBusy=v=>{busy=v;closeBtn.disabled=v;submit.disabled=v;current.disabled=v;next.disabled=v;repeat.disabled=v;submit.textContent=v?'Verificando…':'Actualizar contraseña';};
+   const clear=()=>{current.value='';next.value='';repeat.value='';};
+   closeBtn.onclick=()=>{if(!busy){clear();overlay.remove();}};
+   form.onsubmit=async ev=>{
+    ev.preventDefault();if(busy||!valid())return;msg.textContent='';
+    const old=current.value,password=next.value;
+    if(password.length<8){msg.textContent='Usa al menos 8 caracteres.';return;}
+    if(password!==repeat.value){msg.textContent='Las nuevas contraseñas no coinciden.';return;}
+    if(old===password){msg.textContent='Elige una contraseña distinta de la actual.';return;}
+    clear();setBusy(true);let verifier=null,updated=false;
+    try{
+     const session=await supabaseClient.auth.getUser();
+     if(session.error||session.data?.user?.id!==access.id||!valid()){msg.textContent='Tu sesión ya no es válida. Cierra sesión e inicia nuevamente.';return;}
+     const authUser=session.data.user;
+     verifier=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'academy-verify-'+Date.now()+'-'+Math.random()}});
+     const verified=await verifier.auth.signInWithPassword({email:authUser.email,password:old});
+     if(verified.error){
+      msg.textContent=verified.error.code==='invalid_credentials'?'La contraseña actual no es correcta.':recoveryError(verified.error,'password');
+      return;
+     }
+     if(verified.data?.user?.id!==access.id||!valid()){msg.textContent='Tu sesión cambió. Inicia sesión nuevamente.';return;}
+     submit.textContent='Actualizando…';
+     const changed=await verifier.auth.updateUser({password,current_password:old});
+     if(changed.error){msg.textContent=recoveryError(changed.error,'password');return;}
+     updated=true;
+     const accounts=getStoredAccounts(),acc=accounts[u.email];
+     if(acc&&Object.prototype.hasOwnProperty.call(acc,'password')){delete acc.password;setStoredAccounts(accounts);}
+    }catch(_){msg.textContent='No se pudo confirmar el cambio. Revisa la conexión e inténtalo de nuevo.';}
+    finally{
+     if(verifier){try{await verifier.auth.signOut({scope:'local'});}catch(_){}}
+     clear();
+     if(updated&&valid()){overlay.remove();await handleLogout();showToast('Contraseña actualizada. Inicia sesión con la nueva.','ok');}
+     else if(valid())setBusy(false);
+    }
+   };
+   current.focus();
   }
 
   // =========================================================================
@@ -11860,6 +12036,7 @@ Argumento del asesor: "${rawArg}"`,
      console.warn('Academy home:',error);
      document.getElementById('view-home')?.classList.remove('hidden');
     }finally{academyBackRestoring=false;}
+    void academyRefreshOwnIdentity();
    }
    // V15.7 supports the existing V15.2/V15.3 installation as well as the V15.5 RPCs.
    const academyMissingRpc=e=>['PGRST202','42883'].includes(String(e?.code));
@@ -11948,7 +12125,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.24').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.25').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -12289,7 +12466,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.24',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.25',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
