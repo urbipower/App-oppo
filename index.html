@@ -650,6 +650,24 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 .ara-map-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px 8px}.ara-map-tools small{font-size:11px;color:#aec7b5}.ara-map-tools button{width:auto!important}.ara-map-viewport{width:100%;overflow:hidden;border-radius:10px}.ara-map-viewport[data-zoom=true]{overflow:auto;max-height:min(65dvh,560px);overscroll-behavior:contain}.ara-map-viewport[data-zoom=true] canvas{width:175%!important;max-width:none!important;touch-action:pan-x pan-y}.ara-online-hero:has(.ara-mode-hero-actions){cursor:default}.ara-online-hero .ara-mode-hero-actions{position:relative;z-index:2}
 
 </style>
+<style>
+#academyAdmin .am-supervisor-activity-link{display:flex;width:100%;min-height:42px;justify-content:space-between;margin:4px 0 14px;background:var(--am-active-bg);border-color:var(--am-accent-border);color:var(--am-accent-text);font-weight:750}
+#academyAdmin .am-supervisor-activity-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#academyAdmin .am-supervisor-activity-controls .am-button{margin:0;min-height:37px}
+#academyAdmin .am-supervisor-activity-list{padding:10px 13px}
+#academyAdmin .am-supervisor-activity-person{border-top:1px solid #343c45}
+#academyAdmin .am-supervisor-activity-person summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 12px;align-items:center;gap:9px;padding:12px 0;cursor:pointer}
+#academyAdmin .am-supervisor-activity-person summary::-webkit-details-marker{display:none}
+#academyAdmin .am-supervisor-activity-person summary:after{content:'›';font-size:22px;line-height:1;color:var(--am-accent-text)}
+#academyAdmin .am-supervisor-activity-person[open] summary:after{transform:rotate(90deg)}
+#academyAdmin .am-supervisor-activity-person summary strong,#academyAdmin .am-supervisor-activity-person summary small{display:block;overflow-wrap:anywhere}
+#academyAdmin .am-supervisor-activity-person summary strong{font-size:13px;line-height:1.35}
+#academyAdmin .am-supervisor-activity-person summary small{font-size:10px;color:#b7c1cc;margin-top:3px}
+#academyAdmin .am-supervisor-activity-person summary>div:nth-child(2){text-align:right}
+#academyAdmin .am-supervisor-activity-detail{padding:0 0 12px}
+#academyAdmin .am-supervisor-activity-table th{font-size:12px;font-weight:550;color:#bfc7d0;width:55%}
+#academyAdmin .am-supervisor-activity-table td{text-align:right;font-weight:650;color:#f2f1ed}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -671,7 +689,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.34</small>
+  <small>V16.35</small>
  </div>
  <script>
  (function(){
@@ -7245,7 +7263,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.34' : `${u.store} · OPPO MX V16.34`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.35' : `${u.store} · OPPO MX V16.35`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -11898,7 +11916,6 @@ async function academyArenaProfile(){
  target.className='rounded-3xl bg-slate-950 text-white border border-emerald-600/50 p-4 sm:p-5 space-y-3';target.replaceChildren();
  arenaEl('h3','Arena',target,'text-xl font-black text-emerald-300');arenaEl('p',academyArenaAllowed()?'Conquista y clasificación de Academy':'Conquista online · beta privada',target,'text-xs text-slate-300');
  const b=arenaEl('button','Entrar a Arena ›',target,'w-full rounded-xl py-3 bg-emerald-500 text-slate-950 font-extrabold text-sm');b.type='button';b.onclick=academyArenaOpen;
- if(academyArenaAllowed()){const s=arenaEl('button','Actividad de supervisores ›',target,'w-full rounded-xl py-3 bg-slate-800 text-emerald-100 font-extrabold text-sm');s.type='button';s.onclick=arenaChallengeSupervisorPanel;}
  if(academyArenaAllowed()){void academyArenaLoadBank().catch(()=>{});void academyArenaFlush();}
 }
 async function academyArenaLoadBank(){
@@ -12143,30 +12160,6 @@ function arenaChallengeInbox(initial='received'){
  async function act(action,r){if(busy)return;busy=true;message.textContent='Enviando…';const buttons=Array.from(area.querySelectorAll('button'));buttons.forEach(b=>b.disabled=true);try{const x=await arenaChallengeRpc(action,{id:r.id});if(!shell.isConnected)return;if(['accept','enter'].includes(action)&&x?.id){void arenaChallengePoll();arenaOnlineOpenRoom(x.id,x);return;}busy=false;await refresh();}catch(e){if(shell.isConnected)message.textContent=e?.message||'No se pudo responder.';}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
  render(arenaChallengeRows);void refresh();
 }
-function arenaChallengeSupervisorPanel(){
- if(!academyArenaAllowed())return;
- if(!academyArenaOverlay?.isConnected)academyArenaOpen();
- const shell=arenaFrame('supervisor-stats','Actividad de supervisores',arenaMenu);if(!shell)return;
- const status=arenaLabel(shell,'Consultando resultados…');status.setAttribute('role','status');
- const content=arenaEl('div',null,shell,'ara-challenge-list');
- const metrics=(host,items)=>{const grid=arenaEl('div',null,host,'ara-supervisor-metrics');for(const [label,value] of items){const c=arenaEl('div',null,grid);arenaEl('b',String(value),c);arenaEl('small',label,c);}};
- const render=([stats,rank])=>{
-  if(!shell.isConnected)return;if(!Array.isArray(stats))throw Error('Resultados no disponibles');
-  status.textContent='Histórico · Arena y prácticas registradas';
-  const totals=arenaEl('section',null,content,'ara-section');arenaEl('h3','Seguimiento',totals,'ara-heading');metrics(totals,[['Supervisores activos',stats.length],['Con partidas',stats.filter(x=>x.matches>0).length],['Retos pendientes',stats.reduce((a,b)=>a+b.pending,0)],['Sin participación Arena',stats.filter(x=>x.matches===0&&x.sent===0&&x.received===0).length]]);
-  const rankRows=Array.isArray(rank?.rows)?rank.rows:[];
-  for(const s of stats){const card=arenaEl('section',null,content,'ara-section');const header=arenaEl('div',null,card,'ara-challenge-itemhead');arenaEl('h3',s.name,header,'ara-heading');arenaEl('span',s.enabled?'Arena habilitada':'Sin acceso Arena',header,'ara-challenge-state '+(s.enabled?'accepted':'expired'));
-   arenaLabel(card,s.last?'Última actividad Arena: '+new Date(s.last).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'Sin actividad registrada en Arena');
-   metrics(card,[['Retos enviados',s.sent],['Retos recibidos',s.received],['Aceptados',s.accepted],['Pendientes',s.pending],['Rechazados',s.declined],['Vencidos sin responder',s.not_answered],['Partidas terminadas',s.finished],['En curso',s.playing],['Victorias',s.wins],['Derrotas',s.losses],['Empates',s.draws||0],['Aciertos',s.total?s.correct+'/'+s.total:'—'],['Precisión',s.total?Math.round(100*s.correct/s.total)+'%':'—']]);
-   const item=rankRows.find(r=>r.id===s.id);const details=arenaEl('details',null,card,'ara-supervisor-details');arenaEl('summary','Resultados generales de capacitación',details,'ara-heading');
-   if(!item?.coverage)arenaLabel(details,'Aún no hay resultados comparables en las pruebas registradas.');
-   else{metrics(details,[['Cliente difícil',item.difficult?item.difficult.n+' intentos · '+item.difficult.wins+' cierres':'Sin datos'],['Cliente IA',item.ai?item.ai.n+' intentos · '+item.ai.wins+' cierres':'Sin datos'],['Contrarreloj',item.cr?item.cr.correct+'/'+item.cr.total:'Sin datos'],['Diagnóstico',item.diagnostic?item.diagnostic.correct+'/'+item.diagnostic.total:'Sin datos'],['Camino del Máster',item.path?item.path.completed+'/'+item.path.n:'Sin datos'],['Clasificación',item.position?'#'+item.position:'—']]);}
-  }
-  if(!stats.length)arenaLabel(content,'No hay supervisores activos registrados.');
- };
- void Promise.all([academyPathRpc('academy_arena_supervisor_stats'),academyPathRpc('academy_arena_rank',{p_period:'all'}).catch(()=>null)]).then(render).catch(e=>{if(shell.isConnected){status.textContent=e?.message||'No se pudieron consultar los resultados.';arenaButton(content,'Reintentar',arenaChallengeSupervisorPanel);}});
-}
-
 // Online hub: each destination renders its own single screen.
 function arenaOnlineRefreshTabCount(){const b=academyArenaOverlay?.querySelector('[data-online-tab="inbox"]');if(!b)return;const old=b.querySelector('.ara-tab-count');const n=arenaChallengeAlerts(arenaChallengeRows).length;if(!n){old?.remove();return;}if(old)old.textContent=String(n);else arenaEl('span',String(n),b,'ara-tab-count');}
 function arenaOnlineTabs(shell,active){
@@ -12195,7 +12188,7 @@ function arenaOnlineLobby(){
  tile('+','Crear sala','Invita con un código',()=>arenaOnlineCode('create'));
  tile('#','Unirme','Tengo un código',()=>arenaOnlineCode('join'));
  if(academyArenaAllowed()){
-  const manage=arenaEl('button',null,shell,'ara-online-manage');manage.type='button';manage.onclick=arenaOnlineManage;const text=arenaEl('span',null,manage);arenaEl('strong','Administrar prueba',text);arenaEl('small','Probadores y supervisores',text);arenaEl('span','›',manage,'ara-online-chevron');
+  const manage=arenaEl('button',null,shell,'ara-online-manage');manage.type='button';manage.onclick=arenaOnlineManage;const text=arenaEl('span',null,manage);arenaEl('strong','Administrar prueba',text);arenaEl('small','Gestionar acceso a la beta',text);arenaEl('span','›',manage,'ara-online-chevron');
  }
  // A single resumable room, not another complete copy of the room list.
  void arenaOnlineRpc('list').then(data=>{
@@ -12250,7 +12243,6 @@ function arenaOnlineRooms(){
 function arenaOnlineManage(){
  if(!arenaOnlineAllowed()||!academyArenaAllowed())return;
  const shell=arenaFrame('online-manage','Administrar prueba',arenaOnlineLobby);if(!shell)return;
- const stats=arenaEl('button',null,shell,'ara-online-manage');stats.type='button';stats.onclick=arenaChallengeSupervisorPanel;const copy=arenaEl('span',null,stats);arenaEl('strong','Actividad de supervisores',copy);arenaEl('small','Resultados, participación y retos',copy);arenaEl('span','›',stats,'ara-online-chevron');
  const panel=arenaEl('section',null,shell,'ara-section');arenaEl('h3','Autorizar probadores',panel,'ara-heading');arenaLabel(panel,'Solo las cuentas autorizadas pueden entrar a Conquista online.');
  const email=arenaEl('input',null,panel,'ara-search');email.type='email';email.placeholder='Correo registrado en Academy';email.setAttribute('aria-label','Correo del probador');
  const status=arenaLabel(panel,'');status.setAttribute('role','status');
@@ -12922,7 +12914,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.34').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.35').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -13263,7 +13255,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.34',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.35',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
@@ -13328,16 +13320,16 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    let activeView='Inicio',liveReportRender=null,analyticsTab='diagnostico',practiceMode='cliente_dificil',historyTab='Diagnóstico';const directoryState=restoredDirectoryState||{},navButtons=new Map(),oliAdminState={days:30,tab:'uso',advisor:'',query:'',rating:'negative'};
    function peopleView(name){return ['Directorio','Gestión','Disponibles'].includes(name);}
    function viewLabel(name){return name==='Inicio'?'Resumen':name==='Mejoras'?'Mejoras':peopleView(name)?'Promotores':'Resultados';}
-   function setActive(name){activeView=name;p.dataset.activeView=name;const visible=name==='Inicio'?'Inicio':name==='Mejoras'?'Mejoras':peopleView(name)?'Directorio':'Pruebas';exportButton.hidden=name!=='Pruebas'&&name!=='Rendimiento';reportStatus.hidden=peopleView(name)||name==='Mejoras';reportLabel.hidden=peopleView(name)||name==='Mejoras';if(pathSyncStatus)pathSyncStatus.hidden=name!=='Herramientas';for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+   function setActive(name){activeView=name;p.dataset.activeView=name;const visible=name==='Inicio'?'Inicio':name==='Mejoras'?'Mejoras':peopleView(name)?'Directorio':'Pruebas';exportButton.hidden=name!=='Pruebas'&&name!=='Rendimiento';reportStatus.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores';reportLabel.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores';if(pathSyncStatus)pathSyncStatus.hidden=name!=='Herramientas';for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
    function subNavigation(parent,items,current,label){const sub=el('nav','',parent);sub.className='am-subtabs';sub.setAttribute('aria-label',label);for(const [key,text] of items){const b=button(text,()=>goMaster(key),sub);if(key===current)b.setAttribute('aria-current','page');}return sub;}
    function resultsNavigation(current){return subNavigation(body,[['Pruebas','Por prueba'],['Rendimiento','Por promotor'],...(masterMode?[['Herramientas','Herramientas']]:[])],current,'Vistas de resultados');}
    function peopleNavigation(current){return subNavigation(body,[['Directorio',masterMode?'Directorio':'Mi grupo'],['Disponibles','Sin asignar'],...(masterMode?[['Gestión','Equipos']]:[])],current,'Administración de promotores');}
    p.academyBackHome=()=>goMaster('Inicio');
    function goMaster(name){
-    if(['Gestión','Ollie','Herramientas','Evaluación','Mejoras'].includes(name)&&!masterMode)return;
+    if(['Gestión','Ollie','Herramientas','Evaluación','Mejoras','Supervisores'].includes(name)&&!masterMode)return;
     liveReportRender=null;setActive(name);p.scrollTop=0;
     try{
-     if(name==='Inicio')return dashboard();else if(name==='Pruebas')return resultsDashboard();else if(name==='Rendimiento')return performanceList();else if(name==='Directorio')return directory('directory');else if(name==='Disponibles')return availableDirectory();else if(name==='Gestión')return management();else if(name==='Herramientas')return toolsView();else if(name==='Mejoras')return improvementsView();else if(name==='Evaluación')return evaluationView();else if(name==='Ollie')return ollieMasterView();
+     if(name==='Inicio')return dashboard();else if(name==='Pruebas')return resultsDashboard();else if(name==='Rendimiento')return performanceList();else if(name==='Supervisores')return supervisorActivityView();else if(name==='Directorio')return directory('directory');else if(name==='Disponibles')return availableDirectory();else if(name==='Gestión')return management();else if(name==='Herramientas')return toolsView();else if(name==='Mejoras')return improvementsView();else if(name==='Evaluación')return evaluationView();else if(name==='Ollie')return ollieMasterView();
     }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name,previewTeamId),c);}
    }
    function reviseReportStatus(){
@@ -13660,6 +13652,57 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     void load();
    }
 
+
+   function supervisorActivityView(){
+    if(!masterMode||academySessionRole()!=='master')return;
+    liveReportRender=null;body.replaceChildren();title('Actividad de supervisores');
+    const controls=el('div','',body);controls.className='am-supervisor-activity-controls';
+    button('‹ Volver a resultados',()=>goMaster('Pruebas'),controls).classList.add('am-return');
+    const reload=button('Actualizar',()=>void load(),controls);
+    const status=el('p','',body);status.className='am-muted';status.setAttribute('role','status');
+    const content=el('div','',body);
+    let serial=0;
+    const num=v=>Number(v)||0;
+    const display=v=>v===null||v===undefined?'—':String(v);
+    function metricTable(parent,items){
+     const t=el('table','',parent);t.className='am-compact-table am-supervisor-activity-table';
+     const tb=el('tbody','',t);
+     for(const [label,value] of items){const tr=el('tr','',tb);const th=el('th',label,tr);th.setAttribute('scope','row');el('td',display(value),tr);}
+     return t;
+    }
+    function render(stats,rank){
+     content.replaceChildren();
+     const rankRows=Array.isArray(rank?.rows)?rank.rows:[];
+     miniStats(content,[['Supervisores activos',stats.length],['Con partidas',stats.filter(x=>num(x.matches)>0).length],['Retos pendientes',stats.reduce((a,b)=>a+num(b.pending),0)],['Sin actividad en Arena',stats.filter(x=>!num(x.matches)&&!num(x.sent)&&!num(x.received)).length]]);
+     if(!stats.length){el('p','No hay supervisores activos registrados.',content).className='am-muted';return;}
+     const list=el('section','',content);list.className='am-card am-supervisor-activity-list';
+     el('h3','Resultados individuales',list).className='am-module-title';
+     for(const s of [...stats].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'es-MX'))){
+      const detail=el('details','',list);detail.className='am-supervisor-activity-person';
+      const header=el('summary','',detail);const person=el('div','',header);
+      el('strong',s.name||'Supervisor',person);
+      el('small',s.enabled?'Arena habilitada':'Sin acceso a Arena',person);
+      const overview=el('div','',header);el('strong',num(s.finished)+' terminadas',overview);el('small',num(s.pending)+' retos pendientes',overview);
+      const info=el('div','',detail);info.className='am-supervisor-activity-detail';
+      el('p',s.last?'Última actividad: '+new Date(s.last).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'Sin actividad registrada en Arena',info).className='am-muted';
+      el('h3','Retos y partidas',info).className='am-module-title';
+      metricTable(info,[['Retos enviados',s.sent],['Retos recibidos',s.received],['Aceptados',s.accepted],['Pendientes',s.pending],['Rechazados',s.declined],['Vencidos sin responder',s.not_answered],['Partidas terminadas',s.finished],['En curso',s.playing],['Victorias',s.wins],['Derrotas',s.losses],['Empates',s.draws||0],['Aciertos',s.total?s.correct+'/'+s.total:'—'],['Precisión',s.total?Math.round(100*s.correct/s.total)+'%':'—']]);
+      el('h3','Resultados de capacitación',info).className='am-module-title';
+      const item=rankRows.find(r=>String(r.id)===String(s.id));
+      if(!rank)el('p','No se pudieron consultar los resultados de capacitación.',info).className='am-muted';
+      else if(!item?.coverage)el('p','Aún no hay resultados comparables en las pruebas registradas.',info).className='am-muted';
+      else metricTable(info,[['Cliente difícil',item.difficult?item.difficult.n+' intentos · '+item.difficult.wins+' cierres':'Sin datos'],['Cliente IA',item.ai?item.ai.n+' intentos · '+item.ai.wins+' cierres':'Sin datos'],['Contrarreloj',item.cr?item.cr.correct+'/'+item.cr.total:'Sin datos'],['Diagnóstico',item.diagnostic?item.diagnostic.correct+'/'+item.diagnostic.total:'Sin datos'],['Camino del Máster',item.path?item.path.completed+'/'+item.path.n:'Sin datos'],['Clasificación',item.position?'#'+item.position:'—']]);
+     }
+    }
+    async function load(){
+     const token=++serial;reload.disabled=true;status.textContent='Consultando resultados…';
+     const current=()=>alive()&&activeView==='Supervisores'&&content.isConnected&&token===serial&&academySessionRole()==='master';
+     try{const [stats,rank]=await Promise.all([academyPathRpc('academy_arena_supervisor_stats'),academyPathRpc('academy_arena_rank',{p_period:'all'}).catch(()=>null)]);if(!current())return;if(!Array.isArray(stats))throw Error('Resultados no disponibles');render(stats,rank);status.textContent='Histórico de retos, partidas y capacitación';}
+     catch(e){if(current())status.textContent=e?.message||'No se pudieron consultar los resultados.';}
+     finally{if(current())reload.disabled=false;}
+    }
+    void load();
+   }
    function resultsDashboard(){
     liveReportRender=resultsDashboard;body.replaceChildren();
     const rr=people.map(x=>map.get(x.id)).filter(Boolean),ready=!diag.pending&&!diag.error;
@@ -13667,6 +13710,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const salesRows=rr.filter(r=>salesPct(r)!==null),sales=salesRows.length?Math.round(salesRows.reduce((a,r)=>a+salesPct(r),0)/salesRows.length):null;
     const tech=rr.flatMap(r=>Object.entries(r.categories||{}).filter(([k,v])=>k!=='Venta'&&Number(v?.total)>0).map(([k,v])=>v)),techTotal=tech.reduce((a,v)=>a+Number(v.total),0),techHits=tech.reduce((a,v)=>a+Number(v.correct||0),0);
     title('Resultados por prueba');resultsNavigation('Pruebas');
+    if(masterMode){const entry=button('Actividad de supervisores ›',()=>goMaster('Supervisores'),body);entry.classList.add('am-supervisor-activity-link');}
     if(!people.length)el('p',masterMode?'No hay promotores registrados.':'No tienes promotores asignados.',body).className='am-muted';
     const tabs=el('nav','',body);tabs.className='am-analysis-tabs';tabs.setAttribute('aria-label','Resultados por actividad');
     const content=el('section','',body);content.className='am-analysis-panel';
@@ -14214,7 +14258,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    // Enabling export after diagnostic fetch completes avoids treating in-flight results as missing.
    exportButton.disabled=true;
    reviseReportStatus();
-   goMaster(navButtons.has(initialView)||['Rendimiento','Disponibles',...(masterMode?['Gestión','Herramientas','Evaluación','Ollie']:[])].includes(initialView)?initialView:'Inicio');
+   goMaster(navButtons.has(initialView)||['Rendimiento','Disponibles',...(masterMode?['Gestión','Herramientas','Evaluación','Ollie','Supervisores']:[])].includes(initialView)?initialView:'Inicio');
    void diagPromise.then(result=>{
     if(!alive())return;
     diag=preview&&!scope.progress?{data:[],error:{message:'Sin permiso de progreso en esta vista'}}:result;map.clear();
