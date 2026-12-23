@@ -672,15 +672,16 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 /* The Arena entrance shares one original landscape on the profile and landing screen. */
 .aca-colosseum-entry,.ara-colosseum-header{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;background:#10251e;color:#fff;border:1px solid #9b895d;border-radius:24px}
 .aca-colosseum-entry:empty{display:none}
-.aca-colosseum-entry{min-height:226px;display:flex;align-items:flex-end;aspect-ratio:1.6}
+.aca-colosseum-entry{width:100%;max-width:100%;min-width:0;min-height:226px;display:flex;align-items:flex-end;justify-content:center;aspect-ratio:1.6;margin-inline:auto}
 .aca-colosseum-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 46%;z-index:-2}
 .aca-colosseum-entry:after,.ara-colosseum-header:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,16,12,.02) 10%,rgba(7,18,13,.12) 38%,rgba(7,18,13,.79) 71%,rgba(6,16,12,.98) 100%);pointer-events:none}
-.aca-colosseum-entry-copy{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:16px}
+.aca-colosseum-entry-copy{box-sizing:border-box;width:100%;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:16px}
 .aca-colosseum-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,9vw,48px);line-height:.98;margin:0;color:#f6e0a5;font-weight:800;letter-spacing:.065em;text-transform:uppercase;text-shadow:0 3px 9px #07130c,0 0 24px #171408}
 .aca-colosseum-subtitle{margin:0;color:#f4eee0;font-size:12px;font-weight:550;line-height:1.4;text-shadow:0 1px 6px #000}
-.aca-colosseum-enter{appearance:none;width:100%;min-height:45px;border:1px solid #a7c8a2;background:linear-gradient(180deg,#1a9765,#117344);color:white;border-radius:12px;margin-top:7px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #0005;text-shadow:0 1px 3px #0004}
+.aca-colosseum-enter{appearance:none;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:45px;border:1px solid #a7c8a2;background:linear-gradient(180deg,#1a9765,#117344);color:white;border-radius:12px;margin-top:7px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #0005;text-shadow:0 1px 3px #0004}
 .aca-colosseum-enter:active{background:#10623c}.aca-colosseum-enter:focus-visible{outline:2px solid #e7d295;outline-offset:3px}
-#academyArena .ara-landing .ara-colosseum-header{position:relative;top:auto;display:flex;align-items:flex-end;justify-content:space-between;min-height:174px;aspect-ratio:2.05;border:1px solid #958357;background:#142e24;padding:15px 16px;backdrop-filter:none;gap:12px;border-radius:20px}
+#academyArena .ara-landing .ara-colosseum-header{position:relative;top:auto;display:flex;width:100%;min-width:0;max-width:100%;align-items:flex-end;justify-content:center;min-height:174px;aspect-ratio:2.05;border:1px solid #958357;background:#142e24;padding:15px 16px;backdrop-filter:none;gap:12px;border-radius:20px}
+#academyArena .ara-colosseum-header .ara-colosseum-name{width:100%;min-width:0;text-align:center}
 #academyArena .ara-colosseum-header .ara-kicker{margin:0 0 6px;color:#e6cf96;font-size:10px;font-weight:850;letter-spacing:.11em;text-shadow:0 1px 5px #000}
 #academyArena .ara-colosseum-header .aca-colosseum-title{font-size:clamp(34px,10vw,52px)}
 #academyArena .ara-colosseum-header .ara-colosseum-close{position:absolute;right:10px;top:10px;background:#0b1b17d9;border:1px solid #d7c58b88;color:#fff3d6;min-height:36px;padding:7px 12px;font-size:12px;border-radius:10px}
@@ -708,7 +709,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.36</small>
+  <small>V16.37</small>
  </div>
  <script>
  (function(){
@@ -7282,7 +7283,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.36' : `${u.store} · OPPO MX V16.36`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.37' : `${u.store} · OPPO MX V16.37`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -12943,7 +12944,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.36').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.37').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -13284,7 +13285,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.36',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.37',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
