@@ -456,7 +456,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.21</small>
+  <small>V16.22</small>
  </div>
  <script>
  (function(){
@@ -5842,6 +5842,26 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    return Boolean(rowKey && targetKey && rowKey === targetKey);
   }
 
+  // Persist an explicit choice even if the app closes before the server finishes saving.
+  function academyOlliePendingKey(email){
+   const owner=String(email||'').trim().toLowerCase();
+   return owner?'academy_ollie_pending_v1:'+encodeURIComponent(owner):null;
+  }
+  function academyReadPendingOllie(email){
+   const key=academyOlliePendingKey(email);if(!key)return null;
+   try{const value=JSON.parse(safeStorage.getItem(key)||'null');return value&&typeof value.token==='string'&&OLLIE_COLLECTION.some(o=>o.id===value.id)?value:null;}catch{return null;}
+  }
+  function academyRememberOllieChoice(userObj){
+   if(!userObj||userObj.isGuest||!OLLIE_COLLECTION.some(o=>o.id===userObj.activeOllie))return;
+   const key=academyOlliePendingKey(userObj.email);if(!key)return;
+   safeStorage.setItem(key,JSON.stringify({id:userObj.activeOllie,token:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),demo:(userObj.demoUnlockedOllies||[]).includes(userObj.activeOllie)}));
+  }
+  function academyAcknowledgeOllie(email,pending,payload){
+   if(!pending||pending.id!==payload.active_ollie)return;
+   if(pending.demo&&!(payload.demo_unlocked_ollies||[]).includes(pending.id))return;
+   const current=academyReadPendingOllie(email);
+   if(current?.token===pending.token)safeStorage.removeItem(academyOlliePendingKey(email));
+  }
   function mergeRowIntoUserData(baseUser, row, progressRow = null) {
    const validAsesorRow = isRowOwnedByUser(row, baseUser) ? row : null;
    const validProgressRow = isRowOwnedByUser(progressRow, baseUser) ? progressRow : null;
@@ -5884,7 +5904,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const resolvedName = baseUser.name || cachedAccount.name || cachedProgress.name || (validAsesorRow && (validAsesorRow.name || validAsesorRow.nombre)) || (validProgressRow && validProgressRow.advisor_name) || 'Asesor OPPO MX';
    const resolvedStore = baseUser.store || cachedAccount.store || cachedProgress.store || (validAsesorRow && (validAsesorRow.store || validAsesorRow.tienda)) || (validProgressRow && validProgressRow.store_name) || 'Punto de Venta México';
 
-   return syncRealDailyStreak({
+   const pendingOllie=academyReadPendingOllie(emailKey);
+   // Keep saved local unlocks for this account only while a choice is awaiting confirmation.
+   let demoOllies=Array.isArray(validAsesorRow?.demo_unlocked_ollies)?validAsesorRow.demo_unlocked_ollies:(cachedProgress.demoUnlockedOllies||baseUser.demoUnlockedOllies||[]);
+   if(pendingOllie){
+    const localDemo=[...(Array.isArray(baseUser.demoUnlockedOllies)?baseUser.demoUnlockedOllies:[]),...(Array.isArray(cachedProgress.demoUnlockedOllies)?cachedProgress.demoUnlockedOllies:[]),...(pendingOllie.demo?[pendingOllie.id]:[])];
+    demoOllies=Array.from(new Set([...(Array.isArray(demoOllies)?demoOllies:[]),...localDemo.filter(id=>OLLIE_COLLECTION.some(o=>o.id===id)&&!STARTER_OLLIES.some(o=>o.id===id))]));
+   }
+   const mergedUser=syncRealDailyStreak({
     ...baseUser,
     ...cachedProgress,
     name: resolvedName,
@@ -5896,10 +5923,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     activeDays: Array.isArray(validAsesorRow?.active_days) && validAsesorRow.active_days.length ? validAsesorRow.active_days : (cachedProgress.activeDays || baseUser.activeDays),
     starterOllie: (validAsesorRow && validAsesorRow.starter_ollie) || cachedProgress.starterOllie || baseUser.starterOllie,
     activeOllie: (validAsesorRow && validAsesorRow.active_ollie) || cachedProgress.activeOllie || baseUser.activeOllie,
-    demoUnlockedOllies: Array.isArray(validAsesorRow?.demo_unlocked_ollies) ? validAsesorRow.demo_unlocked_ollies : (cachedProgress.demoUnlockedOllies || baseUser.demoUnlockedOllies),
+    demoUnlockedOllies: demoOllies,
     completedModelCourses: mergedCourses,
     convincedModelClients: mergedClients
    });
+   if(pendingOllie&&isOllieUnlockedForUser(mergedUser,OLLIE_COLLECTION.find(o=>o.id===pendingOllie.id)))mergedUser.activeOllie=pendingOllie.id;
+   return mergedUser;
   }
 
   function getCandidateAdvisorKeys(userObj = {}) {
@@ -6039,10 +6068,20 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    }
   }
 
-  async function syncUserToSupabase(userObj) {
+  // Serialize writes for an account so an older choice cannot win over a newer one.
+  const academyProfileSyncQueues=new Map();
+  async function syncUserToSupabase(userObj){
+   if(!userObj||userObj.isGuest)return;
+   const email=String(userObj.email||'').trim().toLowerCase();if(!email||!supabaseClient)return;
+   const previous=academyProfileSyncQueues.get(email)||Promise.resolve();
+   const next=previous.catch(()=>{}).then(()=>syncUserToSupabaseNow(userObj));
+   academyProfileSyncQueues.set(email,next);
+   try{await next;}finally{if(academyProfileSyncQueues.get(email)===next)academyProfileSyncQueues.delete(email);}
+  }
+  async function syncUserToSupabaseNow(userObj) {
    if (!userObj || userObj.isGuest) return;
    const expectedEmail = (userObj.email || '').trim().toLowerCase();
-   if (!expectedEmail || !supabaseClient) return;
+   if (!expectedEmail || !supabaseClient || state.user!==userObj) return;
    try {
     const { data: sessionData } = await supabaseClient.auth.getSession();
     const authUser = sessionData?.session?.user || null;
@@ -6054,13 +6093,16 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      return;
     }
     await syncAdvisorProgressTable(userObj);
+    if(state.user!==userObj)return;
     const authUserId = authUser?.id || null;
+    const pendingOllie=academyReadPendingOllie(expectedEmail);
     const payload = mapProgressToRow(userObj, authUserId);
 
     const { error: advErr } = authUserId
      ? await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'id' })
      : await supabaseClient.from(SUPABASE_TABLE).upsert(payload, { onConflict: 'email' });
     if (advErr) console.warn('asesores upsert falló:', advErr.message, advErr);
+    else academyAcknowledgeOllie(expectedEmail,pendingOllie,payload);
    } catch (err) {
     console.warn('Error sincronizando con Supabase:', err);
    }
@@ -7007,7 +7049,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.21' : `${u.store} · OPPO MX V16.21`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.22' : `${u.store} · OPPO MX V16.22`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -11278,14 +11320,15 @@ Argumento del asesor: "${rawArg}"`,
   function equipOllieCompanion(ollieId) {
    if (!state.user || !isOllieUnlockedForUser(state.user, OLLIE_COLLECTION.find(o => o.id === ollieId))) return;
    if(academyMasterTrialActive()){
-    academyMasterPreviewOllie=ollieId;updateHeaderUI();closeOlliePreviewModal();renderProfileSection();
-    showToast('Ollie equipado para esta sesión de prueba','ok');return;
+    academyMasterPreviewOllie=ollieId;academySaveMasterOllie(ollieId);updateHeaderUI();closeOlliePreviewModal();renderProfileSection();
+    showToast('Compañero Ollie guardado en este dispositivo','ok');return;
    }
    state.user.activeOllie = ollieId;
-   saveUserProgress();
+   academyRememberOllieChoice(state.user);saveUserProgress();
+   if(!state.user.isGuest)void syncUserToSupabase(state.user);
    closeOlliePreviewModal();
    renderProfileSection();
-   showToast('Compañero Ollie actualizado', 'ok');
+   showToast('Compañero Ollie guardado', 'ok');
   }
 
   function demoUnlockOllie(ollieId) {
@@ -11296,7 +11339,7 @@ Argumento del asesor: "${rawArg}"`,
     state.user.demoUnlockedOllies.push(ollieId);
    }
    state.user.activeOllie = ollieId;
-   saveUserProgress();
+   academyRememberOllieChoice(state.user);saveUserProgress();void syncUserToSupabase(state.user);
    closeOlliePreviewModal();
    renderProfileSection();
    showToast('🎉 ¡Nuevo compañero Ollie desbloqueado y equipado!', 'ok');
@@ -11460,11 +11503,12 @@ Argumento del asesor: "${rawArg}"`,
    }
   }
 
-  window.addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', () => {
    if (document.visibilityState === 'hidden' && state.user && !state.user.isGuest) {
-    syncUserToSupabase(state.user);
+    void syncUserToSupabase(state.user);
    }
   });
+  window.addEventListener('online',()=>{if(state.user&&!state.user.isGuest&&academyReadPendingOllie(state.user.email))void syncUserToSupabase(state.user);});
 
    let academyEpoch=0;
    let academyVerifiedAccess=null,academyMasterPreviewOllie=null;
@@ -11473,6 +11517,17 @@ Argumento del asesor: "${rawArg}"`,
     return a&&u&&!u.isGuest&&a.epoch===academyEpoch&&a.email===String(u.email||'').trim().toLowerCase()?a.role:null;
    }
    function academyMasterTrialActive(){return academySessionRole()==='master';}
+   // Master may preview all designs. Store this cosmetic preference by verified account ID.
+   function academyMasterOllieKey(){
+    return academyMasterTrialActive()&&academyVerifiedAccess?.id?'academy_master_ollie_v1:'+encodeURIComponent(String(academyVerifiedAccess.id)):null;
+   }
+   function academySaveMasterOllie(id){
+    const key=academyMasterOllieKey();if(key&&OLLIE_COLLECTION.some(o=>o.id===id))safeStorage.setItem(key,id);
+   }
+   function academyRestoreMasterOllie(){
+    const key=academyMasterOllieKey(),id=key?safeStorage.getItem(key):null;
+    academyMasterPreviewOllie=OLLIE_COLLECTION.some(o=>o.id===id)?id:null;
+   }
    function academyActiveOllieId(userObj=state.user){
     return userObj===state.user&&academyMasterTrialActive()&&academyMasterPreviewOllie?academyMasterPreviewOllie:(userObj?.activeOllie||'clasico');
    }
@@ -11553,6 +11608,7 @@ Argumento del asesor: "${rawArg}"`,
       if(error)throw error;
       if(!data||!['master','supervisor','promoter'].includes(data.role))throw new Error('RESPUESTA');
       academyVerifiedAccess={role:data.role,email:String(user.email||'').trim().toLowerCase(),id:user.id,epoch};
+      if(data.role==='master')academyRestoreMasterOllie();
       if(data.role==='promoter')void retoAnalyticsFlush();
       if(['master','supervisor'].includes(data.role)){
        academyShowMain();
@@ -11594,7 +11650,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.21').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.22').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -11935,7 +11991,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.21',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.22',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
