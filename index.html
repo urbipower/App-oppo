@@ -519,7 +519,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.25</small>
+  <small>V16.26</small>
  </div>
  <script>
  (function(){
@@ -7093,7 +7093,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.25' : `${u.store} · OPPO MX V16.25`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.26' : `${u.store} · OPPO MX V16.26`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7981,7 +7981,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    if(!demo?.right||!Array.isArray(demo.right.steps)||demo.right.steps.length!==3)return;
    const E=(tag,txt,parent,cls='')=>academyPathEl(tag,String(txt??''),parent,cls);
    const details=E('details','',host,'acdv');
-   E('summary','Ver ejemplo animado',details);
+   E('summary','Ejemplo animado',details);
    const mount=E('div','',details,'acdv-player');let built=false,timer=null,playing=false,stage=0,refresh=null;
    const stop=()=>{if(timer!==null)clearInterval(timer);timer=null;playing=false;if(refresh)refresh();if(academyCompetitionStopAnimation===stop)academyCompetitionStopAnimation=null;};
    function build(){
@@ -8054,7 +8054,8 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     }
     play.onclick=()=>playing?stop():begin();prev.onclick=()=>{stop();stage=Math.max(0,stage-1);paint();};next.onclick=()=>{stop();stage=Math.min(2,stage+1);paint();};paint();
    }
-   details.addEventListener('toggle',()=>{if(details.open){academyCompetitionStopMotion();build();}else stop();});
+   details.open=true;build();
+   details.addEventListener('toggle',()=>{if(details.open){if(!built)build();}else stop();});
   }
   function academyCompetitionConclusion(host,demo){
    if(!demo?.conclusion)return;
@@ -8117,21 +8118,22 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
      const detail=section(panel);
      if(academyCompetitionView==='compare'){
       heading(detail,'Comparativa por experiencia');
-      caption(detail,'Abre Ver ejemplo animado para comparar los pasos. Las ventajas dependen del modelo, versión y requisitos de cada función.');
+      caption(detail,'Pulsa Reproducir para comparar los pasos. Las ventajas dependen del modelo, versión y requisitos de cada función.');
       for(const [topic,rival,ours,check] of brand.comparisons){
        const row=el('div','',detail,'border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden');
-       el('h4',topic,row,'font-extrabold text-sm p-3 border-b border-slate-200 dark:border-slate-700');
-       const halves=el('div','',row,'grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-700');
+       el('h4',topic,row,'font-extrabold text-sm p-3');
+       const demo=brand.visuals?.find(x=>x.topic===topic);if(demo)academyCompetitionDemo(row,demo,brand.brand);
+       const halves=el('div','',row,'grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-700 border-t border-slate-200 dark:border-slate-700');
        for(const [name,desc,isOppo] of [[brand.brand,rival,false],['OPPO',ours,true]]){
         const cell=el('div','',halves,'min-w-0 px-2.5 py-3 '+(isOppo?'bg-emerald-500/5':'bg-slate-50 dark:bg-slate-800/30'));el('p',name,cell,'text-[10px] uppercase font-extrabold '+(isOppo?'text-[#008E4B] dark:text-emerald-300':'text-slate-500 dark:text-slate-400'));el('p',desc,cell,'mt-1 text-xs sm:text-sm leading-relaxed break-words');
        }
        const compare=el('div','',row,'px-3 py-2.5 border-t border-slate-200 dark:border-slate-700');el('strong','Diferencia y qué comprobar',compare,'block text-[10px] font-black text-amber-700 dark:text-amber-300');el('p',check,compare,'text-xs leading-relaxed mt-1');
-       const demo=brand.visuals?.find(x=>x.topic===topic);if(demo){academyCompetitionDemo(row,demo,brand.brand);academyCompetitionConclusion(row,demo);}
+       if(demo)academyCompetitionConclusion(row,demo);
       }
       const limitBtn=academyPathButton(detail,'Ver limitantes de '+brand.brand,()=>{academyCompetitionView='limits';draw();},false);limitBtn.classList.add('w-full');
      }else if(academyCompetitionView==='functions'){
       heading(detail,'Qué puede hacer');
-      for(const [label,description] of brand.features){const c=el('article','',detail,'rounded-xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700 p-3');el('strong',label,c,'text-sm font-black');el('p',description,c,'text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-200');const demo=brand.visuals?.find(x=>x.topic===label);if(demo){academyCompetitionDemo(c,demo,brand.brand);academyCompetitionConclusion(c,demo);}}
+      for(const [label,description] of brand.features){const c=el('article','',detail,'rounded-xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700 p-3');el('strong',label,c,'text-sm font-black block pb-2');const demo=brand.visuals?.find(x=>x.topic===label);if(demo)academyCompetitionDemo(c,demo,brand.brand);el('p',description,c,'text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-200'+(demo?' border-t border-slate-200 dark:border-slate-700 pt-3':''));if(demo)academyCompetitionConclusion(c,demo);}
      }else if(academyCompetitionView==='limits'){
       heading(detail,'Limitaciones de '+brand.brand);
       const warning=el('div','',detail,'rounded-xl border border-amber-500/25 bg-amber-500/5 p-3');list(warning,brand.limits);
@@ -12125,7 +12127,7 @@ Argumento del asesor: "${rawArg}"`,
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.25').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.26').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -12466,7 +12468,7 @@ Argumento del asesor: "${rawArg}"`,
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.25',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.26',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
