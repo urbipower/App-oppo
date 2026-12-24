@@ -36,7 +36,7 @@
  #academyBootTitle{font-size:22px;font-weight:850;margin:4px 0}
  #academyBootStatus{max-width:330px;color:#496457;font-weight:500;line-height:1.55}
  #academyBootRetry{display:block;background:#008f4c;color:white;border:0;border-radius:14px;padding:13px 28px;font:700 15px system-ui;cursor:pointer}
- #bootSplashOverlay small{font-weight:500;color:#557669}
+ #bootSplashOverlay small{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:11px;font-weight:500;line-height:1.2;color:#557669;opacity:.85;pointer-events:none}
  html.dark #bootSplashOverlay{background:#091712;color:#e7f3eb}
  html.dark #academyBootStatus,html.dark #bootSplashOverlay small{color:#b0c5b8}
  </style>
@@ -380,6 +380,59 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 .vs-summary-details li.rival strong{color:var(--vs-blue)}
 .vs-specsgroup{margin-top:12px}
 @media(max-width:360px){.vs-viz{gap:10px}.vs-card{padding:10px}.vs-value{padding:8px}.vs-overview{padding:11px}.vs-number{font-size:14px}}
+
+/* V16.44: progressive disclosure for the 1 vs 1 comparator. */
+.academy-vs-shell{min-width:0;display:grid;gap:14px;padding:14px!important}
+.academy-vs-shell h2{font-size:20px;line-height:1.2;letter-spacing:-.025em}
+.academy-vs-shell .academy-vs-trigger{padding:10px 7px;gap:6px}
+.academy-vs-shell .vs-chip-name{font-size:11px;font-weight:650;line-height:1.35;color:var(--text-muted);overflow-wrap:anywhere}
+.academy-vs-shell .academy-vs-trigger[data-vs-device-trigger="oppo"]{background:linear-gradient(160deg,#00a8590e,var(--bg-soft));border-color:#00a85950}
+.academy-vs-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg-soft);border:1px solid var(--border-card);border-radius:15px}
+.academy-vs-mode button{min-height:44px;border:1px solid transparent;border-radius:11px;font-weight:800;font-size:13px;color:var(--text-muted);cursor:pointer;line-height:1.2}
+.academy-vs-mode button[aria-pressed="true"]{background:#008d51;color:#fff;box-shadow:0 2px 8px #00774930}
+.academy-vs-shell button:focus-visible,.academy-vs-shell summary:focus-visible{outline:2px solid #009f62;outline-offset:2px}
+.academy-vs-summary{border:1px solid #00a85940;border-radius:18px;background:var(--bg-card);overflow:hidden}
+.academy-vs-summary-head{padding:13px 13px 9px;background:linear-gradient(130deg,#00a85912,transparent);display:grid;gap:5px}
+.academy-vs-summary-head h3{font-size:16px;font-weight:850;line-height:1.25;color:var(--text-main)}
+.academy-vs-summary-head p{font-size:12px;line-height:1.4;color:var(--text-muted)}
+.academy-vs-reasons{padding:0 13px}
+.academy-vs-reason{display:grid;grid-template-columns:36px minmax(0,1fr);gap:9px;padding:12px 0;align-items:start}
+.academy-vs-reason + .academy-vs-reason{border-top:1px solid var(--vs-line)}
+.academy-vs-reason-icon,.academy-vs-cat-icon{flex-shrink:0;display:grid;place-items:center;color:var(--vs-green);background:var(--vs-green-soft);border-radius:10px;font-size:19px;width:36px;height:36px}
+.academy-vs-reason-main{display:grid;gap:4px;min-width:0}
+.academy-vs-reason-main .vs-pill{justify-self:start;padding:3px 7px;font-size:10px}
+.academy-vs-reason h4{font-size:14px;line-height:1.3;font-weight:850;overflow-wrap:anywhere}
+.academy-vs-reason p{font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:var(--text-muted)}
+.academy-vs-reason p.vs-primary-evidence{font-weight:700;color:var(--text-main)}
+.academy-vs-demo{padding:13px;border-radius:16px;background:var(--bg-soft);border:1px solid var(--vs-line);display:grid;gap:7px;font-size:13px;line-height:1.5}
+.academy-vs-demo h4{font-size:14px;font-weight:850;color:var(--vs-green)}
+.academy-vs-rival-note{padding:11px 12px;border:1px solid var(--vs-line);background:var(--vs-blue-soft);color:var(--vs-blue);font-size:12px;line-height:1.5;border-radius:13px;overflow-wrap:anywhere}
+.academy-vs-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.academy-vs-cat{min-height:48px;display:flex;align-items:center;gap:7px;justify-content:flex-start;text-align:left;background:var(--bg-card);border:1px solid var(--vs-line);padding:7px 8px;border-radius:12px;color:var(--text-main);cursor:pointer;font-weight:750;font-size:12px;line-height:1.25}
+.academy-vs-cat-icon{width:26px;height:26px;font-size:15px;background:var(--bg-soft);border-radius:7px}
+.academy-vs-cat[aria-pressed="true"]{border:1.5px solid #00a859;background:var(--vs-green-soft);color:var(--vs-green);box-shadow:0 0 0 1px #00a85918}
+.academy-vs-cat[aria-pressed="true"] .academy-vs-cat-icon{background:var(--bg-card)}
+.academy-vs-cat-content{display:grid;gap:9px;min-width:0}
+.academy-vs-cat-title{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:0 1px}
+.academy-vs-cat-title h3{font-size:16px;font-weight:850}
+.academy-vs-cat-title span{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.academy-vs-shell .vs-count{min-height:48px;padding:9px;gap:3px}
+.academy-vs-shell .vs-count strong{font-size:20px}
+.academy-vs-shell .vs-card{padding:12px}
+.academy-vs-shell .vs-note{font-size:11px}
+.academy-vs-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:100%;border:1px solid #00a85960;border-radius:12px;padding:8px 11px;color:var(--vs-green);background:var(--vs-green-soft);font-size:13px;font-weight:850;cursor:pointer}
+.academy-vs-shell .vs-card.rival{border-left-color:#c44c53}
+.academy-vs-shell .vs-pill.rival{background:#fce9e9;color:#a02f38}
+html.dark .academy-vs-shell .vs-pill.rival{background:#48252d;color:#ffb4bc}
+.academy-vs-shell .vs-count.rival{background:#fce9e9;color:#a02f38}
+html.dark .academy-vs-shell .vs-count.rival{background:#48252d;color:#ffb4bc}
+.academy-vs-shell .vs-pill.nominal,.academy-vs-shell .vs-pill.review{background:var(--vs-amber-soft);color:var(--vs-amber)}
+.academy-vs-source-summary{font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;gap:8px}
+.academy-vs-source-summary::-webkit-details-marker{display:none}
+.academy-vs-source-summary::after{content:'+';font-size:18px;color:var(--text-muted)}
+details[open]>.academy-vs-source-summary::after{content:'−'}
+@media(min-width:600px){.academy-vs-shell{padding:20px!important;gap:16px}.academy-vs-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.academy-vs-cat{min-height:52px}.academy-vs-summary-head{padding:15px 16px 10px}.academy-vs-reasons{padding:0 16px}}
+@media(max-width:340px){.academy-vs-shell{padding:10px!important}.academy-vs-cat{font-size:11px;padding:6px}.academy-vs-reason{grid-template-columns:31px minmax(0,1fr);gap:7px}.academy-vs-reason-icon{width:31px;height:31px}}
 </style>
 <style id="academy-vs-picker-style">
 .academy-vs-select-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -835,7 +888,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.43</small>
+  <small aria-label="Versión de Academy">V16.44</small>
  </div>
  <script>
  (function(){
@@ -7570,7 +7623,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.43' : `${u.store} · OPPO MX V16.43`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.44' : `${u.store} · OPPO MX V16.44`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -8637,6 +8690,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    if(sub!=='competition'){academyCompetitionRender++;academyCompetitionStopMotion();}
    void academyCompetitionSyncNav();
    if(state.mainTab==='learn'&&state.learnTab!==sub)academyBackCapture();
+   if(sub==='vs'&&state.learnTab!=='vs'){academyVsMode='commercial';academyVsCategory='processor';}
    state.learnTab = sub;
    document.querySelectorAll('.learn-tab-btn').forEach((btn) => {
     const active = btn.getAttribute('data-learntab') === sub;
@@ -9256,6 +9310,7 @@ function deepVs(oppo,comp,tech){
     <span class="vs-brand">${oppo?'OPPO México':esc(model.brand)}</span>
     ${oppo?buildDeviceSVG(model.id,52,100):buildRivalRearSVG(model,52,100)}
     <span class="vs-model">${esc(model.name)}</span>
+    <span class="vs-chip-name">${esc(academyVsChipInfo(oppo?model.specs.find(x=>/^procesador/i.test(x.feature))?.spec:getCompetitorTech(model).processor).name)}</span>
     <span class="vs-change">Cambiar equipo <span aria-hidden="true">›</span></span>
    </button>`;
   }
@@ -9374,70 +9429,143 @@ function deepVs(oppo,comp,tech){
    document.querySelector('[data-vs-device-trigger="'+mode+'"]')?.focus({preventScroll:true});
   }
 
-  function renderLearnVs() {
-   const box = document.getElementById('learn-content');
-   const oppo = academyVsOppo(OPPO_MODELS.find((x) => x.id === state.vsOppoId) || OPPO_MODELS[3]);
-   const comp = COMPETITORS[state.vsCompIdx] || COMPETITORS[0];
-   const compTech = getCompetitorTech(comp);
-   const fourPillars = buildFourPillarsConclusion(oppo, comp);
 
-   const rows = [
-    { label: '📸 Cámara y Retrato', oppoVal: oppo.vsMetrics.cam, rivalVal: comp.cam },
-    { label: '🔋 Batería y Carga', oppoVal: oppo.vsMetrics.bat, rivalVal: comp.bat },
-    { label: '🛡️ Resistencia y Diseño', oppoVal: oppo.vsMetrics.res, rivalVal: comp.res },
-    { label: '✨ Inteligencia Artificial', oppoVal: oppo.vsMetrics.ia, rivalVal: comp.ia },
-    { label: '💎 Pantalla y Rendimiento', oppoVal: oppo.vsMetrics.val, rivalVal: comp.val }
+  // The view is session-local; changing the device preserves the selected view/category.
+  const ACADEMY_VS_CATEGORIES=[
+   {id:'processor',name:'Procesador',icon:'⚙'},
+   {id:'camera',name:'Cámaras',icon:'📷'},
+   {id:'battery',name:'Batería',icon:'⚡'},
+   {id:'screen',name:'Pantalla',icon:'📱'},
+   {id:'memory',name:'Memoria',icon:'▤'},
+   {id:'resistance',name:'Resistencia',icon:'🛡'},
+   {id:'connection',name:'Conexión',icon:'⌁'},
+   {id:'software',name:'Software e IA',icon:'✦'}
+  ];
+  let academyVsMode='commercial',academyVsCategory='processor';
+  function academyVsCurrent(){
+   const oppo=academyVsOppo(OPPO_MODELS.find(x=>x.id===state.vsOppoId)||OPPO_MODELS[3]);
+   const comp=COMPETITORS[state.vsCompIdx]||COMPETITORS[0];
+   return {oppo,comp,tech:getCompetitorTech(comp)};
+  }
+  function academyVsCategoryOf(row){
+   const l=row.label;
+   if(/batería|carga por cable/i.test(l))return 'battery';
+   if(/cámara|telefoto|zoom/i.test(l))return 'camera';
+   if(/pantalla|panel|brillo/i.test(l))return 'screen';
+   if(/RAM|almacenamiento/i.test(l)&&!/^Procesador/i.test(l))return 'memory';
+   if(/protección|resistencia/i.test(l))return 'resistance';
+   if(/software|\bIA\b/i.test(l))return 'software';
+   if(/conectividad|audífonos|SIM|puerto/i.test(l))return 'connection';
+   return 'processor';
+  }
+  function academyVsAllRows(oppo,comp,tech){
+   return [...vsFacts(oppo,comp,tech).filter(r=>!['Frecuencia máxima del CPU','Procesador y almacenamiento'].includes(r.label)),...academyVsExtraFacts(oppo,comp,tech)];
+  }
+  function academyVsCommercialModel(rows,oppo,comp,tech){
+   const o=OPPO_VS_PRECISE[oppo.id]||{},pc=academyVsProcessorCase(oppo,comp,tech),items=[];
+   const cat=id=>ACADEMY_VS_CATEGORIES.find(x=>x.id===id);
+   const add=(category,title,evidence,benefit,sale,kind,priority)=>items.push({category,title,evidence,benefit,sale,kind,priority,icon:cat(category)?.icon||'✓'});
+   const fromRow=(r,kind,priority)=>add(academyVsCategoryOf(r),r.label,r.diff,r.benefit,r.sale,kind,priority);
+   // Rank useful proven differences first. Energy and camera are high-use sales arguments.
+   // Benchmarks remain references, never counted as verified MX hardware advantages.
+   const order={battery:12,camera:11,resistance:10,memory:9,screen:8,connection:7,software:6,processor:5};
+   const battery=rows.filter(r=>r.win&&academyVsCategoryOf(r)==='battery');
+   if(battery.length>1)add('battery','Batería y carga',battery.map(r=>r.visual?.known?vsFmt(r.visual.a)+' vs '+vsFmt(r.visual.b)+' '+r.visual.unit:r.diff).join(' · ')+' (OPPO / rival)','Más capacidad nominal y potencia compatible para recargas durante pausas. No garantiza horas ni minutos.',battery.map(r=>r.sale).join(' '),'verified',114);
+   for(const r of rows){
+    if(r.win&&!(battery.length>1&&academyVsCategoryOf(r)==='battery'))fromRow(r,'verified',100+(order[academyVsCategoryOf(r)]||0));
+   }
+   if(pc.favor||pc.gpu?.favor){
+    const family=pc.x?.kind==='family'||pc.y?.kind==='family';
+    const qualification=family?'Referencia de familia: orienta las tareas compatibles, pero no mide esta variante.':'Referencia del procesador para tareas exigentes; no garantiza FPS ni rendimiento sostenido.';
+    const g=pc.gpu?.favor?(pc.gpu.a/pc.gpu.b-1)*100:0;
+    const cpu=pc.x&&pc.y?Math.max((pc.x.single/pc.y.single-1)*100,(pc.x.multi/pc.y.multi-1)*100):0;
+    if(pc.gpu?.favor&&g>=cpu)add('processor','Rendimiento gráfico',vsFmt(g)+'% más puntuación GPU · Geekbench 6 '+pc.gpu.api,qualification,pc.text,'reference',family?83:115);
+    else if(pc.favor)add('processor','Rendimiento de CPU','Hasta '+vsFmt(cpu)+'% más puntuación en una de las pruebas Geekbench 6',qualification,pc.text,'reference',family?82:113);
+   }
+   const selectedRefs=rows.filter(r=>!r.win&&!r.loss&&r.visual?.known&&r.visual.d>0&&r.visual.key!=='ghz');
+   for(const r of selectedRefs)fromRow(r,r.reference?'reference':'nominal',78+(order[academyVsCategoryOf(r)]||0));
+   for(const r of rows.filter(r=>!r.win&&!r.loss&&['Almacenamiento ampliable','Audífonos por cable','Tarjeta SIM física','Puerto de carga','Formato de pantalla'].includes(r.label)&&!selectedRefs.includes(r)))fromRow(r,'feature',58+(order[academyVsCategoryOf(r)]||0));
+   const fallback=[
+    ['camera','Cámara y experiencia',o.pitch||oppo.vsMetrics.cam,'Demuestra un resultado real con el teléfono.'],
+    ['battery','Batería para la jornada',oppo.vsMetrics.bat,'Conecta la capacidad y la carga declaradas con la rutina del cliente.'],
+    ['resistance','Protección y uso diario',oppo.vsMetrics.res,'Explica los límites de la certificación y protege el equipo.'],
+    ['software','Funciones ColorOS',oppo.vsMetrics.ia,'Demuestra una función compatible que resuelva una tarea del cliente.']
    ];
-
-   box.innerHTML = `
-    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
-     <div>
-      <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#00A859]">Argumentario Caso por Caso · ${COMPETITORS.length} Rivales</span>
-      <h2 class="text-lg sm:text-xl font-black">Comparativa Directa 1 vs 1</h2>
+   for(const [category,title,evidence,benefit] of fallback)add(category,title,evidence,benefit,benefit,'feature',20);
+   items.sort((a,b)=>b.priority-a.priority);
+   const primary=[],used=new Set();
+   for(const item of items)if(!used.has(item.category)&&primary.length<3){primary.push(item);used.add(item.category)}
+   const remaining=items.filter(item=>!primary.includes(item)&&item.priority>20);
+   const losses=rows.filter(r=>r.loss).map(r=>r.label);if(pc.against)losses.unshift('rendimiento de CPU (referencia)');if(pc.gpu?.against)losses.push('rendimiento de GPU (referencia)');
+   return {primary,remaining,losses,pc,wins:rows.filter(r=>r.win).length,pitch:o.pitch||'Prueba una tarea que el cliente realiza todos los días.'};
+  }
+  function academyVsReasonCard(r,full=false){
+   const labels={verified:['oppo','Ventaja comprobada'],reference:['nominal','A favor de OPPO · referencia'],nominal:['nominal','Diferencia nominal'],feature:['equal','Prestación OPPO']};
+   const [cls,label]=labels[r.kind];
+   return `<article class="academy-vs-reason" data-reason-category="${esc(r.category)}"><span class="academy-vs-reason-icon" aria-hidden="true">${esc(r.icon)}</span><div class="academy-vs-reason-main"><span class="vs-pill ${cls}">${label}</span><h4>${esc(r.title)}</h4><p class="vs-primary-evidence">${esc(r.evidence)}</p><p>${esc(full?r.sale:r.benefit)}</p></div></article>`;
+  }
+  function academyVsCommercialPanel(oppo,comp,tech){
+   const rows=academyVsAllRows(oppo,comp,tech),m=academyVsCommercialModel(rows,oppo,comp,tech);
+   const pillars=buildFourPillarsConclusion(oppo,comp);
+   return `<section class="vs-viz" aria-label="Vista comercial" data-vs-panel="commercial">
+    <section class="academy-vs-summary"><header class="academy-vs-summary-head"><h3>¿Por qué recomendar ${esc(oppo.name)}?</h3><p>${m.wins?m.wins+' diferencias verificadas a favor de OPPO en los parámetros comparados.':'Prestaciones y diferencias aprovechables; no son victorias inventadas.'}</p></header><div class="academy-vs-reasons">${m.primary.map(r=>academyVsReasonCard(r)).join('')}</div></section>
+    <section class="academy-vs-demo"><h4>Argumento para el cliente</h4><p>${esc(m.pitch)}</p><p class="vs-note">Identifica primero qué necesita y elige el argumento que corresponde.</p></section>
+    ${m.losses.length?`<aside class="academy-vs-rival-note"><strong>Reconoce al rival:</strong> ${esc(m.losses.slice(0,3).join(' · '))}${m.losses.length>3?' y '+(m.losses.length-3)+' más':''}. Consulta los detalles en la vista técnica.</aside>`:''}
+    <button type="button" class="academy-vs-link" onclick="academyVsSetView('technical',true)">Ver comparación técnica →</button>
+    ${m.remaining.length?`<details class="vs-summary-details"><summary>Más argumentos de venta (${m.remaining.length})</summary><div class="academy-vs-reasons">${m.remaining.map(r=>academyVsReasonCard(r,true)).join('')}</div></details>`:''}
+    <details class="vs-summary-details"><summary>Conclusiones por necesidad</summary><div class="vs-argument-body">${pillars.map(p=>`<div class="vs-sales"><b>${esc(p.title)}</b><p>${esc(p.body)}</p></div>`).join('')}</div></details>
+    </section>`;
+  }
+  function academyVsConnectionFallback(oppo,comp,tech){
+   const chip=academyVsChipInfo(tech.processor),o=OPPO_VS_PRECISE[oppo.id]||{};
+   const a=o.network||'Consulta la variante OPPO',b=chip.network||'Consulta conectividad de la variante';
+   return {label:'Conectividad móvil',a,b,diff:a===b&&chip.network?'Misma generación de red declarada':'Conectividad de la plataforma · verifica modelo y operador',benefit:'La red compatible permite aprovechar la cobertura y el plan del cliente.',sale:'Confirma la versión comercial, el operador y las bandas de red. No prometas mayor velocidad por la generación de red.',equal:a===b&&!!chip.network&&tech.status==='mx',sources:[ACADEMY_OPPO_VS_AUDIT[oppo.id]?.source,chip.source].filter(Boolean)};
+  }
+  function academyVsTechnicalCategory(oppo,comp,tech,category){
+   const cat=ACADEMY_VS_CATEGORIES.find(c=>c.id===category)||ACADEMY_VS_CATEGORIES[0];
+   const rows=academyVsAllRows(oppo,comp,tech).filter(r=>academyVsCategoryOf(r)===cat.id);
+   if(cat.id==='connection'&&!rows.some(r=>r.label==='Conectividad móvil'))rows.unshift(academyVsConnectionFallback(oppo,comp,tech));
+   return `<div class="academy-vs-cat-title"><h3>${esc(cat.name)}</h3><span>${cat.id==='processor'?'CPU y GPU':rows.length+' '+(rows.length===1?'apartado':'apartados')}</span></div><div class="vs-cards">${cat.id==='processor'?academyVsProcessor(oppo,comp,tech):''}${rows.map(r=>academyVsCard(r,oppo,comp)).join('')}</div>`;
+  }
+  function academyVsTechnicalPanel(oppo,comp,tech){
+   const rows=academyVsAllRows(oppo,comp,tech),counts={oppo:0,rival:0,equal:0,review:0};
+   for(const row of rows){const s=academyVsStatus(row);counts[s==='nominal'?'review':s]++;}
+   const count=(k,label)=>`<div class="vs-count ${k}"><strong>${counts[k]}</strong><span>${label}</span></div>`;
+   return `<section class="vs-viz" aria-label="Vista técnica" data-vs-panel="technical">
+    <div class="academy-vs-category-grid" role="group" aria-label="Categoría técnica">${ACADEMY_VS_CATEGORIES.map(c=>`<button type="button" data-vs-category="${c.id}" class="academy-vs-cat" aria-controls="academy-vs-cat-content" aria-pressed="${academyVsCategory===c.id}" onclick="academyVsSetCategory('${c.id}')"><span class="academy-vs-cat-icon" aria-hidden="true">${esc(c.icon)}</span><span>${esc(c.name)}</span></button>`).join('')}</div>
+    <div id="academy-vs-cat-content" class="academy-vs-cat-content" aria-live="polite">${academyVsTechnicalCategory(oppo,comp,tech,academyVsCategory)}</div>
+    <details class="vs-summary-details"><summary>Resumen de parámetros (${rows.length})</summary><div class="vs-argument-body"><div class="vs-counts">${count('oppo','Ventaja OPPO')}${count('rival','Ventaja rival')}${count('equal','Misma cifra')}${count('review','Por uso / referencia')}</div><p class="vs-note">Los colores de las barras identifican al equipo; las etiquetas indican el resultado. Las referencias técnicas no suman como victorias. No es una calificación total del equipo.</p><p>${esc(tech.note||'Confirma el SKU y las condiciones de prueba.')}</p><p><b>Referencia OPPO:</b> ${esc(ACADEMY_OPPO_VS_AUDIT[oppo.id]?.memory||oppo.specs.find(x=>/memoria/i.test(x.feature))?.spec||'Configuración comercial')}.</p><p><b>Referencia rival:</b> ${esc(tech.memory)}.</p></div></details>
+    </section>`;
+  }
+  function academyVsSetView(mode,focus=false){
+   if(!['commercial','technical'].includes(mode))return;
+   academyVsMode=mode;
+   const root=document.getElementById('academy-vs-shell'),panel=document.getElementById('academy-vs-view-content');if(!root||!panel)return;
+   root.querySelectorAll('[data-vs-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vsView===mode)));
+   const {oppo,comp,tech}=academyVsCurrent();panel.innerHTML=mode==='commercial'?academyVsCommercialPanel(oppo,comp,tech):academyVsTechnicalPanel(oppo,comp,tech);
+   if(focus){const control=root.querySelector('[data-vs-view="'+mode+'"]');control?.focus({preventScroll:true});control?.scrollIntoView({block:'nearest',behavior:'instant'})}
+  }
+  function academyVsSetCategory(category){
+   if(!ACADEMY_VS_CATEGORIES.some(c=>c.id===category))return;
+   academyVsCategory=category;
+   const root=document.getElementById('academy-vs-shell'),panel=document.getElementById('academy-vs-cat-content');if(!root||!panel)return;
+   root.querySelectorAll('[data-vs-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vsCategory===category)));
+   const {oppo,comp,tech}=academyVsCurrent();panel.innerHTML=academyVsTechnicalCategory(oppo,comp,tech,category);
+  }
+  function renderLearnVs(){
+   const box=document.getElementById('learn-content');if(!box)return;
+   const {oppo,comp,tech:compTech}=academyVsCurrent();
+   box.innerHTML=`
+    <div id="academy-vs-shell" class="academy-vs-shell rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+     <h2>Comparativo 1 vs 1</h2>
+     <div class="academy-vs-select-pair">${academyVsPickerTrigger('oppo',oppo)}${academyVsPickerTrigger('rival',comp)}</div>
+     <div class="academy-vs-mode" role="group" aria-label="Vista del comparativo">
+      <button type="button" data-vs-view="commercial" aria-controls="academy-vs-view-content" aria-pressed="${academyVsMode==='commercial'}" onclick="academyVsSetView('commercial')">Comercial</button>
+      <button type="button" data-vs-view="technical" aria-controls="academy-vs-view-content" aria-pressed="${academyVsMode==='technical'}" onclick="academyVsSetView('technical')">Técnica</button>
      </div>
-
-     <div class="academy-vs-select-pair">
-      ${academyVsPickerTrigger('oppo',oppo)}
-      ${academyVsPickerTrigger('rival',comp)}
-     </div>
-
-     ${deepVs(oppo,comp,compTech)}
-     <details class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3"><summary class="font-bold text-sm cursor-pointer">Ver argumentario por categoría</summary><div class="space-y-2.5 mt-3">
-      ${rows.map((r, i) => `
-       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div class="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">${r.label}</div>
-        <div class="grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-800 text-xs">
-         <div class="p-3 bg-emerald-500/5 font-semibold text-slate-900 dark:text-slate-100">
-          <span class="block text-[10px] font-extrabold text-[#00A859] mb-0.5">${esc(oppo.name)}</span>
-          ${esc(r.oppoVal)}
-         </div>
-         <div class="p-3 text-slate-600 dark:text-slate-400">
-          <span class="block text-[10px] font-bold text-slate-400 mb-0.5">${esc(comp.name)}</span>
-          ${esc(r.rivalVal)}
-         </div>
-        </div>
-        ${vsCommercial(r,oppo,comp,i)}
-       </div>
-      `).join('')}
-     </div></details>
-
-     <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#046A38] via-[#008E4B] to-[#00A859] text-white space-y-3 shadow-lg shadow-emerald-600/20">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-       <span class="text-xs sm:text-sm font-black uppercase tracking-wider">🏆 4 Pilares Tácticos: ¿Cómo elegir entre ${esc(oppo.name)} y ${esc(comp.brand)} ${esc(comp.name)}?</span>
-       <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold shrink-0">Cierre en Piso</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-       ${fourPillars.map((p) => `
-        <div class="p-3 rounded-2xl bg-black/20 backdrop-blur-sm space-y-1 border border-white/10">
-         <div class="text-xs font-black text-amber-200">${esc(p.title)}</div>
-         <p class="text-xs leading-relaxed text-white/95">${esc(p.body)}</p>
-        </div>
-       `).join('')}
-      </div>
-     </div>
-
+     <div id="academy-vs-view-content">${academyVsMode==='commercial'?academyVsCommercialPanel(oppo,comp,compTech):academyVsTechnicalPanel(oppo,comp,compTech)}</div>
      <details class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 p-4 space-y-3">
-      <summary class="font-bold text-sm cursor-pointer">Consultar fichas técnicas y fuentes</summary><p class="text-xs">Fichas y referencias revisadas el 24/12/2026. Se muestran configuraciones de referencia; las variantes y ofertas pueden cambiar. Los datos externos se identifican y no dan un ganador si no son equivalentes.</p>${oppo.id==='find-x10'?'<p class="text-xs text-amber-700 dark:text-amber-300">La ficha pública México del Find X10 se actualizó respecto a la infografía utilizada en el curso. Para el comparativo se prioriza la ficha vigente; los bancos de evaluación no se modificaron.</p>':''}<div class="flex flex-wrap gap-2">${[ACADEMY_OPPO_VS_AUDIT[oppo.id]?.source,...(ACADEMY_OPPO_VS_AUDIT[oppo.id]?.sources||[])].filter(Boolean).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 underline">Fuente OPPO ${i+1}</a>`).join('')}</div><div class="text-xs space-y-2">${oppo.specs.map(x=>`<p><strong>${esc(x.feature)}:</strong> ${esc(x.spec)}</p>`).join('')}</div>
+      <summary class="academy-vs-source-summary">Fichas técnicas y fuentes</summary><div class="space-y-3 mt-3"><p class="text-xs">Fichas y referencias revisadas el 24/12/2026. Se muestran configuraciones de referencia; las variantes y ofertas pueden cambiar. Los datos externos se identifican y no dan un ganador si no son equivalentes.</p>${oppo.id==='find-x10'?'<p class="text-xs text-amber-700 dark:text-amber-300">La ficha pública México del Find X10 se actualizó respecto a la infografía utilizada en el curso. Para el comparativo se prioriza la ficha vigente; los bancos de evaluación no se modificaron.</p>':''}<div class="flex flex-wrap gap-2">${[ACADEMY_OPPO_VS_AUDIT[oppo.id]?.source,...(ACADEMY_OPPO_VS_AUDIT[oppo.id]?.sources||[])].filter(Boolean).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 underline">Fuente OPPO ${i+1}</a>`).join('')}</div><div class="text-xs space-y-2">${oppo.specs.map(x=>`<p><strong>${esc(x.feature)}:</strong> ${esc(x.spec)}</p>`).join('')}</div>
       <div class="flex flex-wrap items-center justify-between gap-2">
        <div>
         <div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ficha Técnica de Referencia</div>
@@ -9457,9 +9585,8 @@ function deepVs(oppo,comp,tech){
         </div>
        `).join('')}
       </div>
-     </details>
-    </div>
-   `;
+     </div></details>
+    </div>`;
   }
 
   // =========================================================================
@@ -13454,7 +13581,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.43').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.44').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -13795,7 +13922,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.43',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.44',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
