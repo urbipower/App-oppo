@@ -835,7 +835,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.42</small>
+  <small>V16.43</small>
  </div>
  <script>
  (function(){
@@ -2453,7 +2453,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    "https://es-latam.support.motorola.com/app/answers/detail/a_id/192867/p/30%2C6722%2C7380%2C",
    "https://www.elpalaciodehierro.com/motorola-celular-g47-256-gb-ram-4-gb-telcel-45690546.html"
   ],
-  "note": "Referencia comercial 4/256 de Telcel; comunicado México 30 W. El soporte regional cita otra configuración y 20 W. Verifica la etiqueta antes de usar esos datos para cerrar.",
+  "note": "Referencia comercial 4/256 de Telcel; comunicado México 30 W. El soporte regional cita otra configuración y 20 W. Verifica la etiqueta antes de usar esos datos para cerrar. Se usan como comparables únicamente los datos locales de pantalla, batería, memoria, cámaras y protección.",
   "status": "mixed",
   "fieldText": {
    "ghz": "2.4 GHz (Dimensity 6300, referencia regional)",
@@ -2462,6 +2462,15 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "unverifiedFields": [
    "ghz",
    "watt"
+  ],
+  "mxFields": [
+   "mah",
+   "hz",
+   "ram",
+   "storage",
+   "front",
+   "tele",
+   "ip"
   ]
  },
  "Moto g Max": {
@@ -2577,10 +2586,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "tele": 0,
   "ip": "IP66/IP68/IP69/IP69K",
   "sources": [
-   "https://www.mi.com/mx/product/redmi-note-17-pro-5g/specs/"
+   "https://www.mi.com/mx/product/redmi-note-17-pro-5g/specs/",
+   "https://www.mi.com/global/support/faq/details/KA-728108/"
   ],
   "note": "La ficha mexicana lista 6/128 y 6/256 GB. El comparador toma 6/256; verifica la caja.",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.mi.com/global/support/faq/details/KA-728108/",
+  "sdReference": true
  },
  "Redmi Note 17 Pro Max 5G": {
   "screen": "AMOLED 6.83″ 2772 × 1280 · 120 Hz · 3,500 nits UHBM / 2,000 HBM",
@@ -2601,10 +2614,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "ip": "IP66/IP68/IP69/IP69K",
   "sources": [
    "https://www.mi.com/mx/product/redmi-note-17-pro-max-5g/specs/",
-   "https://www.mi.com/mx/product/redmi-note-17-pro-max-5g/"
+   "https://www.mi.com/mx/product/redmi-note-17-pro-max-5g/",
+   "https://www.mi.com/global/support/faq/details/KA-728109/"
   ],
   "note": "Se priorizan los 9,210 mAh de la ficha técnica mexicana frente a cifras promocionales distintas.",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.mi.com/global/support/faq/details/KA-728109/",
+  "sdReference": true
  },
  "HONOR X7e": {
   "screen": "LCD 6.61″ HD+ 120 Hz",
@@ -2755,8 +2772,8 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
  },
  "Galaxy A18": {
   "screen": "Super AMOLED 6.7″ FHD+ 90 Hz (ficha regional)",
-  "processor": "Octa-core hasta 2.2 GHz (SM-A185G ficha regional LATAM); chip comercial no especificado en ficha local",
-  "memory": "4 GB + 128 GB (SM-A185G LATAM; 128 GB Telcel México)",
+  "processor": "MediaTek Helio G99 · 8 núcleos (2 × 2.2 GHz + 6 × 2.0 GHz) · identificación de unidad SM-A185G en Geekbench; fabricante no identifica chip en ficha MX",
+  "memory": "4 GB + 128 GB (SM-A185G LATAM; 128 GB Telcel México) · microSD hasta 2 TB (ficha regional)",
   "cam": "50 MP + 5 MP ultra gran angular + 2 MP macro · frontal 13 MP",
   "bat": "5,000 mAh · 25 W (referencia regional)",
   "res": "IP64 (referencia regional)",
@@ -2772,10 +2789,18 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "ip": "IP64",
   "sources": [
    "https://www.telcel.com/tienda/producto/telefonos-y-smartphones/samsung-galaxy-a18-4g-azul-claro-128gb/71005686",
-   "https://www.samsung.com/latin/smartphones/galaxy-a/galaxy-a18-light-blue-128gb-sm-a185glbclty/"
+   "https://www.samsung.com/latin/smartphones/galaxy-a/galaxy-a18-light-blue-128gb-sm-a185glbclty/",
+   "https://browser.geekbench.com/v6/cpu/18925053",
+   "https://www.samsung.com/latin/smartphones/galaxy-a/galaxy-a18-light-blue-128gb-sm-a185glbpgto/"
   ],
-  "note": "Ficha regional LATAM del SM-A185G de 4/128 GB combinada con la referencia Telcel México. Se muestran valores, sin asignar ganador por tratarse de fuentes regionales.",
-  "status": "mixed"
+  "note": "Ficha regional LATAM del SM-A185G de 4/128 GB combinada con la referencia Telcel México. Se muestran valores, sin asignar ganador por tratarse de fuentes regionales. El almacenamiento de 128 GB se confirma en Telcel México; los demás valores se tratan como referencias regionales.",
+  "status": "mixed",
+  "mxFields": [
+   "storage"
+  ],
+  "referenceFields": [
+   "ghz"
+  ]
  },
  "Galaxy A27 5G": {
   "screen": "Super AMOLED 6.7″ FHD+ 120 Hz",
@@ -2915,10 +2940,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "ip": "IP68",
   "sources": [
    "https://news.samsung.com/mx/samsung-galaxy-s26-fe-la-nueva-experiencia-insignia-centrada-en-lo-que-mas-importa",
-   "https://www.samsung.com/mx/smartphones/galaxy-s/galaxy-s26-fe-pistachio-256gb-sm-s741blgmltm/"
+   "https://www.samsung.com/mx/smartphones/galaxy-s/galaxy-s26-fe-pistachio-256gb-sm-s741blgmltm/",
+   "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/"
   ],
   "note": "",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/",
+  "sdReference": true
  },
  "Galaxy S26": {
   "screen": "Dynamic AMOLED 2X 6.3″ FHD+ 1–120 Hz",
@@ -2939,10 +2968,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "ip": "IP68",
   "sources": [
    "https://www.samsung.com/mx/business/smartphones/galaxy-s/galaxy-s26-sky-blue-256gb-sm-s942blbmltm/",
-   "https://news.samsung.com/mx/samsung-presenta-la-serie-galaxy-s26-el-telefono-galaxy-ai-mas-intuitivo-hasta-la-fecha"
+   "https://news.samsung.com/mx/samsung-presenta-la-serie-galaxy-s26-el-telefono-galaxy-ai-mas-intuitivo-hasta-la-fecha",
+   "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/"
   ],
   "note": "",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/",
+  "sdReference": true
  },
  "Galaxy S26+": {
   "screen": "Dynamic AMOLED 2X 6.7″ QHD+ 1–120 Hz",
@@ -2963,10 +2996,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "ip": "IP68",
   "sources": [
    "https://www.samsung.com/mx/business/smartphones/galaxy-s/galaxy-s26-plus-white-256gb-sm-s947bzwlltm/",
-   "https://news.samsung.com/mx/samsung-presenta-la-serie-galaxy-s26-el-telefono-galaxy-ai-mas-intuitivo-hasta-la-fecha"
+   "https://news.samsung.com/mx/samsung-presenta-la-serie-galaxy-s26-el-telefono-galaxy-ai-mas-intuitivo-hasta-la-fecha",
+   "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/"
   ],
   "note": "",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/",
+  "sdReference": true
  },
  "Galaxy S26 Ultra": {
   "screen": "Dynamic AMOLED 2X 6.9″ QHD+ 1–120 Hz",
@@ -2987,10 +3024,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "ip": "IP68",
   "sources": [
    "https://www.samsung.com/mx/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948blblltm/",
-   "https://news.samsung.com/mx/samsung-presenta-la-serie-galaxy-s26-el-telefono-galaxy-ai-mas-intuitivo-hasta-la-fecha"
+   "https://news.samsung.com/mx/samsung-presenta-la-serie-galaxy-s26-el-telefono-galaxy-ai-mas-intuitivo-hasta-la-fecha",
+   "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/"
   ],
   "note": "",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.samsung.com/co/support/mobile-devices/specifications-and-features-of-the-s26-ultra-s26-and-s26/",
+  "sdReference": true
  },
  "vivo V70": {
   "screen": "AMOLED 6.59″ 2750 × 1260 120 Hz · 5,000 nits pico local",
@@ -3013,7 +3054,10 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    "https://www.vivo.com/mx/products/param/v70"
   ],
   "note": "",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.vivo.com/mx/products/param/v70",
+  "sdReference": false
  },
  "vivo V70 FE": {
   "screen": "AMOLED 6.83″ 120 Hz · 1,900 nits pico local",
@@ -3033,10 +3077,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "tele": 0,
   "ip": "IP68/IP69",
   "sources": [
-   "https://www.vivo.com/mx/products/param/v70-fe"
+   "https://www.vivo.com/mx/products/param/v70-fe",
+   "https://www.vivo.com/pe/products/param/v70-fe"
   ],
   "note": "La ficha mexicana incluye dos capacidades: toma 8/256 GB como referencia.",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.vivo.com/pe/products/param/v70-fe",
+  "sdReference": true
  },
  "vivo V80": {
   "screen": "AMOLED 6.59″ 2750 × 1260 144 Hz",
@@ -3059,7 +3107,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    "https://www.vivo.com/en/products/param/v80",
    "https://www.vivo.com/mx/"
   ],
-  "note": "V80: ficha internacional, sin variante mexicana verificada. No usar estos números para declarar ventajas; confirma disponibilidad y SKU.",
+  "note": "Ficha global sin variante mexicana confirmada: se muestran las diferencias nominales como referencia, sin sumar victorias verificadas MX.",
   "status": "global"
  },
  "vivo V80 Lite 5G": {
@@ -3083,183 +3131,261 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    "https://www.vivo.com/mx/products/param/v80-lite-5g"
   ],
   "note": "",
-  "status": "mx"
+  "status": "mx",
+  "sd": false,
+  "portsSource": "https://www.vivo.com/mx/products/param/v80-lite-5g",
+  "sdReference": false
  },
  "iPhone 14": {
   "screen": "OLED Super Retina XDR 6.1″ 2532 × 1170 · 800 nits típ. / 1,200 HDR · 60 Hz (prueba independiente)",
-  "processor": "Apple A15 Bionic · CPU de 6 núcleos",
-  "memory": "128/256/512 GB · RAM no publicada por Apple · comparación: 128 GB",
+  "processor": "Apple A15 Bionic · CPU de 6 núcleos · hasta 3.23 GHz (referencia Notebookcheck)",
+  "memory": "128/256/512 GB · 6 GB RAM física (referencia técnica) · comparación: 128 GB",
   "cam": "12 MP principal con estabilización sensor-shift + 12 MP ultra gran angular · frontal 12 MP",
-  "bat": "Hasta 20 h video; ~50% en 30 min con adaptador 20 W o superior (no equivale a potencia máxima) · Lightning",
+  "bat": "3,279 mAh (referencia técnica: unidad de DXOMARK) · Hasta 20 h video; ~50% en 30 min con adaptador 20 W o superior (no equivale a potencia máxima) · Lightning",
   "res": "IP68 · Ceramic Shield",
   "ia": "iOS · sin Apple Intelligence",
-  "mah": null,
+  "mah": 3279,
   "watt": null,
   "hz": 60,
-  "ghz": null,
-  "ram": null,
+  "ghz": 3.23,
+  "ram": 6,
   "storage": 128,
   "front": 12,
   "tele": 0,
   "ip": "IP68",
   "sources": [
    "https://support.apple.com/es-mx/111850",
-   "https://www.notebookcheck.net/Apple-iPhone-14-smartphone-review-Small-upgrades-for-the-Apple-phone.661760.0.html"
+   "https://www.notebookcheck.net/Apple-iPhone-14-smartphone-review-Small-upgrades-for-the-Apple-phone.661760.0.html",
+   "https://www.dxomark.com/apple-iphone-14-battery-test/",
+   "https://www.notebookcheck.net/Apple-A15-Bionic-Processor-Benchmarks-and-Specs.562169.0.html"
   ],
-  "note": "Apple México no publica mAh, RAM física ni potencia máxima por cable; no estimarlos. Variante de referencia: 128 GB. La autonomía de video no se convierte a mAh; verifica condiciones de prueba.",
+  "note": "Capacidad y RAM de fuentes técnicas externas; GHz del chipset. La potencia máxima por cable no se publica: el adaptador de prueba no equivale al máximo del teléfono. Capacidad de batería y RAM se muestran como referencia técnica, no como prueba de autonomía ni de multitarea real.",
   "status": "mx",
   "fieldText": {
-   "mah": "Hasta 20 h de reproducción de video (Apple); mAh no publicados",
+   "mah": "3,279 mAh · unidad de DXOMARK; Hasta 20 h de reproducción de video (prueba Apple)",
    "watt": "Hasta 20 h video; ~50% en 30 min con adaptador 20 W o superior (no equivale a potencia máxima); máximo W del teléfono no publicado",
-   "ghz": "Apple A15 Bionic · frecuencia CPU no publicada por Apple",
-   "ram": "Apple no declara la RAM física; prueba multitarea real"
-  }
+   "ghz": "3.23 GHz · ficha independiente del chipset (Notebookcheck)",
+   "ram": "6 GB físicos · DXOMARK"
+  },
+  "referenceFields": [
+   "mah",
+   "ram",
+   "ghz"
+  ],
+  "sd": false,
+  "jack": false,
+  "portsSource": "https://support.apple.com/es-mx/111850"
  },
  "iPhone 15": {
   "screen": "OLED Super Retina XDR 6.1″ 2556 × 1179 · 1,000 nits típ. / 2,000 exterior · 60 Hz (prueba independiente)",
-  "processor": "Apple A16 Bionic · CPU de 6 núcleos",
-  "memory": "128/256/512 GB · RAM no publicada por Apple · comparación: 128 GB",
+  "processor": "Apple A16 Bionic · CPU de 6 núcleos · hasta 3.46 GHz (referencia Notebookcheck)",
+  "memory": "128/256/512 GB · 6 GB RAM física (referencia técnica) · comparación: 128 GB",
   "cam": "48 MP principal + 12 MP ultra gran angular · recorte 2x · frontal 12 MP",
-  "bat": "Hasta 20 h video; ~50% en 30 min con adaptador 20 W o superior · USB-C",
+  "bat": "3,367 mAh (referencia técnica: unidad de DXOMARK; capacidad nominal reglamentaria 3,349 mAh) · Hasta 20 h video; ~50% en 30 min con adaptador 20 W o superior · USB-C",
   "res": "IP68 · Ceramic Shield",
   "ia": "iOS · sin Apple Intelligence",
-  "mah": null,
+  "mah": 3367,
   "watt": null,
   "hz": 60,
-  "ghz": null,
-  "ram": null,
+  "ghz": 3.46,
+  "ram": 6,
   "storage": 128,
   "front": 12,
   "tele": 0,
   "ip": "IP68",
   "sources": [
    "https://support.apple.com/es-mx/111831",
-   "https://www.dxomark.com/apple-iphone-15-display-test/"
+   "https://www.dxomark.com/apple-iphone-15-display-test/",
+   "https://www.dxomark.com/apple-iphone-15-battery-test/",
+   "https://www.notebookcheck.net/Apple-A16-Bionic-Processor-Benchmarks-and-Specs.652742.0.html",
+   "https://www.macrumors.com/2023/09/15/iphone-15-battery-capacities-revealed/"
   ],
-  "note": "Apple México no publica mAh, RAM física ni potencia máxima por cable; el adaptador de prueba no es la potencia máxima del equipo. Variante de referencia: 128 GB. La autonomía de video no se convierte a mAh; verifica condiciones de prueba.",
+  "note": "Capacidad y RAM de fuentes técnicas externas; GHz del chipset. La potencia máxima por cable no se publica: el adaptador de prueba no equivale al máximo del teléfono. Capacidad de batería y RAM se muestran como referencia técnica, no como prueba de autonomía ni de multitarea real.",
   "status": "mx",
   "fieldText": {
-   "mah": "Hasta 20 h de reproducción de video (Apple); mAh no publicados",
+   "mah": "3,367 mAh · unidad de DXOMARK; capacidad nominal reglamentaria 3,349 mAh; Hasta 20 h de reproducción de video (prueba Apple)",
    "watt": "Hasta 20 h video; ~50% en 30 min con adaptador 20 W o superior; máximo W del teléfono no publicado",
-   "ghz": "Apple A16 Bionic · frecuencia CPU no publicada por Apple",
-   "ram": "Apple no declara la RAM física; prueba multitarea real"
-  }
+   "ghz": "3.46 GHz · ficha independiente del chipset (Notebookcheck)",
+   "ram": "6 GB físicos · DXOMARK"
+  },
+  "referenceFields": [
+   "mah",
+   "ram",
+   "ghz"
+  ],
+  "sd": false,
+  "jack": false,
+  "portsSource": "https://support.apple.com/es-mx/111831"
  },
  "iPhone 17 Pro": {
   "screen": "OLED Super Retina XDR 6.3″ · ProMotion hasta 120 Hz · 3,000 nits exterior",
-  "processor": "Apple A19 Pro · CPU de 6 núcleos",
-  "memory": "256 GB / 512 GB / 1 TB · RAM no publicada por Apple · comparación: 256 GB",
+  "processor": "Apple A19 Pro · CPU de 6 núcleos · hasta 4.26 GHz (referencia Notebookcheck)",
+  "memory": "256 GB / 512 GB / 1 TB · 12 GB RAM física (referencia técnica) · comparación: 256 GB",
   "cam": "Sistema Pro: principal 48 MP + ultra gran angular 48 MP + telefoto 48 MP 4x · frontal 18 MP",
-  "bat": "Hasta 33 h de video (Apple) · Carga rápida: cerca de 50% en 20 min con adaptador de 40 W o superior (prueba Apple; no potencia máxima)",
+  "bat": "4,252 mAh (referencia técnica: versión eSIM comercializada en México; etiqueta/registros recopilados por MacRumors) · Hasta 33 h de video (Apple) · Carga rápida: cerca de 50% en 20 min con adaptador de 40 W o superior (prueba Apple; no potencia máxima)",
   "res": "IP68 · Ceramic Shield",
   "ia": "iOS · Apple Intelligence",
-  "mah": null,
+  "mah": 4252,
   "watt": null,
   "hz": 120,
-  "ghz": null,
-  "ram": null,
+  "ghz": 4.26,
+  "ram": 12,
   "storage": 256,
   "front": 18,
   "tele": 4,
   "ip": "IP68",
   "sources": [
-   "https://support.apple.com/es-mx/125090"
+   "https://support.apple.com/es-mx/125090",
+   "https://www.macrumors.com/2025/09/10/iphone-17-pro-iphone-air-specs-battery-ram/",
+   "https://www.notebookcheck.net/Apple-A19-Pro-Processor-Benchmarks-and-Specs.1126974.0.html",
+   "https://support.apple.com/es-mx/118569"
   ],
-  "note": "Apple no publica mAh ni RAM física ni máximo de W por cable. Los tiempos son pruebas del fabricante, no comparativas de autonomía. Variante de referencia: 256 GB. La autonomía de video no se convierte a mAh; verifica condiciones de prueba.",
+  "note": "Capacidad y RAM de fuentes técnicas externas; GHz del chipset. La potencia máxima por cable no se publica: el adaptador de prueba no equivale al máximo del teléfono. Capacidad de batería y RAM se muestran como referencia técnica, no como prueba de autonomía ni de multitarea real.",
   "status": "mx",
   "fieldText": {
-   "mah": "Hasta 33 h de reproducción de video (Apple); mAh no publicados",
+   "mah": "4,252 mAh · versión eSIM comercializada en México; etiqueta/registros recopilados por MacRumors; Hasta 33 h de reproducción de video (prueba Apple)",
    "watt": "Carga rápida: cerca de 50% en 20 min con adaptador de 40 W o superior (prueba Apple; no potencia máxima); máximo W del teléfono no publicado",
-   "ghz": "Apple A19 Pro · frecuencia CPU no publicada por Apple",
-   "ram": "Apple no declara la RAM física; prueba multitarea real"
-  }
+   "ghz": "4.26 GHz · ficha independiente del chipset (Notebookcheck)",
+   "ram": "12 GB físicos · Xcode, según MacRumors"
+  },
+  "referenceFields": [
+   "mah",
+   "ram",
+   "ghz"
+  ],
+  "sd": false,
+  "jack": false,
+  "portsSource": "https://support.apple.com/es-mx/125090",
+  "physicalSim": false,
+  "simSource": "https://support.apple.com/es-mx/118569"
  },
  "iPhone 17 Pro Max": {
   "screen": "OLED Super Retina XDR 6.9″ · ProMotion hasta 120 Hz · 3,000 nits exterior",
-  "processor": "Apple A19 Pro · CPU de 6 núcleos",
-  "memory": "256 GB / 512 GB / 1 TB / 2 TB · RAM no publicada por Apple · comparación: 256 GB",
+  "processor": "Apple A19 Pro · CPU de 6 núcleos · hasta 4.26 GHz (referencia Notebookcheck)",
+  "memory": "256 GB / 512 GB / 1 TB / 2 TB · 12 GB RAM física (referencia técnica) · comparación: 256 GB",
   "cam": "Sistema Pro: principal 48 MP + ultra gran angular 48 MP + telefoto 48 MP 4x · frontal 18 MP",
-  "bat": "Hasta 39 h de video (Apple) · Carga rápida: cerca de 50% en 20 min con adaptador de 40 W o superior (prueba Apple; no potencia máxima)",
+  "bat": "5,088 mAh (referencia técnica: versión eSIM comercializada en México; etiqueta/registros recopilados por MacRumors) · Hasta 39 h de video (Apple) · Carga rápida: cerca de 50% en 20 min con adaptador de 40 W o superior (prueba Apple; no potencia máxima)",
   "res": "IP68 · Ceramic Shield",
   "ia": "iOS · Apple Intelligence",
-  "mah": null,
+  "mah": 5088,
   "watt": null,
   "hz": 120,
-  "ghz": null,
-  "ram": null,
+  "ghz": 4.26,
+  "ram": 12,
   "storage": 256,
   "front": 18,
   "tele": 4,
   "ip": "IP68",
   "sources": [
-   "https://support.apple.com/es-mx/125091"
+   "https://support.apple.com/es-mx/125091",
+   "https://www.macrumors.com/2025/09/10/iphone-17-pro-iphone-air-specs-battery-ram/",
+   "https://www.notebookcheck.net/Apple-A19-Pro-Processor-Benchmarks-and-Specs.1126974.0.html",
+   "https://support.apple.com/es-mx/118569"
   ],
-  "note": "Apple no publica mAh ni RAM física ni máximo de W por cable. Los tiempos son pruebas del fabricante, no comparativas de autonomía. Variante de referencia: 256 GB. La autonomía de video no se convierte a mAh; verifica condiciones de prueba.",
+  "note": "Capacidad y RAM de fuentes técnicas externas; GHz del chipset. La potencia máxima por cable no se publica: el adaptador de prueba no equivale al máximo del teléfono. Capacidad de batería y RAM se muestran como referencia técnica, no como prueba de autonomía ni de multitarea real.",
   "status": "mx",
   "fieldText": {
-   "mah": "Hasta 39 h de reproducción de video (Apple); mAh no publicados",
+   "mah": "5,088 mAh · versión eSIM comercializada en México; etiqueta/registros recopilados por MacRumors; Hasta 39 h de reproducción de video (prueba Apple)",
    "watt": "Carga rápida: cerca de 50% en 20 min con adaptador de 40 W o superior (prueba Apple; no potencia máxima); máximo W del teléfono no publicado",
-   "ghz": "Apple A19 Pro · frecuencia CPU no publicada por Apple",
-   "ram": "Apple no declara la RAM física; prueba multitarea real"
-  }
+   "ghz": "4.26 GHz · ficha independiente del chipset (Notebookcheck)",
+   "ram": "12 GB físicos · Xcode, según MacRumors"
+  },
+  "referenceFields": [
+   "mah",
+   "ram",
+   "ghz"
+  ],
+  "sd": false,
+  "jack": false,
+  "portsSource": "https://support.apple.com/es-mx/125091",
+  "physicalSim": false,
+  "simSource": "https://support.apple.com/es-mx/118569"
  },
  "iPhone 18 Pro": {
   "screen": "OLED Super Retina XDR 6.3″ · ProMotion hasta 120 Hz · 3,000 nits exterior",
-  "processor": "Apple A20 Pro · CPU de 6 núcleos",
-  "memory": "256 GB / 512 GB / 1 TB / 2 TB · RAM no publicada por Apple · comparación: 256 GB",
+  "processor": "Apple A20 Pro · CPU de 6 núcleos · hasta 4.93 GHz (referencia Notebookcheck)",
+  "memory": "256 GB / 512 GB / 1 TB / 2 TB · 12 GB RAM física (referencia técnica) · comparación: 256 GB",
   "cam": "Sistema Pro: principal 48 MP + ultra gran angular 48 MP + telefoto 48 MP 4x · frontal 18 MP",
-  "bat": "Hasta 36 h de video (Apple) · Carga rápida: cerca de 50% en 15 min con adaptador compatible de 60 W o superior (prueba Apple; no potencia máxima)",
+  "bat": "4,288 mAh (referencia técnica: versión eSIM comercializada en México; desmontaje iFixit) · Hasta 36 h de video (Apple) · Carga rápida: cerca de 50% en 15 min con adaptador compatible de 60 W o superior (prueba Apple; no potencia máxima)",
   "res": "IP68 · Ceramic Shield",
   "ia": "iOS · Apple Intelligence",
-  "mah": null,
+  "mah": 4288,
   "watt": null,
   "hz": 120,
-  "ghz": null,
-  "ram": null,
+  "ghz": 4.93,
+  "ram": 12,
   "storage": 256,
   "front": 18,
   "tele": 4,
   "ip": "IP68",
   "sources": [
-   "https://www.apple.com/mx/iphone-18-pro/specs/"
+   "https://www.apple.com/mx/iphone-18-pro/specs/",
+   "https://www.macrumors.com/2026/09/20/ifixit-iphone-18-pro-teardown/",
+   "https://www.notebookcheck.net/Apple-A20-Pro-Processor-Benchmarks-and-Specs.1396010.0.html",
+   "https://www.macrumors.com/2026/09/10/iphone-18-pro-max-battery-capacities-ram/",
+   "https://support.apple.com/es-mx/118569"
   ],
-  "note": "Apple no publica mAh ni RAM física ni máximo de W por cable. Los tiempos son pruebas del fabricante, no comparativas de autonomía. Variante de referencia: 256 GB. La autonomía de video no se convierte a mAh; verifica condiciones de prueba.",
+  "note": "Capacidad y RAM de fuentes técnicas externas; GHz del chipset. La potencia máxima por cable no se publica: el adaptador de prueba no equivale al máximo del teléfono. Capacidad de batería y RAM se muestran como referencia técnica, no como prueba de autonomía ni de multitarea real.",
   "status": "mx",
   "fieldText": {
-   "mah": "Hasta 36 h de reproducción de video (Apple); mAh no publicados",
+   "mah": "4,288 mAh · versión eSIM comercializada en México; desmontaje iFixit; Hasta 36 h de reproducción de video (prueba Apple)",
    "watt": "Carga rápida: cerca de 50% en 15 min con adaptador compatible de 60 W o superior (prueba Apple; no potencia máxima); máximo W del teléfono no publicado",
-   "ghz": "Apple A20 Pro · frecuencia CPU no publicada por Apple",
-   "ram": "Apple no declara la RAM física; prueba multitarea real"
-  }
+   "ghz": "4.93 GHz · ficha independiente del chipset (Notebookcheck)",
+   "ram": "12 GB físicos · Xcode, según MacRumors"
+  },
+  "referenceFields": [
+   "mah",
+   "ram",
+   "ghz"
+  ],
+  "sd": false,
+  "jack": false,
+  "portsSource": "https://www.apple.com/mx/iphone-18-pro/specs/",
+  "physicalSim": false,
+  "simSource": "https://support.apple.com/es-mx/118569"
  },
  "iPhone 18 Pro Max": {
   "screen": "OLED Super Retina XDR 6.9″ · ProMotion hasta 120 Hz · 3,000 nits exterior",
-  "processor": "Apple A20 Pro · CPU de 6 núcleos",
-  "memory": "256 GB / 512 GB / 1 TB / 2 TB · RAM no publicada por Apple · comparación: 256 GB",
+  "processor": "Apple A20 Pro · CPU de 6 núcleos · hasta 4.93 GHz (referencia Notebookcheck)",
+  "memory": "256 GB / 512 GB / 1 TB / 2 TB · 12 GB RAM física (referencia técnica) · comparación: 256 GB",
   "cam": "Sistema Pro: principal 48 MP + ultra gran angular 48 MP + telefoto 48 MP 4x · frontal 18 MP",
-  "bat": "Hasta 45 h de video (Apple) · Carga rápida: cerca de 50% en 15 min con adaptador compatible de 60 W o superior (prueba Apple; no potencia máxima)",
+  "bat": "5,567 mAh (referencia técnica: versión eSIM comercializada en México; desmontaje iFixit) · Hasta 45 h de video (Apple) · Carga rápida: cerca de 50% en 15 min con adaptador compatible de 60 W o superior (prueba Apple; no potencia máxima)",
   "res": "IP68 · Ceramic Shield",
   "ia": "iOS · Apple Intelligence",
-  "mah": null,
+  "mah": 5567,
   "watt": null,
   "hz": 120,
-  "ghz": null,
-  "ram": null,
+  "ghz": 4.93,
+  "ram": 12,
   "storage": 256,
   "front": 18,
   "tele": 4,
   "ip": "IP68",
   "sources": [
-   "https://www.apple.com/mx/iphone-18-pro/specs/"
+   "https://www.apple.com/mx/iphone-18-pro/specs/",
+   "https://www.macrumors.com/2026/09/20/ifixit-iphone-18-pro-teardown/",
+   "https://www.notebookcheck.net/Apple-A20-Pro-Processor-Benchmarks-and-Specs.1396010.0.html",
+   "https://www.macrumors.com/2026/09/10/iphone-18-pro-max-battery-capacities-ram/",
+   "https://support.apple.com/es-mx/118569"
   ],
-  "note": "Apple no publica mAh ni RAM física ni máximo de W por cable. Los tiempos son pruebas del fabricante, no comparativas de autonomía. Variante de referencia: 256 GB. La autonomía de video no se convierte a mAh; verifica condiciones de prueba.",
+  "note": "Capacidad y RAM de fuentes técnicas externas; GHz del chipset. La potencia máxima por cable no se publica: el adaptador de prueba no equivale al máximo del teléfono. Capacidad de batería y RAM se muestran como referencia técnica, no como prueba de autonomía ni de multitarea real.",
   "status": "mx",
   "fieldText": {
-   "mah": "Hasta 45 h de reproducción de video (Apple); mAh no publicados",
+   "mah": "5,567 mAh · versión eSIM comercializada en México; desmontaje iFixit; Hasta 45 h de reproducción de video (prueba Apple)",
    "watt": "Carga rápida: cerca de 50% en 15 min con adaptador compatible de 60 W o superior (prueba Apple; no potencia máxima); máximo W del teléfono no publicado",
-   "ghz": "Apple A20 Pro · frecuencia CPU no publicada por Apple",
-   "ram": "Apple no declara la RAM física; prueba multitarea real"
-  }
+   "ghz": "4.93 GHz · ficha independiente del chipset (Notebookcheck)",
+   "ram": "12 GB físicos · Xcode, según MacRumors"
+  },
+  "referenceFields": [
+   "mah",
+   "ram",
+   "ghz"
+  ],
+  "sd": false,
+  "jack": false,
+  "portsSource": "https://www.apple.com/mx/iphone-18-pro/specs/",
+  "physicalSim": false,
+  "simSource": "https://support.apple.com/es-mx/118569"
  },
  "Pixel 10a": {
   "screen": "pOLED Actua 6.3″ · 1080 × 2424 · 60–120 Hz · 2,000 nits HDR / 3,000 pico",
@@ -3490,7 +3616,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "watt": 80,
   "ram": 12,
   "storage": 256,
-  "ghz": null,
+  "ghz": 4.21,
   "tele": 2.8,
   "hz": 120,
   "screen": "AMOLED 6.59″ 2768 × 1272 · 1–120 Hz adaptativos; hasta 144 Hz en juegos compatibles · 800 nits típicos / 2,000 HBM",
@@ -3501,11 +3627,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "res": "IP66/IP68/IP69 · protección según pruebas certificadas",
   "ia": "ColorOS 17 · cámara Hasselblad y herramientas de IA compatibles",
   "fieldText": {
-   "ghz": "Dimensity 9600M · 8 núcleos; GHz no publicados",
+   "ghz": "4.21 GHz en ficha independiente del chipset; OPPO MX no declara reloj del teléfono",
    "hz": "120 Hz de uso general; 144 Hz en juegos compatibles"
   },
   "pitch": "Demuestra el telefoto 200 MP con zoom óptico 2.8x y estabilización, y un retrato con Hasselblad.",
-  "source": "https://www.oppo.com/mx/smartphones/series-find-x/find-x10/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-find-x/find-x10/specs/",
+  "sources": [
+   "https://nanoreview.net/en/soc/mediatek-dimensity-9600m"
+  ]
  },
  "find-x9-pro": {
   "ram": 16,
@@ -3521,7 +3650,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "sources": [
    "https://www.mediatek.com/products/smartphones/mediatek-dimensity-9500"
   ],
-  "source": "https://www.oppo.com/mx/smartphones/series-find-x/find-x9-pro/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-find-x/find-x9-pro/specs/",
+  "mah": 7500,
+  "watt": 80
  },
  "reno16-5g": {
   "ram": 8,
@@ -3537,7 +3668,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "sources": [
    "https://www.qualcomm.com/smartphones/products/7-series/snapdragon-7-gen-4-mobile-platform"
   ],
-  "source": "https://www.oppo.com/mx/smartphones/series-reno/reno16/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-reno/reno16/specs/",
+  "mah": 6000,
+  "watt": 80
  },
  "reno16-f-5g": {
   "ram": 8,
@@ -3554,7 +3687,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    "ghz": "Dimensity 7300-Energy · 8 núcleos; el modelo OPPO no declara GHz de CPU"
   },
   "pitch": "Muestra el telefoto óptico 3.5x con OIS para retratos a distancia y las selfies de 50 MP.",
-  "source": "https://www.oppo.com/mx/smartphones/series-reno/reno16-f/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-reno/reno16-f/specs/",
+  "mah": 7000,
+  "watt": 80,
+  "sources": [
+   "https://www.sogi.com.tw/articles/oppo-reno16-f-reviews/6269564",
+   "https://www.mediatek.com/tek-talk-blogs/oppo-reno12-series-powered-by-mediatek-dimensity-7300-energy"
+  ],
+  "front": 50
  },
  "a7-pro-5g": {
   "ram": 6,
@@ -3571,7 +3711,14 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    "ghz": "Dimensity 6360 MAX · 8 núcleos; GHz CPU no publicados"
   },
   "pitch": "Prueba una selfie grupal con su cámara frontal de 50 MP y muestra su batería de 8,000 mAh.",
-  "source": "https://www.oppo.com/mx/smartphones/series-a/a7-pro-5g/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-a/a7-pro-5g/specs/",
+  "mah": 8000,
+  "watt": 45,
+  "sources": [
+   "https://www.m3.se/article/3313367/oppo-a7-pro-5g-test.html",
+   "https://www.mediatek.com/products/smartphones/mediatek-dimensity-6360"
+  ],
+  "front": 50
  },
  "oppo-a6": {
   "ram": 6,
@@ -3582,9 +3729,17 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "memory": "6 GB LPDDR4X + 256 GB UFS 2.2 · microSD",
   "bat": "6,550 mAh · 45 W SUPERVOOC",
   "sources": [
-   "https://www.qualcomm.com/smartphones/products/6-series/snapdragon-685-4g-mobile-platform"
+   "https://www.qualcomm.com/smartphones/products/6-series/snapdragon-685-4g-mobile-platform",
+   "https://www.oppo.com/mx/smartphones/series-a/a6/"
   ],
-  "source": "https://www.oppo.com/mx/smartphones/series-a/a6/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-a/a6/specs/",
+  "mah": 6550,
+  "watt": 45,
+  "screen": "LCD 6.75″ HD+ 1570 × 720 · 120 Hz · 800 nits típicos / 1,125 HBM",
+  "cam": "Principal 50 MP f/1.8 AF + monocromo 2 MP · frontal 8 MP",
+  "fieldText": {
+   "mah": "6,550 mAh típicos según ficha técnica MX (la página promocional indica 7,000; confirma CPH de la caja)"
+  }
  },
  "oppo-a6k": {
   "ram": 4,
@@ -3602,7 +3757,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "sources": [
    "https://www.qualcomm.com/smartphones/products/6-series/snapdragon-685-4g-mobile-platform"
   ],
-  "source": "https://www.oppo.com/mx/smartphones/series-a/a6k/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-a/a6k/specs/",
+  "mah": 6100,
+  "screen": "LCD 6.75″ HD+ 1570 × 720 · 120 Hz · 800 nits típicos / 1,125 HBM"
  },
  "oppo-a6t": {
   "ram": 4,
@@ -3620,7 +3777,9 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   "sources": [
    "https://www.qualcomm.com/smartphones/products/6-series/snapdragon-685-4g-mobile-platform"
   ],
-  "source": "https://www.oppo.com/mx/smartphones/series-a/a6t/specs/"
+  "source": "https://www.oppo.com/mx/smartphones/series-a/a6t/specs/",
+  "mah": 6100,
+  "screen": "LCD 6.75″ HD+ 1570 × 720 · 120 Hz · 800 nits típicos / 1,125 HBM"
  }
 };
   function academyVsOppo(model){
@@ -3634,7 +3793,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    return p;
   }
   Object.entries(ACADEMY_OPPO_VS_AUDIT).forEach(([id,a])=>{
-   for(const k of ['ram','storage','ghz','tele','hz','watt','pitch','fieldText'])if(Object.prototype.hasOwnProperty.call(a,k))OPPO_VS_PRECISE[id][k]=a[k];
+   for(const k of ['ram','storage','ghz','tele','hz','watt','pitch','fieldText','front'])if(Object.prototype.hasOwnProperty.call(a,k))OPPO_VS_PRECISE[id][k]=a[k];
   });
   const vsFmt=n=>Number(n.toFixed(2)).toLocaleString('es-MX');
   function vsKnown(n){return typeof n==='number' && Number.isFinite(n) && n>0;}
@@ -3646,11 +3805,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
     const key=['mah','watt','hz','ghz','ram','storage','front'][rows.length];
     const aText=o.fieldText?.[key]||(vsKnown(a)?vsFmt(a)+' '+unit:'Consulta la prestación en la ficha oficial OPPO');
     const bText=tech.fieldText?.[key]||(vsKnown(b)?vsFmt(b)+' '+unit:({mah:tech.bat,watt:tech.bat,hz:tech.screen,ghz:tech.processor,ram:tech.memory,storage:tech.memory,front:tech.cam}[key]));
-    const known=vsKnown(a)&&vsKnown(b)&&comparable&&!(tech.unverifiedFields||[]).includes(key), d=known?a-b:0;
-    const reason=tech.status==='global'?'Referencia internacional: sin dictamen MX':tech.status==='mixed'?'Valores de fuentes locales y regionales: verifica SKU':(tech.unverifiedFields||[]).includes(key)?'Dato regional: comprueba la variante mexicana':'La ficha describe la prestación, sin cifra directamente equivalente';
-    const diff=!known?reason:d===0?'Mismo valor declarado':(d>0?oppo.name:comp.name)+' · '+vsFmt(Math.abs(d))+' '+unit+' adicionales ('+vsFmt(Math.abs(d)/Math.min(a,b)*100)+'%)';
+    const fieldScope=academyVsFieldScope(tech,key), known=vsKnown(a)&&vsKnown(b)&&fieldScope!=='conflict', verified=known&&fieldScope==='mx', d=known?a-b:0;
+    const scopeNote=fieldScope==='mx'?'':fieldScope==='technical'?' · referencia técnica independiente':fieldScope==='conflict'?' · datos discrepantes; verifica SKU':' · referencia regional/internacional';
+    const reason=fieldScope==='conflict'?'Fuentes discrepantes o cifra no equivalente; no se estima un ganador':'La ficha describe la prestación sin cifra equivalente publicada';
+    const diff=(!known?reason:d===0?'Mismo valor declarado':(d>0?oppo.name:comp.name)+' · '+vsFmt(Math.abs(d))+' '+unit+' adicionales ('+vsFmt(Math.abs(d)/Math.min(a,b)*100)+'%)')+scopeNote;
     const sale=!known?question+' OPPO: '+aText+'. '+comp.name+': '+bText+'. Probemos la prestación que necesitas; no son cifras equivalentes verificadas para decidir un ganador.':d===0?question+' Ambos declaran '+vsFmt(a)+' '+unit+'; probemos cuál se ajusta mejor a tu uso.':d>0?question+' '+phrase(a,b,d):question+' '+comp.name+' tiene '+vsFmt(b)+' '+unit+' frente a '+vsFmt(a)+' '+unit+' de OPPO. Si es tu prioridad, reconozco esa ventaja nominal; revisemos otras necesidades.';
-    rows.push({label,a:aText,b:bText+(tech.status==='global'?' · referencia global':tech.status==='mixed'?' · referencia local/regional':''),diff,benefit,sale,extra:known&&extra?extra(a,b):'',win:known&&d>0&&qualify,loss:known&&d<0&&qualify,visual:{type:'numeric',a,b,unit,key,known,qualify,d}});
+    rows.push({label,a:aText,b:bText+scopeNote,diff,benefit,sale:sale+(known&&!verified?' Esta diferencia es una referencia, no una victoria certificada para México.':''),extra:known&&extra?extra(a,b):'',win:verified&&d>0&&qualify,loss:verified&&d<0&&qualify,reference:known&&!verified,visual:{type:'numeric',a,b,unit,key,known,qualify,d}});
    }
    numeric('Capacidad de batería',oppo.mah,tech.mah,'mAh','Más capacidad nominal deja más margen para usar mapas, llamadas o redes antes de buscar un enchufe.','¿Pasas muchas horas fuera?',(a,b,d)=>'Con '+oppo.name+' tienes '+vsFmt(d)+' mAh extra, '+vsFmt(d/b*100)+'% más capacidad. Eso puede ser más margen para tu jornada, sin prometer una duración exacta.',(a,b)=>'Ejemplo ilustrativo: si el rival durara 10 h con consumo idéntico, la capacidad de OPPO equivaldría a '+vsFmt(10*a/b)+' h ('+(a>=b?'+':'')+vsFmt(10*(a/b-1))+' h). No es una prueba de autonomía: pantalla, señal y software cambian el consumo.');
    numeric('Potencia máxima de carga por cable',oppo.watt,tech.watt,'W','Mayor potencia compatible puede reducir el tiempo conectado; no equivale a minutos de carga real.','¿A menudo cargas antes de salir?',(a,b,d)=>'OPPO admite '+vsFmt(a)+' W frente a '+vsFmt(b)+' W: '+vsFmt(d)+' W más de potencia nominal para recargas durante tus pausas. '+ 'Usa cargador y cable compatibles.');
@@ -3661,13 +3821,13 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    numeric('Resolución de cámara frontal',o.front,tech.front,'MP','Más megapíxeles pueden ofrecer margen para recortar con buena luz, pero no garantizan mejor imagen.','¿Usas selfies, fotos de grupo o videollamadas?',(a,b,d)=>'OPPO ofrece '+vsFmt(a)+' MP frontales frente a '+vsFmt(b)+' MP; comparemos una selfie con la misma luz para comprobar el detalle.',null,false);
    const os=k=>oppo.specs.find(x=>k.test(x.feature))?.spec;
    function detail(label,a,b,diff,benefit,sale,win=false,loss=false){rows.push({label,a:a||'No publicado',b:b||'No confirmado',diff,benefit,sale,extra:'',win,loss});}
-   const tel=o.tele,rt=tech.tele,hasTele=comparable&&tel>0&&rt===0,rivalTele=comparable&&rt>0&&tel===0;
-   const teleDiff=hasTele?'OPPO tiene telefoto dedicado de '+tel+'x':rivalTele?comp.name+' tiene telefoto dedicado de '+rt+'x':comparable&&tel>0&&rt>0?(tel===rt?'Ambos tienen lente '+tel+'x óptico':(tel>rt?oppo.name:comp.name)+' declara mayor aumento óptico ('+Math.max(tel,rt)+'x vs '+Math.min(tel,rt)+'x); no implica mayor calidad'):comparable?'Sin telefoto dedicado: compara cámara principal y encuadres':'Referencia regional/global: verifica lente';
+   const tel=o.tele,rt=tech.tele,teleLocal=academyVsFieldScope(tech,'tele')==='mx',hasTele=teleLocal&&tel>0&&rt===0,rivalTele=teleLocal&&rt>0&&tel===0;
+   const teleDiff=hasTele?'OPPO tiene telefoto dedicado de '+tel+'x':rivalTele?comp.name+' tiene telefoto dedicado de '+rt+'x':tel>0&&rt>0?(tel===rt?'Ambos tienen lente '+tel+'x óptico':(tel>rt?oppo.name:comp.name)+' declara mayor aumento óptico ('+Math.max(tel,rt)+'x vs '+Math.min(tel,rt)+'x); no implica mayor calidad'):tel===0&&rt===0?'Ambos sin telefoto dedicado: compara cámara principal y encuadres':'Referencia regional/global: verifica lente';
    detail('Telefoto y zoom óptico',os(/cámara/i),tech.cam,teleDiff,'Un lente telefoto dedicado puede conservar más detalle al encuadrar de lejos. La apertura, el tamaño de sensor, OIS y procesamiento también importan.',hasTele?'Para retratos o letreros lejanos, prueba el telefoto '+tel+'x óptico de '+oppo.name+' frente a un recorte del rival.':rivalTele?'Reconoce que el rival tiene telefoto; demuestra el resultado de la principal OPPO para el uso concreto del cliente.':'Hagamos el mismo retrato y una foto a distancia con ambos, a igual luz. No confundamos zoom digital, recorte y aumento óptico.',hasTele,rivalTele);
-   rows[rows.length-1].visual={type:'lens',a:tel,b:rt,unit:'x',known:comparable&&vsKnown(tel)&&vsKnown(rt),qualify:false,d:comparable&&vsKnown(tel)&&vsKnown(rt)?tel-rt:0};
-   const opIp=oppo.ip||'',rIp=tech.ip||'',high=/IP69/i.test(opIp),rHigh=/IP69/i.test(rIp),protect=comparable&&high&&!rHigh&&/IP6[45678]/.test(rIp), rivalProtect=comparable&&rHigh&&!high;
+   rows[rows.length-1].visual={type:'lens',a:tel,b:rt,unit:'x',known:Number.isFinite(tel)&&Number.isFinite(rt),qualify:false,d:Number.isFinite(tel)&&Number.isFinite(rt)?tel-rt:0};
+   const opIp=oppo.ip||'',rIp=tech.ip||'',high=/IP69/i.test(opIp),rHigh=/IP69/i.test(rIp),ipLocal=academyVsFieldScope(tech,'ip')==='mx',protect=ipLocal&&high&&!rHigh&&/IP6[45678]/.test(rIp), rivalProtect=ipLocal&&rHigh&&!high&&/IP\d{2}/.test(opIp);
    detail('Protección contra agua y polvo',oppo.vsMetrics.res,tech.res,protect?'OPPO declara prueba IP69/IP69K de chorros a presión':rivalProtect?'Rival declara IP69/IP69K':rHigh&&high?'Ambos declaran IP69 o IP69K':'Revisar certificaciones aplicables', 'Protección según pruebas de laboratorio ante incidentes cotidianos; no es impermeabilidad garantizada ni cubre todos los daños.',protect?'Si trabajas en ambientes difíciles, '+oppo.name+' declara '+opIp+'; el rival declara '+rIp+'. Es una protección adicional frente a chorros a presión dentro de las condiciones certificadas.':'Revisemos qué tipo de agua y exposición contemplan las certificaciones; no hagamos demostraciones con agua.',protect,rivalProtect);
-   rows[rows.length-1].visual={type:'protection',a:opIp,b:rIp,known:comparable};
+   rows[rows.length-1].visual={type:'protection',a:opIp,b:rIp,known:ipLocal};
    detail('Panel, resolución y brillo',os(/pantalla/i),tech.screen,'Comparar la misma clase de brillo (pico, HBM, típico)', 'Contraste, legibilidad y comodidad al leer o ver contenido.','Te muestro el mismo texto y video con ajustes equivalentes. No comparo nits pico de uno contra brillo sostenido del otro.');
    detail('Procesador y almacenamiento',os(/procesador/i)+' · '+os(/memoria/i),tech.processor+' · '+tech.memory,'Verificar SKU y arquitectura','Rendimiento real según tareas, no solo un número de GHz.','Abramos tus apps habituales y revisemos el espacio disponible; RAM virtual no equivale a RAM física.');
    detail('Software, IA y conectividad',oppo.vsMetrics.ia+' · '+(o.network||''),tech.ia,'Comparar función por función','Menos pasos en tareas como edición, organización y conexión, según funciones compatibles.',o.pitch||'Demostremos una función concreta de ColorOS que necesites.');
@@ -3678,11 +3838,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const t=getCompetitorTech(comp),r=vsFacts(oppo,comp,t),o=OPPO_VS_PRECISE[oppo.id]||{};
    const choose=(ids)=>ids.map(i=>r[i]).filter(x=>x?.win).map(x=>x.sale).join(' ');
    const note=t.status!=='mx'?'La referencia del rival combina datos regionales o globales; verifiquemos la variante mexicana y demostremos OPPO. ':'';
+   const processor=academyVsProcessorCase(oppo,comp,t);
    return [
     {title:'Energía y recarga',body:note+(choose([0,1])||'OPPO declara '+oppo.vsMetrics.bat+'. '+(r[0].loss||r[1].loss?'El rival supera alguna cifra de energía; reconócelo y elige según hábitos.':'Compara condiciones y hábitos, no prometas horas de autonomía.'))},
     {title:'Cámara y retrato',body:(choose([7])||'')+' '+(o.pitch||'Muestra resultados reales de la cámara.')+(t.status==='mx'&&vsKnown(t.front)&&o.front>t.front?' En resolución frontal, OPPO declara '+o.front+' MP frente a '+t.front+' MP: muestra el detalle con una selfie, no prometas calidad solo por MP.':'')},
     {title:'Protección y pantalla',body:choose([8,2])||'OPPO ofrece '+oppo.vsMetrics.res+'. '+(r[8].loss?'El rival tiene una certificación adicional; no la ocultes. ':'')+'Prueba la pantalla y confirma las condiciones de resistencia.'},
-    {title:'Uso diario y espacio',body:(choose([4,5])||'Verifica memoria física y capacidad de la variante; no declares superioridad solo por GHz. ')+' '+(o.pitch||'Muestra una función ColorOS que resuelva una necesidad concreta.')}
+    {title:'Procesador, uso diario y espacio',body:processor.text+' '+(choose([4,5])||'Verifica memoria y capacidad de la variante. ')+' '+(o.pitch||'Muestra una función ColorOS que resuelva una necesidad concreta.')}
    ];
   }
 
@@ -7409,7 +7570,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.42' : `${u.store} · OPPO MX V16.42`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.43' : `${u.store} · OPPO MX V16.43`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -8873,21 +9034,28 @@ function commercialCard(explanation, benefit, sale, demo) {
 }
 function vsCommercial(r,oppo,comp,i) {
  const t=getCompetitorTech(comp),f=vsFacts(oppo,comp,t),p=buildFourPillarsConclusion(oppo,comp);
- const explanation=[f[7].diff,f[0].diff+' · '+f[1].diff,f[8].diff,'Compara funciones disponibles por modelo',f[2].diff+' · '+f[5].diff][i];
+ const explanation=[f[7].diff,f[0].diff+' · '+f[1].diff,f[8].diff,'Compara funciones disponibles por modelo',academyVsProcessorCase(oppo,comp,t).text+' · '+f[2].diff+' · '+f[5].diff][i];
  const benefit=['Capturar retratos y recuerdos con el encuadre adecuado','Tener más margen de batería o recargar durante pausas','Proteger el equipo dentro de sus condiciones certificadas','Ahorrar pasos en tareas reales','Leer, navegar y guardar contenido con comodidad'][i];
  const sale=[p[1].body,p[0].body,p[2].body,(OPPO_VS_PRECISE[oppo.id]||{}).pitch,p[3].body][i];
  return commercialCard(explanation,benefit,sale||'Demuestra una función real de ColorOS.',['Toma la misma foto con ambos equipos.','Compara fichas y tiempos reales en condiciones equivalentes.','Consulta las condiciones de la certificación. No uses agua en el punto de venta.','Realiza la misma tarea en ambos.','Abre las mismas aplicaciones y revisa espacio y pantalla.'][i]);
+}
+function academyVsFieldScope(tech,key){
+ if((tech.referenceFields||[]).includes(key))return 'technical';
+ if((tech.unverifiedFields||[]).includes(key))return (key==='watt'?'conflict':'regional');
+ return tech.status==='mx'||(tech.mxFields||[]).includes(key)?'mx':'regional';
 }
 function academyVsStatus(row){
  const v=row.visual;
  if(row.win)return 'oppo';
  if(row.loss)return 'rival';
+ if(row.reference)return 'nominal';
+ if(row.equal)return 'equal';
  if(v?.known&&(v.type==='numeric'||v.type==='lens')&&v.d===0)return 'equal';
  if(v?.known&&(v.type==='numeric'||v.type==='lens'))return 'nominal';
  return 'review';
 }
 function academyVsLabel(status){
- return {oppo:'Ventaja OPPO',rival:'Ventaja rival',equal:'Misma cifra',nominal:'Dato nominal',review:'Sin veredicto'}[status];
+ return {oppo:'Ventaja OPPO',rival:'Ventaja rival',equal:'Misma cifra',nominal:'Diferencia / referencia',review:'Comparación por uso'}[status];
 }
 function academyVsBar(model,value,max,unit,team){
  const percent=Math.min(100,Math.max(0,value/max*100));
@@ -8913,7 +9081,7 @@ function academyVsVisual(row,oppo,comp){
 function academyVsCard(row,oppo,comp){
  const status=academyVsStatus(row),v=row.visual;
  const numeric=!!(v?.known&&(v.type==='numeric'||v.type==='lens'));
- const extraNote=status==='nominal'?'La frecuencia, resolución o aumento por sí solos no determinan el resultado real.':'';
+ const extraNote=status==='nominal'?(row.reference?'Referencia técnica o regional; no suma como victoria local.':'La cifra técnica por sí sola no garantiza mejor resultado en todos los usos.'):'';
  const shouldShowSpecs=v?.type==='lens'||v?.type==='protection'||(numeric&&v?.key);
  return `<article class="vs-card ${status}"><div class="vs-card-head"><h4>${esc(row.label)}</h4><span class="vs-pill ${status}">${academyVsLabel(status)}</span></div>
  ${academyVsVisual(row,oppo,comp)}
@@ -8927,21 +9095,41 @@ function academyVsCard(row,oppo,comp){
  <p class="vs-note">Confirma la variante y prueba la misma tarea en ambos equipos.</p>
  </div></details></article>`;
 }
-const ACADEMY_VS_CHIPS=[["Dimensity 9600M","8 · 1 C1-Ultra + 3 C1-Premium + 4 C1-Pro","","Mali-G1 Ultra","NPU 990 + NPU de bajo consumo","5G","https://www.mediatek.com/products/smartphones/dimensity-9600m"],["Dimensity 9500","8 · 1 C1-Ultra + 3 C1-Premium + 4 C1-Pro","3 nm","Mali-G1 Ultra","NPU 990","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-9500"],["Snapdragon 7 Gen 4","8 · 1 núcleo principal, 4 de rendimiento y 3 de eficiencia","4 nm","Adreno","Hexagon · IA local compatible","5G","https://www.qualcomm.com/smartphones/products/7-series/snapdragon-7-gen-4-mobile-platform"],["Dimensity 7300-Energy","8 · 4 Cortex-A78 + 4 Cortex-A55","4 nm","Mali-G615","IA acelerada por hardware","5G","https://www.mediatek.com/tek-talk-blogs/oppo-reno12-series-powered-by-mediatek-dimensity-7300-energy"],["Dimensity 6360 MAX","8 (ficha OPPO MX)","","Mali-G57 MC2","","5G","https://www.oppo.com/mx/smartphones/series-a/a7-pro-5g/specs/"],["Snapdragon 685","8 · 4 de rendimiento + 4 de eficiencia","6 nm","Adreno 610","Hexagon","4G","https://www.qualcomm.com/smartphones/products/6-series/snapdragon-685-4g-mobile-platform"],["Dimensity 6300","8 · 2 Cortex-A76 + 6 Cortex-A55","6 nm","Mali-G57 MC2","","5G","https://www.mediatek.com/es/products/smartphones/mediatek-dimensity-6300"],["Dimensity 6400","8 · 2 Cortex-A76 + 6 Cortex-A55","6 nm","Mali-G57 MC2","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-6400"],["Snapdragon 7s Gen 3","Kryo · hasta 2.5 GHz","4 nm","Adreno","Hexagon","5G","https://www.qualcomm.com/smartphones/products/7-series/snapdragon-7s-gen-3-mobile-platform"],["Dimensity 8500 Extreme","","","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-8500","Familia de referencia 8500: 8 núcleos de alto rendimiento, GPU Mali-G720 MC8 y NPU 880; no se extrapolan valores a Extreme."],["Dimensity 7300","8 · 4 Cortex-A78 + 4 Cortex-A55","4 nm","Mali-G615","NPU MediaTek de sexta generación","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7300"],["Dimensity 8350 Extreme","","4 nm","","","5G","https://www.mediatek.com/es/products/smartphones/mediatek-dimensity-8350","Familia de referencia 8350: 8 núcleos (4 Cortex-A715 de rendimiento), soporte para LPDDR5X y UFS 4.0; no se extrapolan valores a Extreme."],["Helio G81 Extreme","","","","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g81","Familia de referencia G81: CPU de 8 núcleos Cortex-A75/A55, GPU Mali-G52 MC2 y eMMC 5.1. La variante Extreme debe verificarse."],["Helio G81 Ultra","","","","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g81","Familia de referencia G81: CPU de 8 núcleos Cortex-A75/A55, GPU Mali-G52 MC2 y eMMC 5.1. La variante Ultra debe verificarse."],["Helio G91-Ultra","","12 nm","","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g91","Familia de referencia G91: CPU de 8 núcleos Cortex-A75/A55. La variante Ultra debe verificarse."],["Snapdragon 6s 4G Gen 2","Kryo · hasta 2.9 GHz","6 nm","Adreno","","4G","https://www.qualcomm.com/smartphones/products/6-series/snapdragon-6s-4g-gen-2-mobile-platform"],["Snapdragon 6s Gen 4","Kryo · hasta 2.4 GHz","4 nm","Adreno","","5G","https://www.qualcomm.com/smartphones/products"],["Snapdragon 6 Gen 5","Kryo · 4 núcleos de rendimiento, hasta 2.6 GHz","4 nm","Adreno","IA para fotografía","5G","https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Snapdragon-6-Gen-5-Product-Brief.pdf"],["Dimensity 7100 Elite","","","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7100","Familia de referencia 7100: CPU de 4 Cortex-A78 + 4 Cortex-A55, GPU Mali-G610 MC2; falta ficha de la variante Elite."],["Snapdragon 4 Gen 4","Kryo · hasta 2.3 GHz","4 nm","Adreno","","5G","https://www.qualcomm.com/smartphones/products/4-series/snapdragon-4-gen-4-mobile-platform"],["Snapdragon 6 Gen 4","Kryo · hasta 2.3 GHz","4 nm","Adreno","Hexagon","5G","https://www.qualcomm.com/smartphones/products/6-series/snapdragon-6-gen-4-mobile-platform"],["Snapdragon 6 Gen 3","Kryo · hasta 2.4 GHz","4 nm","Adreno","","5G","https://www.qualcomm.com/smartphones/products"],["Exynos 1480","8 · 4 Cortex-A78 + 4 Cortex-A55","4 nm · FinFET","Xclipse 530","","5G","https://semiconductor.samsung.com/processor/mobile-processor/"],["Exynos 1680","8 · 1 núcleo grande, 4 intermedios y 3 pequeños","4 nm · EUV","Xclipse","","5G","https://semiconductor.samsung.com/processor/mobile-processor/exynos-1680/"],["Exynos 2500","10 · 1 Cortex-X925 + 7 Cortex-A725 + 2 Cortex-A520","3 nm · GAA","Xclipse 950","","5G","https://semiconductor.samsung.com/processor/mobile-processor/"],["Exynos 2600","10 · 1 C1-Ultra + 9 C1-Pro","2 nm · GAA","Xclipse 960","","5G","https://semiconductor.samsung.com/processor/mobile-processor/"],["Snapdragon 8 Elite Gen 5 for Galaxy","Oryon de tercera generación","3 nm","Adreno","Hexagon","5G","https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8-elite-gen-5","Ficha de la plataforma base; la frecuencia de la variante Galaxy se muestra según la ficha del equipo."],["Dimensity 7360 Turbo","","4 nm","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7360","Familia de referencia 7360: 4 Cortex-A78 + 4 Cortex-A55, Mali-G615 MC2, NPU 655; no se extrapola a Turbo."],["Dimensity 7300e","","","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7300","Familia 7300 como referencia; no se presupone equivalencia con 7300-Energy ni se asignan cifras de su CPU/GPU."],["Apple A15 Bionic","6 · 2 de rendimiento + 4 de eficiencia","","GPU Apple de 5 núcleos","Neural Engine de 16 núcleos","5G","https://support.apple.com/es-mx/111850"],["Apple A16 Bionic","6 · 2 de rendimiento + 4 de eficiencia","","GPU Apple de 5 núcleos","Neural Engine de 16 núcleos","5G","https://support.apple.com/es-mx/111831"],["Apple A19 Pro","6 · 2 de rendimiento + 4 de eficiencia","","GPU Apple de 6 núcleos","Neural Engine de 16 núcleos","5G","https://support.apple.com/es-mx/125090"],["Apple A20 Pro","6 · 2 supernúcleos + 4 de eficiencia","","GPU Apple de 7 núcleos","2 Neural Engine de 16 núcleos","5G","https://www.apple.com/mx/iphone-18-pro/specs/"],["Google Tensor G4","","","","Titan M2 (seguridad, no NPU)","5G","https://store.google.com/mx/product/pixel_10a_specs?hl=es-419"],["Google Tensor G5","","","","Titan M2 (seguridad, no NPU)","5G","https://store.google.com/mx/product/pixel_10_specs?hl=es-419"],["Google Tensor G6","","","","Titan M3 (seguridad, no NPU)","5G","https://store.google.com/mx/product/pixel_11_specs?hl=es-419"]];
+const ACADEMY_VS_CHIPS=[["Dimensity 9600M","8 · 1 C1-Ultra + 3 C1-Premium + 4 C1-Pro","3 nm (referencia técnica)","Mali-G1 Ultra MP12 (MediaTek); ficha OPPO cita Mali Drage MC12, verificar denominación","NPU 990 + NPU de bajo consumo","5G","https://www.mediatek.com/products/smartphones/dimensity-9600m"],["Dimensity 9500","8 · 1 C1-Ultra + 3 C1-Premium + 4 C1-Pro","3 nm","Mali-G1 Ultra","NPU 990","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-9500"],["Snapdragon 7 Gen 4","8 · 1 Cortex-A720 principal, 4 Cortex-A720 de rendimiento, 3 Cortex-A520 de eficiencia","4 nm","Adreno 722","Hexagon · IA local compatible","5G","https://www.qualcomm.com/smartphones/products/7-series/snapdragon-7-gen-4-mobile-platform"],["Dimensity 7300-Energy","8 · 4 Cortex-A78 + 4 Cortex-A55","4 nm","Mali-G615","IA acelerada por hardware","5G","https://www.mediatek.com/tek-talk-blogs/oppo-reno12-series-powered-by-mediatek-dimensity-7300-energy"],["Dimensity 6360 MAX","8 (ficha OPPO MX)","","Mali-G57 MC2","","5G","https://www.oppo.com/mx/smartphones/series-a/a7-pro-5g/specs/"],["Snapdragon 685","8 · Kryo 265 (4 Cortex-A73 + 4 Cortex-A53)","6 nm","Adreno 610","Hexagon","4G","https://www.qualcomm.com/smartphones/products/6-series/snapdragon-685-4g-mobile-platform"],["Dimensity 6300","8 · 2 Cortex-A76 + 6 Cortex-A55","6 nm","Mali-G57 MC2","","5G","https://www.mediatek.com/es/products/smartphones/mediatek-dimensity-6300"],["Dimensity 6400","8 · 2 Cortex-A76 + 6 Cortex-A55","6 nm","Mali-G57 MC2","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-6400"],["Snapdragon 7s Gen 3","Kryo · hasta 2.5 GHz","4 nm","Adreno","Hexagon","5G","https://www.qualcomm.com/smartphones/products/7-series/snapdragon-7s-gen-3-mobile-platform"],["Dimensity 8500 Extreme","","","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-8500","Familia de referencia 8500: 8 núcleos de alto rendimiento, GPU Mali-G720 MC8 y NPU 880; no se extrapolan valores a Extreme."],["Dimensity 7300","8 · 4 Cortex-A78 + 4 Cortex-A55","4 nm","Mali-G615","NPU MediaTek de sexta generación","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7300"],["Dimensity 8350 Extreme","","4 nm","","","5G","https://www.mediatek.com/es/products/smartphones/mediatek-dimensity-8350","Familia de referencia 8350: 8 núcleos (4 Cortex-A715 de rendimiento), soporte para LPDDR5X y UFS 4.0; no se extrapolan valores a Extreme."],["Helio G81 Extreme","","","","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g81","Familia de referencia G81: CPU de 8 núcleos Cortex-A75/A55, GPU Mali-G52 MC2 y eMMC 5.1. La variante Extreme debe verificarse."],["Helio G81 Ultra","","","","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g81","Familia de referencia G81: CPU de 8 núcleos Cortex-A75/A55, GPU Mali-G52 MC2 y eMMC 5.1. La variante Ultra debe verificarse."],["Helio G91-Ultra","","12 nm","","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g91","Familia de referencia G91: CPU de 8 núcleos Cortex-A75/A55. La variante Ultra debe verificarse."],["Snapdragon 6s 4G Gen 2","Kryo · hasta 2.9 GHz","6 nm","Adreno","","4G","https://www.qualcomm.com/smartphones/products/6-series/snapdragon-6s-4g-gen-2-mobile-platform"],["Snapdragon 6s Gen 4","Kryo · hasta 2.4 GHz","4 nm","Adreno","","5G","https://www.qualcomm.com/smartphones/products"],["Snapdragon 6 Gen 5","Kryo · 4 núcleos de rendimiento, hasta 2.6 GHz","4 nm","Adreno","IA para fotografía","5G","https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Snapdragon-6-Gen-5-Product-Brief.pdf"],["Dimensity 7100 Elite","","","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7100","Familia de referencia 7100: CPU de 4 Cortex-A78 + 4 Cortex-A55, GPU Mali-G610 MC2; falta ficha de la variante Elite."],["Snapdragon 4 Gen 4","Kryo · hasta 2.3 GHz","4 nm","Adreno","","5G","https://www.qualcomm.com/smartphones/products/4-series/snapdragon-4-gen-4-mobile-platform"],["Snapdragon 6 Gen 4","Kryo · hasta 2.3 GHz","4 nm","Adreno","Hexagon","5G","https://www.qualcomm.com/smartphones/products/6-series/snapdragon-6-gen-4-mobile-platform"],["Snapdragon 6 Gen 3","Kryo · hasta 2.4 GHz","4 nm","Adreno","","5G","https://www.qualcomm.com/smartphones/products"],["Exynos 1480","8 · 4 Cortex-A78 + 4 Cortex-A55","4 nm · FinFET","Xclipse 530","","5G","https://semiconductor.samsung.com/processor/mobile-processor/"],["Exynos 1680","8 · 1 núcleo grande, 4 intermedios y 3 pequeños","4 nm · EUV","Xclipse","","5G","https://semiconductor.samsung.com/processor/mobile-processor/exynos-1680/"],["Exynos 2500","10 · 1 Cortex-X925 + 7 Cortex-A725 + 2 Cortex-A520","3 nm · GAA","Xclipse 950","","5G","https://semiconductor.samsung.com/processor/mobile-processor/"],["Exynos 2600","10 · 1 C1-Ultra + 9 C1-Pro","2 nm · GAA","Xclipse 960","","5G","https://semiconductor.samsung.com/processor/mobile-processor/"],["Snapdragon 8 Elite Gen 5 for Galaxy","Oryon de tercera generación","3 nm","Adreno","Hexagon","5G","https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8-elite-gen-5","Ficha de la plataforma base; la frecuencia de la variante Galaxy se muestra según la ficha del equipo."],["Dimensity 7360 Turbo","","4 nm","","","5G","https://www.mediatek.com/products/smartphones/mediatek-dimensity-7360","Familia de referencia 7360: 4 Cortex-A78 + 4 Cortex-A55, Mali-G615 MC2, NPU 655; no se extrapola a Turbo."],["Dimensity 7300e","","6 nm según ficha vivo V80 Lite MX","","","5G","https://www.vivo.com/mx/products/param/v80-lite-5g","Familia 7300 como referencia; no se presupone equivalencia con 7300-Energy ni se asignan cifras de su CPU/GPU."],["Apple A15 Bionic","6 · 2 de rendimiento + 4 de eficiencia","","GPU Apple de 5 núcleos","Neural Engine de 16 núcleos","5G","https://support.apple.com/es-mx/111850"],["Apple A16 Bionic","6 · 2 de rendimiento + 4 de eficiencia","","GPU Apple de 5 núcleos","Neural Engine de 16 núcleos","5G","https://support.apple.com/es-mx/111831"],["Apple A19 Pro","6 · 2 de rendimiento + 4 de eficiencia","","GPU Apple de 6 núcleos","Neural Engine de 16 núcleos","5G","https://support.apple.com/es-mx/125090"],["Apple A20 Pro","6 · 2 supernúcleos + 4 de eficiencia","","GPU Apple de 7 núcleos","2 Neural Engine de 16 núcleos","5G","https://www.apple.com/mx/iphone-18-pro/specs/"],["Google Tensor G4","","","","Titan M2 (seguridad, no NPU)","5G","https://store.google.com/mx/product/pixel_10a_specs?hl=es-419"],["Google Tensor G5","","","","Titan M2 (seguridad, no NPU)","5G","https://store.google.com/mx/product/pixel_10_specs?hl=es-419"],["Google Tensor G6","","","","Titan M3 (seguridad, no NPU)","5G","https://store.google.com/mx/product/pixel_11_specs?hl=es-419"],["Helio G99","8 · 2 Cortex-A76 + 6 Cortex-A55","6 nm","Mali-G57 MC2","","4G","https://www.mediatek.com/products/smartphones/mediatek-helio-g99","Identificación de modelo SM-A185G en prueba independiente; confirma SKU."]];
+const ACADEMY_VS_BENCH_6={"Dimensity 9600M":{"single":3481,"multi":10539,"ghz":4.21,"label":"Dimensity 9600M","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Dimensity 9500":{"single":3352,"multi":10402,"ghz":4.21,"label":"Dimensity 9500","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":25501,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/mediatek-dimensity-9500"},"Snapdragon 7 Gen 4":{"single":1270,"multi":4106,"ghz":2.8,"label":"Snapdragon 7 Gen 4","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":6746,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/qualcomm-snapdragon-7-gen-4"},"Dimensity 7300-Energy":{"single":1001,"multi":2918,"ghz":2.5,"label":"Dimensity 7300 (familia de referencia)","source":"https://nanoreview.net/en/soc/mediatek-dimensity-7300","kind":"family","gpu":2507,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/mediatek-dimensity-7300"},"Dimensity 6360 MAX":{"single":773,"multi":1977,"ghz":2.4,"label":"A7 Pro 5G probado por M3","source":"https://www.m3.se/article/3313367/oppo-a7-pro-5g-test.html","kind":"device"},"Snapdragon 685":{"single":466,"multi":1396,"ghz":2.8,"label":"Snapdragon 685","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":381,"api":"OpenCL","gpuSource":"https://nanoreview.net/en/soc/qualcomm-snapdragon-685"},"Dimensity 6300":{"single":771,"multi":1980,"ghz":2.4,"label":"Dimensity 6300","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":1414,"api":"OpenCL","gpuSource":"https://nanoreview.net/en/soc/mediatek-dimensity-6300"},"Dimensity 6400":{"single":803,"multi":2047,"ghz":2.5,"label":"Dimensity 6400","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":1427,"api":"OpenCL","gpuSource":"https://nanoreview.net/en/soc/mediatek-dimensity-6400"},"Snapdragon 7s Gen 3":{"single":1161,"multi":3390,"ghz":2.5,"label":"Snapdragon 7s Gen 3","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":4459,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/qualcomm-snapdragon-7s-gen-3"},"Dimensity 8500 Extreme":{"single":1555,"multi":6405,"ghz":3.4,"label":"Dimensity 8500 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating","kind":"family"},"Dimensity 7300":{"single":1001,"multi":2918,"ghz":2.5,"label":"Dimensity 7300","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":2507,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/mediatek-dimensity-7300"},"Dimensity 8350 Extreme":{"single":1398,"multi":4313,"ghz":3.35,"label":"Dimensity 8350 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating","kind":"family"},"Helio G81 Extreme":{"single":432,"multi":1416,"ghz":2,"label":"Helio G81 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating?page=2","kind":"family","gpu":971,"api":"OpenCL","gpuSource":"https://nanoreview.net/en/soc/mediatek-helio-g81"},"Helio G81 Ultra":{"single":432,"multi":1416,"ghz":2,"label":"Helio G81 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating?page=2","kind":"family","gpu":971,"api":"OpenCL","gpuSource":"https://nanoreview.net/en/soc/mediatek-helio-g81"},"Helio G91-Ultra":{"single":405,"multi":1407,"ghz":2,"label":"Helio G91 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating","kind":"family"},"Snapdragon 6s 4G Gen 2":{"single":484,"multi":1558,"ghz":2.9,"label":"Snapdragon 6s 4G Gen 2","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Snapdragon 6s Gen 4":{"single":1009,"multi":2892,"ghz":2.4,"label":"Snapdragon 6s Gen 4","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Snapdragon 6 Gen 5":{"single":1077,"multi":3438,"ghz":2.6,"label":"Snapdragon 6 Gen 5","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Dimensity 7100 Elite":{"single":995,"multi":2925,"ghz":2.4,"label":"Dimensity 7100 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating","kind":"family"},"Snapdragon 4 Gen 4":{"single":952,"multi":2328,"ghz":2.3,"label":"Snapdragon 4 Gen 4","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Snapdragon 6 Gen 4":{"single":1087,"multi":3148,"ghz":2.3,"label":"Snapdragon 6 Gen 4","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":3972,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/qualcomm-snapdragon-6-gen-4"},"Snapdragon 6 Gen 3":{"single":1013,"multi":3000,"ghz":2.4,"label":"Snapdragon 6 Gen 3","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Exynos 1480":{"single":1137,"multi":3437,"ghz":2.75,"label":"Exynos 1480","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate","gpu":4101,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/samsung-exynos-1480"},"Exynos 1680":{"single":1382,"multi":4477,"ghz":2.9,"label":"Exynos 1680","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Exynos 2500":{"single":2285,"multi":7874,"ghz":3.3,"label":"Exynos 2500","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Exynos 2600":{"single":3235,"multi":10904,"ghz":3.8,"label":"Exynos 2600","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Snapdragon 8 Elite Gen 5 for Galaxy":{"single":3639,"multi":11047,"ghz":4.74,"label":"Snapdragon 8 Elite Gen 5 (familia de referencia)","source":"https://nanoreview.net/en/soc-list/rating","kind":"family","gpu":27501,"api":"Vulkan","gpuSource":"https://nanoreview.net/en/soc/qualcomm-snapdragon-8-elite-2"},"Dimensity 7360 Turbo":{"single":985,"multi":2826,"ghz":2.5,"label":"vivo V70 FE probado por YugaTech","source":"https://www.yugatech.com/gadget-reviews/vivo-v70-fe-review/","kind":"device"},"Dimensity 7300e":{"single":1040,"multi":3106,"ghz":2.5,"label":"Dimensity 7300e","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Apple A15 Bionic":{"single":2315,"multi":5753,"ghz":3.23,"label":"Apple A15 Bionic","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Apple A16 Bionic":{"single":2631,"multi":6602,"ghz":3.46,"label":"Apple A16 Bionic","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Apple A19 Pro":{"single":3970,"multi":10558,"ghz":4.26,"label":"Apple A19 Pro","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Apple A20 Pro":{"single":4733,"multi":12836,"ghz":4.93,"label":"Apple A20 Pro","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Google Tensor G4":{"single":1707,"multi":4431,"ghz":3.1,"label":"Google Tensor G4","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Google Tensor G5":{"single":2305,"multi":6054,"ghz":3.78,"label":"Google Tensor G5","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Google Tensor G6":{"single":2755,"multi":7563,"ghz":4.11,"label":"Google Tensor G6","source":"https://nanoreview.net/en/soc-list/rating","kind":"aggregate"},"Helio G99":{"single":745,"multi":2073,"ghz":2.2,"label":"Galaxy A18 SM-A185G (prueba registrada en Geekbench)","source":"https://browser.geekbench.com/v6/cpu/18925053","kind":"device"}};
 function academyVsChipInfo(spec){
  const s=String(spec||'').toLowerCase();
- const row=ACADEMY_VS_CHIPS.find(c=>s.includes(c[0].toLowerCase()));
+ const row=ACADEMY_VS_CHIPS.filter(c=>s.includes(c[0].toLowerCase())).sort((a,b)=>b[0].length-a[0].length)[0];
  return row?{name:row[0],cpu:row[1],node:row[2],gpu:row[3],ai:row[4],network:row[5],source:row[6],note:row[7]||'',spec:spec}: {name:spec||'Chip no identificado',spec:spec||'',cpu:'',node:'',gpu:'',ai:'',network:'',source:'',note:'Sin ficha técnica detallada confirmada.'};
+}
+function academyVsProcessorCase(oppo,comp,tech){
+ const a=academyVsChipInfo(oppo.specs.find(x=>/^procesador/i.test(x.feature))?.spec),b=academyVsChipInfo(tech.processor);
+ const x=ACADEMY_VS_BENCH_6[a.name],y=ACADEMY_VS_BENCH_6[b.name];
+ const same=a.source&&b.source&&a.name===b.name&&!a.note&&!b.note;
+ const out={a,b,x,y,same,favor:false,against:false,split:false,reference:true,label:'Rendimiento de CPU (Geekbench 6)'};
+ if(same){out.text='Misma plataforma '+a.name+'. El rendimiento del teléfono puede variar por refrigeración, memoria y software.';return out;}
+ if(!x||!y){out.text='No hay pruebas equivalentes para identificar al ganador de esta variante. Compara arquitectura y demuestra la app que el cliente usa.';return out;}
+ const ds=(x.single/y.single-1)*100,dm=(x.multi/y.multi-1)*100;
+ const threshold=7,positive=[ds,dm].filter(v=>v>=threshold),negative=[ds,dm].filter(v=>v<=-threshold);
+ const family=x.kind==='family'||y.kind==='family',uncertain=family||tech.status!=='mx'||(tech.unverifiedFields||[]).includes('ghz');
+ out.favor=positive.length>0&&!negative.length;out.against=negative.length>0&&!positive.length;out.split=positive.length>0&&negative.length>0;
+ const side=(delta,metric)=>Math.abs(delta)<threshold?'resultados cercanos en '+metric:(delta>0?oppo.name:comp.name)+' '+vsFmt(delta>0?delta:((1/(1+delta/100))-1)*100)+'% por encima en '+metric;
+ const direction=out.favor?'OPPO obtiene mejor resultado de CPU':out.against?'El rival obtiene mejor resultado de CPU':out.split?'Cada procesador destaca en una prueba':'Rendimiento CPU cercano en esta referencia';
+ const gpuEqual=x.gpu&&y.gpu&&x.api&&x.api===y.api;
+ if(gpuEqual){const delta=x.gpu/y.gpu-1;out.gpu={a:x.gpu,b:y.gpu,api:x.api,sources:[x.gpuSource,y.gpuSource],favor:delta>=0.07,against:delta<=-0.07,note:'Geekbench 6 Compute '+x.api+': '+(Math.abs(delta)<0.07?'resultados gráficos cercanos':(delta>0?oppo.name:comp.name)+' '+vsFmt((Math.max(x.gpu,y.gpu)/Math.min(x.gpu,y.gpu)-1)*100)+'% por encima')+'; es una prueba de cómputo de GPU, no FPS ni estabilidad sostenida.'};}
+ out.text=(family?'Orientación de la familia del chip (no veredicto de la variante): ':uncertain?'Referencia regional/técnica: ':'En Geekbench 6: ')+direction+' — '+side(ds,'un núcleo')+'; '+side(dm,'varios núcleos')+'. '+(out.favor?'Úsalo para explicar operaciones exigentes y tareas en paralelo, no como garantía de FPS.':out.against?'Reconoce esa ventaja de potencia; recomienda OPPO por sus prestaciones de batería, cámara, protección o uso específico.':out.split?'Un núcleo favorece tareas poco paralelas; varios núcleos favorecen tareas paralelizables. Consulta el uso real.':'La diferencia pequeña no permite prometer una experiencia distinta; verifica aplicaciones y temperatura.');
+ if(out.gpu)out.text+=' '+out.gpu.note+(family?' Referencia de chip base, no de su variante.':'');return out;
 }
 function academyVsProcessor(oppo,comp,tech){
  const os=oppo.specs.find(x=>/^procesador/i.test(x.feature))?.spec||'';
  const a=academyVsChipInfo(os),b=academyVsChipInfo(tech.processor);
  const o=OPPO_VS_PRECISE[oppo.id]||{};
  const same=a.source&&b.source&&a.name===b.name&&tech.status==='mx'&&!a.note&&!b.note;
+ const result=academyVsProcessorCase(oppo,comp,tech);
  const fields=[['Arquitectura CPU','cpu'],['Fabricación','node'],['Gráficos (GPU)','gpu'],['IA / seguridad especializada','ai'],['Red de la plataforma','network']];
  const vals=fields.filter(([_,k])=>a[k]||b[k]);
  const info=x=>`<div class="min-w-0"><strong class="block break-words">${esc(x.name)}</strong><span class="block text-[11px] font-normal opacity-80">${esc(x.spec)}</span>${x.note?`<p class="text-[11px] mt-1 font-normal">${esc(x.note)}</p>`:''}${x.source?`<a class="underline text-[11px] text-emerald-600 dark:text-emerald-400" href="${esc(x.source)}" target="_blank" rel="noopener noreferrer">Ficha del chip</a>`:''}</div>`;
- const observations=[];
+ const observations=[result.text];
  if(same)observations.push('Comparten el mismo procesador. La diferencia comercial está en batería, cámara, memoria, refrigeración y software de cada equipo, no en el nombre del chip.');
  else{
   if(a.cpu&&b.cpu&&a.cpu!==b.cpu)observations.push('La CPU utiliza diseños distintos ('+a.cpu+' frente a '+b.cpu+'). La arquitectura y la carga de trabajo importan más que contar núcleos o comparar solo GHz.');
@@ -8951,11 +9139,13 @@ function academyVsProcessor(oppo,comp,tech){
   if(a.network&&b.network&&a.network!==b.network&&tech.status==='mx')observations.push('Conectividad: '+a.network+' frente a '+b.network+'. El 5G permite aprovechar redes compatibles; depende de cobertura, operador y plan.');
  }
  if(!observations.length)observations.push('No hay información equivalente suficiente para concluir cuál tiene mejor rendimiento. Demuestra la aplicación que el cliente utiliza.');
- return `<article class="vs-card"><div class="vs-card-head"><h4>Procesador: lo que realmente cambia</h4><span class="vs-pill ${same?'equal':'review'}">${same?'Misma plataforma':'Comparación técnica'}</span></div>
+ const gpuBlock=result.gpu?`<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2"><b class="text-xs">GPU · Geekbench 6 Compute ${esc(result.gpu.api)}</b>${academyVsBar(oppo.name,result.gpu.a,Math.max(result.gpu.a,result.gpu.b),'pts','oppo')}${academyVsBar(comp.name,result.gpu.b,Math.max(result.gpu.a,result.gpu.b),'pts','rival')}<p class="text-xs">${esc(result.gpu.note)}</p>${[...new Set(result.gpu.sources)].map((u,i)=>`<a class="underline text-emerald-600 dark:text-emerald-400 text-[11px] mr-2" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Fuente GPU ${i+1}</a>`).join('')}</div>`:'';
+ const benchmark=result.x&&result.y?`<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3"><h5 class="text-xs font-black">Geekbench 6 · CPU (puntos)</h5><p class="text-[11px]">${esc(result.x.label)} vs ${esc(result.y.label)}. ${result.x.kind==='family'||result.y.kind==='family'?'Al menos una variante usa el chip base como orientación, no como medición del modelo.':'Pruebas independientes agregadas o de una unidad; referencia, no garantía de rendimiento.'}</p>${[['Un núcleo','single'],['Varios núcleos','multi']].map(([title,k])=>`<div class="space-y-1"><b class="text-xs">${title}</b>${academyVsBar(oppo.name,result.x[k],Math.max(result.x[k],result.y[k]),'pts','oppo')}${academyVsBar(comp.name,result.y[k],Math.max(result.x[k],result.y[k]),'pts','rival')}</div>`).join('')}<p class="text-xs font-semibold">${esc(result.text)}</p><div class="flex flex-wrap gap-2">${[...new Set([result.x.source,result.y.source])].map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="underline text-emerald-600 dark:text-emerald-400 text-[11px]">Pruebas ${i+1}</a>`).join('')}</div></div>`:'';
+ return `<article class="vs-card"><div class="vs-card-head"><h4>Procesador: lo que realmente cambia</h4><span class="vs-pill ${same?'equal':'review'}">${same?'Misma plataforma':result.favor?'CPU a favor de OPPO · ref.':result.against?'CPU a favor del rival · ref.':result.split?'Ventaja según tarea':'Comparación técnica'}</span></div>${benchmark}${gpuBlock}
  <div class="grid grid-cols-2 gap-2 text-xs"><div class="vs-value oppo">${info(a)}</div><div class="vs-value rival">${info(b)}</div></div>
  <div class="text-xs divide-y divide-slate-200 dark:divide-slate-700">${vals.map(([label,k])=>`<div class="py-2"><strong class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">${esc(label)}</strong><div class="grid grid-cols-2 gap-2"><span class="break-words">${esc(a[k]||'Sin dato confirmado')}</span><span class="break-words">${esc(b[k]||'Sin dato confirmado')}</span></div></div>`).join('')}
- <div class="py-2"><strong class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Frecuencia máxima de CPU (referencia)</strong><div class="grid grid-cols-2 gap-2"><span>${esc(vsKnown(o.ghz)?vsFmt(o.ghz)+' GHz':'No publicada para esta variante')}</span><span>${esc(vsKnown(tech.ghz)?vsFmt(tech.ghz)+' GHz'+(tech.status==='mx'?'':' · regional/global'):'No confirmada')}</span></div></div></div>
- <div class="vs-argument-body"><b class="text-xs">Cómo explicarlo al cliente</b><ul class="list-disc pl-4 text-xs space-y-1">${observations.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="vs-note">La ficha del chip describe capacidades de plataforma. El teléfono puede implementar solo algunas. Sin pruebas comparables de rendimiento real no otorgamos un ganador por procesador.</p></div></article>`;
+ <div class="py-2"><strong class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Frecuencia máxima de CPU (referencia)</strong><div class="grid grid-cols-2 gap-2"><span>${esc(vsKnown(o.ghz)?vsFmt(o.ghz)+' GHz'+(oppo.id==='find-x10'?' · chipset (referencia)':''):result.x?.ghz?vsFmt(result.x.ghz)+' GHz · '+(result.x.kind==='family'?'chip base, no confirmado para variante':'referencia técnica'):'Frecuencia no publicada; revisa arquitectura')}</span><span>${esc(vsKnown(tech.ghz)?vsFmt(tech.ghz)+' GHz'+(academyVsFieldScope(tech,'ghz')==='mx'?'':' · referencia'):result.y?.ghz?vsFmt(result.y.ghz)+' GHz · referencia de familia':'Chip o frecuencia no confirmados')}</span></div></div></div>
+ <div class="vs-argument-body"><b class="text-xs">Cómo explicarlo al cliente</b><ul class="list-disc pl-4 text-xs space-y-1">${observations.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="vs-note">La ficha del chip describe capacidades de plataforma. El teléfono puede implementar solo algunas. La CPU se compara solo con Geekbench 6 (no con Geekbench 7 ni AnTuTu). Una diferencia menor al 7% se trata como cercana; las cifras son orientativas. La GPU, IA y eficiencia requieren pruebas equivalentes propias.</p></div></article>`;
 }
 function academyVsExtraFacts(oppo,comp,tech){
  const o=OPPO_VS_PRECISE[oppo.id]||{},mx=tech.status==='mx',r=[];
@@ -8966,8 +9156,8 @@ function academyVsExtraFacts(oppo,comp,tech){
  'iPhone 18 Pro':'https://www-origin.dxomark.com/smartphones/Apple/iPhone-18-Pro',
  'iPhone 18 Pro Max':'https://www.cuit.columbia.edu/sites/www.cuit.columbia.edu/files/content/Mobile%20Device/IP18PM.pdf'
  };
- const sdSource=applePorts[comp.name]||(comp.name==='Galaxy S26 Ultra'?'https://www.samsung.com/latin/smartphones/galaxy-s26-ultra//faq/':'');
- const jackSource=applePorts[comp.name]||(comp.name==='iPhone 14'?'https://everymac.com/systems/apple/iphone/specs/apple-iphone-14-canada-mexico-japan-saudi-arabia-a2881-specs.html':'');
+ const sdSource=tech.sd===false?tech.portsSource:applePorts[comp.name]||'';
+ const jackSource=tech.jack===false?tech.portsSource:applePorts[comp.name]||'';
  const mem=oppo.specs.find(x=>/^memoria/i.test(x.feature))?.spec||'';
  const chip=academyVsChipInfo(tech.processor);
  const aNetwork=o.network,bNetwork=chip.network||(/\b4G\b/i.test(tech.ia||'')?'4G':'');
@@ -8979,8 +9169,8 @@ function academyVsExtraFacts(oppo,comp,tech){
  const sdIds=['reno16-f-5g','a7-pro-5g','oppo-a6','oppo-a6k','oppo-a6t'];
  if(sdIds.includes(oppo.id)){
   const rivalSd=/microSD/i.test(tech.memory||'');
-  const absent=!!sdSource&&mx;
-  add('Almacenamiento ampliable','Admite tarjeta microSD',rivalSd?'MicroSD declarada':absent?'No admite expansión por tarjeta (referencia externa)':'No confirmado en la ficha de referencia',absent?'OPPO permite ampliar por tarjeta; el rival no':mx&&rivalSd?'Ambos admiten microSD':'Prestación verificada de OPPO; confirma si el rival la admite','Guarda más fotos, videos o documentos mediante una tarjeta compatible; no aumenta la RAM física.','Si guardas muchos archivos, puedes añadir una microSD en OPPO sin cambiar de teléfono.'+(absent?' El almacenamiento del rival es fijo.':''),absent,false,[source,absent?sdSource:null]);
+  const absent=!!sdSource&&mx&&!tech.sdReference;
+  add('Almacenamiento ampliable','Admite tarjeta microSD',rivalSd?'MicroSD declarada':sdSource?'No admite expansión por tarjeta'+(tech.sdReference?' (ficha regional)':''):'La ficha consultada no especifica expansión',absent?'OPPO permite ampliar por tarjeta; el rival no':sdSource?'OPPO permite tarjeta; el rival no según ficha regional':mx&&rivalSd?'Ambos admiten microSD':'Prestación verificada de OPPO; confirma si el rival la admite','Guarda más fotos, videos o documentos mediante una tarjeta compatible; no aumenta la RAM física.','Si guardas muchos archivos, puedes añadir una microSD en OPPO sin cambiar de teléfono.'+(absent?' El almacenamiento del rival es fijo.':sdSource?' La ficha regional del rival no admite expansión por tarjeta; verifica la variante.':''),absent,false,[source,sdSource||null]);
  }
  const storage=t=>String(t||'').match(/\b(UFS\s*\d\.\d|eMMC\s*\d\.\d)\b/gi)||[];
  const aStore=storage(mem),bStore=storage(tech.memory);
@@ -8991,6 +9181,25 @@ function academyVsExtraFacts(oppo,comp,tech){
  if(['oppo-a6k','oppo-a6t'].includes(oppo.id)){
   const noJack=!!jackSource&&mx; add('Audífonos por cable','Jack integrado de 3.5 mm',noJack?'Sin jack de 3.5 mm (referencia externa)':'Verifica el puerto de audio del rival',noJack?'Conexión directa de audífonos tradicionales en OPPO':'Prestación verificada de OPPO','Usa audífonos con clavija de 3.5 mm sin adaptador ni conexión Bluetooth.','Si ya tienes audífonos tradicionales, puedes conectarlos directamente al OPPO'+(noJack?'; el rival requiere un adaptador o audífonos compatibles.':'; comprueba el puerto del rival.'),noJack,false,[source,noJack?jackSource:null]);
  }
+ if(tech.physicalSim===false){
+  add('Tarjeta SIM física','Nano-SIM física compatible','Solo eSIM en México','OPPO permite conservar un chip SIM físico','Cambiar un chip entre equipos o conservar una línea sin gestionar una nueva eSIM.','Si prefieres conservar tu SIM física, '+oppo.name+' la acepta. El iPhone de referencia requiere eSIM; confirma operador y plan.',true,false,[source,tech.simSource]);
+ }
+ if(comp.name==='iPhone 14'){
+  add('Puerto de carga','USB-C','Lightning','OPPO usa USB-C','Compartir un cable USB-C compatible con otros accesorios y dispositivos.','Si ya tienes cables USB-C, OPPO permite aprovechar ese formato; usa el cargador compatible para alcanzar SUPERVOOC.',false,false,[source,tech.sources[0]]);
+ }
+ const screen=oppo.specs.find(x=>/^pantalla/i.test(x.feature))?.spec||'';
+ const hbm=s=>{const m=String(s).match(/([\d,]+)\s*(?:nits\s*)?HBM\b/i);return m?Number(m[1].replaceAll(',','')):null};
+ const diag=s=>{const m=String(s).match(/(\d(?:\.\d+)?)\s*[″"]/);return m?Number(m[1]):null;};
+ const ad=diag(screen),bd=diag(tech.screen);
+ if(ad&&bd&&Math.abs(ad-bd)>=0.2){
+  add('Formato de pantalla',vsFmt(ad)+' pulgadas',vsFmt(bd)+' pulgadas',ad<bd?'OPPO tiene menor diagonal':'OPPO tiene mayor diagonal','Una diagonal menor puede facilitar el alcance de pantalla; mayor diagonal aporta espacio de visualización. El ancho y peso también influyen.',ad<bd?'Si prefieres llevar una pantalla más compacta, prueba OPPO y verifica el alcance con una mano.':'Si buscas más espacio para leer y ver contenido, prueba la diagonal más amplia de OPPO. No significa mejor resolución.',false,false,[source,...(tech.sources||[]).slice(0,1)]);
+ }
+ const aH=hbm(screen),bH=hbm(tech.screen);
+ if(aH&&bH){
+  const local=academyVsFieldScope(tech,'hz')==='mx';
+  add('Brillo HBM',vsFmt(aH)+' nits HBM',vsFmt(bH)+' nits HBM',aH===bH?'Mismo brillo HBM declarado':(aH>bH?oppo.name:comp.name)+' declara '+vsFmt(Math.abs(aH-bH))+' nits HBM más'+(local?'':' · referencia regional'),'El modo de alto brillo puede ayudar a leer al exterior; no equivale a brillo de pico ni garantiza legibilidad idéntica.','Compara el mismo texto bajo la misma iluminación. '+(aH>bH?'OPPO declara mayor HBM, una ventaja de cifra para uso exterior.':'El rival iguala o supera esta cifra; muestra el resultado real.'),local&&aH>bH,local&&aH<bH,[source,...(tech.sources||[]).slice(0,1)]);
+  if(aH===bH)r[r.length-1].equal=true;
+ }
  return r;
 }
 function academyVsSellingSummary(rows,oppo,comp,tech){
@@ -8998,11 +9207,21 @@ function academyVsSellingSummary(rows,oppo,comp,tech){
  const nominal=rows.filter(r=>!r.win&&!r.loss&&r.visual?.known&&r.visual.d>0&&r.visual.qualify===false&&r.visual.key!=='ghz');
  const useful=rows.filter(r=>!r.win&&!r.loss&&['Almacenamiento ampliable','Audífonos por cable'].includes(r.label));
  const o=OPPO_VS_PRECISE[oppo.id]||{},chip=academyVsChipInfo(tech.processor);
- const feature=[...wins,...nominal,...useful];
- const cards=feature.map(r=>`<div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3 min-w-0"><span class="block text-[10px] font-extrabold ${r.win?'text-emerald-600 dark:text-emerald-400':'text-slate-500 dark:text-slate-300'}">${r.win?'Ventaja comprobada':nominal.includes(r)?'Diferencia nominal':'Prestación OPPO'}</span><strong class="block text-xs mt-1">${esc(r.label)}</strong><p class="text-xs mt-1 leading-relaxed">${esc(r.sale)}</p></div>`);
+ const usefulMore=rows.filter(r=>!r.win&&!r.loss&&['Tarjeta SIM física','Puerto de carga','Formato de pantalla'].includes(r.label)&&!nominal.includes(r));
+ const references=rows.filter(r=>r.reference&&r.visual?.d>0&&!nominal.includes(r));
+ const pc=academyVsProcessorCase(oppo,comp,tech);const cpu=pc.favor?[{label:pc.label,sale:pc.text,reference:true}]:pc.gpu?.favor?[{label:'Rendimiento de GPU',sale:pc.gpu.note+' Referencia técnica, verifica el juego.',reference:true}]:[];
+ const feature=[...wins,...cpu,...references,...nominal,...useful,...usefulMore].filter((x,i,a)=>a.indexOf(x)===i);
+ const cards=feature.map(r=>`<div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3 min-w-0"><span class="block text-[10px] font-extrabold ${r.win?'text-emerald-600 dark:text-emerald-400':'text-slate-500 dark:text-slate-300'}">${r.win?'Ventaja comprobada':r.reference?'A favor de OPPO · referencia':nominal.includes(r)?'Diferencia nominal':'Prestación OPPO'}</span><strong class="block text-xs mt-1">${esc(r.label)}</strong><p class="text-xs mt-1 leading-relaxed">${esc(r.sale)}</p></div>`);
+ const present=new Set(feature.map(x=>x.label));
+ const fallback=[
+  ['Batería para la jornada',oppo.vsMetrics.bat,'Demuestra el uso del cliente. La capacidad y la potencia declaradas no son una promesa de horas ni minutos.'],
+  ['Cámara y experiencia',o.pitch||oppo.vsMetrics.cam,'Realiza la demostración en el teléfono: no prometas superioridad sin prueba.'],
+  ['Protección y conectividad',oppo.vsMetrics.res+' · '+o.network,'Explica las certificaciones y muestra la conexión disponible, sin prometer resistencia fuera de laboratorio.']
+ ];
+ for(const [label,value,sale] of fallback)if(cards.length<3)cards.push(`<div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3 min-w-0"><span class="block text-[10px] font-extrabold text-slate-500 dark:text-slate-300">Prestación OPPO</span><strong class="block text-xs mt-1">${esc(label)}</strong><p class="text-xs mt-1 leading-relaxed">${esc(value)}. ${esc(sale)}</p></div>`);
  const superior=Number(comp.tier)>Number(oppo.tier);
  return `<section class="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-3" aria-label="Argumentos para recomendar OPPO"><div><h3 class="font-black text-sm">¿Por qué recomendar ${esc(oppo.name)}?</h3><p class="text-xs mt-1">${superior?'El rival ocupa una gama superior en el catálogo. No necesitas ganar en todo: céntrate en las necesidades que OPPO sí resuelve.':'Elige los argumentos según las prioridades del cliente.'}</p></div>
- ${wins.length?`<p class="text-xs font-bold text-emerald-700 dark:text-emerald-300">${wins.length} diferencia${wins.length===1?'':'s'} favorable${wins.length===1?'':'s'} verificada${wins.length===1?'':'s'} en la configuración comparada.</p>`:'<p class="text-xs">No encontramos superioridad comparativa confirmada en los datos disponibles. Estas son prestaciones y posibilidades de demostración, no victorias inventadas.</p>'}
+ ${wins.length?`<p class="text-xs font-bold text-emerald-700 dark:text-emerald-300">${wins.length} diferencia${wins.length===1?'':'s'} favorable${wins.length===1?'':'s'} verificada${wins.length===1?'':'s'} en la configuración comparada.</p>`:'<p class="text-xs">Aunque el rival destaque en otras categorías, estas son las prestaciones y diferencias aprovechables de OPPO. Las referencias no cuentan como victorias locales.</p>'}
  ${cards.length?`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cards.slice(0,3).join('')}</div>${cards.length>3?`<details class="vs-summary-details"><summary>Ver ${cards.length-3} argumento${cards.length-3===1?'':'s'} adicional${cards.length-3===1?'':'es'}</summary><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">${cards.slice(3).join('')}</div></details>`:''}`:''}
  <div class="rounded-xl bg-white/60 dark:bg-slate-900/50 p-3 text-xs"><b>Demostración recomendada</b><p class="mt-1">${esc(o.pitch||'Prueba una tarea real según las necesidades del cliente.')}</p>${!wins.length&&vsKnown(oppo.mah)?`<p class="mt-1">Capacidad OPPO: ${esc(vsFmt(oppo.mah))} mAh. ${vsKnown(oppo.watt)?'Carga declarada: '+esc(vsFmt(oppo.watt))+' W. ':''}Comprueba la autonomía y el tiempo real de recarga.</p>`:''}</div>
  ${losses.length?`<p class="text-xs"><strong>Reconoce al rival:</strong> ${esc(losses.map(r=>r.label).join(' · '))}. No ocultes estos puntos.</p>`:''}</section>`;
@@ -9011,7 +9230,7 @@ function deepVs(oppo,comp,tech){
  const rows=[...vsFacts(oppo,comp,tech).filter(r=>!['Frecuencia máxima del CPU','Procesador y almacenamiento'].includes(r.label)),...academyVsExtraFacts(oppo,comp,tech)],wins=rows.filter(r=>r.win),losses=rows.filter(r=>r.loss);
  const counts={oppo:0,rival:0,equal:0,review:0};
  for(const r of rows){const status=academyVsStatus(r);counts[status==='nominal'?'review':status]++;}
- const badge=tech.status==='global'?'Referencia global · no confirmada MX':tech.status==='mixed'?'Fuentes mixtas · revisar variante':'Fuentes para México · consulta 18/12/2026';
+ const badge=tech.status==='global'?'Referencia global · no confirmada MX':tech.status==='mixed'?'Fuentes mixtas · revisar variante':'Fuentes MX + referencias técnicas · revisión 24/12/2026';
  const count=(key,label)=>`<div class="vs-count ${key}"><strong>${counts[key]}</strong><span>${label}</span></div>`;
  return `<section class="vs-viz" aria-label="Comparativa visual">
  ${academyVsSellingSummary(rows,oppo,comp,tech)}
@@ -9019,8 +9238,8 @@ function deepVs(oppo,comp,tech){
  <div class="vs-overview">
  <div class="vs-overview-top"><div><h3>Comparativa visual</h3><p>${rows.length} parámetros · ${esc(badge)}</p></div></div>
  <div class="vs-key"><span><i class="vs-dot oppo"></i> OPPO</span><span><i class="vs-dot rival"></i> Competencia</span></div>
- <div class="vs-counts">${count('oppo','Ventaja OPPO')}${count('rival','Ventaja rival')}${count('equal','Misma cifra')}${count('review','Sin veredicto')}</div>
- <p class="vs-note">Ventajas por parámetro, no una calificación total del equipo. Las barras comparan cifras en la misma unidad.</p>
+ <div class="vs-counts">${count('oppo','Ventaja OPPO')}${count('rival','Ventaja rival')}${count('equal','Misma cifra')}${count('review','Por uso / referencia')}</div>
+ <p class="vs-note">Ventajas por parámetro, no una calificación total del equipo. Las barras comparan cifras en la misma unidad. Las referencias externas y diferencias por uso no se suman como victorias.</p>
  </div>
  <div class="vs-cards">${rows.map(r=>academyVsCard(r,oppo,comp)).join('')}</div>
  
@@ -9218,7 +9437,7 @@ function deepVs(oppo,comp,tech){
      </div>
 
      <details class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 p-4 space-y-3">
-      <summary class="font-bold text-sm cursor-pointer">Consultar fichas técnicas y fuentes</summary><p class="text-xs">Fichas y referencias revisadas el 18/12/2026. Se muestran configuraciones de referencia; las variantes y ofertas pueden cambiar. Los datos externos se identifican y no dan un ganador si no son equivalentes.</p>${oppo.id==='find-x10'?'<p class="text-xs text-amber-700 dark:text-amber-300">La ficha pública México del Find X10 se actualizó respecto a la infografía utilizada en el curso. Para el comparativo se prioriza la ficha vigente; los bancos de evaluación no se modificaron.</p>':''}<div class="flex flex-wrap gap-2">${[ACADEMY_OPPO_VS_AUDIT[oppo.id]?.source,...(ACADEMY_OPPO_VS_AUDIT[oppo.id]?.sources||[])].filter(Boolean).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 underline">Fuente OPPO ${i+1}</a>`).join('')}</div><div class="text-xs space-y-2">${oppo.specs.map(x=>`<p><strong>${esc(x.feature)}:</strong> ${esc(x.spec)}</p>`).join('')}</div>
+      <summary class="font-bold text-sm cursor-pointer">Consultar fichas técnicas y fuentes</summary><p class="text-xs">Fichas y referencias revisadas el 24/12/2026. Se muestran configuraciones de referencia; las variantes y ofertas pueden cambiar. Los datos externos se identifican y no dan un ganador si no son equivalentes.</p>${oppo.id==='find-x10'?'<p class="text-xs text-amber-700 dark:text-amber-300">La ficha pública México del Find X10 se actualizó respecto a la infografía utilizada en el curso. Para el comparativo se prioriza la ficha vigente; los bancos de evaluación no se modificaron.</p>':''}<div class="flex flex-wrap gap-2">${[ACADEMY_OPPO_VS_AUDIT[oppo.id]?.source,...(ACADEMY_OPPO_VS_AUDIT[oppo.id]?.sources||[])].filter(Boolean).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 underline">Fuente OPPO ${i+1}</a>`).join('')}</div><div class="text-xs space-y-2">${oppo.specs.map(x=>`<p><strong>${esc(x.feature)}:</strong> ${esc(x.spec)}</p>`).join('')}</div>
       <div class="flex flex-wrap items-center justify-between gap-2">
        <div>
         <div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ficha Técnica de Referencia</div>
@@ -13235,7 +13454,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.42').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.43').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -13576,7 +13795,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.42',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.43',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
