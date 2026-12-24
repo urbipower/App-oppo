@@ -767,6 +767,44 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 @media(max-width:350px){.ara-rank-podium{gap:4px}.ara-rank-leaders{padding:8px}.ara-podium-name{font-size:10px}.ara-rank-screen .ara-rankrow,.ara-rank-table-head{grid-template-columns:28px minmax(0,1fr) 45px;gap:5px}.ara-rank-screen .ara-rankrow .name{font-size:11px}.ara-personal-history-summary small{font-size:9px}}
 
 </style>
+<style id="academy-v1641-profile-podium">
+.academy-profile-collection{overflow:hidden}
+.academy-profile-collection>summary{display:flex;align-items:center;gap:10px;min-height:60px;padding:16px 18px;cursor:pointer;list-style:none}
+.academy-profile-collection>summary::-webkit-details-marker{display:none}
+.academy-profile-collection>summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 2px}
+.academy-profile-collection[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.academy-collection-title{min-width:0;flex:1;font-size:.96rem;font-weight:800;line-height:1.25}
+.academy-collection-count{white-space:nowrap;flex:none;font-size:.78rem;font-weight:800;color:#008c4b;background:#00a85916;border-radius:999px;padding:6px 9px;font-variant-numeric:tabular-nums}
+.dark .academy-collection-count{color:#6ee7a7}
+.academy-collection-content{padding:0 16px 16px}
+.academy-home-tip-only>[data-academy-tips]{margin-top:0;padding-top:0;border-top:0}
+.ara-rank-podium{isolation:isolate;position:relative;overflow:hidden;display:grid;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:12px 6px 8px;border:1px solid #867044;border-radius:15px;background-image:linear-gradient(180deg,#101b1470,#17241cc4 46%,#0c1512f5 91%),var(--arena-podium-art);background-size:cover;background-position:center}
+.ara-rank-podium .ara-podium-card{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;min-width:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;border-radius:10px}
+.ara-podium-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;height:clamp(66px,24vw,128px);min-width:0;isolation:isolate}
+.podium-slot-1 .ara-podium-stage{height:clamp(83px,30vw,156px)}
+.ara-podium-stage::before{content:"";position:absolute;inset:0 4% 0;z-index:-1;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--medal) 36%,transparent),transparent 72%);pointer-events:none}
+.ara-podium-avatar{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ara-podium-avatar img{display:block;max-width:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #000a)}
+.ara-podium-crest{font:700 40px Georgia,serif;color:var(--medal);line-height:1}
+.ara-podium-no-avatar{font-size:9px;color:#e8e0d0}
+.ara-podium-trophy{position:absolute;right:1px;top:0;font-size:clamp(17px,5vw,28px);line-height:1.1;filter:drop-shadow(0 0 7px #ffce5890);z-index:2}
+.ara-podium-base{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 3px 8px;background:linear-gradient(180deg,#394340,#151e19 72%);border:1px solid var(--medal);border-top:3px solid var(--medal);border-radius:9px}
+.medal-1 .ara-podium-base{padding-top:12px;background:linear-gradient(165deg,#654c24,#252821 65%);box-shadow:0 0 16px #d5a84b45}
+.medal-3 .ara-podium-base{background:linear-gradient(165deg,#614435,#232820 68%)}
+.ara-podium-card .ara-podium-medal{width:29px;height:29px;font-size:18px;margin-bottom:5px}
+.ara-podium-card.medal-1 .ara-podium-medal{width:36px;height:36px;font-size:22px}
+.ara-rank-podium .ara-podium-name{font-size:clamp(10px,2.8vw,13px);line-height:1.25}
+.ara-rank-podium .ara-podium-points{font-size:clamp(17px,5vw,26px)}
+.ara-podium-intro .ara-podium-avatar{animation:academyPodiumReveal .85s cubic-bezier(.22,.85,.36,1) both;animation-delay:.25s}
+.ara-podium-intro .podium-slot-3 .ara-podium-avatar{animation-delay:.85s}
+.ara-podium-intro .podium-slot-1 .ara-podium-avatar{animation-delay:1.55s}
+.ara-podium-intro .ara-podium-trophy{animation:academyTrophyReveal 1s ease both;animation-delay:2.2s}
+.ara-podium-intro .ara-podium-avatar img{animation:academyPodiumIdle 3.8s ease-in-out 3.2s infinite}
+@keyframes academyPodiumReveal{0%{opacity:0;transform:translateY(18px) scale(.82)}75%{opacity:1;transform:translateY(-3px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes academyTrophyReveal{0%{opacity:0;transform:translateY(12px) scale(.45)}65%{opacity:1;transform:translateY(-4px) scale(1.18)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes academyPodiumIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.ara-podium-intro .ara-podium-avatar,.ara-podium-intro .ara-podium-avatar img,.ara-podium-intro .ara-podium-trophy{animation:none!important}}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -788,7 +826,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small>V16.40</small>
+  <small>V16.41</small>
  </div>
  <script>
  (function(){
@@ -7362,7 +7400,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.40' : `${u.store} · OPPO MX V16.40`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.41' : `${u.store} · OPPO MX V16.41`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7882,21 +7920,12 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
    const root=document.getElementById('academyPathHome');if(!root)return;
    if(academyMasterTrialActive()){academyPathEl('h3','El Camino del Máster',root,'text-lg font-black');void academyQuestMount(root);void academyTipsMount(root);return;}
    if(!academyPathCanView())return;
-   academyPathTitle(root,'El Camino del Máster','Ollie te acompaña a tu ritmo.');
-   const epoch=academyEpoch;
-   try{
-    const data=await academyPathRpc('academy_path_status');if(!root.isConnected||epoch!==academyEpoch)return;
-    root.replaceChildren();const header=academyPathEl('div','',root,'flex items-center gap-3');const avatar=academyPathEl('div','',header,'shrink-0');avatar.innerHTML=buildOllieAvatarSVG(academyActiveOllieId(state.user),56);
-    const heading=academyPathEl('div','',header);academyPathTitle(heading,'El Camino del Máster','Explora, practica y crece a tu ritmo.');
-    const questRoot=academyPathEl('div','',root);void academyQuestMount(questRoot);
-    if(data.challenge_available||data.in_progress){academyPathButton(root,data.in_progress?'Continuar evaluación de seguimiento':'Evaluación de seguimiento',academyPathOpenChallenge,false).classList.add('mt-3');}
-    academyPathButton(root,'Mi crecimiento ›',()=>switchMainTab('profile'),false).classList.add('mt-3');
-    academyTipsMount(root);
-   }catch(e){if(root.isConnected&&epoch===academyEpoch){academyPathEl('p','Explora a tu ritmo.',root,'text-sm text-slate-500 mt-2');void academyQuestMount(root);academyTipsMount(root);}}
+   root.classList.add('academy-home-tip-only');
+   void academyTipsMount(root);
   }
   async function academyPathRenderProfile(){
    const root=document.getElementById('academyPathProfile');if(!root||!academyPathCanView())return;
-   academyPathTitle(root,'Mi crecimiento','El Camino del Máster · a tu ritmo.');
+   academyPathTitle(root,'El Camino del Máster','Mi crecimiento · a tu ritmo.');
    void academyQuestMount(root);
    const epoch=academyEpoch;
    try{const data=await academyPathRpc('academy_path_status');if(!root.isConnected||epoch!==academyEpoch)return;
@@ -12257,11 +12286,21 @@ function arenaRankRows(shell,data){
  const table=arenaEl('section',null,shell,'ara-rank-table'),list=arenaEl('div',null,table,'ara-rank-table-list'),nav=arenaEl('div',null,shell,'ara-row ara-rank-nav');let page=0,expanded=null,podiumExpanded=null;
  const detail=(r,host)=>{const d=arenaEl('div',null,host,'ara-rank-details');for(const [label,v,summary] of [['Cliente difícil',r.difficult,r.difficult?r.difficult.wins+'/'+r.difficult.n+' cierres · '+r.difficult.grade+'/100 calif.':''],['Cliente IA',r.ai,r.ai?r.ai.wins+'/'+r.ai.n+' cierres · '+r.ai.grade+'/100 calif.':''],['Contrarreloj',r.cr,r.cr?r.cr.correct+'/'+r.cr.total+' aciertos · '+r.cr.n+' partidas':''],['Diagnóstico',r.diagnostic,r.diagnostic?r.diagnostic.correct+'/'+r.diagnostic.total+' aciertos':''],['Camino del Máster',r.path,r.path?r.path.completed+'/'+r.path.n+' completados':''],['Arena online',r.arena,r.arena?r.arena.correct+'/'+r.arena.total+' aciertos · '+r.arena.n+' partidas':'']]){const c=arenaEl('div',null,d,'ara-metric');arenaEl('strong',label,c);arenaEl('b',v?String(v.value)+'%':'—',c);arenaEl('small',v?summary:'Sin registro',c);}};
  const top=rows.filter(r=>Number(r.position)>0&&r.points!==null).sort((a,b)=>a.position-b.position).slice(0,3);
+ let podiumPlayed=false;
  function renderPodium(){
   leaders.replaceChildren();const show=top.length===3&&!find.value.trim()&&role.value==='all';leaders.hidden=!show;if(!show)return;
   arenaEl('h3','Podio',leaders,'ara-rank-section-title');const podium=arenaEl('div',null,leaders,'ara-rank-podium'),detailHost=arenaEl('div',null,leaders,'ara-rank-podium-detail');
-  for(const k of [1,0,2]){const r=top[k],b=arenaEl('button',null,podium,'ara-podium-card medal-'+(k+1)+(r.own?' own':''));b.type='button';b.setAttribute('aria-expanded',String(podiumExpanded===r.id));b.setAttribute('aria-label','Posición '+r.position+', '+r.name+', '+number(r.points)+' puntos. Ver detalle.');
-   const medal=arenaEl('span',String(r.position),b,'ara-podium-medal');medal.setAttribute('aria-hidden','true');const displayName=arenaEl('strong',r.name+(r.own?' · Tú':''),b,'ara-podium-name');displayName.title=r.name;arenaEl('span',number(r.points),b,'ara-podium-points');arenaEl('small','pts',b,'ara-podium-unit');arenaEl('span','Ver detalle',b,'ara-podium-more');b.onclick=()=>{podiumExpanded=podiumExpanded===r.id?null:r.id;renderPodium();};
+  podium.style.setProperty('--arena-podium-art','url("'+ARENA_COLOSSEUM_ART+'")');
+  if(!podiumPlayed){podium.classList.add('ara-podium-intro');podiumPlayed=true;}
+  for(const k of [1,0,2]){const r=top[k],place=Math.min(3,Math.max(1,Number(r.position))),b=arenaEl('button',null,podium,'ara-podium-card medal-'+place+' podium-slot-'+(k+1)+(r.own?' own':''));b.type='button';b.setAttribute('aria-expanded',String(podiumExpanded===r.id));b.setAttribute('aria-label','Posición '+r.position+', '+r.name+', '+number(r.points)+' puntos. Ver detalle.');
+   const stage=arenaEl('div',null,b,'ara-podium-stage');
+   const avatar=arenaEl('div',null,stage,'ara-podium-avatar');
+   if(typeof r.ollie==='string'&&Object.prototype.hasOwnProperty.call(OLLIE_PHOTOS,r.ollie)){
+    const img=arenaEl('img',null,avatar);img.src=OLLIE_PHOTOS[r.ollie];img.alt='';img.decoding='async';img.draggable=false;
+   }else{const crest=arenaEl('span','◇',avatar,'ara-podium-crest');crest.setAttribute('aria-hidden','true');arenaEl('small','Sin Ollie',avatar,'ara-podium-no-avatar');}
+   if(place===1){const award=arenaEl('span','🏆',stage,'ara-podium-trophy');award.setAttribute('aria-hidden','true');}
+   const base=arenaEl('div',null,b,'ara-podium-base');
+   const medal=arenaEl('span',String(r.position),base,'ara-podium-medal');medal.setAttribute('aria-hidden','true');const displayName=arenaEl('strong',r.name+(r.own?' · Tú':''),base,'ara-podium-name');displayName.title=r.name;arenaEl('span',number(r.points),base,'ara-podium-points');arenaEl('small','pts',base,'ara-podium-unit');arenaEl('span','Ver detalle',base,'ara-podium-more');b.onclick=()=>{podiumExpanded=podiumExpanded===r.id?null:r.id;renderPodium();};
   }
   const r=top.find(x=>x.id===podiumExpanded);if(r){arenaEl('strong',r.name,detailHost,'ara-rank-detail-name');arenaLabel(detailHost,metadata(r));detail(r,detailHost);}
  }
@@ -12593,7 +12632,12 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    if (!el || !state.user) return;
    const u = state.user, masterTrial=academyMasterTrialActive(), staffRole=academySessionRole();
    const activeOllie = OLLIE_COLLECTION.find((o) => o.id === academyActiveOllieId(u)) || OLLIE_COLLECTION[0];
-   const unlockedCount = OLLIE_COLLECTION.filter((o) => isOllieUnlockedForUser(u, o)).length;
+   const visibleOllies = OLLIE_COLLECTION.filter(item => masterTrial || !STARTER_OLLIES.some(o => o.id === item.id) || item.id === u.starterOllie);
+   const unlockedCount = visibleOllies.filter(o => isOllieUnlockedForUser(u, o)).length;
+   const sameProfile=el.dataset.collectionOwner===String(u.id||u.email||u.name);
+   const medOpen=sameProfile&&el.querySelector('#academyProfileMedals')?.open;
+   const ollieOpen=sameProfile&&el.querySelector('#academyProfileOllies')?.open;
+   el.dataset.collectionOwner=String(u.id||u.email||u.name);
 
    const completedCourses = Array.isArray(u.completedModelCourses) ? u.completedModelCourses : [];
    const convincedClients = Array.isArray(u.convincedModelClients) ? u.convincedModelClients : [];
@@ -12651,20 +12695,13 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      </div>
      ${masterTrial?`<p class="text-xs text-amber-200 border-t border-slate-700 pt-3">Acceso de prueba activo · todos los Ollies y medallas disponibles. Los XP, la colección real y las evaluaciones permanecen sin cambios.</p>`:''}
     </section>`:''}
-    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div>
-       <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Certificación por Equipo</span>
-       <h3 class="text-lg font-black">🏅 Medallas de Especialista por Dispositivo</h3>
-       <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-        ${masterTrial?'Todas las medallas están disponibles para prueba. Los requisitos que ya cumpliste se muestran con su estado real.':'Completa el 100% del curso del modelo y convence exitosamente a su cliente en Práctica para desbloquear cada insignia.'}
-       </p>
-      </div>
-      <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-[#00A859] text-xs font-extrabold self-start sm:self-auto shrink-0">
-       ${earnedDeviceMedalsCount} / ${deviceMedals.length} ${masterTrial?'Disponibles':'Desbloqueadas'}
-      </span>
-     </div>
-
+    <details id="academyProfileMedals" ${medOpen?'open':''} class="academy-profile-collection rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+     <summary>
+      <span class="academy-collection-title">🏅 Medallas de especialista</span>
+      <span class="academy-collection-count">${earnedDeviceMedalsCount}/${deviceMedals.length}</span>
+     </summary>
+     <div class="academy-collection-content">
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${masterTrial?'Todas las medallas están disponibles para prueba. Los requisitos que ya cumpliste se muestran con su estado real.':'Completa el 100% del curso del modelo y convence exitosamente a su cliente en Práctica para desbloquear cada insignia.'}</p>
      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       ${deviceMedals.map((medal) => `
        <div class="p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${
@@ -12722,18 +12759,17 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        </div>
       `).join('')}
      </div>
-    </div>
-
-    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-     <div class="flex items-center justify-between">
-      <div>
-       <span class="text-[11px] font-extrabold uppercase text-[#00A859]">Galería Vectorial Exclusiva</span>
-       <h3 class="text-lg font-black">Colección de Compañeros Ollie (${unlockedCount}/${OLLIE_COLLECTION.length})</h3>
-      </div>
      </div>
+    </details>
 
+    <details id="academyProfileOllies" ${ollieOpen?'open':''} class="academy-profile-collection rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+     <summary>
+      <span class="academy-collection-title">🐾 Colección de Ollies</span>
+      <span class="academy-collection-count">${unlockedCount}/${visibleOllies.length}</span>
+     </summary>
+     <div class="academy-collection-content">
      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-      ${OLLIE_COLLECTION.filter(item => masterTrial || !STARTER_OLLIES.some(o => o.id === item.id) || item.id === u.starterOllie).map((item) => {
+      ${visibleOllies.map((item) => {
        const unlocked = isOllieUnlockedForUser(u, item);
        const isEquipped = academyActiveOllieId(u) === item.id;
        return `
@@ -12759,7 +12795,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        `;
       }).join('')}
      </div>
-    </div>
+     </div>
+    </details>
    `;
    void academyPathRenderProfile();void academyArenaProfile();
   }
@@ -13182,7 +13219,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.40').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.41').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -13523,7 +13560,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.40',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.41',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
