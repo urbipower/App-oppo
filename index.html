@@ -381,7 +381,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 .vs-specsgroup{margin-top:12px}
 @media(max-width:360px){.vs-viz{gap:10px}.vs-card{padding:10px}.vs-value{padding:8px}.vs-overview{padding:11px}.vs-number{font-size:14px}}
 
-/* V16.44: progressive disclosure for the 1 vs 1 comparator. */
+/* V16.45: progressive disclosure for the 1 vs 1 comparator. */
 .academy-vs-shell{min-width:0;display:grid;gap:14px;padding:14px!important}
 .academy-vs-shell h2{font-size:20px;line-height:1.2;letter-spacing:-.025em}
 .academy-vs-shell .academy-vs-trigger{padding:10px 7px;gap:6px}
@@ -867,6 +867,56 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 #academyAdmin .am-all-results th:not(:first-child),#academyAdmin .am-all-results td:not(:first-child){font-size:10px;padding-inline:2px}
 @media(min-width:680px){#academyAdmin .am-results-expanded-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#academyAdmin .am-results-expanded-tabs>.am-button:last-child{grid-column:auto}#academyAdmin .am-profile-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}#academyAdmin .am-profile-tabs>.am-button:last-child{grid-column:auto}}
 </style>
+
+<style>
+.ac-os-shell,.ac-os-shell *,.ac-os-vs,.ac-os-vs *{box-sizing:border-box;min-width:0}
+.ac-os-shell{display:grid;gap:14px;line-height:1.5}
+.ac-os-hero{padding:20px 16px;border-radius:22px;background:linear-gradient(145deg,#123f32,#087f4d);color:#fff}
+.ac-os-hero>span{font-size:11px;font-weight:800;letter-spacing:.1em;color:#b8f5d6}
+.ac-os-hero h2{font-size:clamp(23px,6vw,36px);font-weight:900;margin:4px 0}
+.ac-os-hero p{font-size:13px;margin:0 0 15px;color:#e6f8ef}
+.ac-os-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ac-os-tabs button{border:1px solid #a6e8c770;border-radius:9px;min-height:42px;line-height:1.15;font-size:clamp(11px,3vw,14px);font-weight:800;background:#ffffff12;color:#fff;padding:7px 3px}
+.ac-os-tabs button[aria-pressed=true]{background:#fff;color:#07613b;border-color:#fff}
+.ac-os-model,.ac-os-metrics,.ac-os-feature,.ac-os-vs,.ac-os-legacy{border:1px solid #dbe4e0;background:#fff;border-radius:16px;padding:13px;color:#182b26}
+.dark .ac-os-model,.dark .ac-os-metrics,.dark .ac-os-feature,.dark .ac-os-vs,.dark .ac-os-legacy{background:#18252a;border-color:#364640;color:#e7f6ef}
+.ac-os-model label,.ac-os-vs label{font-size:12px;font-weight:800;display:block;margin-bottom:5px}
+.ac-os-model select,.ac-os-vs select{display:block;width:100%;min-height:42px;border:1px solid #b8cec1;border-radius:9px;background:#f3faf6;color:#16372a;padding:8px 9px;margin:5px 0 9px;font-size:13px}
+.dark .ac-os-model select,.dark .ac-os-vs select{border-color:#50635b;background:#223631;color:#eef7f0}
+.ac-os-model-note{background:#e9f7ee;border-radius:10px;padding:10px;font-size:12px;color:#174b32;overflow-wrap:anywhere}
+.dark .ac-os-model-note{background:#153c30;color:#c5f4d8}
+.ac-os-muted{font-size:11px;line-height:1.5;opacity:.84;margin:7px 0;overflow-wrap:anywhere}
+.ac-os-refs{display:flex;flex-wrap:wrap;gap:10px;font-weight:750;font-size:11px}
+.ac-os-refs a,.ac-os-model-note a{color:#008550;text-decoration:underline}
+.dark .ac-os-refs a,.dark .ac-os-model-note a{color:#83e8b7}
+.ac-os-metrics h3,.ac-os-vs h3{font-weight:850;font-size:16px;margin:0 0 8px}
+.ac-os-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ac-os-metric-grid>div{background:#eaf7ee;border-radius:9px;padding:9px}
+.dark .ac-os-metric-grid>div{background:#244538}
+.ac-os-metric-grid strong{display:block;font-size:18px;color:#007746;line-height:1.2}
+.dark .ac-os-metric-grid strong{color:#8be8b6}
+.ac-os-metric-grid span{display:block;font-size:11px}
+.ac-os-cards{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:700px){.ac-os-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ac-os-feature-head span{font-size:10px;text-transform:uppercase;letter-spacing:.04em;font-weight:800;color:#008550}
+.dark .ac-os-feature-head span{color:#8be8b6}
+.ac-os-feature h3{font-size:18px;font-weight:850;line-height:1.25;margin:3px 0 8px}
+.ac-os-feature p,.ac-os-vs p{font-size:12px;line-height:1.55;margin:5px 0;overflow-wrap:anywhere}
+.ac-os-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ac-os-pair>div{border-radius:10px;padding:9px;background:#edf1f4}
+.ac-os-pair>div:nth-child(2){background:#e7f6ec}
+.dark .ac-os-pair>div{background:#24333d}
+.dark .ac-os-pair>div:nth-child(2){background:#234b3b}
+.ac-os-pair small{font-size:11px;font-weight:850;overflow-wrap:anywhere;display:block}
+.ac-os-benefit{margin-top:11px;border-left:3px solid #00a859;padding:0 0 0 9px;font-size:12px}
+.ac-os-feature details,.ac-os-legacy{margin-top:8px;font-size:12px}
+.ac-os-feature summary,.ac-os-legacy summary{font-weight:800;color:#008550;cursor:pointer;min-height:36px;padding:6px 0}
+.dark .ac-os-feature summary,.dark .ac-os-legacy summary{color:#8be8b6}
+.ac-os-vs{margin:10px 0;padding:11px}
+.ac-os-vs-list{display:grid;gap:6px;margin:9px 0}
+.ac-os-vs-list>div{border-top:1px solid #99a8a066;padding-top:6px;font-size:12px}
+.ac-os-vs-list small{font-size:10px;opacity:.85}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -888,7 +938,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small aria-label="Versión de Academy">V16.44</small>
+  <small aria-label="Versión de Academy">V16.45</small>
  </div>
  <script>
  (function(){
@@ -3883,7 +3933,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    rows[rows.length-1].visual={type:'protection',a:opIp,b:rIp,known:ipLocal};
    detail('Panel, resolución y brillo',os(/pantalla/i),tech.screen,'Comparar la misma clase de brillo (pico, HBM, típico)', 'Contraste, legibilidad y comodidad al leer o ver contenido.','Te muestro el mismo texto y video con ajustes equivalentes. No comparo nits pico de uno contra brillo sostenido del otro.');
    detail('Procesador y almacenamiento',os(/procesador/i)+' · '+os(/memoria/i),tech.processor+' · '+tech.memory,'Verificar SKU y arquitectura','Rendimiento real según tareas, no solo un número de GHz.','Abramos tus apps habituales y revisemos el espacio disponible; RAM virtual no equivale a RAM física.');
-   detail('Software, IA y conectividad',oppo.vsMetrics.ia+' · '+(o.network||''),tech.ia,'Comparar función por función','Menos pasos en tareas como edición, organización y conexión, según funciones compatibles.',o.pitch||'Demostremos una función concreta de ColorOS que necesites.');
+   detail('Software, IA y conectividad',academyColorVsLabel(oppo)+' · verifica las prestaciones disponibles en el equipo · '+(o.network||''),tech.ia,'Comparar función por función','Menos pasos en tareas como edición, organización y conexión, según funciones compatibles.',o.pitch||'Demostremos una función concreta de ColorOS que necesites.');
    return rows;
   }
   function buildFourPillarsConclusion(oppo,comp){
@@ -3918,6 +3968,39 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    { id: 'clonephone', name: 'Transferir Información', badge: 'Clone Phone OPPO', desc: 'Migra fotos, videos, contactos, chats y apps desde cualquier Android o iPhone al nuevo OPPO mediante QR directo sin gastar datos móviles.', tip: 'Selecciona los datos a pasar y pulsa Iniciar Transferencia para ver el paso de archivos de teléfono a teléfono.' },
    { id: "simplemode", name: "Modo simple", badge: "Accesibilidad", desc: "Amplía los iconos y textos y simplifica la pantalla de inicio para facilitar el uso cotidiano.", tip: "Activa el modo simple en el simulador y compara los tamaños. En el equipo real busca Modo simple en Ajustes; la ruta depende de la versión de ColorOS." }
   ];
+
+
+  const ACADEMY_COLOR_CONTENT=[{"key":"living","cat":"Diseño y personalización","name":"Living Flow Design","v16":"ColorOS 16 ya ofrece Seamless Animation, Flux Themes y diseño luminoso.","v17":"ColorOS 17 incorpora efectos translúcidos y transiciones que reaccionan de forma elástica al toque y arrastre.","benefit":"La interacción se siente más natural y continua.","demo":"En un equipo compatible, arrastra un panel y compara el movimiento con uno de ColorOS 16; no confundas animación con tasa de refresco.","normal":"¿Qué caracteriza el diseño Living Flow de ColorOS 17?","practice":"Un cliente aprecia que los paneles se deformen suavemente al arrastrarlos. ¿Qué experiencia le explicas?","competitive":"En una demostración de interfaz, ¿qué diferencia visual explica Living Flow frente a Seamless Animation?","answer":"Una interfaz con luz, fluidez y respuesta elástica a los gestos","wrong":["Un modo que obliga a usar siempre 120 Hz","Un sistema que solo cambia los fondos sin animaciones","Un ajuste que aumenta la RAM física"],"feedback":"Living Flow añade respuesta visual al gesto; no cambia el hardware."},{"key":"laminar","cat":"Fluidez y rendimiento","name":"Laminar Flow Engine","v16":"ColorOS 16 usa Trinity Engine y Luminous Rendering Engine para gestionar rendimiento y animaciones.","v17":"ColorOS 17 incorpora programación adaptativa para asignar recursos a la tarea activa y mantener más apps disponibles en segundo plano.","benefit":"Menos recargas al cambiar entre aplicaciones, según el equipo y uso.","demo":"Alterna cámara, mapas y mensajería; observa qué apps conservan su estado. Compara bajo condiciones similares.","normal":"¿Qué busca optimizar Laminar Flow Engine en ColorOS 17?","practice":"Una vendedora alterna mapas, mensajería y cámara. ¿Qué mejora de ColorOS 17 puede ayudarle?","competitive":"El cliente piensa que más retención de apps equivale a instalar RAM adicional. ¿Qué explicación es correcta?","answer":"Distribuir los recursos del sistema según la actividad y conservar más apps en segundo plano","wrong":["Aumentar la cantidad física de RAM instalada","Mantener todas las aplicaciones abiertas sin importar memoria y consumo","Elevar automáticamente la frecuencia máxima del procesador"],"feedback":"La gestión adaptativa no añade RAM ni garantiza que todas las apps queden abiertas."},{"key":"mind-space","cat":"IA y productividad","name":"AI Mind Space","v16":"ColorOS 16 puede guardar capturas o notas y clasificarlas con Smart Collections.","v17":"En ColorOS 17 puede relacionar recuerdos guardados, documentos y enlaces compatibles para crear colecciones y resúmenes contextuales.","benefit":"Encuentra información dispersa y organiza planes con menos búsqueda manual.","demo":"Guarda notas de un viaje ficticio y verifica las colecciones disponibles; no uses información privada de clientes.","normal":"¿Cómo evoluciona AI Mind Space en ColorOS 17?","practice":"Una viajera guarda enlaces y documentos de lugares que quiere visitar. ¿Qué beneficio puede obtener de Mind Space 17?","competitive":"Un usuario quiere reunir recuerdos dispersos sin redactar cada ficha. ¿Qué diferencia de Mind Space 17 es relevante?","answer":"Relacionar información guardada y estructurarla en colecciones y resúmenes útiles","wrong":["Reemplazar todas las aplicaciones de archivos y eliminar las copias originales","Crear una copia de todas las conversaciones privadas sin intervención","Garantizar el acceso a cualquier enlace aunque esté protegido"],"feedback":"Mind Space organiza contenido compatible guardado; no implica acceso automático a todo el teléfono."},{"key":"mind-pilot","cat":"IA y productividad","name":"AI Mind Pilot","v16":"ColorOS 16 ofrece AI Mind Assistant para consultar información y recibir sugerencias.","v17":"ColorOS 17 incorpora un modo agente capaz de coordinar tareas con archivos, fotos y herramientas compatibles siguiendo una solicitud.","benefit":"Puede reducir pasos manuales al localizar y ordenar contenido o preparar un itinerario.","demo":"Pide que ordene archivos de ejemplo o prepare un plan con información de prueba; verifica resultados y permisos.","normal":"¿Cuál es el cambio principal del modo agente de AI Mind Pilot?","practice":"Un cliente quiere encontrar recibos y organizar un viaje con una sola solicitud. ¿Qué novedad le mostrarías si está disponible?","competitive":"Ante una tarea que requiere buscar, ordenar y crear un resultado, ¿qué distingue AI Mind Pilot de una consulta simple?","answer":"Coordinar varias acciones y herramientas compatibles para completar una tarea","wrong":["Responder únicamente con una definición de diccionario","Aumentar el almacenamiento interno de forma permanente","Ejecutar cualquier acción sin permisos ni comprobación"],"feedback":"Mind Pilot puede coordinar tareas de varios pasos; depende del modelo, servicios, permisos y disponibilidad."},{"key":"mind-suggest","cat":"IA y productividad","name":"AI Mind Suggest","v16":"ColorOS 16 ofrece sugerencias y respuestas al consultar Mind Assistant.","v17":"ColorOS 17 incorpora sugerencias proactivas ligadas al contexto, como avisos de viajes y actualizaciones de vuelos compatibles.","benefit":"Puede mostrar información oportuna sin buscarla manualmente.","demo":"Usa la demostración oficial de un itinerario; no prometas seguimiento de todos los vuelos ni servicios en México.","normal":"¿Cuál es el objetivo de AI Mind Suggest?","practice":"Un viajero quiere conocer cambios relevantes de su vuelo sin abrir cada app. ¿Qué experiencia presenta ColorOS 17?","competitive":"¿Qué diferencia una sugerencia proactiva de una búsqueda manual en AI Mind Suggest?","answer":"Presentar avisos relevantes en el momento oportuno según el contexto y los servicios compatibles","wrong":["Garantizar avisos de todos los vuelos sin internet","Sustituir el operador de telefonía para rastrear aviones","Editar automáticamente todas las fotos de viaje"],"feedback":"Mind Suggest anticipa información compatible; el soporte de servicios y regiones puede variar."},{"key":"photo-agent","cat":"Fotografía y creatividad","name":"AI Photo Agent","v16":"ColorOS 16 ofrece herramientas concretas como AI Portrait Glow y recursos de retoque.","v17":"ColorOS 17 añade un agente de edición por instrucciones naturales, sugerencias y Style Match a partir de una referencia compatible.","benefit":"Obtén una edición orientada al resultado sin seleccionar cada herramienta por separado.","demo":"Usa una foto propia de ejemplo y pide ajustar iluminación o acercarse al estilo de una referencia. Revisa el resultado.","normal":"¿Qué permite AI Photo Agent en ColorOS 17?","practice":"Una clienta quiere que una foto se parezca al estilo de otra, sin ajustar cada parámetro. ¿Qué opción puede mostrarle?","competitive":"¿Qué diferencia AI Photo Agent de aplicar manualmente un retoque individual?","answer":"Solicitar una edición en lenguaje natural o tomar una imagen como referencia de estilo","wrong":["Aumentar físicamente los megapíxeles del sensor","Recuperar siempre cualquier detalle perdido en una foto","Cambiar automáticamente la lente de la cámara por otra"],"feedback":"Photo Agent coordina ajustes de edición; el resultado, cuotas y disponibilidad dependen de condiciones."},{"key":"osee","cat":"IA y productividad","name":"OSee","v16":"ColorOS 16 ofrece experiencias visuales como Gemini Live y herramientas de cámara o escaneo.","v17":"ColorOS 17 integra experiencias de reconocimiento visual y puede dirigir al servicio compatible adecuado después de apuntar y capturar.","benefit":"Menos pasos para reconocer, consultar, escanear o traducir información visual.","demo":"Prueba con un objeto o un texto no sensible; confirma idioma y función disponible en el equipo.","normal":"¿Qué función tiene OSee en ColorOS 17?","practice":"Un cliente muestra un cartel extranjero a la cámara. ¿Qué tipo de experiencia integra OSee si es compatible?","competitive":"¿Qué característica diferencia OSee de abrir manualmente varias herramientas visuales?","answer":"Interpretar la escena y dirigir al servicio visual compatible pertinente","wrong":["Crear datos de red cuando no hay cobertura","Convertir cualquier foto en un escaneo legal certificado","Garantizar todos los servicios visuales en español sin conexión"],"feedback":"OSee integra servicios visuales; los idiomas, región y funciones disponibles pueden variar."},{"key":"interpreter","cat":"IA y productividad","name":"Intérprete Simultáneo AI","v16":"ColorOS 16 cuenta con herramientas de traducción compatibles, según el modelo y sus servicios.","v17":"ColorOS 17 anuncia interpretación mediante audífonos OPPO Enco X4 o posteriores compatibles, con identificación del hablante.","benefit":"Facilita conversaciones en idiomas disponibles con accesorios adecuados.","demo":"Comprueba audífonos, idiomas, conexión y servicio antes de mostrar una conversación de prueba.","normal":"¿Qué debes comprobar para usar el Intérprete Simultáneo AI con audífonos?","practice":"Un cliente quiere traducir una conversación con sus audífonos actuales. ¿Qué compruebas antes de prometer la función de ColorOS 17?","competitive":"El teléfono tiene ColorOS 17 y el cliente usa audífonos de otra marca. ¿Qué recomendación es responsable?","answer":"Verificar audífonos OPPO compatibles, idioma, servicio y condiciones de uso","wrong":["Afirmar que cualquier audífono Bluetooth es compatible","Prometer traducción ilimitada en todos los idiomas sin conexión","Activar NFC para sustituir el reconocimiento de voz"],"feedback":"La modalidad descrita por OPPO requiere Enco X4 o posteriores compatibles y depende del servicio."},{"key":"security","cat":"Seguridad y privacidad","name":"Reconocimiento de voz sintética y transparencia","v16":"ColorOS 16 ofrece OPPO Lock y protección de datos mediante servicios compatibles.","v17":"ColorOS 17 incorpora detección de posibles voces sintéticas en llamadas compatibles y anuncia mayor transparencia en el uso de IA.","benefit":"Ayuda a reconocer posibles riesgos y entender el tratamiento de datos, sin garantizar detectar todos los fraudes.","demo":"Explica cómo verificar por otro canal una llamada sospechosa; revisa disponibilidad local sin usar datos reales.","normal":"¿Qué aporta el reconocimiento de voz sintética anunciado para ColorOS 17?","practice":"Al recibir una llamada sospechosa, ¿cómo debe interpretar el cliente una alerta de detección de voz sintética?","competitive":"¿Qué consejo responsable das al comparar la seguridad de ColorOS 16 y 17?","answer":"Usar alertas como apoyo y verificar la identidad por otra vía; no garantizan detectar todo fraude","wrong":["Confiar plenamente en una llamada si no aparece alerta","Bloquear todas las comunicaciones que usan una voz desconocida","Compartir claves con quien diga pasar la prueba de voz"],"feedback":"La detección es orientativa y depende del equipo, región y aplicación; no sustituye verificar identidad."},{"key":"availability","cat":"Versión y compatibilidad","name":"Disponibilidad de la actualización","v16":"Un dispositivo con ColorOS 16 puede seguir usando sus funciones actuales.","v17":"Recibir ColorOS 17 no implica recibir cada función: dependen del modelo, software, región y servicio.","benefit":"Evita promesas equivocadas y enfoca la demostración en funciones que sí se pueden utilizar.","demo":"Abre Ajustes > Acerca del dispositivo y actualizaciones; confirma la función real en el modelo.","normal":"¿Cómo confirmas qué experiencia ColorOS puedes mostrar en un equipo?","practice":"El cliente ve una demostración de ColorOS 17 pero su modelo muestra ColorOS 16. ¿Qué haces?","competitive":"Dos OPPO tienen ColorOS 17, pero una función AI aparece en solo uno. ¿Qué es correcto?","answer":"Verificar versión instalada y disponibilidad concreta en el modelo, región y servicio","wrong":["Prometer que las dos unidades tienen todas las funciones de 17","Cambiar la región del equipo para garantizar cualquier función","Asumir que todo modelo vendido con 16 se actualiza automáticamente a 17"],"feedback":"El calendario es orientativo. Versión instalada y funciones concretas deben confirmarse."}];
+  const ACADEMY_COLOR_MODEL={"find-x10":[17,"De fábrica según ficha mexicana","https://www.oppo.com/mx/smartphones/series-find-x/find-x10/specs/"],"find-x9-pro":[16,"ColorOS 17: previsto desde octubre de 2026","https://www.oppo.com/mx/smartphones/series-find-x/find-x9-pro/specs/"],"reno16-5g":[16,"ColorOS 17: previsto desde octubre de 2026","https://www.oppo.com/mx/smartphones/series-reno/reno16/specs/"],"reno16-f-5g":[16,"ColorOS 17: previsto desde octubre de 2026","https://www.oppo.com/mx/smartphones/series-reno/reno16-f/specs/"],"a7-pro-5g":[16,"Sin fecha confirmada de 17 en el calendario mexicano consultado","https://www.oppo.com/mx/smartphones/series-a/a7-pro-5g/specs/"],"oppo-a6":[15,"Sin fecha confirmada de 17 en el calendario mexicano consultado","https://www.oppo.com/mx/smartphones/series-a/a6/specs/"],"oppo-a6k":[15,"Sin fecha confirmada de 17 en el calendario mexicano consultado","https://www.oppo.com/mx/smartphones/series-a/a6k/specs/"],"oppo-a6t":[15,"Sin fecha confirmada de 17 en el calendario mexicano consultado","https://www.oppo.com/mx/smartphones/series-a/a6t/specs/"]};
+  const ACADEMY_COLOR_SOURCE_16='https://www.oppo.com/mx/coloros16/',ACADEMY_COLOR_SOURCE_17='https://www.oppo.com/mx/coloros17/';
+  const ACADEMY_COLOR_LIMIT='Confirma versión instalada, modelo, región, idioma, conexión, accesorios y servicios; no todas las funciones llegan a todos los equipos y algunas tienen límites de uso.';
+  let academyColorMode='17',academyColorModelId='',academyColorVsVersions=Object.create(null),academyColorLegacyOpen=false;
+  function academyColorVersion(m){return ACADEMY_COLOR_MODEL[m?.id]?.[0]||0;}
+  function academyColorModelNote(m){const r=ACADEMY_COLOR_MODEL[m?.id];return r?'Ficha MX: ColorOS '+r[0]+'. '+r[1]+'. Confirma la versión en Ajustes > Acerca del dispositivo.':'Verifica la versión de este equipo en Ajustes > Acerca del dispositivo.';}
+  function academyColorAiReference(m){return (m?m.name+': '+academyColorModelNote(m)+' ':OPPO_MODELS.map(x=>x.name+': '+academyColorModelNote(x)).join(' | ')+' ')+'ColorOS 16: Seamless Animation, Trinity Engine, AI Mind Assistant, herramientas de edición. ColorOS 17 en modelos compatibles: '+ACADEMY_COLOR_CONTENT.map(f=>f.name+': '+f.v17).join(' | ')+'. '+ACADEMY_COLOR_LIMIT+' No afirmar superioridad rival ni disponibilidad sin comprobar. Fuentes: '+ACADEMY_COLOR_SOURCE_16+' y '+ACADEMY_COLOR_SOURCE_17;}
+  function academyColorView(mode){if(!['17','16','compare'].includes(mode))return;academyColorMode=mode;renderLearnColorOS();}
+  function academyColorPickModel(id){academyColorModelId=OPPO_MODELS.some(x=>x.id===id)?id:'';renderLearnColorOS();}
+  function academyColorRefs(){return '<div class="ac-os-refs"><a href="'+ACADEMY_COLOR_SOURCE_16+'" target="_blank" rel="noopener noreferrer">ColorOS 16 oficial</a><a href="'+ACADEMY_COLOR_SOURCE_17+'" target="_blank" rel="noopener noreferrer">ColorOS 17 y calendario MX</a><a href="https://www.oppo.com/en/newsroom/press/oppo-color-os-17/" target="_blank" rel="noopener noreferrer">Pruebas de laboratorio</a></div>';}
+  function academyColorFeatureHTML(f,mode){
+   return '<article class="ac-os-feature"><div class="ac-os-feature-head"><span>'+esc(f.cat)+'</span><h3>'+esc(mode==='16'?({'living':'Seamless Animation y Flux Themes','laminar':'Trinity Engine','mind-pilot':'AI Mind Assistant','mind-suggest':'Sugerencias de Mind Assistant','photo-agent':'Edición de fotos con IA','osee':'Herramientas visuales y Gemini Live','interpreter':'Traducción compatible','security':'Seguridad y privacidad','availability':'Versión y compatibilidad'}[f.key]||f.name):f.name)+'</h3></div>'+(mode==='compare'?'<div class="ac-os-pair"><div><small>ColorOS 16</small><p>'+esc(f.v16)+'</p></div><div><small>ColorOS 17</small><p>'+esc(f.v17)+'</p></div></div>':'<p>'+esc(mode==='16'?f.v16:f.v17)+'</p>')+(mode!=='16'?'<div class="ac-os-benefit"><b>Beneficio</b><p>'+esc(f.benefit)+'</p></div><details><summary>Cómo demostrarlo</summary><p>'+esc(f.demo)+'</p></details>':'')+'</article>';
+  }
+  function academyColorMetrics(){return '<section class="ac-os-metrics"><h3>Mejoras frente a ColorOS 16</h3><div class="ac-os-metric-grid">'+[['55%','Estabilidad al abrir apps'],['50%','Carga de miniaturas'],['25%','Retención de apps'],['30%','Menor carga de renderizado'],['25%','Menor RAM de renderizado']].map(([n,l])=>'<div><strong>Hasta '+n+'</strong><span>'+l+'</span></div>').join('')+'</div><p class="ac-os-muted">Pruebas del laboratorio de OPPO en escenarios específicos; no son garantías para todos los equipos.</p></section>';}
+  function renderLearnColorOS(){
+   const box=document.getElementById('learn-content');if(!box)return;
+   const model=OPPO_MODELS.find(m=>m.id===academyColorModelId),r=ACADEMY_COLOR_MODEL[model?.id];
+   const tabs='<div class="ac-os-tabs" role="group" aria-label="Versión de ColorOS">'+[['17','ColorOS 17'],['16','ColorOS 16'],['compare','16 vs 17']].map(([id,label])=>'<button type="button" aria-pressed="'+(academyColorMode===id)+'" onclick="academyColorView(\''+id+'\')">'+label+'</button>').join('')+'</div>';
+   box.innerHTML='<section class="ac-os-shell"><header class="ac-os-hero"><span>APRENDER · COLOROS</span><h2>'+({17:'ColorOS 17',16:'ColorOS 16',compare:'ColorOS 16 vs 17'}[academyColorMode])+'</h2><p>'+({17:'Fluidez e IA que ayuda a completar tareas.',16:'La experiencia inteligente y fluida de ColorOS 16.',compare:'Identifica qué cambió y tradúcelo en un beneficio real.'}[academyColorMode])+'</p>'+tabs+'</header><div class="ac-os-model"><label for="academyColorModel">Consulta por equipo</label><select id="academyColorModel" onchange="academyColorPickModel(this.value)"><option value="">Todos los equipos</option>'+OPPO_MODELS.map(m=>'<option value="'+esc(m.id)+'" '+(model?.id===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select>'+(model?'<div class="ac-os-model-note"><strong>'+esc(model.name)+'</strong><p>'+esc(academyColorModelNote(model))+'</p>'+(r?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener noreferrer">Ficha oficial del modelo</a>':'')+'</div>':'<p class="ac-os-muted">Selecciona un modelo para comprobar su versión de referencia y el calendario. No podemos detectar desde Academy qué versión tiene instalada otra unidad.</p>')+'</div>'+(academyColorMode!=='16'?academyColorMetrics():'')+'<div class="ac-os-cards">'+ACADEMY_COLOR_CONTENT.map(f=>academyColorFeatureHTML(f,academyColorMode)).join('')+'</div><p class="ac-os-muted">'+esc(ACADEMY_COLOR_LIMIT)+'</p>'+academyColorRefs()+(academyColorMode==='16'?'<details class="ac-os-legacy"><summary>Funciones y simuladores de ColorOS anteriores</summary><p class="ac-os-muted">Comprueba cada función en el modelo real.</p><div id="academyColorLegacy"></div></details>':'')+'</section>';
+   if(academyColorMode==='16'){const legacy=box.querySelector('.ac-os-legacy');renderLegacyColorOS(document.getElementById('academyColorLegacy'));legacy.open=academyColorLegacyOpen;legacy.addEventListener('toggle',()=>{academyColorLegacyOpen=legacy.open;});}
+  }
+  function academyColorSetVsVersion(id,v){if(!ACADEMY_COLOR_MODEL[id]||!['15','16','17','reference'].includes(v))return;academyColorVsVersions[id]=v;academyVsSetView(academyVsMode);}
+  function academyColorVsNumber(oppo){const v=academyColorVsVersions[oppo.id];return v&&v!=='reference'?Number(v):academyColorVersion(oppo);}
+  function academyColorVsLabel(oppo){const v=academyColorVsVersions[oppo.id];return 'ColorOS '+academyColorVsNumber(oppo)+(v&&v!=='reference'?' · versión indicada por ti':' · según ficha MX');}
+  function academyColorVsPanel(oppo,comp,tech,compact=false){
+   const n=academyColorVsNumber(oppo),v=academyColorVsVersions[oppo.id]||'reference';
+   const highlights=n===17?['living','laminar','mind-pilot','photo-agent','osee']:n===16?['living','laminar','mind-space','photo-agent']:[];
+   const compare='<div class="ac-os-pair"><div><small>'+esc(academyColorVsLabel(oppo))+'</small><p>'+esc(n===17?'Living Flow, IA por agentes y herramientas visuales recientes, si están disponibles.':n===16?'Seamless Animation, Trinity Engine y edición y productividad compatibles.':'Prestaciones de la ficha del equipo; no atribuir funciones de 16 o 17 sin comprobar la actualización.')+'</p></div><div><small>'+esc(comp.brand+' '+comp.name)+'</small><p>'+esc(tech.ia||'Consulta su versión y funciones compatibles')+'</p></div></div>';
+   return '<section class="ac-os-vs"><h3>ColorOS y experiencia de IA</h3><p class="ac-os-muted">'+esc(academyColorModelNote(oppo))+'</p><label>Versión del OPPO que estás comparando<select aria-label="Versión instalada del OPPO" onchange="academyColorSetVsVersion(\''+oppo.id+'\',this.value)">'+[['reference','Según ficha (ColorOS '+academyColorVersion(oppo)+')'],['15','ColorOS 15 · comprobado'],['16','ColorOS 16 · comprobado'],['17','ColorOS 17 · comprobado']].map(([id,t])=>'<option value="'+id+'" '+(v===id?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+compare+(highlights.length?(compact?'<p><b>Qué demostrar:</b> '+esc(n===17?'En un modelo compatible, pide un ajuste a AI Photo Agent o demuestra Living Flow.':'Demuestra Seamless Animation o una edición compatible.')+'</p>':'<div class="ac-os-vs-list">'+ACADEMY_COLOR_CONTENT.filter(f=>highlights.includes(f.key)).map(f=>'<div><b>'+esc(f.name)+'</b><p>'+esc(n===17?f.v17:f.v16)+'</p><small>'+esc(n===17?f.benefit:'Confirma en el producto real.')+'</small></div>').join('')+'</div>'):'')+'<p class="ac-os-muted">Compara funciones equivalentes, no números de versión entre marcas. No suma una victoria automática frente al rival. '+esc(ACADEMY_COLOR_LIMIT)+'</p>'+(!compact?academyColorRefs():'')+'</section>';
+  }
 
   const OLLIE_FAQS = [
    {
@@ -3995,8 +4078,8 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    {
     persona: 'Valeria (22 años · Universitaria)',
     rivalName: 'HONOR X7e',
-    needDescription: 'Quiere buen espacio para apuntes, fotos y redes sociales, con pantalla fluida y buena batería sin gastar de más.',
-    quote: '«Busco un teléfono con bastante memoria para mis fotos de la universidad y buena batería; me enseñaron el HONOR X7e, ¿qué diferencia tiene OPPO?»'
+    needDescription: 'Quiere buen espacio para apuntes, fotos y redes sociales, con pantalla fluida y buena batería sin gastar de más; le interesa organizar notas con IA y saber qué cambia entre ColorOS 16 y 17.',
+    quote: '«Busco memoria y batería para la universidad; me enseñaron el HONOR X7e. ¿Qué cambia con ColorOS 17 para organizar mis apuntes y qué puedo usar si el OPPO todavía tiene 16?»'
    },
    {
     persona: 'Alejandro (44 años · Fotógrafo entusiasta y ejecutivo)',
@@ -4038,7 +4121,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
     persona: 'Ximena (27 años · Viajera de mochila y grabadora de vlogs)',
     rivalName: 'iPhone 15',
     needDescription: 'Case raro: quiere borrar turistas colados en sus fotos de monumentos al instante, cargar rápido en escalas cortas y tener buena cámara frontal.',
-    quote: '«Cuando viajo siempre sale gente cruzándose atrás en mis fotos y no tengo horas para editar. Estaba viendo un iPhone 15, ¿qué me resuelve mejor este OPPO?»'
+    quote: '«Cuando viajo no tengo horas para editar fotos. ¿Qué diferencia hay entre las herramientas de ColorOS 16 y AI Photo Agent de 17? Estaba viendo un iPhone 15.»'
    },
    {
     persona: 'Doña Tere (68 años · Abuela que hace videollamadas con nietos y lee recetas)',
@@ -4080,7 +4163,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
     persona: 'Patricia (48 años · Administradora de tienda y contadora)',
     rivalName: 'Samsung Galaxy S26 FE',
     needDescription: 'Case raro: vive entre hojas de cálculo, fotos de facturas/notas, videollamadas y traslados sin tiempo de esperar horas cargando.',
-    quote: '«Todo el día estoy entre notas, fotos de recibos y llamadas; estaba viendo el Galaxy S26 FE, ¿qué me da este OPPO que me ahorre tiempo y dolores de cabeza?»'
+    quote: '«Estoy entre recibos, notas y llamadas. Vi el Galaxy S26 FE. ¿Puede AI Mind Pilot de ColorOS 17 organizar archivos? ¿Y si mi equipo tiene ColorOS 16?»'
    },
    {
     persona: 'Iván (26 años · Ciclista urbano y mensajero exprés)',
@@ -4273,7 +4356,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    'Valeria': {
     style: 'curiosa y ahorradora; pregunta mucho, compara precios y quiere que cada peso rinda',
     tic: 'Neta',
-    needWords: ['apuntes', 'universidad', 'uni', 'escuela', 'clases', 'tareas', 'redes', 'presupuesto', 'precio', 'gastar'],
+    needWords: ['apuntes', 'universidad', 'uni', 'escuela', 'clases', 'tareas', 'redes', 'presupuesto', 'precio', 'gastar', 'coloros', 'mind space', 'apuntes', 'organizar'],
     open: '«Neta, yo quería un {brand}, es la marca que conozco y la que usan en mi universidad. De OPPO no sé nada.»',
     featureOnly: ['«Neta, no entiendo qué me da tanto número. ¿Para qué me sirve en la uni?»', '«Ok, pero yo no gasto de más: ¿qué gano yo con eso?»'],
     benefit: '«Neta eso está bien: me alcanza para mis apuntes y mis fotos sin batallar.»',
@@ -4364,7 +4447,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    'Ximena': {
     style: 'relajada y aventurera; odia perder tiempo editando y habla como de viaje',
     tic: 'Wey',
-    needWords: ['turistas', 'borrar', 'gente', 'borrador', 'monumentos', 'viajes', 'viaje', 'escala', 'escalas', 'vlogs', 'editar', 'edicion'],
+    needWords: ['turistas', 'borrar', 'gente', 'borrador', 'monumentos', 'viajes', 'viaje', 'escala', 'escalas', 'vlogs', 'editar', 'edicion', 'photo agent', 'style match', 'coloros'],
     open: '«Wey, siempre he cargado {brand}; en mis viajes todos usan eso. De OPPO no he visto ni uno.»',
     featureOnly: ['«Wey, eso suena técnico. ¿Cómo me ayuda a no editar horas mis fotos?»', '«Ok, ¿y eso qué me da cuando estoy en una escala de 40 minutos?»'],
     benefit: '«Wey, eso sí me late: me ahorra tiempo en mis viajes.»',
@@ -4455,7 +4538,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    'Patricia': {
     style: 'analítica y formal; piensa en tiempo, productividad y retorno, y habla con precisión',
     tic: 'Veamos',
-    needWords: ['hojas', 'excel', 'facturas', 'recibos', 'notas', 'videollamadas', 'tiempo', 'documentos', 'escanear', 'productividad', 'ahorre', 'ahorra'],
+    needWords: ['hojas', 'excel', 'facturas', 'recibos', 'notas', 'videollamadas', 'tiempo', 'documentos', 'escanear', 'productividad', 'ahorre', 'ahorra', 'mind pilot', 'mind space', 'coloros', 'organizar'],
     open: '«Veamos. Siempre he usado {brand} por la productividad y el soporte. ¿Qué razón tengo para cambiar a OPPO?»',
     featureOnly: ['«Eso es una cifra. ¿Cuánto tiempo me ahorra al día?»', '«Una característica no es un beneficio. ¿Qué gano en mi jornada?»'],
     benefit: '«Eso sí: si me ahorra tiempo cada día, tiene retorno.»',
@@ -5131,7 +5214,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
   const RETO_TIME_BONUS = 3;
   const RETO_TIME_PENALTY = 5;
 
-  const RETO_BANKS = {
+  const RETO_BANKS ={
   "reto": [
     {
       "cat": "Reno16 F 5G",
@@ -5432,6 +5515,106 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
         "Qué color prefiere exclusivamente"
       ],
       "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué caracteriza el diseño Living Flow de ColorOS 17?",
+      "opts": [
+        "Una interfaz con luz, fluidez y respuesta elástica a los gestos",
+        "Un modo que obliga a usar siempre 120 Hz",
+        "Un sistema que solo cambia los fondos sin animaciones"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué busca optimizar Laminar Flow Engine en ColorOS 17?",
+      "opts": [
+        "Aumentar la cantidad física de RAM instalada",
+        "Distribuir los recursos del sistema según la actividad y conservar más apps en segundo plano",
+        "Mantener todas las aplicaciones abiertas sin importar memoria y consumo"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Cómo evoluciona AI Mind Space en ColorOS 17?",
+      "opts": [
+        "Reemplazar todas las aplicaciones de archivos y eliminar las copias originales",
+        "Crear una copia de todas las conversaciones privadas sin intervención",
+        "Relacionar información guardada y estructurarla en colecciones y resúmenes útiles"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Cuál es el cambio principal del modo agente de AI Mind Pilot?",
+      "opts": [
+        "Coordinar varias acciones y herramientas compatibles para completar una tarea",
+        "Responder únicamente con una definición de diccionario",
+        "Aumentar el almacenamiento interno de forma permanente"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Cuál es el objetivo de AI Mind Suggest?",
+      "opts": [
+        "Garantizar avisos de todos los vuelos sin internet",
+        "Presentar avisos relevantes en el momento oportuno según el contexto y los servicios compatibles",
+        "Sustituir el operador de telefonía para rastrear aviones"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué permite AI Photo Agent en ColorOS 17?",
+      "opts": [
+        "Aumentar físicamente los megapíxeles del sensor",
+        "Recuperar siempre cualquier detalle perdido en una foto",
+        "Solicitar una edición en lenguaje natural o tomar una imagen como referencia de estilo"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué función tiene OSee en ColorOS 17?",
+      "opts": [
+        "Interpretar la escena y dirigir al servicio visual compatible pertinente",
+        "Crear datos de red cuando no hay cobertura",
+        "Convertir cualquier foto en un escaneo legal certificado"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué debes comprobar para usar el Intérprete Simultáneo AI con audífonos?",
+      "opts": [
+        "Afirmar que cualquier audífono Bluetooth es compatible",
+        "Verificar audífonos OPPO compatibles, idioma, servicio y condiciones de uso",
+        "Prometer traducción ilimitada en todos los idiomas sin conexión"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué aporta el reconocimiento de voz sintética anunciado para ColorOS 17?",
+      "opts": [
+        "Confiar plenamente en una llamada si no aparece alerta",
+        "Bloquear todas las comunicaciones que usan una voz desconocida",
+        "Usar alertas como apoyo y verificar la identidad por otra vía; no garantizan detectar todo fraude"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Cómo confirmas qué experiencia ColorOS puedes mostrar en un equipo?",
+      "opts": [
+        "Verificar versión instalada y disponibilidad concreta en el modelo, región y servicio",
+        "Prometer que las dos unidades tienen todas las funciones de 17",
+        "Cambiar la región del equipo para garantizar cualquier función"
+      ],
+      "ans": 0
     }
   ],
   "master": [
@@ -5754,6 +5937,106 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
         "Obturación, luz y estabilidad del sujeto"
       ],
       "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Un cliente aprecia que los paneles se deformen suavemente al arrastrarlos. ¿Qué experiencia le explicas?",
+      "opts": [
+        "Un modo que obliga a usar siempre 120 Hz",
+        "Una interfaz con luz, fluidez y respuesta elástica a los gestos",
+        "Un sistema que solo cambia los fondos sin animaciones"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Una vendedora alterna mapas, mensajería y cámara. ¿Qué mejora de ColorOS 17 puede ayudarle?",
+      "opts": [
+        "Aumentar la cantidad física de RAM instalada",
+        "Mantener todas las aplicaciones abiertas sin importar memoria y consumo",
+        "Distribuir los recursos del sistema según la actividad y conservar más apps en segundo plano"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Una viajera guarda enlaces y documentos de lugares que quiere visitar. ¿Qué beneficio puede obtener de Mind Space 17?",
+      "opts": [
+        "Relacionar información guardada y estructurarla en colecciones y resúmenes útiles",
+        "Reemplazar todas las aplicaciones de archivos y eliminar las copias originales",
+        "Crear una copia de todas las conversaciones privadas sin intervención"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Un cliente quiere encontrar recibos y organizar un viaje con una sola solicitud. ¿Qué novedad le mostrarías si está disponible?",
+      "opts": [
+        "Responder únicamente con una definición de diccionario",
+        "Coordinar varias acciones y herramientas compatibles para completar una tarea",
+        "Aumentar el almacenamiento interno de forma permanente"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Un viajero quiere conocer cambios relevantes de su vuelo sin abrir cada app. ¿Qué experiencia presenta ColorOS 17?",
+      "opts": [
+        "Garantizar avisos de todos los vuelos sin internet",
+        "Sustituir el operador de telefonía para rastrear aviones",
+        "Presentar avisos relevantes en el momento oportuno según el contexto y los servicios compatibles"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Una clienta quiere que una foto se parezca al estilo de otra, sin ajustar cada parámetro. ¿Qué opción puede mostrarle?",
+      "opts": [
+        "Solicitar una edición en lenguaje natural o tomar una imagen como referencia de estilo",
+        "Aumentar físicamente los megapíxeles del sensor",
+        "Recuperar siempre cualquier detalle perdido en una foto"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Un cliente muestra un cartel extranjero a la cámara. ¿Qué tipo de experiencia integra OSee si es compatible?",
+      "opts": [
+        "Crear datos de red cuando no hay cobertura",
+        "Interpretar la escena y dirigir al servicio visual compatible pertinente",
+        "Convertir cualquier foto en un escaneo legal certificado"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Un cliente quiere traducir una conversación con sus audífonos actuales. ¿Qué compruebas antes de prometer la función de ColorOS 17?",
+      "opts": [
+        "Afirmar que cualquier audífono Bluetooth es compatible",
+        "Prometer traducción ilimitada en todos los idiomas sin conexión",
+        "Verificar audífonos OPPO compatibles, idioma, servicio y condiciones de uso"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Al recibir una llamada sospechosa, ¿cómo debe interpretar el cliente una alerta de detección de voz sintética?",
+      "opts": [
+        "Usar alertas como apoyo y verificar la identidad por otra vía; no garantizan detectar todo fraude",
+        "Confiar plenamente en una llamada si no aparece alerta",
+        "Bloquear todas las comunicaciones que usan una voz desconocida"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "El cliente ve una demostración de ColorOS 17 pero su modelo muestra ColorOS 16. ¿Qué haces?",
+      "opts": [
+        "Prometer que las dos unidades tienen todas las funciones de 17",
+        "Verificar versión instalada y disponibilidad concreta en el modelo, región y servicio",
+        "Cambiar la región del equipo para garantizar cualquier función"
+      ],
+      "ans": 1
     }
   ],
   "legend": [
@@ -6116,6 +6399,106 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
         "A solo por exportar más rápido"
       ],
       "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "En una demostración de interfaz, ¿qué diferencia visual explica Living Flow frente a Seamless Animation?",
+      "opts": [
+        "Un modo que obliga a usar siempre 120 Hz",
+        "Un sistema que solo cambia los fondos sin animaciones",
+        "Una interfaz con luz, fluidez y respuesta elástica a los gestos"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "El cliente piensa que más retención de apps equivale a instalar RAM adicional. ¿Qué explicación es correcta?",
+      "opts": [
+        "Distribuir los recursos del sistema según la actividad y conservar más apps en segundo plano",
+        "Aumentar la cantidad física de RAM instalada",
+        "Mantener todas las aplicaciones abiertas sin importar memoria y consumo"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Un usuario quiere reunir recuerdos dispersos sin redactar cada ficha. ¿Qué diferencia de Mind Space 17 es relevante?",
+      "opts": [
+        "Reemplazar todas las aplicaciones de archivos y eliminar las copias originales",
+        "Relacionar información guardada y estructurarla en colecciones y resúmenes útiles",
+        "Crear una copia de todas las conversaciones privadas sin intervención"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Ante una tarea que requiere buscar, ordenar y crear un resultado, ¿qué distingue AI Mind Pilot de una consulta simple?",
+      "opts": [
+        "Responder únicamente con una definición de diccionario",
+        "Aumentar el almacenamiento interno de forma permanente",
+        "Coordinar varias acciones y herramientas compatibles para completar una tarea"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué diferencia una sugerencia proactiva de una búsqueda manual en AI Mind Suggest?",
+      "opts": [
+        "Presentar avisos relevantes en el momento oportuno según el contexto y los servicios compatibles",
+        "Garantizar avisos de todos los vuelos sin internet",
+        "Sustituir el operador de telefonía para rastrear aviones"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué diferencia AI Photo Agent de aplicar manualmente un retoque individual?",
+      "opts": [
+        "Aumentar físicamente los megapíxeles del sensor",
+        "Solicitar una edición en lenguaje natural o tomar una imagen como referencia de estilo",
+        "Recuperar siempre cualquier detalle perdido en una foto"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué característica diferencia OSee de abrir manualmente varias herramientas visuales?",
+      "opts": [
+        "Crear datos de red cuando no hay cobertura",
+        "Convertir cualquier foto en un escaneo legal certificado",
+        "Interpretar la escena y dirigir al servicio visual compatible pertinente"
+      ],
+      "ans": 2
+    },
+    {
+      "cat": "ColorOS",
+      "q": "El teléfono tiene ColorOS 17 y el cliente usa audífonos de otra marca. ¿Qué recomendación es responsable?",
+      "opts": [
+        "Verificar audífonos OPPO compatibles, idioma, servicio y condiciones de uso",
+        "Afirmar que cualquier audífono Bluetooth es compatible",
+        "Prometer traducción ilimitada en todos los idiomas sin conexión"
+      ],
+      "ans": 0
+    },
+    {
+      "cat": "ColorOS",
+      "q": "¿Qué consejo responsable das al comparar la seguridad de ColorOS 16 y 17?",
+      "opts": [
+        "Confiar plenamente en una llamada si no aparece alerta",
+        "Usar alertas como apoyo y verificar la identidad por otra vía; no garantizan detectar todo fraude",
+        "Bloquear todas las comunicaciones que usan una voz desconocida"
+      ],
+      "ans": 1
+    },
+    {
+      "cat": "ColorOS",
+      "q": "Dos OPPO tienen ColorOS 17, pero una función AI aparece en solo uno. ¿Qué es correcto?",
+      "opts": [
+        "Prometer que las dos unidades tienen todas las funciones de 17",
+        "Cambiar la región del equipo para garantizar cualquier función",
+        "Verificar versión instalada y disponibilidad concreta en el modelo, región y servicio"
+      ],
+      "ans": 2
     }
   ]
 };
@@ -7623,7 +8006,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.44' : `${u.store} · OPPO MX V16.44`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.45' : `${u.store} · OPPO MX V16.45`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -7998,11 +8381,11 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    if(side.practiceStarted||side.practiceOutcome||side.isThinking||side.practiceAttemptToken!==token){button.disabled=false;button.textContent='Practicar con Ollie';return;}
    const topic=rec.topics[0],sub=rec.subtopics?.[0]||'';
    if(mode==='ai'){
-    side.engineTrainingFocus=rec.topics.filter(t=>['Venta','Equipos','Tecnología','ColorOS','Competencia'].includes(t)).join(' | ');
+    side.engineTrainingFocus=rec.topics.filter(t=>['Venta','Equipos','Tecnología','ColorOS','Competencia'].includes(t)).join(' | ')+(rec.topics.includes('ColorOS')?' | Diferencias ColorOS 16 vs 17 según versión y compatibilidad.':'');
     void startFreeAiBuyer();return;
    }
-   const bySub={'color-transfer':[7,10],'color-privacy':[7,10],'color-focus':[7,9],'color-simple':[10,7],'eq-camera':[0,3,9,11],'eq-battery':[1,2,5],'eq-storage':[2,7,13],'eq-performance':[13,8,2],'eq-resistance':[4,12,1],'tech-charge':[1,5,9],'tech-connect':[6,1,13],'tech-battery':[1,4,5],'tech-screen':[10,4,13],'sale-needs':[10,7,2],'sale-close':[8,2,3],'sale-price':[2,8,13],'sale-brand':[8,3,9],'sale-camera':[0,9,11]};
-   const byTopic={'Venta':[8,2,10,7],'Equipos':[0,1,2,3,11,13],'Tecnología':[4,5,6,13],'ColorOS':[7,9,10],'Competencia':[8,3,0,9]};
+   const bySub={'color-transfer':[7,10],'color-privacy':[7,10],'color-focus':[7,9],'color-simple':[10,7],'coloros17-living':[2,13],'coloros17-laminar':[13,8],'coloros17-mind-space':[2,16],'coloros17-mind-pilot':[16,2],'coloros17-mind-suggest':[9,16],'coloros17-photo-agent':[9,11],'coloros17-osee':[2,9],'coloros17-interpreter':[9,16],'coloros17-security':[7,8],'coloros17-availability':[8,2],'eq-camera':[0,3,9,11],'eq-battery':[1,2,5],'eq-storage':[2,7,13],'eq-performance':[13,8,2],'eq-resistance':[4,12,1],'tech-charge':[1,5,9],'tech-connect':[6,1,13],'tech-battery':[1,4,5],'tech-screen':[10,4,13],'sale-needs':[10,7,2],'sale-close':[8,2,3],'sale-price':[2,8,13],'sale-brand':[8,3,9],'sale-camera':[0,9,11]};
+   const byTopic={'Venta':[8,2,10,7],'Equipos':[0,1,2,3,11,13],'Tecnología':[4,5,6,13],'ColorOS':[2,9,16,7,10],'Competencia':[8,3,0,9]};
    const choices=(bySub[sub]||byTopic[topic]||[0,1,2,3]).filter(i=>CLIENT_CASES[i]);
    const pool=choices.filter(i=>i!==side.caseIdx),arr=pool.length?pool:choices;resetClientCase(arr[Math.floor(Math.random()*arr.length)]??0);
    practiceStart('client');
@@ -9510,6 +9893,7 @@ function deepVs(oppo,comp,tech){
    return `<section class="vs-viz" aria-label="Vista comercial" data-vs-panel="commercial">
     <section class="academy-vs-summary"><header class="academy-vs-summary-head"><h3>¿Por qué recomendar ${esc(oppo.name)}?</h3><p>${m.wins?m.wins+' diferencias verificadas a favor de OPPO en los parámetros comparados.':'Prestaciones y diferencias aprovechables; no son victorias inventadas.'}</p></header><div class="academy-vs-reasons">${m.primary.map(r=>academyVsReasonCard(r)).join('')}</div></section>
     <section class="academy-vs-demo"><h4>Argumento para el cliente</h4><p>${esc(m.pitch)}</p><p class="vs-note">Identifica primero qué necesita y elige el argumento que corresponde.</p></section>
+    ${academyColorVsPanel(oppo,comp,tech,true)}
     ${m.losses.length?`<aside class="academy-vs-rival-note"><strong>Reconoce al rival:</strong> ${esc(m.losses.slice(0,3).join(' · '))}${m.losses.length>3?' y '+(m.losses.length-3)+' más':''}. Consulta los detalles en la vista técnica.</aside>`:''}
     <button type="button" class="academy-vs-link" onclick="academyVsSetView('technical',true)">Ver comparación técnica →</button>
     ${m.remaining.length?`<details class="vs-summary-details"><summary>Más argumentos de venta (${m.remaining.length})</summary><div class="academy-vs-reasons">${m.remaining.map(r=>academyVsReasonCard(r,true)).join('')}</div></details>`:''}
@@ -9525,7 +9909,7 @@ function deepVs(oppo,comp,tech){
    const cat=ACADEMY_VS_CATEGORIES.find(c=>c.id===category)||ACADEMY_VS_CATEGORIES[0];
    const rows=academyVsAllRows(oppo,comp,tech).filter(r=>academyVsCategoryOf(r)===cat.id);
    if(cat.id==='connection'&&!rows.some(r=>r.label==='Conectividad móvil'))rows.unshift(academyVsConnectionFallback(oppo,comp,tech));
-   return `<div class="academy-vs-cat-title"><h3>${esc(cat.name)}</h3><span>${cat.id==='processor'?'CPU y GPU':rows.length+' '+(rows.length===1?'apartado':'apartados')}</span></div><div class="vs-cards">${cat.id==='processor'?academyVsProcessor(oppo,comp,tech):''}${rows.map(r=>academyVsCard(r,oppo,comp)).join('')}</div>`;
+   return `<div class="academy-vs-cat-title"><h3>${esc(cat.name)}</h3><span>${cat.id==='processor'?'CPU y GPU':rows.length+' '+(rows.length===1?'apartado':'apartados')}</span></div>${cat.id==='software'?academyColorVsPanel(oppo,comp,tech):''}<div class="vs-cards">${cat.id==='processor'?academyVsProcessor(oppo,comp,tech):''}${rows.map(r=>academyVsCard(r,oppo,comp)).join('')}</div>`;
   }
   function academyVsTechnicalPanel(oppo,comp,tech){
    const rows=academyVsAllRows(oppo,comp,tech),counts={oppo:0,rival:0,equal:0,review:0};
@@ -10290,8 +10674,7 @@ function deepVs(oppo,comp,tech){
    `;
   }
 
-  function renderLearnColorOS() {
-   const box = document.getElementById('learn-content');
+  function renderLegacyColorOS(box) {
    const fn = COLOROS_FUNCTIONS[state.colorOsIdx] || COLOROS_FUNCTIONS[0];
 
    box.innerHTML = `
@@ -10739,6 +11122,7 @@ function deepVs(oppo,comp,tech){
 
   function buildOllieDynamicReply(rawText) {
    const q = rawText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+   if(/color\s*os\s*(16|17)|living flow|laminar flow|mind pilot|mind suggest|photo agent|\bosee\b|voz sintetica/.test(q)){const f=ACADEMY_COLOR_CONTENT.find(x=>q.includes(x.name.toLowerCase().split(' y ')[0]));const m=detectOllieModel(q);return (m?academyColorModelNote(m)+'\n':'')+(f?f.name+'\nColorOS 16: '+f.v16+'\nColorOS 17: '+f.v17+'\nBeneficio: '+f.benefit:ACADEMY_COLOR_CONTENT.slice(0,7).map(x=>x.name+': '+(/color\s*os\s*16/.test(q)&&!/color\s*os\s*17/.test(q)?x.v16:/color\s*os\s*16/.test(q)&&/color\s*os\s*17/.test(q)?'16: '+x.v16+'\n17: '+x.v17:x.v17)).join('\n'))+'\n'+ACADEMY_COLOR_LIMIT+'\n'+ACADEMY_COLOR_SOURCE_17;}
    const model = detectOllieModel(q);
    const comp = detectOllieCompetitor(q);
 
@@ -10779,7 +11163,7 @@ function deepVs(oppo,comp,tech){
    if (!Array.isArray(OPPO_MODELS)) return '';
    return OPPO_MODELS.map((m) => (
     `- ${m.name} (${m.segment}): ${m.tagline} | Cámaras: ${m.vsMetrics.cam} | Batería: ${m.vsMetrics.bat} | Resistencia: ${m.vsMetrics.res}`
-   )).join('\n');
+   )).join('\n')+'\n'+academyColorAiReference();
   }
 
   async function submitOllieQuestion(e) {
@@ -11161,8 +11545,8 @@ function deepVs(oppo,comp,tech){
     },
     {
      key: 'Cámara y Retrato',
-     words: ['camara', 'mp', 'zoom', 'telefoto', 'periscopico', 'ois', 'estabilizacion', 'hasselblad', 'retrato', 'selfie', 'frontal', '50', '200', '100°', '100 grados', 'lupo', 'angular', 'uga', 'macro', '60x', '120x', 'foto', 'fotos', 'video'],
-     specWords: ['50 mp', '50mp', '200 mp', '200mp', '3.5x', '3x', 'ois', 'hasselblad', 'periscopico', 'telefoto', 'frontal', '100'],
+     words: ['camara', 'mp', 'zoom', 'telefoto', 'periscopico', 'ois', 'estabilizacion', 'hasselblad', 'retrato', 'selfie', 'frontal', '50', '200', '100°', '100 grados', 'lupo', 'angular', 'uga', 'macro', '60x', '120x', 'foto', 'fotos', 'video', 'photo agent', 'style match'],
+     specWords: ['50 mp', '50mp', '200 mp', '200mp', '3.5x', '3x', 'ois', 'hasselblad', 'periscopico', 'telefoto', 'frontal', '100', 'photo agent', 'style match'],
      gain: 26
     },
     {
@@ -11173,8 +11557,8 @@ function deepVs(oppo,comp,tech){
     },
     {
      key: 'Pantalla, Audio y Chip',
-     words: ['pantalla', 'amoled', 'ltpo', '120hz', '120 hz', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', 'ram', '256', '512', 'gb', 'fluidez', 'coloros', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'dynaudio', 'ia', 'eraser'],
-     specWords: ['amoled', 'ltpo', '120', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', '256', '512', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'coloros', 'eraser'],
+     words: ['pantalla', 'amoled', 'ltpo', '120hz', '120 hz', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', 'ram', '256', '512', 'gb', 'fluidez', 'coloros', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'dynaudio', 'ia', 'eraser', 'living flow', 'laminar flow', 'mind space', 'mind pilot', 'mind suggest', 'osee', 'interprete simultaneo', 'voz sintetica'],
+     specWords: ['amoled', 'ltpo', '120', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', '256', '512', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'coloros', 'eraser', 'living flow', 'laminar flow', 'mind space', 'mind pilot', 'mind suggest', 'osee','interprete simultaneo','voz sintetica'],
      gain: 26
     }
    ];
@@ -11313,9 +11697,9 @@ function deepVs(oppo,comp,tech){
    return {reply:raw,decision:'continue',unstructured:true};
   }
   async function freeAiCall(s,model,opening,raw=''){
-   const modelSummary=model.name+' · '+model.tagline+' · '+model.vsMetrics.cam+' · '+model.vsMetrics.bat+' · '+model.vsMetrics.res+' · '+model.heroBenefit;
+   const modelSummary=model.name+' · '+model.tagline+' · '+model.vsMetrics.cam+' · '+model.vsMetrics.bat+' · '+model.vsMetrics.res+' · '+model.heroBenefit+' · '+academyColorAiReference(model);
    const history=s.messages.slice(-30).map(m=>({role:m.from==='user'?'advisor':'buyer',text:m.text}));
-   const answer=await withTimeout(invokeOppoAiFunction({mode:'free_buyer_v1',phase:opening?'opening':'turn',question:opening?'Genera un cliente nuevo':raw,trainingFocus:opening?s.engineTrainingFocus||'':undefined,buyerPersona:s.freeCase?.persona,buyerNeed:s.freeCase?.needDescription,rivalModel:s.freeCase?.rivalName,focusedModel:modelSummary,history,seed:opening?Math.random().toString(36).slice(2):undefined}),25000);
+   const answer=await withTimeout(invokeOppoAiFunction({mode:'free_buyer_v1',phase:opening?'opening':'turn',question:opening?'Genera un cliente nuevo':raw,trainingFocus:opening?(s.engineTrainingFocus|| (Math.random()<.28?'ColorOS 16 vs 17: consulta por edición, productividad o compatibilidad; pide verificar si el dispositivo incluye la función.':'')):undefined,buyerPersona:s.freeCase?.persona,buyerNeed:s.freeCase?.needDescription,rivalModel:s.freeCase?.rivalName,focusedModel:modelSummary,history,seed:opening?Math.random().toString(36).slice(2):undefined}),25000);
    const ai=aiBuyerJson(answer);if(ai.unstructured)throw Error('Respuesta sin datos estructurados');return ai;
   }
   async function startFreeAiBuyer(){
@@ -11407,8 +11791,8 @@ function deepVs(oppo,comp,tech){
     },
     {
      key: 'Cámara y Retrato',
-     words: ['camara', 'mp', 'zoom', 'telefoto', 'periscopico', 'ois', 'estabilizacion', 'hasselblad', 'retrato', 'selfie', 'frontal', '50', '200', '100°', '100 grados', 'lupo', 'angular', 'uga', 'macro', '60x', '120x', 'foto', 'fotos', 'video'],
-     specWords: ['50 mp', '50mp', '200 mp', '200mp', '3.5x', '3x', 'ois', 'hasselblad', 'periscopico', 'telefoto', 'frontal', '100']
+     words: ['camara', 'mp', 'zoom', 'telefoto', 'periscopico', 'ois', 'estabilizacion', 'hasselblad', 'retrato', 'selfie', 'frontal', '50', '200', '100°', '100 grados', 'lupo', 'angular', 'uga', 'macro', '60x', '120x', 'foto', 'fotos', 'video', 'photo agent', 'style match'],
+     specWords: ['50 mp', '50mp', '200 mp', '200mp', '3.5x', '3x', 'ois', 'hasselblad', 'periscopico', 'telefoto', 'frontal', '100', 'photo agent', 'style match']
     },
     {
      key: 'Resistencia IP69/Militar',
@@ -11417,8 +11801,8 @@ function deepVs(oppo,comp,tech){
     },
     {
      key: 'Pantalla, Audio y Chip',
-     words: ['pantalla', 'amoled', 'ltpo', '120hz', '120 hz', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', 'ram', '256', '512', 'gb', 'fluidez', 'coloros', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'dynaudio', 'ia', 'eraser'],
-     specWords: ['amoled', 'ltpo', '120', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', '256', '512', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'coloros', 'eraser']
+     words: ['pantalla', 'amoled', 'ltpo', '120hz', '120 hz', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', 'ram', '256', '512', 'gb', 'fluidez', 'coloros', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'dynaudio', 'ia', 'eraser', 'living flow', 'laminar flow', 'mind space', 'mind pilot', 'mind suggest', 'osee', 'interprete simultaneo', 'voz sintetica'],
+     specWords: ['amoled', 'ltpo', '120', 'nits', '3600', '1400', '1200', '1125', 'snapdragon', 'dimensity', '256', '512', 'trinity', 'linkboost', 'beaconlink', 'dirac', 'coloros', 'eraser', 'living flow', 'laminar flow', 'mind space', 'mind pilot', 'mind suggest', 'osee','interprete simultaneo','voz sintetica']
     }
    ];
 
@@ -13581,7 +13965,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.44').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.45').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
      el('p','Quiero conocerte mejor para ayudarte a crecer. Tus resultados solo los verá el personal autorizado de capacitación.').style.cssText='margin:8px 0;color:#365044';
@@ -13598,7 +13982,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function question(data,choose){
      base();
-     el('p',`${data.bank_version===2?'Diagnóstico aplicado · ':''}Pregunta ${data.index} de ${data.total??15}`).style.cssText='margin-top:12px;color:#008e4b;font-weight:bold';const bar=el('progress','');bar.max=data.total??15;bar.value=data.index-1;bar.style.cssText='width:100%;accent-color:#008e4b';
+     el('p',`${data.bank_version>=2?'Diagnóstico aplicado · ':''}Pregunta ${data.index} de ${data.total??15}`).style.cssText='margin-top:12px;color:#008e4b;font-weight:bold';const bar=el('progress','');bar.max=data.total??15;bar.value=data.index-1;bar.style.cssText='width:100%;accent-color:#008e4b';
      el('h3',data.question).style.cssText='font-size:20px;font-weight:bold;margin:12px 0';
      [...data.options,'No lo sé'].forEach((v,i)=>{const b=button(v,()=>choose(i),true);b.style.textAlign='left';b.style.fontWeight='500';});
      if(preview)button('Cerrar vista previa',()=>panel.remove(),true);
@@ -13922,7 +14306,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.44',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.45',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
