@@ -248,7 +248,7 @@ begin
   if (select count(*) from academy_arena_online.challenges c where c.sender=caller and c.created_at>now()-interval '1 minute')>=5 then raise exception 'Espera un minuto antes de enviar otro reto';end if;
   if (select count(*) from academy_arena_online.challenges c where c.sender=caller and c.status='pending' and c.expires_at>now())>=5 then raise exception 'Ya tienes cinco retos pendientes';end if;
   perform academy_arena_online.settle_due(array[caller,dest],nowms);
-  if coalesce((args->>'async')::boolean,false) or not academy_arena_online.is_present(dest) then
+  if args->>'client_async'='true' and (coalesce((args->>'async')::boolean,false) or not academy_arena_online.is_present(dest)) then
    insert into academy_arena_online.challenges(sender,recipient,map,mode,expires_at) values(caller,dest,args->>'map',academy_arena_online.mode(args->>'mode'),now()+interval '48 hours') returning * into ch;
    r:=academy_arena_online.async_start_room(ch,0,nowms);
    return jsonb_build_object('id',ch.id,'status','accepted','async',true,'room',academy_arena_online.view_room(r,0,nowms));
@@ -273,6 +273,7 @@ begin
   if caller=ch.sender then update academy_arena_online.challenges c set seen_sender=true where c.id=ch.id;end if;
   perform academy_arena_online.settle_due(array[caller],nowms);
   select * into r from academy_arena_online.rooms x where x.id=ch.room_id;
+  if r.state->>'async'='true' and r.status='playing' and args->>'client_async' is distinct from 'true' then raise exception 'Actualiza Academy para jugar partidas por turnos'; end if;
   return academy_arena_online.view_room(r,case when caller=r.p1 then 0 else 1 end,nowms);
  end if;
  if ch.status<>'pending' or ch.expires_at<=now() then raise exception 'Este reto ya no está pendiente';end if;
@@ -285,7 +286,8 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(least(ch.sender,ch.recipient)::text,5221));
   perform pg_advisory_xact_lock(hashtextextended(greatest(ch.sender,ch.recipient)::text,5221));
   perform academy_arena_online.settle_due(array[ch.sender,ch.recipient],nowms);
-  if action='start_async' or not academy_arena_online.is_present(ch.sender) then
+  if action='start_async' and args->>'client_async' is distinct from 'true' then raise exception 'Actualiza Academy para jugar partidas por turnos'; end if;
+  if args->>'client_async'='true' and (action='start_async' or not academy_arena_online.is_present(ch.sender)) then
    r:=academy_arena_online.async_start_room(ch,case when caller=ch.sender then 0 else 1 end,nowms);
    return academy_arena_online.view_room(r,case when caller=ch.sender then 0 else 1 end,nowms);
   end if;
@@ -431,6 +433,7 @@ begin
  s:=r.state;prev:=s;
  if r.status='playing' then s:=academy_arena_online.question_context(s,r.id,r.p1,r.p2);end if;
  if r.status='playing' and s->>'async'='true' then
+  if args->>'client_async' is distinct from 'true' then raise exception 'Actualiza Academy para jugar partidas por turnos'; end if;
   -- No existing realtime timer or action can run on a turn-based room.
   nowms:=floor(extract(epoch from clock_timestamp())*1000)::bigint;
   s:=academy_arena_online.async_tick(s,m,nowms);

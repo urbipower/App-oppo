@@ -12263,7 +12263,7 @@ const arenaOnlineKey=()=>academySessionRole()&&academyVerifiedAccess?.id?academy
 const arenaOnlineAllowed=()=>!!arenaOnlineKey()&&arenaOnlineCap===arenaOnlineKey();
 const arenaAnyAllowed=()=>academyArenaAllowed()||arenaOnlineAllowed();
 function arenaOnlineStop(){if(arenaOnlineTimer){clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;}arenaOnlineRoom=null;arenaOnlineViewToken++;}
-const arenaOnlineRpc=(action,args={})=>academyPathRpc('academy_arena_online_api',{p_action:action,p_args:args});
+const arenaOnlineRpc=(action,args={})=>academyPathRpc('academy_arena_online_api',{p_action:action,p_args:{...args,client_async:true}});
 async function arenaOnlineCheck(){
  const key=arenaOnlineKey();if(!key)return false;if(arenaOnlineCap===key)return true;
  if(arenaOnlinePending?.key===key)return arenaOnlinePending.promise;
@@ -12275,7 +12275,7 @@ function arenaResultIllustration(host,won,caption){
 }
 // Direct beta challenges. Server persists each invitation; no push permission or device token needed.
 let arenaChallengeTimer=null,arenaChallengePollKey=null,arenaChallengeBusy=false,arenaChallengeRows=[],arenaChallengeSeen=new Set(),arenaChallengeLastPoll=0,arenaChallengeErrors=0;
-const arenaChallengeRpc=(action,args={})=>academyPathRpc('academy_arena_challenge_api',{p_action:action,p_args:args});
+const arenaChallengeRpc=(action,args={})=>academyPathRpc('academy_arena_challenge_api',{p_action:action,p_args:{...args,client_async:true}});
 const arenaChallengeMap=id=>ARENA_MAPS.find(m=>m.id===id)?.name||id;
 const arenaAsyncDue=t=>new Date(Number(t)).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'});
 const arenaChallengeSignature=r=>r.id+':'+r.status+(r.async?':'+r.turn_serial:'');
