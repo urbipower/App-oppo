@@ -1,0 +1,51 @@
+name: Arena V16.52 validation
+on:
+  push:
+    branches:
+      - test/arena-async-v1652
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: academy_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: academy_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: PostgreSQL isolated fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/arena-async/test-async-db.sql
+      - name: JavaScript regressions
+        run: |
+          node --check academy-v1652.js
+          node tests/test-logic.cjs
+          node tests/test-nav.cjs
+          node tests/test-async-ui.cjs
+          npm run build
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Browser integration
+        run: node tests/test-async-browser.cjs
