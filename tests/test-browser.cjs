@@ -44,6 +44,36 @@ await page.locator('#academyModelTrigger-coloros').click();assert.ok(await page.
 await page.locator('#academyModelTrigger-coloros').click();await page.locator('#academyModelPicker .ac-model-option').nth(1).click();assert.equal(await page.locator('#academyModelTrigger-coloros').innerText().then(t=>t.split('⌄')[0].trim()),await page.evaluate(()=>OPPO_MODELS[0].name));
 assert.equal(await page.locator('#learn-content #academyColorModel').count(),0);pass('ColorOS: simuladores siempre abiertos, controles y selector personalizado');
 await page.evaluate(()=>{academyColorSectionSet('library');academyColorLibraryPick(ACADEMY_COLOR_LIBRARY.find(f=>f.demo).id)});assert.equal(await page.locator('#academyColorLibraryDetail .ac-os-demo').evaluate(n=>n.tagName),'SECTION');
+
+const library=page.locator('.ac-os-library'),category=page.locator('#academyModelTrigger-color-category'),func=page.locator('#academyModelTrigger-color-function');
+assert.equal(await library.locator('.ac-os-lib-controls button').count(),2);
+assert.equal(await library.locator('.ac-os-lib-cats,.ac-os-lib-items').count(),0);
+for(const width of [320,360,390,500]){
+ await page.setViewportSize({width,height:844});
+ for(const dark of [false,true]){
+  await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);
+  const geometry=await library.locator('.ac-os-lib-controls').evaluate(el=>{
+   const r=el.getBoundingClientRect(),b=[...el.querySelectorAll('button')].map(n=>n.getBoundingClientRect());
+   return {fits:r.left>=0&&r.right<=innerWidth,compact:r.height<=100,aligned:Math.abs(b[0].top-b[1].top)<1&&b[0].right<=b[1].left,targets:b.every(n=>n.height>=44),beforeDemo:r.bottom<=document.getElementById('academyColorLibraryDetail').getBoundingClientRect().top};
+  });
+  assert.ok(Object.values(geometry).every(Boolean),JSON.stringify({width,dark,geometry}));
+ }
+}
+await page.evaluate(()=>document.documentElement.classList.remove('dark'));
+await page.setViewportSize({width:390,height:844});
+await category.click();assert.ok(await page.locator('#academyModelPicker').evaluate(n=>n.open));await page.evaluate(()=>window.academyHandleBack());assert.equal(await page.locator('#academyModelPicker').count(),0);
+const categories=await page.evaluate(()=>ACADEMY_COLOR_LIBRARY_CATEGORIES.map(([id,name])=>({id,name,functions:ACADEMY_COLOR_LIBRARY.filter(f=>f.cat===id).map(({id,name})=>({id,name}))})));
+for(const [i,cat] of categories.entries()){
+ await category.click();assert.deepEqual(await page.locator('#academyModelPicker .ac-model-option span:first-child').allTextContents(),categories.map(c=>c.name));
+ await page.locator('#academyModelPicker .ac-model-option').nth(i).click();
+ assert.equal(await page.evaluate(()=>academyColorLibraryCat),cat.id);
+ await func.click();assert.deepEqual(await page.locator('#academyModelPicker .ac-model-option span:first-child').allTextContents(),cat.functions.map(f=>f.name));
+ await page.locator('#academyModelPicker .ac-model-option').last().click();assert.equal(await page.evaluate(()=>academyColorLibraryId),cat.functions.at(-1).id);
+ assert.equal(await library.locator('#academyColorLibraryDetail h3').innerText(),cat.functions.at(-1).name);
+ assert.ok(await library.locator('#academyColorLibraryDetail .ac-os-demo,#academyColorLibraryDetail .ac-os-lib-old-sim').isVisible());
+}
+pass('ColorOS: dos selectores en una sola fila a 320–500 px, todas las categorías y funciones, detalle inmediato, tema claro/oscuro y gesto de volver');
+
 await page.evaluate(()=>switchMainTab('ollie'));assert.equal(await page.locator('button[onclick^="askOllieFaq"]').count(),3);
 await page.locator('#ollieInput').fill('Texto sin enviar');await page.locator('#academyModelTrigger-ollie').click();await page.locator('#academyModelPicker .ac-model-option').nth(2).click();assert.equal(await page.locator('#ollieInput').inputValue(),'Texto sin enviar');
 assert.equal(await page.evaluate(()=>state.ollieFocusModelId),await page.evaluate(()=>OPPO_MODELS[1].id));

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('academy-v1650.js','utf8');
+const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('academy-v1651.js','utf8');
 const nav=html.match(/<nav aria-label="Navegación principal"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(nav);
 const tabs=['home','learn','ollie','practice','profile'];
