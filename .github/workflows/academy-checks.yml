@@ -1,0 +1,70 @@
+name: Academy - pruebas sin despliegue
+on:
+  push:
+    branches:
+      - 'stability-*'
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+concurrency:
+  group: academy-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Validar scripts y progreso simulado
+        run: |
+          node --check academy-v1649.js
+          node tests/test-nav.cjs
+          node tests/test-logic.cjs
+          node tests/test-edge.cjs
+      - name: Preparar Chromium y estilos para prueba local
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+          curl --fail --silent --show-error --location --retry 2 https://cdn.tailwindcss.com/3.4.17 -o /tmp/academy-tailwind.js
+      - name: Navegador real con API local simulada
+        env:
+          ACADEMY_TAILWIND_JS: /tmp/academy-tailwind.js
+        run: node tests/test-browser.cjs
+  postgres:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: academy_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: academy_ci_local_only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d academy_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Comprobar migración, RLS y límites con registros ficticios
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: academy_ci_local_only
+          PGDATABASE: academy_ci
+        run: psql -v ON_ERROR_STOP=1 -f tests/test-db.sql

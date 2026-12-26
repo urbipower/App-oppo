@@ -35,6 +35,11 @@ Esta rama no modifica los datos de producción. No aplicar la migración ni desp
 - `node tests/test-browser.cjs` desde raíz: necesita Playwright y Chromium instalados. **Pendiente de ejecución:** el binario de Chromium del entorno no estaba disponible. Se sirven respuestas falsas en las pruebas: nunca usar cuentas de promotores reales.
 - Pendiente: ensayo de login/recuperación y registro reales con cuentas de ensayo, sesión de dos usuarios en Arena, permisos por rol, reportes, integración IA y carga en entorno aislado (300 y luego 3000 usuarios modelados, no contra producción). Validar SQL con copia de prueba, no ejecutar directamente en producción antes de estas pruebas.
 
+## CI permanente
+- `.github/workflows/academy-checks.yml` ejecuta las pruebas en ramas `stability-*` y solicitudes a main, solo cuando el repositorio es público. Ejecutores estándar, sin artefactos, cachés, secretos, credenciales de producción ni despliegues.
+- Chromium con estilos reales y red externa bloqueada, salvo los archivos estáticos previamente descargados por CI; el servidor de datos se simula. PostgreSQL 17 desechable verifica únicamente los objetos afectados por la migración (fixtures ficticios, idempotencia, progreso, RLS y rate limit, 3,000 identidades sintéticas; no equivale a 3,000 conexiones simultáneas).
+- No es una integración completa con el esquema/auth/Edge Functions de producción. La publicación sigue condicionada a las pruebas de integración, disponibilidad de backup y revisión del despliegue.
+
 ## Orden de despliegue una vez aprobado
 1. Verificar backup recuperable, dominio permitido y rama base sin cambios incompatibles.
 2. Aplicar SQL de forma transaccional; verificar índices, permisos de rate_limit y RLS, sin cambiar perfiles ni calificaciones.
