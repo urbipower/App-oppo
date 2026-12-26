@@ -1,0 +1,16 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const entry=html.match(/<script\s+defer\s+src="\.\/(academy-v\d+\.js)"\s*>/);
+assert.ok(entry,'Cannot find the versioned Academy JS entry in index.html');
+const www=path.join(root,'www');
+fs.mkdirSync(www,{recursive:true});
+for(const f of ['index.html',entry[1]])fs.copyFileSync(path.join(root,f),path.join(www,f));
+const assets=path.join(root,'assets');
+assert.ok(fs.existsSync(assets),'Academy assets are missing');
+fs.cpSync(assets,path.join(www,'assets'),{recursive:true});
+const js=fs.readFileSync(path.join(www,entry[1]),'utf8');
+const required=new Set((html+'\n'+js).match(/assets\/v\d+\/[a-z0-9-]+\.webp/g)||[]);
+assert.ok(required.size>0,'No versioned assets found');
+for(const f of required)assert.ok(fs.existsSync(path.join(www,f)),'Missing packaged asset: '+f);
+console.log('OK Android/web bundle: HTML, '+entry[1]+', '+required.size+' referenced WebP files.');

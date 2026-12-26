@@ -4,7 +4,7 @@
   "description": "OPPO Academy MX - Entrenamiento y Coach Comercial IA",
   "private": true,
   "scripts": {
-    "build": "mkdir -p www && cp index.html www/index.html"
+    "build": "node scripts/build-web.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -14,3 +14,4 @@
     "@capacitor/cli": "^6.0.0"
   }
 }
+

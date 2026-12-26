@@ -25,6 +25,7 @@ jobs:
           node-version: '22'
       - name: Validar scripts y progreso simulado
         run: |
+          npm run build
           node --check academy-v1649.js
           node tests/test-nav.cjs
           node tests/test-logic.cjs
