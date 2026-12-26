@@ -68,3 +68,44 @@ jobs:
           PGPASSWORD: academy_ci_local_only
           PGDATABASE: academy_ci
         run: psql -v ON_ERROR_STOP=1 -f tests/test-db.sql
+  supabase-auth:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.79.0
+      - name: Entorno de Supabase local, sin conectar a producción
+        run: |
+          mkdir -p "$RUNNER_TEMP/academy-local"
+          cd "$RUNNER_TEMP/academy-local"
+          supabase init
+          supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          supabase status -o env > "$RUNNER_TEMP/academy-local.env"
+      - name: Sesiones reales de ensayo y RPC de seguridad
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/academy-local.env"
+          set +a
+          case "$DB_URL" in
+            postgres*://*@127.0.0.1:*|postgres*://*@localhost:*) ;;
+            *) echo "Refusing non-local database"; exit 1 ;;
+          esac
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/test-supabase-fixture.sql
+          node tests/test-supabase-auth.cjs
+      - name: Eliminar entorno temporal y registros ficticios
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/academy-local" ]; then
+            cd "$RUNNER_TEMP/academy-local"
+            supabase stop --no-backup || true
+          fi
