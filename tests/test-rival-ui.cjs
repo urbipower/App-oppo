@@ -1,0 +1,48 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+class El{
+ constructor(tag='div'){this.tagName=tag;this.children=[];this.style={setProperty(){}};this.dataset={};this.attributes={};this.className='';this.classList={add:(c)=>this.className+=' '+c,remove:()=>{},contains:c=>this.className.split(' ').includes(c),toggle:()=>{}};this.hidden=false;this.disabled=false;this.connected=true;this.value='';this.textContent='';}
+ append(...xs){for(const x of xs){if(x&&typeof x==='object'){x.parent=this;x.connected=true;}this.children.push(x)}}
+ replaceChildren(...xs){for(const x of this.children)if(x&&typeof x==='object')x.connected=false;this.children=[];this.append(...xs)}
+ setAttribute(k,v){this.attributes[k]=v} removeAttribute(k){delete this.attributes[k]} addEventListener(){} removeEventListener(){} focus(){}
+ remove(){this.connected=false;if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
+ get isConnected(){return this.connected&&(!this.parent||this.parent.isConnected)}
+ getBoundingClientRect(){return {width:0,height:0,left:0,top:0}}
+ querySelectorAll(sel){return this.children.flatMap(x=>x instanceof El?[...(x.matches(sel)?[x]:[]),...x.querySelectorAll(sel)]:[])}
+ matches(sel){return sel==='button'?this.tagName==='button':sel.startsWith('.')?this.className.split(' ').includes(sel.slice(1)):sel.startsWith('#')?this.id===sel.slice(1):sel.startsWith('[data-online-tab=')?this.dataset.onlineTab==='inbox':false}
+ querySelector(sel){return this.querySelectorAll(sel)[0]||null}
+}
+const body=new El('body'),doc={body,documentElement:new El('html'),hidden:false,createElement:t=>new El(t),createTextNode:s=>s,getElementById:id=>body.querySelector('#'+id),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s),addEventListener(){},removeEventListener(){}};
+let room,rows=[],calls=[],target,store=new Map();const stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,{p_action:a,p_args:args}={})=>{
+ calls.push({name,a,args});
+ if(name==='academy_arena_online_access')return {data:true,error:null};
+ if(name==='academy_arena_challenge_api'){
+  if(a==='directory')return {data:[{id:'rival',name:'Ríval',online:false,role:'promoter'},{id:'sup',name:'Adrián',online:true,role:'supervisor'},{id:'master',name:'Usuario Máster',role:'master',online:true}],error:null};
+  if(a==='send')return {data:{async:true,room},error:null};
+  if(a==='inbox')return {data:rows,error:null};
+ }
+ if(name==='academy_arena_online_api'){
+  if(a==='list')return {data:{rooms:[{...room,mine:true,awaiting_you:room.turn===0,p1:'Yo',p2:'Rival'}]},error:null};
+  if(a==='target')room.attempt={i:args.target,need:1,done:0,q:{category:'ColorOS',q:'Pregunta de territorio',opts:['A','B','C','D'],token:'t1'}};
+  if(a==='answer'){room.attempt=null;room.turn=1;room.turn_serial++;room.owners[target]=0;room.stats={total:1,correct:1};}
+  if(a==='open_question'){room.duel={...room.duel,phase:'question',start:Date.now(),deadline:Date.now()+15000,q:{category:'ColorOS',q:'Pregunta de disputa',opts:['A','B','C','D'],token:'t2'}};}
+  return {data:JSON.parse(JSON.stringify({...room,now:Date.now()})),error:null};
+ }
+ return {data:[],error:null};
+ },from(){const q={select(){return q},eq(){return q},in(){return q},then(a,b){return Promise.resolve({data:[],error:null}).then(a,b)}};return q}}}};
+const ctx={document:doc,navigator:{onLine:true,vibrate(){}},location:{href:'https://urbipower.github.io/App-oppo/'},history:{replaceState(){},pushState(){}},localStorage:stash,sessionStorage:stash,URL,URLSearchParams,Date,Math,console,performance,crypto:require('node:crypto').webcrypto,screen:{width:390,height:844},setInterval:()=>100,clearInterval(){},setTimeout,clearTimeout,requestAnimationFrame:()=>100,cancelAnimationFrame(){},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),academyBootReady(){},supabase,confirm:()=>true};ctx.window=ctx;vm.createContext(ctx);const run=x=>vm.runInContext(x,ctx);
+run(fs.readFileSync('academy-v1653.js','utf8'));
+const flush=()=>new Promise(r=>setTimeout(r,10));
+function flatten(e=body){return [e,...e.children.flatMap(x=>x instanceof El?flatten(x):[])]}
+function btn(t){return flatten().find(e=>e.tagName==='button'&&e.textContent===t&&e.isConnected)}
+function has(t){return flatten().some(e=>e.isConnected&&e.textContent.includes(t))}
+(async()=>{
+ run("state.user=defaultUserData({name:'Test',store:'Demo',email:'test@example.invalid',starterOllie:'rana'});academyEpoch=7;academyVerifiedAccess={id:'mock',email:state.user.email,epoch:7,role:'promoter'};arenaOnlineCap=arenaOnlineKey();academyArenaOverlay=arenaEl('section',null,document.body);");
+ const m=run("ARENA_MAPS.find(x=>x.mode==='territory')");const own=m.regions.map(r=>r.base==='player'?0:r.base==='ai'?1:-1);target=m.regions.findIndex((r,i)=>own[i]===-1&&r.neighbors.some(j=>own[j]===0));
+ room={id:'test',map:m.id,mode:'territory',async:true,status:'playing',side:0,mine:'Yo',opponent:'Rival',owners:own,stats:{total:0,correct:0},area:5,winner:null,duel:null,attempt:null,turn:0,turn_count:0,turn_serial:1,turn_deadline:Date.now()+172800000,now:Date.now()};
+ run("arenaChallengeComposer('territory')");await flush();assert(!has('Por turnos'));assert(!has('Usuario Máster'));const choose=flatten().find(e=>e.className==='ara-rival-trigger');choose.onclick();const search=flatten().find(e=>e.attributes['aria-label']==='Buscar participante');search.value='rival';search.oninput();assert(!has('Adrián'));const option=flatten().find(e=>e.attributes['aria-label']==='Ríval, Promotor');assert(option);option.onclick();assert.equal(choose.attributes['aria-expanded'],'false');await btn('Enviar reto').onclick();assert.equal(calls.find(c=>c.a==='send').args.recipient,'rival');assert.equal(calls.find(c=>c.a==='send').args.async,undefined);await flush();assert(has('Es tu turno'));assert(has('48 horas'));
+ const sel=flatten().find(e=>e.attributes['aria-label']==='Elegir territorio');sel.value=String(target);sel.onchange();btn('Conquistar').onclick();await flush();assert(has('Pregunta de territorio'));btn('A').onclick();await flush();assert(has('Turno de Rival'));assert(!btn('Conquistar'));btn('Volver a mis partidas').onclick();await flush();assert(has('Turno del rival'));
+ room.turn=0;room.duel={i:target,attacker:1,defender:0,round:1,need:1,score:[0,0],phase:'await_open',submitted:false};ctx.demo=room;run("arenaOnlineOpenRoom(demo.id,demo)");assert(btn('Responder más tarde'));assert(!has('Pregunta de disputa'));btn('Responder').onclick();await flush();assert(has('Pregunta de disputa'));
+ run("academyArenaClose();arenaChallengeStop();arenaChallengePollKey=arenaOnlineKey()");rows=[{id:'challenge',async:true,direction:'received',status:'accepted',room_status:'playing',awaiting_you:true,turn_serial:3,turn_deadline:room.turn_deadline,name:'Rival',map:room.map,mode:room.mode,created_at:new Date().toISOString(),room_id:room.id}];await run("arenaChallengePoll(true)");assert(has('Turno pendiente contra Rival'));assert(run("arenaChallengeAlerts(arenaChallengeRows).length")===1);assert.notEqual(run("arenaChallengeSignature(arenaChallengeRows[0])"),run("arenaChallengeSignature({...arenaChallengeRows[0],turn_serial:4})"));
+ run("academyArenaOverlay=arenaEl('section',null,document.body)");room.async=false;room.duel=null;room.ends_at=Date.now()+600000;ctx.demo=room;run("arenaOnlineOpenRoom(demo.id,demo)");assert(!has('CONQUISTA POR TURNOS'));assert(btn('Abandonar partida'));console.log('PASS: async create, capture, saved turn, resume, hidden duel question, pending notice, distinct turn alerts, live room rendering (simulated DOM/RPC).');
+})().catch(e=>{console.error(e);process.exit(1)});

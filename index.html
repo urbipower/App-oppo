@@ -42,7 +42,7 @@
  html.dark #bootSplashOverlay{background:#091712;color:#e7f3eb}
  html.dark #academyBootStatus,html.dark #bootSplashOverlay small{color:#b0c5b8}
  </style>
- <link rel="preload" href="./academy-v1652.js" as="script" />
+ <link rel="preload" href="./academy-v1653.js" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -566,6 +566,21 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 .ara-btn:disabled{opacity:.42;cursor:default}.ara-btn-primary{background:#187c4c;border-color:#27985e;color:white}.ara-btn-gold{background:#574526;border-color:#d9b970;color:#f9dea1}.ara-btn-danger{background:#4c2c2c;border-color:#855354;color:#ffd2cf}.ara-btn[aria-pressed=true]{background:#355440;border-color:#77b98a;color:#e9ffef}
 .ara-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ara-row>.ara-btn{flex:1;min-width:0}.ara-section{display:grid;gap:10px;padding:13px;background:#192423;border:1px solid #34423d;border-radius:16px}.ara-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ara-menu>button{border:1px solid #405348;background:#1b2924;border-radius:15px;text-align:left;padding:14px;min-height:110px;display:flex;flex-direction:column;gap:8px;cursor:pointer}.ara-menu strong{font-size:18px;color:#f5f6ef}.ara-menu span{font-size:12px;color:#b1c1b8;line-height:1.35}
 .ara-maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ara-mapchoice{padding:0;overflow:hidden;text-align:left;display:grid;background:#23302d;border:1px solid #4a5750;border-radius:12px;cursor:pointer;min-width:0}.ara-mapchoice[aria-pressed=true]{border:2px solid #dfc77e}.ara-mapchoice img{width:100%;height:auto;aspect-ratio:4/4.1;object-fit:cover;display:block}.ara-mapchoice div{padding:8px 6px;font-size:11px;font-weight:800;overflow-wrap:anywhere}.ara-mapchoice small{display:block;color:#b6c5bd;margin-top:3px;font-size:10px;font-weight:500}
+
+/* Arena participant picker: replaces the native Android select with compact, searchable rows. */
+.ara-rival-picker{display:flex;flex-direction:column;gap:8px;min-width:0;margin:8px 0 14px}
+.ara-rival-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 14px;background:#25332e;color:#edf3ee;border:1px solid #52695c;border-radius:12px;text-align:left;font-size:15px;font-weight:750;cursor:pointer;box-sizing:border-box}
+.ara-rival-trigger:disabled{opacity:.62;cursor:default}.ara-rival-selected{min-width:0;overflow-wrap:anywhere;line-height:1.3}.ara-rival-caret{color:#97d7ae;flex:none;transition:transform .15s}.ara-rival-caret.open{transform:rotate(180deg)}
+.ara-rival-panel{display:flex;flex-direction:column;gap:7px;border:1px solid #455a50;background:#15241e;border-radius:13px;padding:10px;min-width:0}.ara-rival-panel[hidden]{display:none}
+.ara-rival-search{box-sizing:border-box;min-width:0;background:#202f29}.ara-rival-count{color:#9cbaaa;font-size:11px;font-weight:650;padding:0 3px}
+.ara-rival-list{display:flex;flex-direction:column;max-height:min(288px,40vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5b9376 #15241e;min-width:0}
+.ara-rival-option{display:grid;grid-template-columns:34px minmax(0,1fr) 18px;gap:9px;align-items:center;min-height:56px;width:100%;padding:8px 5px;background:transparent;color:#edf3ee;border:0;border-bottom:1px solid #ffffff14;text-align:left;cursor:pointer;box-sizing:border-box}
+.ara-rival-option:last-child{border-bottom:0}.ara-rival-option[aria-pressed=true]{background:#204935;border-radius:8px}.ara-rival-option:hover{background:#ffffff08}
+.ara-rival-trigger:focus-visible,.ara-rival-option:focus-visible,.ara-rival-search:focus-visible{outline:2px solid #69d49b;outline-offset:2px}
+.ara-rival-avatar{display:grid;place-items:center;width:34px;height:34px;border:1px solid #507863;border-radius:50%;background:#284a37;color:#a5e3bb;font-size:11px;font-weight:800;letter-spacing:.4px}
+.ara-rival-info{display:flex;flex-direction:column;gap:2px;min-width:0}.ara-rival-info strong{font-size:14px;line-height:1.24;overflow-wrap:anywhere}.ara-rival-info small{font-size:11px;line-height:1.2;color:#9db4a6;font-weight:600}
+.ara-rival-check{font-size:16px;color:#67dfa0;text-align:center;font-weight:850}
+
 .ara-select,.ara-search{color:#edf3ee;background:#25332e;border:1px solid #4a5c52;border-radius:10px;width:100%;padding:10px;min-height:44px;font-size:14px!important}
 .ara-gamebody{display:grid;gap:10px;align-items:start}.ara-mapbox{border:1px solid #465d50;border-radius:14px;overflow:hidden;background:#24362b}.ara-mapbox canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;touch-action:manipulation}.ara-legend{display:flex;flex-wrap:wrap;gap:6px 11px;padding:9px 10px;color:#b5c4bd;font-size:10px;line-height:1.2}.ara-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .ara-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.ara-stat{padding:8px;background:#1c2925;border:1px solid #35453e;border-radius:11px;min-width:0}.ara-stat b{display:block;color:#f2dfae;font-size:17px;font-weight:900;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ara-stat small{font-size:10px;color:#b1c2b9}
@@ -1138,7 +1153,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 
 </style>
 <style>
-/* V16.52: compact catalog selectors. */
+/* V16.53: compact catalog selectors. */
 .ac-os-lib-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
 .ac-os-lib-sections{border-radius:13px;background:#e7f2eb;padding:5px;border:1px solid #d1e3d8}
 .dark .ac-os-lib-sections{background:#243832;border-color:#3f554d}
@@ -1359,7 +1374,7 @@ html.dark .academy-main-nav{
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small aria-label="Versión de Academy">V16.52</small>
+  <small aria-label="Versión de Academy">V16.53</small>
  </div>
  <script>
  (function(){
@@ -1654,6 +1669,6 @@ html.dark .academy-main-nav{
  </div>
 
 
- <script defer src="./academy-v1652.js"></script>
+ <script defer src="./academy-v1653.js"></script>
 </body>
 </html>

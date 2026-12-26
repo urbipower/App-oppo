@@ -1,0 +1,51 @@
+name: Arena V16.53 rival selector validation
+on:
+  push:
+    branches:
+      - test/arena-rivals-v1653
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: academy_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: academy_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: PostgreSQL isolated fixture and master filter
+        run: psql -v ON_ERROR_STOP=1 -f tests/arena-async/test-rival-db.sql
+      - name: JavaScript regressions
+        run: |
+          node --check academy-v1653.js
+          node tests/test-logic-v1653.cjs
+          node tests/test-nav-v1653.cjs
+          node tests/test-rival-ui.cjs
+          npm run build
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Mobile browser integration
+        run: node tests/test-rival-browser.cjs
