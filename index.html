@@ -1189,11 +1189,61 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 <style>
 /* V16.49 — consistent interaction / accessible mobile hierarchy */
 #mainApp{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-.academy-main-nav{padding-bottom:env(safe-area-inset-bottom,0px)}
-.academy-main-nav [data-mainnav]{min-height:44px;min-width:0;line-height:1.25}
-.academy-main-nav [data-mainnav]:not([data-mainnav="ollie"]){border-radius:12px;padding:4px 2px}
-.academy-main-nav [data-mainnav][aria-current="page"]:not([data-mainnav="ollie"]){background:rgba(0,168,89,.09)}
-.academy-ollie-nav-label{white-space:nowrap}
+/* Floating Academy glass — cohesive outline icons, five equally spaced touch targets. */
+.academy-main-nav{
+ --nav-ink:#435852;--nav-active:#006c40;
+ --nav-glass:rgba(251,255,253,.90);--nav-edge:rgba(255,255,255,.94);
+ --nav-shadow:0 9px 30px rgba(17,54,39,.16),0 2px 7px rgba(27,76,57,.11);
+ --nav-lens:linear-gradient(155deg,rgba(255,255,255,.99),rgba(199,245,218,.83));
+ --nav-lens-edge:rgba(47,150,98,.37);
+ position:fixed;z-index:40;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+ left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));
+ max-width:500px;margin-inline:auto;isolation:isolate;box-sizing:border-box;
+ padding:6px;border:1px solid var(--nav-edge);border-radius:28px;
+ background:var(--nav-glass);box-shadow:var(--nav-shadow),inset 0 1px 1px rgba(255,255,255,.5);
+ -webkit-backdrop-filter:blur(17px) saturate(145%);backdrop-filter:blur(17px) saturate(145%);
+}
+html.dark .academy-main-nav{
+ --nav-ink:#c0d3cb;--nav-active:#caffdc;--nav-glass:rgba(16,32,27,.94);--nav-edge:rgba(172,220,197,.25);
+ --nav-shadow:0 9px 30px rgba(0,0,0,.40),0 2px 7px rgba(0,0,0,.25);
+ --nav-lens:linear-gradient(155deg,rgba(55,99,76,.95),rgba(15,67,43,.94));--nav-lens-edge:rgba(142,230,172,.52);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .academy-main-nav{--nav-glass:#f8fdf9}
+ html.dark .academy-main-nav{--nav-glass:#152c24}
+}
+.academy-glass-nav-track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:0}
+.academy-main-nav [data-mainnav]{
+ position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ width:100%;min-width:0;min-height:54px;box-sizing:border-box;padding:3px 0;border:0;border-radius:21px;
+ background:transparent;color:var(--nav-ink);font-family:inherit;font-size:clamp(10px,2.9vw,12px);
+ font-weight:650;line-height:1.15;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:color .18s ease;
+}
+.academy-main-nav [data-mainnav][aria-current="page"]{color:var(--nav-active);font-weight:800;background:var(--nav-lens);box-shadow:inset 0 0 0 1px var(--nav-lens-edge)}
+.academy-main-nav .academy-nav-icon{width:25px;height:25px;flex:none;display:block;transition:transform .18s ease}
+.academy-main-nav [data-mainnav="ollie"] .academy-nav-icon{width:30px;height:25px;display:grid;place-items:center;position:relative}
+#navOllieMini img,#navOllieMini svg{width:29px!important;height:29px!important;max-width:none;position:absolute;top:-2px;left:50%;transform:translateX(-50%);object-fit:contain}
+.academy-main-nav .academy-nav-label{white-space:nowrap;text-align:center;line-height:1.1;letter-spacing:-.015em}
+.academy-main-nav [data-mainnav]:active .academy-nav-icon{transform:scale(.89)}
+#mainApp .academy-main-nav [data-mainnav]:focus-visible{outline:2px solid var(--nav-active);outline-offset:-2px}
+@supports selector(:has(*)){
+ .academy-glass-nav-track{--glass-nav-index:0}
+ .academy-glass-nav-track:has([data-mainnav="learn"][aria-current="page"]){--glass-nav-index:1}
+ .academy-glass-nav-track:has([data-mainnav="ollie"][aria-current="page"]){--glass-nav-index:2}
+ .academy-glass-nav-track:has([data-mainnav="practice"][aria-current="page"]){--glass-nav-index:3}
+ .academy-glass-nav-track:has([data-mainnav="profile"][aria-current="page"]){--glass-nav-index:4}
+ .academy-glass-nav-track::before{
+  content:"";position:absolute;pointer-events:none;top:0;bottom:0;left:0;width:20%;border-radius:21px;
+  box-sizing:border-box;background:var(--nav-lens);border:1px solid var(--nav-lens-edge);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.65),inset 0 -2px 6px rgba(0,140,74,.09),0 3px 8px rgba(0,100,53,.13);
+  transform:translateX(calc(var(--glass-nav-index) * 100%));
+  transition:transform .34s cubic-bezier(.2,.82,.25,1.04),border-radius .2s ease;
+ }
+ .academy-main-nav [data-mainnav][aria-current="page"]{background:transparent;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){.academy-main-nav .academy-nav-icon,.academy-main-nav [data-mainnav],.academy-glass-nav-track::before{transition:none!important}.academy-main-nav [data-mainnav]:active .academy-nav-icon{transform:none}}
+@media(max-width:340px){.academy-main-nav{left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));padding:4px}.academy-main-nav [data-mainnav]{font-size:10px}}
 #academyLearnTabs .learn-tab-btn,.prac-tab-btn{min-height:44px;line-height:1.2;overflow-wrap:normal}
 #mainApp button:focus-visible,#mainApp summary:focus-visible,#academyAdmin button:focus-visible,.ara-shell button:focus-visible{outline:2px solid #00a859;outline-offset:3px}
 #mainApp .view-section{scroll-margin-top:115px}
@@ -1202,7 +1252,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 .academy-quick-actions button{min-height:96px;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .academy-quick-actions button:active{transform:scale(.985)}
 .academy-loading-caption::before{content:"";display:block;height:30px;margin-bottom:8px;border-radius:9px;background:linear-gradient(90deg,rgba(0,168,89,.06),rgba(0,168,89,.15),rgba(0,168,89,.06));}
-@media(max-width:360px){#academyLearnTabs{gap:2px;padding:4px}#academyLearnTabs .learn-tab-btn{font-size:10px;padding:4px 1px}.prac-tab-btn{padding-inline:3px;font-size:10px}.academy-main-nav [data-mainnav]{font-size:10px}}
+@media(max-width:360px){#academyLearnTabs{gap:2px;padding:4px}#academyLearnTabs .learn-tab-btn{font-size:10px;padding:4px 1px}.prac-tab-btn{padding-inline:3px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.academy-quick-actions button{transition:none;transform:none!important}}
 </style>
 </head>
@@ -1483,34 +1533,28 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
    <section id="view-profile" class="view-section hidden space-y-5"></section>
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA DE 5 BOTONES -->
-  <nav aria-label="Navegación principal" class="academy-main-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
-   <div class="max-w-lg mx-auto px-2 h-16 grid grid-cols-5 items-center">
-    <button type="button" data-mainnav="home" onclick="switchMainTab('home')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-[#00A859] font-extrabold text-[11px]">
-     <span class="text-lg leading-none">🏠</span>
-     <span>Inicio</span>
+  <!-- Navegación principal: vidrio flotante con selección móvil. -->
+  <nav aria-label="Navegación principal" class="academy-main-nav">
+   <div class="academy-glass-nav-track">
+    <button type="button" data-mainnav="home" onclick="switchMainTab('home')" class="main-nav-btn" aria-current="page" aria-label="Inicio">
+     <svg class="academy-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h4.4v-6h4.2v6h4.4V9"/></svg>
+     <span class="academy-nav-label">Inicio</span>
     </button>
-
-    <button type="button" data-mainnav="learn" onclick="switchMainTab('learn')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-     <span class="text-lg leading-none">📘</span>
-     <span>Aprender</span>
+    <button type="button" data-mainnav="learn" onclick="switchMainTab('learn')" class="main-nav-btn" aria-current="false" aria-label="Aprender">
+     <svg class="academy-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.7C9.3 3.9 5.7 4 3 5.3v14c3-1.2 6.4-1.2 9 .7 2.6-1.9 6-1.9 9-.7v-14C18.3 4 14.7 3.9 12 5.7Zm0 0V20"/></svg>
+     <span class="academy-nav-label">Aprender</span>
     </button>
-
-    <div class="flex flex-col items-center justify-center -mt-6">
-     <button type="button" data-mainnav="ollie" onclick="switchMainTab('ollie')" class="w-14 h-14 rounded-2xl bg-[#00A859] hover:bg-[#008E4B] shadow-lg shadow-emerald-600/35 border-4 border-white dark:border-slate-900 flex items-center justify-center transition active:scale-95" aria-label="Ollie IA">
-      <div id="navOllieMini"></div>
-     </button>
-     <span class="academy-ollie-nav-label text-[11px] font-extrabold text-[#00A859] mt-0.5">Ollie</span>
-    </div>
-
-    <button type="button" data-mainnav="practice" onclick="switchMainTab('practice')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-     <span class="text-lg leading-none">🎯</span>
-     <span>Práctica</span>
+    <button type="button" data-mainnav="ollie" onclick="switchMainTab('ollie')" aria-current="false" aria-label="Pregúntale a Ollie">
+     <span id="navOllieMini" class="academy-nav-icon" aria-hidden="true"><img src="assets/v1649/ollie-clasico.webp" width="30" height="30" alt="" decoding="async" /></span>
+     <span class="academy-nav-label">Ollie</span>
     </button>
-
-    <button type="button" data-mainnav="profile" onclick="switchMainTab('profile')" class="main-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-     <span class="text-lg leading-none">🏅</span>
-     <span>Perfil</span>
+    <button type="button" data-mainnav="practice" onclick="switchMainTab('practice')" class="main-nav-btn" aria-current="false" aria-label="Práctica">
+     <svg class="academy-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="m11 13 7.3-7.3M17.5 3.5v4h4"/></svg>
+     <span class="academy-nav-label">Práctica</span>
+    </button>
+    <button type="button" data-mainnav="profile" onclick="switchMainTab('profile')" class="main-nav-btn" aria-current="false" aria-label="Perfil">
+     <svg class="academy-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20v-1.4a5.7 5.7 0 0 1 5.7-5.7h3.6a5.7 5.7 0 0 1 5.7 5.7V20"/></svg>
+     <span class="academy-nav-label">Perfil</span>
     </button>
    </div>
   </nav>

@@ -8,6 +8,20 @@ await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'applic
 await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));await page.route('https://fonts.gstatic.com/**',r=>r.abort());
 await page.goto('http://127.0.0.1:'+port);await page.waitForFunction(()=>typeof state!=='undefined'&&document.getElementById('bootSplashOverlay').classList.contains('hidden'));checks.push('Arranque y archivo JS externo');
 await page.evaluate(()=>handleGuestLogin());await page.waitForFunction(()=>!document.getElementById('mainApp').hidden);assert.equal(await page.locator('#academyFocusPause').innerText(),'Reproducir');checks.push('Inicio invitado y carrusel por defecto manual');
+for(const width of [320,360,390,500]){
+ await page.setViewportSize({width,height:844});
+ const nav=page.getByRole('navigation',{name:'Navegación principal'});
+ for(const tab of ['learn','ollie','practice','profile','home']){
+  const button=nav.locator('[data-mainnav="'+tab+'"]');
+  await button.click();assert.equal(await button.getAttribute('aria-current'),'page');
+  assert.equal(await nav.locator('[aria-current="page"]').count(),1);
+  const layout=await nav.evaluate(el=>{const n=el.getBoundingClientRect();return {inside:n.left>=0&&n.right<=innerWidth,buttons:[...el.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect(),label=b.querySelector('.academy-nav-label').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,labelFits:label.width<=r.width}})}});
+  assert.ok(layout.inside);assert.ok(layout.buttons.every(b=>b.y===layout.buttons[0].y&&b.h>=44&&b.labelFits));
+ }
+}
+await page.setViewportSize({width:390,height:844});
+checks.push('Vidrio flotante, cinco accesos en una fila a 320–500 px, selección por toque y sin recortes');
+
 for(const tab of ['models','vs','coloros','lab','alliances']){await page.evaluate(t=>{switchMainTab('learn');setLearnTab(t)},tab);assert.ok((await page.locator('#learn-content').innerHTML()).length>300,tab);checks.push('Aprender '+tab)}
 await page.evaluate(()=>{setLearnTab('coloros');academyColorLibraryPick(ACADEMY_COLOR_LIBRARY[0].id)});assert.ok(await page.locator('#learn-content').innerHTML());checks.push('ColorOS y catálogo de funciones');
 for(const tab of ['reto','client','ai_duel']){await page.evaluate(t=>{switchMainTab('practice');setPracticeTab(t)},tab);assert.ok((await page.locator('#practice-content').innerHTML()).length>200,tab);checks.push('Práctica '+tab)}

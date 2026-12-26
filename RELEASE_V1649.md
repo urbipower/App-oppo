@@ -22,8 +22,13 @@ Esta rama no modifica los datos de producción. No aplicar la migración ni desp
 - Valor por defecto / usuario activo: carrusel manual, disponibilidad por demanda y navegación con el mismo flujo; consejo inmediato.
 - Pico y final / Parkinson: se conservan resultados con imágenes, acciones de continuación y límites de tiempo existentes; no se cambia la evaluación por motivos estéticos.
 
+## Menú inferior Liquid Glass
+- Barra flotante con superficie translúcida, reflejo suave y selección deslizante verde; modo oscuro y alternativa sin desenfoque. Cinco botones de ancho uniforme con etiquetas visibles e iconos consistentes, incluyendo el Ollie de siempre en el centro.
+- No altera la lógica de navegación, el progreso, las cuentas ni los permisos. Respeta áreas seguras y preferencia de movimiento reducido.
+
 ## Pruebas
 - `node --check academy-v1649.js`
+- `node tests/test-nav.cjs`: cinco accesos, selección ARIA en ambos sentidos, preservación de subtabs y comprobaciones estructurales. Prueba visual y de toque en 320–500 px añadida al test de navegador (pendiente de Chromium).
 - `node tests/test-logic.cjs` desde raíz: conservación de progreso, consultas, caché, polling y capturas en 6 mapas.
 - `node tests/test-edge.cjs` desde raíz: ambos endpoints, sesión ausente/inválida, CORS, tamaño, formato, rate limit y éxito con proveedor simulado.
 - Las 39 imágenes pasaron verificación WebP y el HTML no tiene IDs duplicados.
