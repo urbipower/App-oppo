@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+      - 'stability-v16-50'
   workflow_dispatch:
 jobs:
   build:
@@ -506,14 +507,56 @@ jobs:
           package mx.oppo.academymx;
 
           import android.os.Bundle;
+          import android.net.Uri;
+          import android.webkit.WebView;
+          import androidx.activity.OnBackPressedCallback;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
+              private boolean academyBackPending = false;
+
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(AcademySpeechPlugin.class);
                   registerPlugin(AcademyFeedbackPlugin.class);
                   super.onCreate(savedInstanceState);
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          if (academyBackPending) return;
+                          WebView web = getBridge() == null ? null : getBridge().getWebView();
+                          if (web == null || !isAcademyOrigin(web.getUrl())) {
+                              // Preserve Capacitor's own handling for external pages.
+                              setEnabled(false);
+                              try { getOnBackPressedDispatcher().onBackPressed(); }
+                              finally { setEnabled(true); }
+                              return;
+                          }
+                          academyBackPending = true;
+                          web.evaluateJavascript("(function(){try{if(typeof window.academyHandleBack==='function')return window.academyHandleBack()?'handled':'root';return 'not-ready';}catch(e){return 'error';}})()", result -> {
+                              academyBackPending = false;
+                              if (isFinishing() || isDestroyed() || !isAcademyOrigin(web.getUrl())) return;
+                              if ("\"root\"".equals(result)) {
+                                  // Root only: background instead of resetting the active session.
+                                  moveTaskToBack(true);
+                              } else if ("\"not-ready\"".equals(result) && web.canGoBack()) {
+                                  // Compatibility with previous web release while it updates.
+                                  web.goBack();
+                              }
+                              // If the page is loading or errors, remain in Academy rather than exit.
+                          });
+                      }
+                  });
+              }
+
+              private boolean isAcademyOrigin(String url) {
+                  if (url == null) return false;
+                  try {
+                      Uri u = Uri.parse(url);
+                      String path = u.getPath();
+                      return "https".equals(u.getScheme()) && "urbipower.github.io".equalsIgnoreCase(u.getHost())
+                          && ("/App-oppo/".equals(path) || "/App-oppo/index.html".equals(path) || "/App-oppo".equals(path));
+                  } catch (Exception e) { return false; }
               }
           }
           ACADEMY_ACTIVITY
@@ -556,8 +599,10 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Subir APK como Artifact descargable
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: OPPO-Academy-MX-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+

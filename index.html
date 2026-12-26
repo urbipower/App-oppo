@@ -42,7 +42,7 @@
  html.dark #bootSplashOverlay{background:#091712;color:#e7f3eb}
  html.dark #academyBootStatus,html.dark #bootSplashOverlay small{color:#b0c5b8}
  </style>
- <link rel="preload" href="./academy-v1649.js" as="script" />
+ <link rel="preload" href="./academy-v1650.js" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -384,7 +384,7 @@ html.dark .vs-viz{--vs-green:#68e8a5;--vs-green-soft:#103726;--vs-blue:#9ec7ff;-
 .vs-specsgroup{margin-top:12px}
 @media(max-width:360px){.vs-viz{gap:10px}.vs-card{padding:10px}.vs-value{padding:8px}.vs-overview{padding:11px}.vs-number{font-size:14px}}
 
-/* V16.49: progressive disclosure for the 1 vs 1 comparator. */
+/* V16.50: progressive disclosure for the 1 vs 1 comparator. */
 .academy-vs-shell{min-width:0;display:grid;gap:14px;padding:14px!important}
 .academy-vs-shell h2{font-size:20px;line-height:1.2;letter-spacing:-.025em}
 .academy-vs-shell .academy-vs-trigger{padding:10px 7px;gap:6px}
@@ -921,7 +921,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 .ac-os-vs-list small{font-size:10px;opacity:.85}
 </style>
 <style>
-/* V16.49 · Torneo Imperial, isolated Master preview. */
+/* V16.50 · Torneo Imperial, isolated Master preview. */
 #academyArena .imp-entry,#academyArena .imp-shell button,#academyArena .imp-shell input,#academyArena .imp-shell select{font-family:inherit;box-sizing:border-box}
 #academyArena .imp-entry{position:relative;width:100%;min-width:0;overflow:hidden;display:grid;text-align:left;padding:0;border:1px solid #a58b53;border-radius:19px;background:#17201b;color:#fff6de;cursor:pointer;box-shadow:0 8px 27px #0005}
 #academyArena .imp-entry .imp-art{aspect-ratio:3/2}
@@ -1032,7 +1032,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 @media(min-width:650px){#academyArena .ara-game-grid .ara-hero-card,#academyArena .ara-game-grid .imp-entry{min-height:290px;aspect-ratio:1.08}#academyArena .ara-game-grid .ara-hero-content,#academyArena .ara-game-grid .imp-entry-copy{padding:16px}#academyArena .ara-game-grid .ara-hero-sub,#academyArena .ara-game-grid .imp-entry-copy span{font-size:13px}}
 @media(max-width:340px){#academyArena .ara-game-grid{gap:7px}#academyArena .ara-game-grid .ara-hero-card,#academyArena .ara-game-grid .imp-entry{min-height:218px}#academyArena .ara-game-grid .ara-hero-content,#academyArena .ara-game-grid .imp-entry-copy{padding:9px 7px}}
 
-/* V16.49 — lab-style ColorOS phone simulations. Scoped to the learning feature. */
+/* V16.50 — lab-style ColorOS phone simulations. Scoped to the learning feature. */
 .ac-os-demo{padding:9px;margin:6px 0 10px!important;background:#f1f7f3;border:1px solid #bfdacf;border-radius:13px;min-width:0}
 .dark .ac-os-demo{background:#172a24;border-color:#47655a}
 .ac-os-demo>summary{font-size:13px!important;padding:5px 4px!important;min-height:34px!important;font-weight:800!important;color:#0a8053!important}
@@ -1138,7 +1138,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 
 </style>
 <style>
-/* V16.49: compact catalog for common ColorOS functions. */
+/* V16.50: compact catalog for common ColorOS functions. */
 .ac-os-lib-sections,.ac-os-lib-cats,.ac-os-lib-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
 .ac-os-lib-sections{border-radius:13px;background:#e7f2eb;padding:5px;border:1px solid #d1e3d8}
 .dark .ac-os-lib-sections{background:#243832;border-color:#3f554d}
@@ -1187,7 +1187,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 
 </style>
 <style>
-/* V16.49 — consistent interaction / accessible mobile hierarchy */
+/* V16.50 — consistent interaction / accessible mobile hierarchy */
 #mainApp{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 /* Floating Academy glass — cohesive outline icons, five equally spaced touch targets. */
 .academy-main-nav{
@@ -1254,6 +1254,82 @@ html.dark .academy-main-nav{
 .academy-loading-caption::before{content:"";display:block;height:30px;margin-bottom:8px;border-radius:9px;background:linear-gradient(90deg,rgba(0,168,89,.06),rgba(0,168,89,.15),rgba(0,168,89,.06));}
 @media(max-width:360px){#academyLearnTabs{gap:2px;padding:4px}#academyLearnTabs .learn-tab-btn{font-size:10px;padding:4px 1px}.prac-tab-btn{padding-inline:3px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.academy-quick-actions button{transition:none;transform:none!important}}
+/* V16.50: shared selection sheet and separate technological training identity. */
+#navOllieMini{width:25px!important;height:25px;display:flex!important;align-items:center;justify-content:center}
+#navOllieMini img,#navOllieMini svg{position:static;transform:translateX(-1px);width:29px!important;height:29px!important;max-width:none;flex:none;object-fit:contain}
+.ac-os-demo-heading{font-size:13px;font-weight:850;color:#087c50;margin:3px 4px 8px}
+.dark .ac-os-demo-heading{color:#a4ebbc}
+.ac-model-trigger{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #bfd9ce;border-radius:13px;background:#f1f8f4;color:#164336;text-align:left;font:inherit;font-size:13px;font-weight:750;box-sizing:border-box}
+.ac-model-trigger span:first-child{min-width:0;overflow-wrap:anywhere}
+.ac-model-chevron{font-size:22px;color:#158454;line-height:1;flex:none}
+.dark .ac-model-trigger{background:#192d25;color:#e3f6ed;border-color:#446255}
+.dark .ac-model-chevron{color:#8fe9b5}
+.ac-model-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-width:100%;max-height:min(88dvh,720px);border:1px solid #c2dbd0;border-bottom:0;border-radius:26px 26px 0 0;background:#f8fcfa;color:#183a2e;padding:0;overflow:hidden;box-shadow:0 -12px 45px #0b302344;z-index:9999}
+.ac-model-sheet::backdrop{background:#0a2019a6;backdrop-filter:blur(3px)}
+.ac-model-sheet-inner{display:flex;flex-direction:column;max-height:min(88dvh,720px);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));gap:12px;box-sizing:border-box}
+.ac-model-sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ac-model-sheet h2{font-size:20px;line-height:1.2;font-weight:900;margin:0 0 3px}
+.ac-model-sheet header p{font-size:12px;color:#537065;margin:0}
+.ac-model-close{width:44px;height:44px;display:grid;place-items:center;flex:none;border:1px solid #d5e7df;border-radius:15px;background:#eff6f2;font-size:24px;font-weight:800}
+.ac-model-options{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:6px;padding:3px;scrollbar-width:thin}
+.ac-model-option{min-height:49px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fff;border:1px solid #dce9e2;border-radius:12px;font-weight:750;font-size:14px;text-align:left;color:inherit}
+.ac-model-option[aria-pressed=true]{background:#dff5e9;border-color:#58b68d;color:#086037}
+.ac-model-check{width:23px;height:23px;display:grid;place-items:center;border:1px solid #b7ccc2;border-radius:50%;flex:none;font-size:14px}
+.ac-model-option[aria-pressed=true] .ac-model-check{background:#008b50;color:white;border-color:#008b50}
+.dark .ac-model-sheet{background:#15271f;color:#eff8f2;border-color:#405b4d}
+.dark .ac-model-sheet header p{color:#b8cfc3}
+.dark .ac-model-close,.dark .ac-model-option{background:#21392d;border-color:#405f50;color:#eaf7ef}
+.dark .ac-model-option[aria-pressed=true]{background:#174e33;color:#c4f9d6;border-color:#66bd90}
+.ac-model-trigger:focus-visible,.ac-model-option:focus-visible,.ac-model-close:focus-visible{outline:2px solid #008d52;outline-offset:2px}
+.ac-practice-shell{display:grid;gap:13px}
+.ac-practice-hero,.ac-practice-level{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;color:#f6fbf8;background-color:#0d1b1d;background-image:linear-gradient(90deg,#081514f2 0%,#0b1c1bc9 35%,#0b14175c 78%,#0b141744),var(--practice-art);background-size:cover;background-position:center;border:1px solid #3b625b;box-shadow:0 7px 20px #122e2422;min-width:0}
+.practice-clock{--practice-art:url('assets/v1650/practice-clock.webp')}
+.practice-reto{--practice-art:url('assets/v1650/practice-normal.webp');--practice-accent:#87e9d5;border-color:#3c766a}
+.practice-master{--practice-art:url('assets/v1650/practice-pressure.webp');--practice-accent:#ffc27d;border-color:#9c6d43}
+.practice-legend{--practice-art:url('assets/v1650/practice-critical.webp');--practice-accent:#ff9891;border-color:#945755}
+.practice-client{--practice-art:url('assets/v1650/practice-client.webp')}
+.practice-ai{--practice-art:url('assets/v1650/practice-ai.webp')}
+.ac-practice-hero{display:grid;align-content:end;gap:5px;min-height:170px;padding:18px;background-position:center}
+.ac-practice-hero>span,.ac-practice-hero div>span{color:#b9efd8!important;font-size:10px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.ac-practice-hero h2{font-size:clamp(25px,7vw,38px);line-height:1.04;letter-spacing:-.035em;font-weight:900;color:#fff;margin:0;text-shadow:0 2px 8px #0008}
+.ac-practice-hero p{font-size:13px;font-weight:550;color:#e1ede8;margin:3px 0}
+.ac-practice-rules{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#c7dfd5;font-size:12px}
+.ac-practice-rules b{color:#9bf0c6}.ac-practice-rules i{font-style:normal;color:#80a49a}
+.ac-practice-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ac-practice-level{padding:14px;display:flex;flex-direction:column;gap:9px;justify-content:flex-end;min-height:205px}
+.ac-practice-level-copy{display:grid;gap:4px;min-width:0}
+.ac-practice-xp{font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:850;color:var(--practice-accent)}
+.ac-practice-level h3{font-size:22px;line-height:1.05;letter-spacing:-.03em;font-weight:900;margin:0}
+.ac-practice-level p{font-size:12px;color:#e0ece6;margin:0;line-height:1.35}
+.ac-practice-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ac-practice-stats span{padding:4px 7px;border-radius:7px;background:#061612b8;color:#fafdfa;border:1px solid #cbded633;font-size:11px;font-weight:700}
+.ac-practice-start{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border-radius:11px;padding:9px 12px;background:var(--practice-accent);color:#122421;font-weight:900;font-size:13px;text-align:left}
+.ac-practice-start span{font-size:19px;line-height:1}
+.ac-practice-level [data-engine-guided]{color:#d2f9e2!important;background:#0d332ed9!important;border-color:#7bccad66!important;min-height:42px}
+.ac-client-shell{background:#f1f7f4!important;border-color:#ccded4!important}.dark .ac-client-shell{background:#101f19!important;border-color:#344e41!important}
+.ac-client-hero{display:flex;min-height:185px;align-content:flex-end;align-items:flex-end;background-image:linear-gradient(0deg,#0a1b18ed,#0a1b1863 52%,#0a1b1820),var(--practice-art);gap:9px;padding:15px}
+.ac-client-hero h2{font-size:clamp(22px,6vw,32px)}
+.ac-client-hero button{min-height:38px;color:#fff!important;background:#102823c9!important;border:1px solid #c8ecdb66;border-radius:10px}
+.ac-client-hero button[onclick*="cancel"]{background:#4b231ecc!important;border-color:#c97970aa}
+.ac-client-hero .shrink-0{flex-wrap:wrap;max-width:100%}
+.ac-client-hero .shrink-0>span{background:#102823cf;color:#c7fce1}
+.ac-practice-finish-image{transition:filter .2s}.finish-loss .ac-practice-finish-image{filter:grayscale(.95) contrast(1.06) brightness(.76)}
+.ac-practice-rematch{font-weight:850;color:#ffc0b4;font-size:15px;line-height:1.4}
+.finish-win .ac-practice-finish-image{filter:saturate(1.12) contrast(1.04)}
+@media(max-width:700px){.ac-practice-levels{grid-template-columns:1fr}.ac-practice-level{min-height:164px;padding:13px 15px}.ac-practice-level h3{font-size:23px}.ac-practice-hero{min-height:155px}.ac-client-hero{min-height:180px}}
+@media(min-width:701px){.ac-model-sheet{inset:0;margin:auto;border-radius:24px;border-bottom:1px solid #c2dbd0;max-height:85dvh}.ac-practice-level{background-image:linear-gradient(0deg,#081514eb 0%,#0b1c1b99 65%,#0b141744),var(--practice-art)}}
+@media(prefers-reduced-motion:reduce){.ac-practice-finish-image{transition:none}}
+
+.ac-practice-question{background:#152b28;color:#f5fbf8;border-color:#476d5f}
+.ac-practice-question h3{color:#fff}
+.ac-practice-question button[onclick^="answerRetoQuestion"]{background:#213c36!important;color:#f0f9f3!important;border-color:#50766b!important;min-height:48px}
+.ac-practice-question button[onclick^="answerRetoQuestion"]:hover,.ac-practice-question button[onclick^="answerRetoQuestion"]:focus-visible{background:#245749!important;border-color:#8fe7b6!important}
+.ac-practice-question .bg-emerald-500\/15{color:#abeac5!important}
+.ac-practice-question button[onclick="cancelReto()"]{color:#ffc7bc!important;background:#582a2a!important}
+.ac-ollie-shell{background:#f4faf7!important;border-color:#d1e5da!important}
+.dark .ac-ollie-shell{background:#142820!important;border-color:#3d5c4c!important}
+.ac-ollie-shell #ollieChatFeed{background:#e9f2ed!important}
+.dark .ac-ollie-shell #ollieChatFeed{background:#101e18!important}
 </style>
 </head>
 <body class="min-h-screen">
@@ -1276,7 +1352,7 @@ html.dark .academy-main-nav{
   <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small aria-label="Versión de Academy">V16.49</small>
+  <small aria-label="Versión de Academy">V16.50</small>
  </div>
  <script>
  (function(){
@@ -1571,6 +1647,6 @@ html.dark .academy-main-nav{
  </div>
 
 
- <script defer src="./academy-v1649.js"></script>
+ <script defer src="./academy-v1650.js"></script>
 </body>
 </html>

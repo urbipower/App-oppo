@@ -26,7 +26,7 @@ jobs:
       - name: Validar scripts y progreso simulado
         run: |
           npm run build
-          node --check academy-v1649.js
+          node --check academy-v1650.js
           node tests/test-nav.cjs
           node tests/test-logic.cjs
           node tests/test-edge.cjs
