@@ -1338,6 +1338,39 @@ html.dark .academy-main-nav{
 .ac-ollie-shell #ollieChatFeed{background:#e9f2ed!important}
 .dark .ac-ollie-shell #ollieChatFeed{background:#101e18!important}
 </style>
+<style id="academy-action-lighting">
+/* Shared action-button lighting: keep existing role colors, sizes and navigation. */
+:root{
+ --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.54),inset 1px 2px 5px rgba(255,255,255,.16),inset -2px -3px 5px rgba(12,37,27,.22);
+ --academy-action-pressed:inset 0 3px 6px rgba(12,37,27,.34),inset 0 -1px 1px rgba(255,255,255,.22);
+}
+html.dark,#academyAdmin,#academyArena,#academyFeedbackDialog,#academyRetoResultDialog{
+ --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.24),inset 1px 2px 5px rgba(255,255,255,.08),inset -2px -3px 6px rgba(0,0,0,.34);
+ --academy-action-pressed:inset 0 3px 7px rgba(0,0,0,.48),inset 0 -1px 1px rgba(255,255,255,.15);
+}
+/* Only surfaced controls; plain text links, simulated phone targets and tabs retain their own styles. */
+body :is(button,input[type="submit"],input[type="button"]):is(
+ [class^="rounded"],[class*=" rounded"],[class^="bg-"],[class*=" bg-"],
+ [style*="border-radius"],#academyBootRetry,.rec-primary,.rec-secondary,
+ .ac-practice-start,.ac-model-trigger,.ac-model-option,.ac-model-close,
+ .academy-vs-trigger,.academy-vs-item,.academy-vs-close,
+ .ac-client-trigger,.ac-client-card,.ac-client-action,.ac-client-close,
+ #academyAdmin .am-button,#academyAdmin .am-list-action,
+ #academyArena button,#academyFeedbackDialog button,#academyRetoResultDialog button
+):not(:disabled,[aria-disabled="true"],[data-mainnav],[data-learntab],[data-practab],
+ [role="tab"],[aria-current="page"],[class*="hover:underline"],
+ .am-nav *,.am-subtabs *,.am-analysis-tabs *,.am-profile-tabs *,
+ .am-results-expanded-tabs *,.am-role-filter *,.ara-online-tabs *,
+ .academy-vs-mode *,.ac-os-tabs *,.ac-os-d-tabs *,.ac-os-lib-sections *){
+ box-shadow:var(--academy-action-surface,var(--academy-action-inner)),
+  var(--tw-ring-offset-shadow,0 0 0 transparent),
+  var(--tw-ring-shadow,0 0 0 transparent),
+  var(--tw-shadow,0 0 0 transparent)!important;
+}
+body :is(button,input[type="submit"],input[type="button"]):active:not(:disabled,[aria-disabled="true"]){
+ --academy-action-surface:var(--academy-action-pressed);
+}
+</style>
 </head>
 <body class="min-h-screen">
 
