@@ -60,5 +60,14 @@ const byKey=(p,key)=>p.querySelector('[data-staff-focus-key="'+key+'"]');
  diagOverride=null;
  // Unauthorized entry still cannot switch to the Master panel.
  await run("academyPanel('master')");assert.equal(panel().dataset.role,'supervisor');
+ // The Excel action is independent of diagnostic availability and uses the verified staff role.
+ let mounted=null,closed=0;
+ ctx.AcademyReports={mount(args){mounted=args;return ()=>{closed++;};}};
+ p=panel();let exportControl=p.querySelectorAll('button').find(b=>b.textContent==='↓ Reportes Excel');assert.ok(exportControl&&!exportControl.disabled&&!exportControl.hidden);exportControl.onclick();
+ assert.equal(p.dataset.activeView,'Exportar');assert.equal(mounted.role,'supervisor');assert.equal(mounted.id,'leader');assert.ok(mounted.isCurrent());
+ p.querySelector('.am-nav').querySelector('[aria-label="Resumen"]').onclick();assert.equal(closed,1);assert.equal(mounted.isCurrent(),false);
+ await login('master');p=panel();exportControl=p.querySelectorAll('button').find(b=>b.textContent==='↓ Reportes Excel');assert.ok(exportControl&&!exportControl.disabled&&!exportControl.hidden);exportControl.onclick();
+ assert.equal(mounted.role,'master');assert.equal(p.dataset.activeView,'Exportar');
+
  console.log('PASS: shared action surfaces and staff UX; Master/Supervisor navigation, scoped priorities, direct access, focus and scroll during report redraw (synthetic data).');
 })().catch(e=>{console.error(e);process.exit(1)});
