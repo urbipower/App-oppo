@@ -13537,7 +13537,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    async function syncLearningPath(){if(!masterMode||!pathSyncStatus)return;pathSyncStatus.textContent='Sincronizando El Camino del Máster…';try{const result=await academyPathRpc('academy_path_sync');if(alive())pathSyncStatus.textContent='Camino del Máster: '+(result.imported_categories||0)+' categorías iniciales incorporadas.';}catch(e){if(alive())pathSyncStatus.textContent='Camino del Máster no sincronizado · revisa la instalación SQL.';}}
 
    const body=el('div','',masterShell);body.className='am-body';
-   let activeView='Inicio',liveReportRender=null,analyticsTab='diagnostico',practiceMode='cliente_dificil',historyTab='Diagnóstico';const directoryState=restoredDirectoryState||{},navButtons=new Map(),oliAdminState={days:30,tab:'uso',advisor:'',query:'',rating:'negative'};
+   const directoryState=restoredDirectoryState||{},navButtons=new Map(),oliAdminState={days:30,tab:'uso',advisor:'',query:'',rating:'negative'};
+   let activeView='Inicio',liveReportRender=null,analyticsTab=directoryState.uxView?.analyticsTab||'diagnostico',practiceMode=directoryState.uxView?.practiceMode||'cliente_dificil',historyTab='Diagnóstico';
    function peopleView(name){return ['Directorio','Gestión','Disponibles'].includes(name);}
    function viewLabel(name){return name==='Inicio'?'Resumen':name==='Mejoras'?'Mejoras':peopleView(name)?'Promotores':'Resultados';}
    function setActive(name){activeView=name;p.dataset.activeView=name;const visible=name==='Inicio'?'Inicio':name==='Mejoras'?'Mejoras':peopleView(name)?'Directorio':'Pruebas';exportButton.hidden=name!=='Pruebas'&&name!=='Rendimiento';reportStatus.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores'||name==='ArenaResultados';reportLabel.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores'||name==='ArenaResultados';if(pathSyncStatus)pathSyncStatus.hidden=name!=='Herramientas';for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
@@ -13547,19 +13548,34 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    p.academyBackHome=()=>goMaster('Inicio');
    function goMaster(name){
     if(['Gestión','Ollie','Herramientas','Evaluación','Mejoras','Supervisores'].includes(name)&&!masterMode)return;
+    const focusAfter=body.contains(document.activeElement);
     liveReportRender=null;setActive(name);p.scrollTop=0;
     try{
      if(name==='Inicio')return dashboard();else if(name==='Pruebas')return resultsDashboard();else if(name==='Rendimiento')return performanceList();else if(name==='Supervisores')return supervisorActivityView();else if(name==='ArenaResultados')return arenaStaffResultsView();else if(name==='Directorio')return directory('directory');else if(name==='Disponibles')return availableDirectory();else if(name==='Gestión')return management();else if(name==='Herramientas')return toolsView();else if(name==='Mejoras')return improvementsView();else if(name==='Evaluación')return evaluationView();else if(name==='Ollie')return ollieMasterView();
-    }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name,previewTeamId),c);}
+    }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name,previewTeamId,directoryState),c);}
+    finally{if(focusAfter&&!body.contains(document.activeElement)){const heading=body.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}
    }
    function reviseReportStatus(){
     const items=[['Diagnóstico',diag],['Simulaciones',practiceReport]];
     reportStatus.textContent=items.some(([,r])=>r.pending)?'Actualizando resultados…':items.some(([,r])=>r.error)?'Algunos resultados no están disponibles.':'';
     reportStatus.title='Algunos indicadores no están disponibles.';
    }
+   // In-flight reports may redraw the same view: keep its position, disclosures and keyboard focus.
+   function redrawStaffReport(){
+    if(!liveReportRender)return;
+    const scroll=p.scrollTop,focused=document.activeElement;
+    const selector='button,summary,a[href]';
+    const controlKey=node=>node.getAttribute('data-staff-focus-key')||node.getAttribute('aria-label')||node.textContent.trim();
+    const focusKey=focused&&body.contains(focused)&&focused.matches(selector)?controlKey(focused):null;
+    const openFolds=new Set(Array.from(body.querySelectorAll('details[open]'),d=>d.hasAttribute('data-academy-priority')?'priority':d.querySelector('summary')?.textContent.trim()).filter(Boolean));
+    liveReportRender();
+    for(const d of body.querySelectorAll('details')){const key=d.hasAttribute('data-academy-priority')?'priority':d.querySelector('summary')?.textContent.trim();if(openFolds.has(key))d.open=true;}
+    if(focusKey&&!body.contains(document.activeElement)){const control=Array.from(body.querySelectorAll(selector)).find(node=>controlKey(node)===focusKey&&!node.disabled&&node.getAttribute('aria-disabled')!=='true');control?.focus({preventScroll:true});}
+    p.scrollTop=scroll;
+   }
    function refreshReportView(){
     if(!alive())return;reviseReportStatus();
-    if(liveReportRender)try{liveReportRender()}catch(e){const warning=el('p','No se pudieron actualizar todos los indicadores: '+String(e?.message||'Error de visualización'),body);warning.className='am-load-msg';}
+    if(liveReportRender)try{redrawStaffReport()}catch(e){const warning=el('p','No se pudieron actualizar todos los indicadores. Puedes reintentar.',body);warning.className='am-load-msg';}
    }
    function ollieMasterView(){
     if(!masterMode)return;
@@ -14100,6 +14116,10 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      const rings=el('div','',content);rings.className='am-compact-rings';
      academyPercentRing(rings,'Conocimiento',average,rr.length+' evaluados · promedio','#55d6a0');
      academyPercentRing(rings,'Participación',covered,ready?rr.length+'/'+people.length+' evaluados':'Sin datos','#77a9e7');
+     const weak=priorityPeople();
+     const priorities=el('details','',content);priorities.className='am-fold';priorities.setAttribute('data-academy-priority','');el('summary','Promotores con prioridad de refuerzo · '+(ready?weak.length:'—'),priorities).setAttribute('data-staff-focus-key','reinforcement-list');
+     if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Venta'],(tr,x)=>{const r=map.get(x.id);promoterLink(el('td','',tr),x);el('td',pct(r)+'%',tr);el('td',salesPct(r)===null?'—':salesPct(r)+'%',tr);});},20);
+     else el('p',ready?'Sin casos bajo el umbral de refuerzo.':'Resultados pendientes o no disponibles.',priorities).className='am-muted';
      const cats=['Venta','Equipos','Tecnología','ColorOS','Competencia'].map(k=>{const v=rr.map(r=>r.categories?.[k]).filter(x=>x&&Number(x.total)>0),hits=v.reduce((a,x)=>a+Number(x.correct||0),0),count=v.reduce((a,x)=>a+Number(x.total),0);return {k,value:count?Math.round(100*hits/count):null,hits,count};}).sort((a,b)=>(a.value??101)-(b.value??101));
      el('h3','Conocimiento por categoría',content).className='am-module-title';
      const bars=el('div','',content);bars.className='am-category-bars';
@@ -14115,10 +14135,6 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      const bankFold=el('details','',content);bankFold.className='am-inline-fold';el('summary','Comparación por banco de preguntas',bankFold);
      tableOf(bankFold,[1,2],['Banco','Evaluados','Promedio'],(tr,v)=>{const items=rr.filter(r=>bankVersion(r)===v);el('td',v===1?'Original':'Aplicado',tr);el('td',String(items.length),tr);el('td',items.length?Math.round(items.reduce((s,r)=>s+100*r.score/total(r),0)/items.length)+'%':'—',tr);});
      el('p','Los bancos tienen distinta dificultad; sus resultados no son directamente comparables. Los aciertos de venta no son ventas reales.',bankFold).className='am-muted';
-     const weak=people.filter(x=>map.has(x.id)&&(pct(map.get(x.id))<=47||(salesPct(map.get(x.id))??100)<60)).sort((a,b)=>Math.min(pct(map.get(a.id)),salesPct(map.get(a.id))??100)-Math.min(pct(map.get(b.id)),salesPct(map.get(b.id))??100));
-     const priorities=el('details','',content);priorities.className='am-inline-fold';el('summary','Promotores con prioridad de refuerzo · '+weak.length,priorities);
-     if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Venta'],(tr,x)=>{const r=map.get(x.id);promoterLink(el('td','',tr),x);el('td',pct(r)+'%',tr);el('td',salesPct(r)===null?'—':salesPct(r)+'%',tr);});},20);
-     else el('p',ready?'Sin casos bajo el umbral de refuerzo.':'Resultados pendientes.',priorities).className='am-muted';
      button('Ver resultados por promotor',()=>goMaster('Rendimiento'),content).classList.add('am-list-action');
     }
     draw();
@@ -14128,7 +14144,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     if(briefLoaded)return;briefLoaded=true;
     if(preview&&!scope.progress&&!scope.activity){briefErrors={cr:true,quest:true,engine:true,arena:true};return;}
     const filter=data=>{if(!Array.isArray(data))throw Error('Formato inesperado');const ids=new Set(people.map(x=>String(x.id)));return data.filter(r=>ids.has(String(r.uid)));};
-    const refresh=()=>{if(alive()&&([dashboard,performanceList].includes(liveReportRender)||(liveReportRender===briefDetailRender&&historyTab==='Resumen')))liveReportRender();};
+    const refresh=()=>{if(alive()&&([dashboard,performanceList].includes(liveReportRender)||(liveReportRender===briefDetailRender&&historyTab==='Resumen')))refreshReportView();};
     void academyPathRpc('academy_cr_staff_report').then(data=>{crBrief=filter(data);}).catch(()=>{briefErrors.cr=true;}).finally(refresh);
     void academyPathRpc('academy_quest_staff_report').then(data=>{questBrief=filter(data);}).catch(()=>{briefErrors.quest=true;}).finally(refresh);
     if(preview&&!scope.progress)briefErrors.engine=true;
@@ -14136,6 +14152,14 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     void fetchArenaStaff().then(data=>{arenaBrief=data;}).catch(()=>{briefErrors.arena=true;}).finally(refresh);
    }
    function teamMembers(x){const ids=new Set((x.assigned||[]).map(String));return people.filter(y=>ids.has(String(y.id)));}
+   function priorityPeople(){
+    return people.filter(x=>map.has(x.id)&&(pct(map.get(x.id))<=47||(salesPct(map.get(x.id))??100)<60)).sort((a,b)=>Math.min(pct(map.get(a.id)),salesPct(map.get(a.id))??100)-Math.min(pct(map.get(b.id)),salesPct(map.get(b.id))??100));
+   }
+   function openStaffPriorities(){
+    analyticsTab='diagnostico';goMaster('Pruebas');
+    const fold=body.querySelector('[data-academy-priority]');
+    if(fold){fold.open=true;fold.scrollIntoView({block:'start'});fold.querySelector('summary')?.focus({preventScroll:true});}
+   }
    function avgKnowledge(members){const vals=members.map(x=>map.get(x.id)).filter(Boolean);return vals.length?Math.round(vals.reduce((s,r)=>s+100*Number(r.score)/total(r),0)/vals.length):null;}
    function scoreColor(n){return n==null?'#aeb7c1':n>=80?'#55d6a0':n>=60?'#d5b477':'#f18b85';}
    function miniStats(parent,items){const grid=el('div','',parent);grid.className='am-mini-stats';for(const [label,v,color] of items){const cell=el('div','',grid);cell.className='am-mini-stat';el('small',label,cell);const value=el('strong',String(v),cell);if(color)value.style.color=color;}return grid;}
@@ -14181,9 +14205,12 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      miniStats(body,[['Promotores',people.length,accent],['Supervisores',rows.filter(x=>x.role==='supervisor').length,accent],['Participación',covered==null?'—':covered+'%','#55d6a0'],['Conocimiento',average==null?'—':average+'%',scoreColor(average)]]);
     }else{
      miniStats(body,[['Integrantes',people.length,accent],['Conocimiento',average==null?'—':average+'%',scoreColor(average)]]);
-     const head=el('div','',body);head.className='am-section-line';el('h3','Mi grupo',head);button('Asignar a mi grupo',()=>goMaster('Disponibles'),head).classList.add('am-assign-action');
-     groupScoreTable(body,people,directoryState.teamSummary||(directoryState.teamSummary={}),x=>detail(x));
     }
+    const quick=el('div','',body);quick.className='am-staff-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Acciones prioritarias');
+    const priority=button('',openStaffPriorities,quick);priority.setAttribute('data-staff-focus-key','reinforcement');el('strong','Refuerzo de conocimiento',priority);const priorityCount=ready?priorityPeople().length:null;el('small',priorityCount!==null?priorityCount+' '+plural(priorityCount,'promotor con prioridad','promotores con prioridad'):diag.pending?'Consultando evaluaciones…':'Diagnóstico no disponible',priority);
+    const assign=button('',()=>goMaster('Disponibles'),quick);assign.setAttribute('data-staff-focus-key','assignment');el('strong',masterMode?'Promotores sin asignar':'Asignar a mi grupo',assign);
+    if(masterMode){const assigned=new Set(rows.filter(x=>x.role==='supervisor').flatMap(x=>x.assigned||[]).map(String));el('small',people.filter(x=>!assigned.has(String(x.id))).length+' sin equipo',assign);}
+    else el('small','Consultar disponibles',assign);
     title('Resultados generales',body);
     const grid=el('div','',body);grid.className='am-summary-grid';
     const summaryTile=(label,metric,value,foot,color,tab)=>{const b=button('',()=>{if(tab==='arena')goMaster('ArenaResultados');else{analyticsTab=tab;goMaster('Pruebas');}},grid);b.className='am-button am-summary-tile';el('strong',label,b);const ring=el('div','',b);ring.className='am-summary-ring';const n=value==null?null:Math.max(0,Math.min(100,Math.round(value)));ring.style.background=n===null?'#343d46':'conic-gradient('+color+' '+n+'%, #343d46 0)';const core=el('span',metric,ring);core.className='am-summary-value';el('small',foot,b);};
@@ -14198,7 +14225,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const practice=practiceReport.data||[],attempts=practiceSum(practice,'attempts'),assessed=practice.reduce((n,r)=>n+practiceAssessed(r),0),grade=assessed?Math.round(practice.reduce((n,r)=>n+Number(r.average||0)*practiceAssessed(r),0)/assessed):null;
     summaryTile('Simulaciones',grade===null?'—':grade+'/100',grade,practiceReport.error?'No disponible':practiceReport.pending?'Consultando…':attempts+' intentos · '+practiceSum(practice,'wins')+' cierres','#bd9ee3','simulaciones');
 
-    if(masterMode){title('Rendimiento por supervisor',body);supervisorTable(body,rows.filter(x=>x.role==='supervisor'),directoryState.summarySupervisors||(directoryState.summarySupervisors={}));el('p','Diagnóstico: promedio de evaluados. Los bancos de preguntas tienen distinta dificultad.',body).className='am-muted';}
+    const teamSection=el('section','',body);teamSection.className='am-team-summary-section';
+    if(masterMode){title('Rendimiento por supervisor',teamSection);supervisorTable(teamSection,rows.filter(x=>x.role==='supervisor'),directoryState.summarySupervisors||(directoryState.summarySupervisors={}));el('p','Diagnóstico: promedio de evaluados. Los bancos de preguntas tienen distinta dificultad.',teamSection).className='am-muted';}
+    else{title('Mi grupo',teamSection);groupScoreTable(teamSection,people,directoryState.teamSummary||(directoryState.teamSummary={}),x=>detail(x));}
     if(!people.length)el('p',masterMode?'Todavía no hay promotores registrados.':'Todavía no tienes promotores asignados.',body).className='am-muted';
    }
    function performanceList(){
@@ -14242,7 +14271,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      const action=button(x.status==='revisado'?'Volver a marcar como nuevo':'Marcar revisado',async()=>{
       if(!alive()||academySessionRole()!=='master'||action.disabled)return;
       action.disabled=true;const next=x.status==='revisado'?'nuevo':'revisado';
-      try{const r=await withTimeout(supabaseClient.from('academy_app_feedback').update({status:next}).eq('id',x.id).select('id,status').single(),12000);if(r.error||r.data?.status!==next)throw r.error||Error('Sin confirmación');x.status=next;chip.textContent=next==='revisado'?'Revisado':'Nuevo';chip.className='am-feedback-chip'+(next==='revisado'?' is-reviewed':'');action.textContent=next==='revisado'?'Volver a marcar como nuevo':'Marcar revisado';void counts();}
+      try{const r=await withTimeout(supabaseClient.from('academy_app_feedback').update({status:next}).eq('id',x.id).select('id,status').single(),12000);if(r.error||r.data?.status!==next)throw r.error||Error('Sin confirmación');x.status=next;chip.textContent=next==='revisado'?'Revisado':'Nuevo';chip.className='am-feedback-chip'+(next==='revisado'?' is-reviewed':'');action.textContent=next==='revisado'?'Volver a marcar como nuevo':'Marcar revisado';showToast(next==='revisado'?'Comentario marcado como revisado.':'Comentario marcado como nuevo.','ok');void counts();}
       catch(e){showToast('No se pudo actualizar el comentario.','warn');}finally{action.disabled=false;}
      },c);action.classList.add('am-feedback-review');
     }
@@ -14631,8 +14660,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    }
    const exportCsv=()=>{const esc=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const csv=[['ID','Nombre','Tienda','Cadena','Región','Tipo de promotor','ID empleado','Banco diagnóstico','Aciertos','Total preguntas','Calificación %','Nivel','Ventas aciertos','Ventas total','Ventas %'],...people.map(x=>{const r=map.get(x.id);return [x.id,x.name,x.store,x.chain,x.region,x.promoter_type,x.employee_id,r?bankLabel(r):'',r?.score,r?total(r):'',r?pct(r):'',r?level(r):'',r?.categories?.Venta?.correct,r?.categories?.Venta?.total,r?salesPct(r):''];})].map(a=>a.map(esc).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=masterMode?'academy-resultados.csv':preview?'academy-vista-previa-equipo.csv':'academy-mi-equipo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
    if(masterMode)nav.classList.add('am-nav-four');
-   for(const [name,label,glyph] of [['Inicio','Resumen','⌂'],['Pruebas','Resultados','▥'],['Directorio','Promotores','♙'],...(masterMode?[['Mejoras','Mejoras','✎']]:[])]){const b=button('',()=>goMaster(name),nav);b.setAttribute('aria-label',label);const icon=el('span',glyph,b);icon.className='am-bottom-icon';icon.setAttribute('aria-hidden','true');const navLabel=el('span',label,b);if(masterMode)navLabel.className='am-bottom-label';navButtons.set(name,b);}
-   const refreshButton=button('↻ Actualizar',()=>academyPanel(role,activeView,previewTeamId),reportActions);refreshButton.classList.add('am-export');
+   for(const [name,label,glyph] of [['Inicio','Resumen','⌂'],['Pruebas','Resultados','▥'],['Directorio','Promotores','♙'],...(masterMode?[['Mejoras','Mejoras','✎']]:[])]){const b=button('',()=>goMaster(name),nav);b.setAttribute('aria-label',label);const icon=el('span',glyph,b);icon.className='am-bottom-icon';icon.setAttribute('aria-hidden','true');const navLabel=el('span',label,b);navLabel.className='am-bottom-label';navButtons.set(name,b);}
+   const refreshButton=button('↻ Actualizar',()=>{directoryState.uxView={analyticsTab,practiceMode};return academyPanel(role,activeView,previewTeamId,directoryState);},reportActions);refreshButton.classList.add('am-export');
    
    const exportButton=button('↓ CSV diagnóstico',exportCsv,reportActions);exportButton.classList.add('am-export');
    // Enabling export after diagnostic fetch completes avoids treating in-flight results as missing.
