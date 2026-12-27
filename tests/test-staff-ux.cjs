@@ -1,0 +1,64 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('academy-v1652.js','utf8');
+const lighting=html.match(/<style id="academy-action-lighting">([\s\S]*?)<\/style>/)[1],staff=html.match(/<style id="academy-staff-ux">([\s\S]*?)<\/style>/)[1];
+assert.match(lighting,/button,input:is\(/);assert.match(lighting,/select,summary,a\[href\]/);assert.match(lighting,/\[onclick\]:not\(svg,svg \*,#deviceModal,#olliePreviewModal/);
+assert.match(lighting,/:not\(:disabled,\[aria-disabled="true"\]/);assert.match(lighting,/--academy-action-pressed/);assert.match(lighting,/\.academy-main-nav \[data-mainnav\]/);assert.match(lighting,/html\.dark,#academyAdmin/);
+assert.match(staff,/min-height:44px!important/);assert.match(staff,/data-role="supervisor"\] \.am-nav/);assert.match(staff,/z-index:12001!important/);assert.match(html,/id="toastMsg" role="status"/);
+for(const css of [lighting,staff]){assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);assert.equal((css.match(/\(/g)||[]).length,(css.match(/\)/g)||[]).length);}
+let doc;
+class El{
+ constructor(tag='div'){this.tagName=tag;this.children=[];this.style={setProperty(k,v){this[k]=v;}};this.dataset={};this.attributes={};this.className='';this.classList={add:(...cs)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...cs])].join(' ');},remove:(...cs)=>{this.className=this.className.split(' ').filter(c=>!cs.includes(c)).join(' ');},contains:c=>this.className.split(' ').includes(c),toggle:(c,on)=>{(on??!this.classList.contains(c))?this.classList.add(c):this.classList.remove(c)}};this.hidden=false;this.disabled=false;this.connected=true;this.value='';this._text='';this.scrollTop=0;this.open=false;}
+ get textContent(){return this._text+this.children.map(x=>typeof x==='string'?x:x.textContent).join('');}
+ set textContent(v){this.replaceChildren();this._text=String(v??'');}
+ append(...xs){for(const x of xs){if(x&&typeof x==='object'){x.parent=this;x.connected=true;}this.children.push(x)}}
+ replaceChildren(...xs){for(const x of this.children)if(x&&typeof x==='object'){if(doc?.activeElement&&x.contains(doc.activeElement))doc.activeElement=doc.body;x.connected=false;}this.children=[];this._text='';this.append(...xs)}
+ setAttribute(k,v){this.attributes[k]=String(v)}
+ getAttribute(k){return this.attributes[k]??null} hasAttribute(k){return k in this.attributes}
+ removeAttribute(k){delete this.attributes[k]} addEventListener(){} removeEventListener(){} focus(){doc.activeElement=this;} scrollIntoView(){this.scrolled=true;}
+ remove(){this.connected=false;if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
+ contains(x){return this===x||this.children.some(y=>y instanceof El&&y.contains(x));}
+ get isConnected(){return this.connected&&(!this.parent||this.parent.isConnected)}
+ get options(){return this.children.filter(x=>x.tagName==='option')}
+ querySelectorAll(sel){return this.children.flatMap(x=>x instanceof El?[...(x.matches(sel)?[x]:[]),...x.querySelectorAll(sel)]:[])}
+ matches(sel){return sel.split(',').some(q=>{q=q.trim();if(q.startsWith('.'))return this.classList.contains(q.slice(1));if(q.startsWith('#'))return this.id===q.slice(1);const m=q.match(/^([a-z]+)?\[([^=\]]+)(?:=["']?([^"'\]]+)["']?)?\]$/);if(m){const value=m[2]==='open'?this.open? '':null:this.getAttribute(m[2]);return (!m[1]||this.tagName===m[1])&&(m[3]?value===m[3]:value!==null);}return this.tagName===q;});}
+ querySelector(sel){return this.querySelectorAll(sel)[0]||null}
+}
+const body=new El('body');doc={body,documentElement:new El('html'),activeElement:body,hidden:false,createElement:t=>new El(t),createTextNode:s=>s,getElementById:id=>body.querySelector('#'+id),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s),addEventListener(){},removeEventListener(){}};
+let role='master';const roster=[
+ {id:'leader',role:'supervisor',name:'Supervisor ensayo',region:'R9A',active:true,assigned:['p1','p2'],activity:true,progress:true},
+ {id:'p1',role:'promoter',name:'Promotor grupo bajo',store:'Tienda A',region:'R9A',active:true},
+ {id:'p2',role:'promoter',name:'Promotor grupo alto',store:'Tienda A',region:'R9A',active:true},
+ {id:'p3',role:'promoter',name:'Promotor externo bajo',store:'Tienda B',region:'R9B',active:true}];
+const diag=[{id:'p1',score:4,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:3,total:11}}},{id:'p2',score:13,total:15,categories:{Venta:{correct:4,total:4},Equipos:{correct:9,total:11}}},{id:'p3',score:3,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:2,total:11}}}];
+let diagOverride=null;const calls=[],store=new Map(),stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,args)=>{
+ calls.push({name,args});if(name==='academy_directory')return {data:role==='master'?roster:roster.filter(r=>['p1','p2'].includes(r.id)),error:null};
+ if(name==='academy_diag_report_v2')return diagOverride||{data:diag,error:null};
+ if(name==='academy_arena_team_results')return {data:{activity:true,progress:true,rows:[]},error:null};
+ if(name==='academy_path_sync')return {data:{imported_categories:0},error:null};
+ return {data:[],error:null};
+ },from(){const q={select(){return q},eq(){return q},in(){return q},then(a,b){return Promise.resolve({data:[],error:null}).then(a,b)}};return q}}}};
+const ctx={document:doc,navigator:{onLine:true},location:{href:'https://urbipower.github.io/App-oppo/'},history:{replaceState(){},pushState(){}},localStorage:stash,sessionStorage:stash,URL,URLSearchParams,Date,Math,console,performance,crypto:require('node:crypto').webcrypto,screen:{width:390,height:844},setInterval:()=>100,clearInterval(){},setTimeout,clearTimeout,requestAnimationFrame:()=>100,cancelAnimationFrame(){},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),academyBootReady(){},supabase,confirm:()=>true};ctx.window=ctx;vm.createContext(ctx);const run=x=>vm.runInContext(x,ctx);run(js);
+const flush=()=>new Promise(r=>setTimeout(r,15));
+const panel=()=>doc.getElementById('academyAdmin');
+async function login(r){role=r;run("state.user=defaultUserData({name:'Test',store:'Demo',email:'test@example.invalid',starterOllie:'rana'});academyEpoch++;academyVerifiedAccess={id:'leader',email:state.user.email,epoch:academyEpoch,role:"+JSON.stringify(r)+"}");await run("academyPanel("+JSON.stringify(r)+")");await flush();}
+const byKey=(p,key)=>p.querySelector('[data-staff-focus-key="'+key+'"]');
+(async()=>{
+ await login('master');let p=panel();assert.equal(p.dataset.role,'master');
+ assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,4);
+ assert.match(byKey(p,'reinforcement').textContent,/2 promotores con prioridad/);
+ assert.match(byKey(p,'assignment').textContent,/1 sin equipo/);
+ byKey(p,'reinforcement').focus();byKey(p,'reinforcement').onclick();let fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.equal(p.querySelector('.am-nav').querySelector('[aria-current=page]').getAttribute('aria-label'),'Resultados');assert.equal(doc.activeElement,fold.querySelector('summary'));assert.match(fold.textContent,/Promotor externo bajo/i);
+ await login('supervisor');p=panel();assert.equal(p.dataset.role,'supervisor');assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,3);
+ assert.match(byKey(p,'reinforcement').textContent,/1 promotor con prioridad/);assert.match(byKey(p,'assignment').textContent,/Asignar a mi grupo/);assert.doesNotMatch(p.textContent,/Promotor externo bajo/i);assert.doesNotMatch(p.textContent,/Gestionar supervisor/);assert.equal(p.querySelector('.am-body').children.findIndex(e=>e.className==='am-staff-quick')<p.querySelector('.am-body').children.findIndex(e=>e.className==='am-team-summary-section'),true);
+ byKey(p,'reinforcement').onclick();fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.match(fold.textContent,/Promotor grupo bajo/i);assert.doesNotMatch(fold.textContent,/Promotor externo bajo/i);
+ // Pending report resolves while the user is inspecting the fold: preserve the open state and focus.
+ let resolve;diagOverride=new Promise(r=>resolve=r);
+ await run("academyPanel('supervisor')");p=panel();assert.match(byKey(p,'reinforcement').textContent,/Consultando evaluaciones/);
+ byKey(p,'reinforcement').onclick();fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);fold.querySelector('summary').focus();p.scrollTop=145;
+ resolve({data:diag,error:null});await flush();fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.equal(doc.activeElement,fold.querySelector('summary'));assert.equal(p.scrollTop,145);assert.match(fold.textContent,/Promotor grupo bajo/i);assert.doesNotMatch(fold.textContent,/Promotor externo bajo/i);
+ diagOverride=null;
+ // Unauthorized entry still cannot switch to the Master panel.
+ await run("academyPanel('master')");assert.equal(panel().dataset.role,'supervisor');
+ console.log('PASS: shared action surfaces and staff UX; Master/Supervisor navigation, scoped priorities, direct access, focus and scroll during report redraw (synthetic data).');
+})().catch(e=>{console.error(e);process.exit(1)});
