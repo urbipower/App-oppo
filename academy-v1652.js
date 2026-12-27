@@ -13194,7 +13194,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const actualRole=academySessionRole();
    if(!['master','supervisor'].includes(role)||(!preview&&actualRole!==role)||(preview&&actualRole!=='master'))return;
    if(preview)document.getElementById('academyResetDialog')?.remove();
-   document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const p=document.createElement('section');p.id='academyAdmin';p.style.cssText='position:fixed;inset:0;z-index:9999;background:#101216;color:#f5f5f5;overflow:auto;padding:24px 18px 90px;font-family:system-ui';document.body.append(p);academyBackArm();const accent=role==='master'?'#d4b579':'#55d6a0';const masterMode=role==='master';
+   const previousPanel=document.getElementById('academyAdmin');previousPanel?.academyReportCleanup?.();previousPanel?.remove();const epoch=academyEpoch;const p=document.createElement('section');p.id='academyAdmin';p.style.cssText='position:fixed;inset:0;z-index:9999;background:#101216;color:#f5f5f5;overflow:auto;padding:24px 18px 90px;font-family:system-ui';document.body.append(p);academyBackArm();const accent=role==='master'?'#d4b579':'#55d6a0';const masterMode=role==='master';
    let masterShell=p;
    {
     p.classList.add('am-master');p.dataset.role=role;
@@ -13478,7 +13478,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const brand=el('div','OPPO ACADEMY · V16.52',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
-   const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>preview?academyPanel('master'):p.remove(),top);exit.classList.add('am-exit');
+   const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>{p.academyReportCleanup?.();return preview?academyPanel('master'):p.remove();},top);exit.classList.add('am-exit');
    if(masterMode){const previewBtn=button('Probar modo supervisor ›',()=>academyOpenSupervisorPreview(),header);previewBtn.classList.add('am-list-action');}
    else if(!preview&&actualRole==='supervisor'){const feedback=button('',academyFeedbackOpen,header);feedback.className='academy-feedback-trigger';feedback.setAttribute('aria-label','Ayúdanos a mejorar');el('span','✎',feedback).className='academy-feedback-circle';el('span','Ayúdanos a mejorar',feedback).className='academy-feedback-label';}
    if(preview){const banner=el('p','VISTA PREVIA · Tu sesión conserva el rol máster. Operaciones de cuenta simuladas.',header);banner.className='am-load-msg';}
@@ -13541,17 +13541,19 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    let activeView='Inicio',liveReportRender=null,analyticsTab=directoryState.uxView?.analyticsTab||'diagnostico',practiceMode=directoryState.uxView?.practiceMode||'cliente_dificil',historyTab='Diagnóstico';
    function peopleView(name){return ['Directorio','Gestión','Disponibles'].includes(name);}
    function viewLabel(name){return name==='Inicio'?'Resumen':name==='Mejoras'?'Mejoras':peopleView(name)?'Promotores':'Resultados';}
-   function setActive(name){activeView=name;p.dataset.activeView=name;const visible=name==='Inicio'?'Inicio':name==='Mejoras'?'Mejoras':peopleView(name)?'Directorio':'Pruebas';exportButton.hidden=name!=='Pruebas'&&name!=='Rendimiento';reportStatus.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores'||name==='ArenaResultados';reportLabel.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores'||name==='ArenaResultados';if(pathSyncStatus)pathSyncStatus.hidden=name!=='Herramientas';for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+   function setActive(name){activeView=name;p.dataset.activeView=name;const visible=name==='Inicio'?'Inicio':name==='Mejoras'?'Mejoras':peopleView(name)?'Directorio':'Pruebas';exportButton.hidden=preview||!['Inicio','Pruebas','Rendimiento','Directorio','ArenaResultados'].includes(name);reportBar.hidden=name==='Exportar';reportStatus.hidden=name==='Exportar'||peopleView(name)||name==='Mejoras'||name==='Supervisores'||name==='ArenaResultados';reportLabel.hidden=peopleView(name)||name==='Mejoras'||name==='Supervisores'||name==='ArenaResultados';if(pathSyncStatus)pathSyncStatus.hidden=name!=='Herramientas';for(const [key,b] of navButtons){if(key===visible)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
    function subNavigation(parent,items,current,label){const sub=el('nav','',parent);sub.className='am-subtabs';sub.setAttribute('aria-label',label);for(const [key,text] of items){const b=button(text,()=>goMaster(key),sub);if(key===current)b.setAttribute('aria-current','page');}return sub;}
-   function resultsNavigation(current){return subNavigation(body,[['Pruebas','Por prueba'],['Rendimiento','Por promotor'],...(masterMode?[['Herramientas','Herramientas']]:[])],current,'Vistas de resultados');}
+   function resultsNavigation(current){return subNavigation(body,[['Pruebas','Por prueba'],['Rendimiento','Por promotor'],...(!preview?[['Exportar','Excel']]:[]),...(masterMode?[['Herramientas','Herramientas']]:[])],current,'Vistas de resultados');}
    function peopleNavigation(current){return subNavigation(body,[['Directorio',masterMode?'Directorio':'Mi grupo'],['Disponibles','Sin asignar'],...(masterMode?[['Gestión','Equipos']]:[])],current,'Administración de promotores');}
    p.academyBackHome=()=>goMaster('Inicio');
    function goMaster(name){
     if(['Gestión','Ollie','Herramientas','Evaluación','Mejoras','Supervisores'].includes(name)&&!masterMode)return;
+    if(name==='Exportar'&&preview)return;
+    if(p.academyReportCleanup){p.academyReportCleanup();p.academyReportCleanup=null;}
     const focusAfter=body.contains(document.activeElement);
     liveReportRender=null;setActive(name);p.scrollTop=0;
     try{
-     if(name==='Inicio')return dashboard();else if(name==='Pruebas')return resultsDashboard();else if(name==='Rendimiento')return performanceList();else if(name==='Supervisores')return supervisorActivityView();else if(name==='ArenaResultados')return arenaStaffResultsView();else if(name==='Directorio')return directory('directory');else if(name==='Disponibles')return availableDirectory();else if(name==='Gestión')return management();else if(name==='Herramientas')return toolsView();else if(name==='Mejoras')return improvementsView();else if(name==='Evaluación')return evaluationView();else if(name==='Ollie')return ollieMasterView();
+     if(name==='Inicio')return dashboard();else if(name==='Pruebas')return resultsDashboard();else if(name==='Rendimiento')return performanceList();else if(name==='Exportar')return excelReportsView();else if(name==='Supervisores')return supervisorActivityView();else if(name==='ArenaResultados')return arenaStaffResultsView();else if(name==='Directorio')return directory('directory');else if(name==='Disponibles')return availableDirectory();else if(name==='Gestión')return management();else if(name==='Herramientas')return toolsView();else if(name==='Mejoras')return improvementsView();else if(name==='Evaluación')return evaluationView();else if(name==='Ollie')return ollieMasterView();
     }catch(e){body.replaceChildren();const c=card(body);el('p','No se pudo mostrar esta vista: '+String(e?.message||'Error de visualización'),c);button('↻ Reintentar',()=>academyPanel(role,name,previewTeamId,directoryState),c);}
     finally{if(focusAfter&&!body.contains(document.activeElement)){const heading=body.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}
    }
@@ -14658,22 +14660,33 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      select.onchange=load;search.oninput=render;load();
     }
    }
-   const exportCsv=()=>{const esc=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const csv=[['ID','Nombre','Tienda','Cadena','Región','Tipo de promotor','ID empleado','Banco diagnóstico','Aciertos','Total preguntas','Calificación %','Nivel','Ventas aciertos','Ventas total','Ventas %'],...people.map(x=>{const r=map.get(x.id);return [x.id,x.name,x.store,x.chain,x.region,x.promoter_type,x.employee_id,r?bankLabel(r):'',r?.score,r?total(r):'',r?pct(r):'',r?level(r):'',r?.categories?.Venta?.correct,r?.categories?.Venta?.total,r?salesPct(r):''];})].map(a=>a.map(esc).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=masterMode?'academy-resultados.csv':preview?'academy-vista-previa-equipo.csv':'academy-mi-equipo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+   function excelReportsView(){
+    if(preview||!alive()||academySessionRole()!==role)return;
+    liveReportRender=null;body.replaceChildren();title('Reportes Excel');resultsNavigation('Exportar');
+    if(!globalThis.AcademyReports){el('p','El módulo de Excel no está disponible. Actualiza la aplicación e inténtalo de nuevo.',body).className='am-load-msg';button('Volver a resultados',()=>goMaster('Pruebas'),body);return;}
+    const expectedId=String(academyVerifiedAccess?.id||'');if(!expectedId){el('p','Sesión no verificada. Vuelve a iniciar sesión.',body);return;}
+    const isCurrent=()=>alive()&&activeView==='Exportar'&&academySessionRole()===role&&String(academyVerifiedAccess?.id||'')===expectedId;
+    const rpc=async(name,args)=>{const r=await withTimeout(supabaseClient.rpc(name,args),20000);if(r.error)throw r.error;return r.data;};
+    const api={
+     actor:async()=>{const [auth,serverRole]=await Promise.all([withTimeout(supabaseClient.auth.getUser(),15000),rpc('academy_role')]);if(auth.error||!auth.data?.user?.id)throw Error('Tu sesión o tus permisos cambiaron. Vuelve a abrir el reporte.');return {id:String(auth.data.user.id),role:serverRole};},
+     directory:async()=>{const r=await fetchDirectory();if(r.error)throw r.error;return r.data;},
+     diagnostic:()=>rpc('academy_diag_report_v2'),rpc
+    };
+    // The export module obtains a fresh server-authorized directory before and after all RPCs, never from the UI's cached roster.
+    p.academyReportCleanup=globalThis.AcademyReports.mount({host:body,role,id:expectedId,api,isCurrent});
+   }
    if(masterMode)nav.classList.add('am-nav-four');
    for(const [name,label,glyph] of [['Inicio','Resumen','⌂'],['Pruebas','Resultados','▥'],['Directorio','Promotores','♙'],...(masterMode?[['Mejoras','Mejoras','✎']]:[])]){const b=button('',()=>goMaster(name),nav);b.setAttribute('aria-label',label);const icon=el('span',glyph,b);icon.className='am-bottom-icon';icon.setAttribute('aria-hidden','true');const navLabel=el('span',label,b);navLabel.className='am-bottom-label';navButtons.set(name,b);}
    const refreshButton=button('↻ Actualizar',()=>{directoryState.uxView={analyticsTab,practiceMode};return academyPanel(role,activeView,previewTeamId,directoryState);},reportActions);refreshButton.classList.add('am-export');
    
-   const exportButton=button('↓ CSV diagnóstico',exportCsv,reportActions);exportButton.classList.add('am-export');
-   // Enabling export after diagnostic fetch completes avoids treating in-flight results as missing.
-   exportButton.disabled=true;
+   const exportButton=button('↓ Reportes Excel',()=>goMaster('Exportar'),reportActions);exportButton.classList.add('am-export');exportButton.hidden=preview;
    reviseReportStatus();
-   goMaster(navButtons.has(initialView)||['Rendimiento','Disponibles','ArenaResultados',...(masterMode?['Gestión','Herramientas','Evaluación','Ollie','Supervisores']:[])].includes(initialView)?initialView:'Inicio');
+   goMaster(navButtons.has(initialView)||['Rendimiento','Disponibles','ArenaResultados',...(!preview?['Exportar']:[]),...(masterMode?['Gestión','Herramientas','Evaluación','Ollie','Supervisores']:[])].includes(initialView)?initialView:'Inicio');
    void diagPromise.then(result=>{
     if(!alive())return;
     diag=preview&&!scope.progress?{data:[],error:{message:'Sin permiso de progreso en esta vista'}}:result;map.clear();
     const visibleIds=new Set(people.map(person=>person.id));
     if(!diag.error)for(const r of diag.data)if(visibleIds.has(r.id)&&Number.isFinite(Number(r.score))&&r.score!=null)map.set(r.id,r);
-    exportButton.disabled=!!diag.error;
     if(masterMode&&!diag.error)void syncLearningPath();
     refreshReportView();
    });
