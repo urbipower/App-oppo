@@ -42,7 +42,7 @@
  html.dark #bootSplashOverlay{background:#091712;color:#e7f3eb}
  html.dark #academyBootStatus,html.dark #bootSplashOverlay small{color:#b0c5b8}
  </style>
- <link rel="preload" href="./academy-v1652.js?ux=2" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1453,6 +1453,37 @@ body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,
  #academyAdmin .am-staff-quick strong{font-size:13px}
 }
 </style>
+<style id="academy-excel-style">
+#academyAdmin .am-excel-report{display:grid;gap:11px;min-width:0}
+#academyAdmin .am-excel-scope{font-size:13px;line-height:1.45;color:var(--am-accent-text);margin:0;padding:10px 12px;background:var(--am-active-bg);border:1px solid var(--am-accent-border);border-radius:11px}
+#academyAdmin .am-excel-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#academyAdmin .am-excel-filters select{width:100%;min-width:0;font-size:13px;padding:8px 6px}
+#academyAdmin .am-excel-report .am-team-input{margin:0;font-size:14px}
+#academyAdmin .am-excel-actions,#academyAdmin .am-excel-download{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#academyAdmin.am-master .am-excel-actions>.am-button,#academyAdmin.am-master .am-excel-download>.am-button{margin:0;width:100%;min-height:48px!important;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#academyAdmin .am-excel-download{padding:12px;border-radius:13px;background:#1e3026;border:1px solid #548b6d}
+#academyAdmin .am-excel-download>.am-excel-link{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;font-weight:850;grid-column:1/-1;min-height:48px!important}
+#academyAdmin .am-excel-download>.am-button:not(.am-excel-link){grid-column:1/-1}
+#academyAdmin .am-excel-status{min-height:20px;margin:0;font-size:13px;color:var(--am-accent-text);line-height:1.4;overflow-wrap:anywhere}
+#academyAdmin .am-excel-bands{display:flex;flex-wrap:wrap;gap:6px}
+#academyAdmin .am-export-band{padding:5px 9px;border:1px solid currentColor;border-radius:8px;font-size:12px;font-weight:700}
+#academyAdmin .band-red{color:#ffb9b5;background:#442828}
+#academyAdmin .band-amber{color:#ffdb83;background:#40351d}
+#academyAdmin .band-green{color:#9ce8ad;background:#1d3828}
+#academyAdmin .band-missing{color:#c2cbd2;background:#252c34}
+#academyAdmin .am-excel-table-scroll{overflow:auto;max-width:100%;border:1px solid #424c55;border-radius:10px;scrollbar-width:thin}
+#academyAdmin .am-excel-table{width:100%;min-width:720px;border-spacing:0;font-size:12px;line-height:1.35;table-layout:fixed}
+#academyAdmin .am-excel-table th,#academyAdmin .am-excel-table td{border-bottom:1px solid #414c54;padding:9px 7px;vertical-align:middle;text-align:center;font-variant-numeric:tabular-nums}
+#academyAdmin .am-excel-table th{font-weight:700;background:#26313a;color:#dce7ec;overflow-wrap:anywhere}
+#academyAdmin .am-excel-table th:first-child,#academyAdmin .am-excel-table td:first-child{position:sticky;left:0;background:#1c242d;text-align:left;width:170px;min-width:0;overflow-wrap:anywhere;z-index:1;box-shadow:2px 0 5px #0b171a50}
+#academyAdmin .am-excel-table td:first-child strong,#academyAdmin .am-excel-table td:first-child small{display:block}
+#academyAdmin .am-excel-table td:first-child small{font-size:11px;font-weight:500;color:#b6c2cf}
+#academyAdmin .am-excel-number{font-weight:800}
+#academyAdmin .am-excel-report .am-muted{margin:0;line-height:1.45}
+#academyAdmin .am-excel-table-scroll:focus-visible{outline:2px solid var(--am-accent);outline-offset:2px}
+@media(max-width:350px){#academyAdmin .am-excel-filters{grid-template-columns:1fr}#academyAdmin .am-excel-table th:first-child,#academyAdmin .am-excel-table td:first-child{width:130px}}
+@media(min-width:650px){#academyAdmin .am-excel-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -1769,6 +1800,7 @@ body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,
  </div>
 
 
- <script defer src="./academy-v1652.js?ux=2"></script>
+ <script defer src="./academy-report-export.js?v=1"></script>
+ <script defer src="./academy-v1652.js?report=1"></script>
 </body>
 </html>
