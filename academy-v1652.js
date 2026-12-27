@@ -89,7 +89,7 @@
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   // =========================================================================
@@ -5740,14 +5740,14 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    : null;
 
   async function invokeOppoAiFunction(payload) {
-   if(state.user?.isGuest)throw new Error('Inicia sesión para usar la IA en línea');
+   if(!state.user||state.user.isGuest)throw new Error('Inicia sesión para usar la IA en línea');
    if (!APP_BACKEND_CONFIG.enableAiEdgeFunction || !supabaseClient || !supabaseClient.functions) {
     throw new Error('Edge Function IA no disponible');
    }
    const { data, error } = await supabaseClient.functions.invoke(SUPABASE_AI_FUNCTION, {
     body: payload
    });
-   if (error) throw new Error(error.message || 'Error invocado en Edge Function IA');
+   if (error) throw new Error('No se pudo consultar la IA. Reintenta.');
    const reply = (data && typeof data.reply === 'string') ? data.reply.trim() : '';
    if (!reply) throw new Error('Respuesta vacía de Edge Function IA');
    return reply;
@@ -6176,7 +6176,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    const email = (document.getElementById('regEmailInput')?.value || '').trim();
    const p1 = document.getElementById('regPassInput')?.value || '';
    const p2 = document.getElementById('regPassConfirmInput')?.value || '';
-   return email.includes('@') && p1.length >= 6 && p1 === p2;
+   return email.includes('@') && p1.length >= 8 && p1.length <= 128 && p1 === p2;
   }
 
   function updateStarterUnlockState() {
@@ -6188,7 +6188,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      badge.textContent = '🔓 Elige tu Ollie';
     } else {
      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300';
-     badge.textContent = '🔒 Correo y clave (mín. 6)';
+     badge.textContent = '🔒 Correo y clave (mín. 8)';
     }
    }
    renderStarterOllies();
@@ -6196,7 +6196,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
 
   function selectStarterOllie(ollieId) {
    if (!isStarterUnlockReady()) {
-    showToast('Completa tu correo y contraseñas iguales (mín. 6 caracteres) primero', 'warn');
+    showToast('Completa tu correo y contraseñas iguales (mín. 8 caracteres) primero', 'warn');
     return;
    }
    state.selectedStarterOllie = ollieId;
@@ -6219,6 +6219,9 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    }).join('');
   }
 
+  let academyLoginBusy=false, academyLoginFailures=0, academyLoginBlockedUntil=0;
+  const academyValidEmail=v=>typeof v==='string'&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  function academyLoginFailure(){if(++academyLoginFailures>=5){academyLoginBlockedUntil=Date.now()+60000;academyLoginFailures=0;}}
   async function handleExistingAccountLogin(e) {
    if (e && e.preventDefault) e.preventDefault();
    if(recoveryFlow.active||recoveryStored())return;
@@ -6227,14 +6230,14 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    const errEl = document.getElementById('loginErrorText');
    const btn = document.getElementById('btnSubmitLogin');
 
-   if (!email || !email.includes('@')) {
+   if (!academyValidEmail(email)) {
     if (errEl) {
      errEl.textContent = 'Ingresa un correo electrónico válido.';
      errEl.classList.remove('hidden');
     }
     return;
    }
-   if (!pass) {
+   if (!pass || pass.length>1024) {
     if (errEl) {
      errEl.textContent = 'Ingresa tu contraseña para continuar.';
      errEl.classList.remove('hidden');
@@ -6242,6 +6245,9 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
     return;
    }
 
+   if(academyLoginBusy)return;
+   if(Date.now()<academyLoginBlockedUntil){if(errEl){errEl.textContent='Demasiados intentos. Espera un minuto antes de reintentar.';errEl.classList.remove('hidden');}return;}
+   academyLoginBusy=true;
    if (errEl) errEl.classList.add('hidden');
    if (btn) {
     btn.disabled = true;
@@ -6251,7 +6257,8 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    try {
     if (supabaseClient) {
      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
-     if (!error && data?.user) {
+     if (!error && data?.user && data?.session && data.user.is_anonymous!==true) {
+      academyLoginFailures=0;academyLoginBlockedUntil=0;
       if(academyTempGate(data.user,true))return;
       const metaName = data.user?.user_metadata?.full_name || email.split('@')[0];
       const metaStore = data.user?.user_metadata?.store || 'Punto de Venta México';
@@ -6280,8 +6287,10 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
       return;
      }
 
+     academyLoginFailure();
+     if(error?.status===429||String(error?.code||'').includes('rate_limit'))academyLoginBlockedUntil=Date.now()+60000;
      if (errEl) {
-      errEl.textContent = 'Correo o contraseña incorrectos, o servicio no disponible. Revisa tus datos.';
+      errEl.textContent = Date.now()<academyLoginBlockedUntil?'Demasiados intentos. Espera un minuto antes de reintentar.':'Correo o contraseña incorrectos, o servicio no disponible. Revisa tus datos.';
       errEl.classList.remove('hidden');
      }
      return;
@@ -6297,6 +6306,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      errEl.classList.remove('hidden');
     }
    } finally {
+    academyLoginBusy=false;
     if (btn) {
      btn.disabled = false;
      btn.textContent = 'Iniciar Sesión en Academy MX';
@@ -6375,16 +6385,16 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    const errEl = document.getElementById('regErrorText');
    const btn = document.getElementById('btnSubmitRegister');
 
-   if (!givenName || !lastName || !/\p{L}/u.test(givenName) || !/\p{L}/u.test(lastName) || !academyHasFullName(name) || name.length>200 || !store || !chain || !region || !['Promotor','Promotor carrier'].includes(promoterType) || !email.includes('@')) {
+   if (!givenName || !lastName || !/\p{L}/u.test(givenName) || !/\p{L}/u.test(lastName) || !academyHasFullName(name) || name.length>200 || !store || store.length>200 || !chain || chain.length>100 || !region || region.length>100 || !['Promotor','Promotor carrier'].includes(promoterType) || !academyValidEmail(email)) {
     if (errEl) {
      errEl.textContent = 'Completa nombre(s) y apellidos, correo, región y subregión cuando aplique, cadena, sucursal y tipo de promotor.';
      errEl.classList.remove('hidden');
     }
     return;
    }
-   if (pass.length < 6) {
+   if (pass.length < 8 || pass.length > 128) {
     if (errEl) {
-     errEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+     errEl.textContent = 'Usa entre 8 y 128 caracteres.';
      errEl.classList.remove('hidden');
     }
     return;
@@ -6425,7 +6435,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      });
      if (error) {
       if (errEl) {
-       errEl.textContent = error.message || 'No se pudo crear la cuenta.';
+       errEl.textContent = recoveryError(error,'email');
        errEl.classList.remove('hidden');
       }
       return;
@@ -6450,29 +6460,9 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      return;
     }
 
-    const accounts = getStoredAccounts();
-    if (accounts[email]) {
-     if (errEl) {
-      errEl.textContent = 'Ese correo ya está registrado. Inicia sesión en la pestaña "Inicia Sesión".';
-      errEl.classList.remove('hidden');
-     }
-     return;
-    }
-
-    accounts[email] = {
-     name,
-     store,
-     email,
-     chain,region,promoter_type:promoterType,
-     starterOllie: starter,
-     progress: userObj
-    };
-    setStoredAccounts(accounts);
-    state.user = userObj;
-    saveUserProgress();
-    openMainApp();
-    showToast(`🎉 ¡Cuenta creada! Bienvenido, ${name}`, 'ok');
-   } finally {
+    if(errEl){errEl.textContent='Necesitas conexión para crear una cuenta en Academy.';errEl.classList.remove('hidden');}
+   } catch(_){if(errEl){errEl.textContent='No se pudo crear la cuenta. Verifica tu conexión e intenta nuevamente.';errEl.classList.remove('hidden');}}
+   finally {
     if (btn) {
      btn.disabled = false;
      btn.textContent = 'Crear Cuenta con mi Compañero Ollie';
@@ -6543,7 +6533,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
   function recoveryCheckPassword(){
    const pass=document.getElementById('recPassword')?.value||'',confirm=document.getElementById('recConfirm')?.value||'';
    const a=document.getElementById('recMin'),b=document.getElementById('recMatch');
-   if(a)a.classList.toggle('met',pass.length>=6);
+   if(a)a.classList.toggle('met',pass.length>=8&&pass.length<=128);
    if(b)b.classList.toggle('met',pass.length>0&&pass===confirm);
   }
   function recoveryRender(stage){
@@ -6583,10 +6573,10 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
     <div class="rec-note">Si no encuentras el mensaje, revisa spam o correo no deseado. Nunca compartas el código.</div>`:stage==='password'?`
     <form onsubmit="recoveryUpdatePassword(event)">
      <label for="recPassword">Nueva contraseña</label>
-     <div class="rec-pass"><input id="recPassword" type="password" autocomplete="new-password" required minlength="6" maxlength="128" oninput="recoveryCheckPassword()" placeholder="Escribe tu contraseña"><button type="button" class="rec-show" aria-pressed="false" onclick="recoveryTogglePass('recPassword',this)">Mostrar</button></div>
+     <div class="rec-pass"><input id="recPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" oninput="recoveryCheckPassword()" placeholder="Escribe tu contraseña"><button type="button" class="rec-show" aria-pressed="false" onclick="recoveryTogglePass('recPassword',this)">Mostrar</button></div>
      <label for="recConfirm">Confirma la contraseña</label>
-     <div class="rec-pass"><input id="recConfirm" type="password" autocomplete="new-password" required minlength="6" maxlength="128" oninput="recoveryCheckPassword()" placeholder="Repite tu contraseña"><button type="button" class="rec-show" aria-pressed="false" onclick="recoveryTogglePass('recConfirm',this)">Mostrar</button></div>
-     <div class="rec-checklist"><span id="recMin">✓ Al menos seis caracteres</span><span id="recMatch">✓ Las contraseñas coinciden</span></div>
+     <div class="rec-pass"><input id="recConfirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128" oninput="recoveryCheckPassword()" placeholder="Repite tu contraseña"><button type="button" class="rec-show" aria-pressed="false" onclick="recoveryTogglePass('recConfirm',this)">Mostrar</button></div>
+     <div class="rec-checklist"><span id="recMin">✓ Al menos ocho caracteres</span><span id="recMatch">✓ Las contraseñas coinciden</span></div>
      <button id="recSubmit" type="submit" class="rec-primary">Guardar nueva contraseña</button>
     </form>
     <div class="rec-note">No reutilices una contraseña que hayas compartido con otras personas.</div>`:stage==='success'?`
@@ -6648,7 +6638,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    e?.preventDefault?.();
    const f=recoveryFlow;if(!f.active||f.stage!=='password'||f.busy||!f.verifiedId)return;
    const pass=String(document.getElementById('recPassword')?.value||''),confirm=String(document.getElementById('recConfirm')?.value||'');
-   if(pass.length<6||pass.length>128){recoverySetError('Usa entre 6 y 128 caracteres.');return;}
+   if(pass.length<8||pass.length>128){recoverySetError('Usa entre 8 y 128 caracteres.');return;}
    if(pass!==confirm){recoverySetError('Las contraseñas no coinciden.');return;}
    recoverySetError();recoverySetBusy(true,'Guardando…');
    try{
@@ -6942,6 +6932,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    }
    safeStorage.removeItem(KEYS.SESSION);
    practiceOwner=null;
+   academyClearOllieThread();
    skepticResetFields(state.clientSim);skepticResetFields(state.aiDuel);
    state.aiDuel.isThinking=false;
    state.clientSim.messages=[];state.aiDuel.messages=[];
@@ -6961,14 +6952,16 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
   }
 
   let practiceOwner=null;
+  function academyClearOllieThread(){state.ollieMessages=[{from:'ollie',text:'¡Hola! Soy Ollie, tu coach comercial de OPPO México. ¿En qué puedo ayudarte?'}];state.ollieFocusModelId='auto';oliBusy=false;}
   window.addEventListener('online',()=>{void practiceFlush();});
   function openMainApp() {
    if(recoveryFlow.active||recoveryFlow.verifiedId||recoveryStored()){
     if(!recoveryFlow.active)void recoveryBoot();
     return;
    }
-   const owner=state.user?.isGuest?'guest':String(state.user?.email||'').toLowerCase();
-   if(owner!==practiceOwner){practiceOwner=owner;resetClientCase(0);resetAiDuelCase(0);}
+   if(!state.user)return;
+   const owner=state.user.isGuest?'guest':String(state.user.email||'').toLowerCase();
+   if(owner!==practiceOwner){practiceOwner=owner;academyClearOllieThread();resetClientCase(0);resetAiDuelCase(0);}
    if(owner!=='guest'){void practiceFlush();void oliUsageFlush();}
    if (state.user && !isOllieUnlockedForUser(state.user, OLLIE_COLLECTION.find(o => o.id === state.user.activeOllie))) {
     state.user.activeOllie = state.user.isGuest ? 'clasico' : (state.user.starterOllie || 'clasico');
@@ -10106,7 +10099,7 @@ function deepVs(oppo,comp,tech){
     if(result.error) throw result.error;
     msg.ratingStatus=useful?'Valoración guardada':'Valoración negativa guardada';
     if(useful) msg.feedbackOpen=false;
-   } catch(e) { msg.ratingStatus='No enviado: '+String(e?.message || 'Error de conexión')+(e?.code?' ('+e.code+')':''); }
+   } catch(e) { msg.ratingStatus='No se pudo enviar la valoración. Reintenta.'; }
    finally {msg.ratingBusy=false; if(document.getElementById('ollieChatFeed')) renderOllieView();}
   }
   function askOllieFaq(idx) {
@@ -10223,8 +10216,8 @@ function deepVs(oppo,comp,tech){
    }
 
    oliUsageRecord(owner,txt,finalReply,replySource,focusedObj?.name||'Automático');
+   if(state.ollieMessages!==thread||!state.user||(!state.user.isGuest&&String(state.user.email||'').trim().toLowerCase()!==owner))return;
    oliBusy = false;
-   if(state.ollieMessages!==thread||(!state.user?.isGuest&&String(state.user?.email||'').trim().toLowerCase()!==owner))return;
    state.ollieMessages[thinkingIdx] = { from: 'ollie', text: finalReply, question: txt };
    addXp(5, 'Consulta a Ollie');
    renderOllieView();
@@ -12943,7 +12936,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       }
       if(!authUser&&navigator.onLine!==false)safeStorage.removeItem(KEYS.SESSION);
       if(authUser&&academyTempGate(authUser,freshAuth))return;
-      if (authUser && authUser.email) {
+      if (freshAuth && authUser && authUser.email && authUser.is_anonymous!==true) {
        const email = authUser.email.toLowerCase();
        const metaName = authUser.user_metadata?.full_name || email.split('@')[0];
        const metaStore = authUser.user_metadata?.store || 'Punto de Venta México';
@@ -12978,43 +12971,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
 
     if(recoveryFlow.active||recoveryFlow.verifiedId)return;
     if(academyTempMarker())safeStorage.removeItem(KEYS.SESSION);
-    let session = null;
-    try {
-     session = JSON.parse(safeStorage.getItem(KEYS.SESSION) || 'null');
-    } catch (e) {
-     session = null;
-    }
-
-    if (session && session.mode === 'account' && session.email) {
-     const accounts = getStoredAccounts();
-     const acc = accounts[session.email];
-     if (acc) {
-      const base = defaultUserData({
-       name: acc.name,
-       store: acc.store,
-       email: acc.email,
-       isGuest: false,
-       starterOllie: acc.starterOllie
-      });
-      const localMerged = syncRealDailyStreak({ ...base, ...(acc.progress || {}), email: acc.email, isGuest: false });
-      let restoredUser=localMerged;
-      try {
-       restoredUser = await withTimeout(loadFullUserFromSupabase(null, localMerged), 3000);
-      } catch (e) {}
-      if(recoveryFlow.active||recoveryFlow.verifiedId||recoveryStored())return;
-      state.user=restoredUser;
-      saveUserProgress();
-      if ((Number(state.user.xp) || 0) > 120) {
-       syncUserToSupabase(state.user);
-      }
-      openMainApp();
-      return;
-     }
-    } else if (session && session.mode === 'guest') {
-     safeStorage.removeItem(KEYS.SESSION);
-     safeStorage.removeItem(KEYS.GUEST);
-    }
-
+    // Local storage is a progress cache, not evidence of authentication.
+    safeStorage.removeItem(KEYS.SESSION);
+    state.user=null;
     document.getElementById('authScreen').classList.remove('hidden');
     document.getElementById('mainApp').classList.add('hidden');
    } catch (err) {
@@ -13126,7 +13085,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       if(!alive())return;
       if(sessionError)throw sessionError;
       const user=session?.session?.user;
-      if(!user||String(user.email||'').toLowerCase()!==String(state.user.email||'').toLowerCase())throw new Error('SESION');
+      if(!user||user.is_anonymous===true||String(user.email||'').toLowerCase()!==String(state.user.email||'').toLowerCase())throw new Error('SESION');
       const {data,error,answerRpc:rpc}=await academyFetchGate();
       answerRpc=rpc||'academy_diag_next';
       if(!alive())return;
@@ -13185,7 +13144,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      base();const code=err?.code||err?.message||'';
      const message=code==='SESION'?'Tu sesión necesita renovarse. Cierra sesión y vuelve a entrar con tu correo.':code==='CONEXION'||code==='timeout'?'No pudimos conectar con la evaluación. Verifica tu conexión.':code==='PGRST202'||code==='42883'?(preview?'La vista previa requiere el SQL opcional de la V15.5.':'La evaluación todavía no está configurada en Supabase.'):'No pudimos comprobar o guardar tu evaluación. No perderás las respuestas que ya se registraron.';
      el('p',message).style.cssText='color:#a12424;font-weight:700;margin:12px 0';
-     if(err?.code)el('small','Código: '+String(err.code).slice(0,30));
+     // Do not display internal database/provider error codes.
      button('Reintentar',retry);
      if(preview)button('Cerrar vista previa',()=>panel.remove(),true);
      else if(logout)button('Cerrar sesión',()=>handleLogout(),true);
@@ -13216,7 +13175,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     await start();
    }
-  async function academyLegacyPanel(role){document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const panel=document.createElement('section');panel.id='academyAdmin';panel.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4f7f5;color:#17251d;overflow:auto;padding:24px';document.body.append(panel);const add=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};const btn=(text,fn,parent=panel)=>{const b=add('button',text,parent);b.style.cssText='background:#046a38;color:white;padding:10px;margin:8px;border-radius:8px';b.onclick=fn;return b};btn('Volver al modo promotor',()=>panel.remove());add('h1',role==='master'?'Academy Master':'Mi equipo').style.fontSize='26px';const status=add('p','Cargando…');const {data,error}=await supabaseClient.rpc('academy_directory');if(epoch!==academyEpoch||!panel.isConnected)return;if(error){status.textContent='No se pudo consultar: '+error.message;return;}const rows=data||[];status.textContent=rows.length+' cuentas autorizadas · Datos de actividad y progreso disponibles';if(role==='master'){const form=add('div','');add('h2','Crear o editar supervisor',form);const select=add('select','',form);select.style.cssText='display:block;max-width:100%;padding:8px';for(const r of rows.filter(r=>r.role!=='master')){const o=add('option',r.email,select);o.value=r.id;}const checks={};for(const [key,label] of [['active','Acceso supervisor activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=add('label','',form);l.style.display='block';const c=add('input','',l);c.type='checkbox';checks[key]=c;l.append(' '+label);}const team=add('div','',form);const render=()=>{team.replaceChildren();const r=rows.find(x=>x.id===select.value);if(!r)return;for(const k of Object.keys(checks))checks[k].checked=r.role==='promoter'||r[k];for(const p of rows.filter(x=>x.id!==r.id&&x.role!=='master')){const l=add('label','',team);l.style.display='block';const c=add('input','',l);c.type='checkbox';c.value=p.id;c.checked=(r.assigned||[]).includes(p.id);l.append(' '+p.name+' · '+p.email);}};select.onchange=render;render();btn('Guardar supervisor y equipo',async()=>{if(!select.value)return;const {error}=await supabaseClient.rpc('academy_set_supervisor',{p_id:select.value,p_active:checks.active.checked,p_activity:checks.activity.checked,p_progress:checks.progress.checked,p_team:[...team.querySelectorAll('input:checked')].map(x=>x.value)});if(error){status.textContent=error.message;return;}academyLegacyPanel(role);},form);}
+  async function academyLegacyPanel(role){document.getElementById('academyAdmin')?.remove();const epoch=academyEpoch;const panel=document.createElement('section');panel.id='academyAdmin';panel.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4f7f5;color:#17251d;overflow:auto;padding:24px';document.body.append(panel);const add=(tag,text,parent=panel)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};const btn=(text,fn,parent=panel)=>{const b=add('button',text,parent);b.style.cssText='background:#046a38;color:white;padding:10px;margin:8px;border-radius:8px';b.onclick=fn;return b};btn('Volver al modo promotor',()=>panel.remove());add('h1',role==='master'?'Academy Master':'Mi equipo').style.fontSize='26px';const status=add('p','Cargando…');const {data,error}=await supabaseClient.rpc('academy_directory');if(epoch!==academyEpoch||!panel.isConnected)return;if(error){status.textContent='No se pudo consultar. Reintenta.';return;}const rows=data||[];status.textContent=rows.length+' cuentas autorizadas · Datos de actividad y progreso disponibles';if(role==='master'){const form=add('div','');add('h2','Crear o editar supervisor',form);const select=add('select','',form);select.style.cssText='display:block;max-width:100%;padding:8px';for(const r of rows.filter(r=>r.role!=='master')){const o=add('option',r.email,select);o.value=r.id;}const checks={};for(const [key,label] of [['active','Acceso supervisor activo'],['activity','Consultar actividad'],['progress','Consultar progreso']]){const l=add('label','',form);l.style.display='block';const c=add('input','',l);c.type='checkbox';checks[key]=c;l.append(' '+label);}const team=add('div','',form);const render=()=>{team.replaceChildren();const r=rows.find(x=>x.id===select.value);if(!r)return;for(const k of Object.keys(checks))checks[k].checked=r.role==='promoter'||r[k];for(const p of rows.filter(x=>x.id!==r.id&&x.role!=='master')){const l=add('label','',team);l.style.display='block';const c=add('input','',l);c.type='checkbox';c.value=p.id;c.checked=(r.assigned||[]).includes(p.id);l.append(' '+p.name+' · '+p.email);}};select.onchange=render;render();btn('Guardar supervisor y equipo',async()=>{if(!select.value)return;const {error}=await supabaseClient.rpc('academy_set_supervisor',{p_id:select.value,p_active:checks.active.checked,p_activity:checks.activity.checked,p_progress:checks.progress.checked,p_team:[...team.querySelectorAll('input:checked')].map(x=>x.value)});if(error){status.textContent=error.message;return;}academyLegacyPanel(role);},form);}
   add('h2',role==='master'?'Directorio':'Promotores asignados');for(const r of rows){const card=add('div','');card.style.cssText='background:white;padding:14px;margin:10px 0;border-radius:12px';add('strong',r.name||r.email,card);add('p',r.email+' · '+(r.store||'Sin tienda'),card);add('p','XP: '+(r.xp??'No disponible')+' · Cursos: '+(Array.isArray(r.courses)?r.courses.length:'No disponible'),card);add('p','Última actividad: '+(r.last_active??'No disponible'),card);}}
 
   function academySupervisorPreviewScope(directory,requested){
@@ -13545,7 +13504,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    if(dir.error){
     status.textContent='El directorio no está disponible. No se modificaron los datos.';
     const failure=card(masterShell);el('strong','No pudimos consultar los usuarios',failure);
-    el('p',String(dir.error.message||'Error de consulta')+(dir.error.code?' · '+dir.error.code:''),failure);
+    el('p','No se pudo consultar el directorio.',failure);
     const retry=button('↻ Reintentar',()=>academyPanel(role,initialView,previewTeamId),failure);retry.classList.add('am-main-action');
     return;
    }
@@ -13596,7 +13555,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    function reviseReportStatus(){
     const items=[['Diagnóstico',diag],['Simulaciones',practiceReport]];
     reportStatus.textContent=items.some(([,r])=>r.pending)?'Actualizando resultados…':items.some(([,r])=>r.error)?'Algunos resultados no están disponibles.':'';
-    reportStatus.title=items.filter(([,r])=>r.error).map(([label,r])=>label+': '+r.error.message).join(' | ');
+    reportStatus.title='Algunos indicadores no están disponibles.';
    }
    function refreshReportView(){
     if(!alive())return;reviseReportStatus();
@@ -13899,7 +13858,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
           }
          }
          loaded=true;
-        }catch(e){target.replaceChildren();el('p','No se pudo abrir la conversación: '+e.message,target);button('Reintentar',fetchDialogue,target);}
+        }catch(e){target.replaceChildren();el('p','No se pudo abrir la conversación. Reintenta.',target);button('Reintentar',fetchDialogue,target);}
         finally{busy=false;}
        }
        dialogue.addEventListener('toggle',fetchDialogue);
@@ -13907,7 +13866,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       offset+=rows.length;more.replaceChildren();
       if(!offset)el('p','Sin intentos disponibles.',more);
       if(rows.length===20)button('Cargar más intentos',load,more);
-     }catch(e){more.replaceChildren();el('p','No se pudo consultar el historial: '+e.message,more);button('Reintentar',load,more);}
+     }catch(e){more.replaceChildren();el('p','No se pudo consultar el historial. Reintenta.',more);button('Reintentar',load,more);}
      finally{loading=false;}
     }
     void load();
@@ -14137,7 +14096,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       if(analyticsTab==='partidas')academyCRStaffMount(content,members,false,id=>openPerson(id,'Partidas'));else academyQuestStaffMount(content,members,false,id=>openPerson(id,'Retos'));return;
      }
      if(analyticsTab==='simulaciones'){practiceDashboard(content);return;}
-     if(!ready)el('p',diag.pending?'Consultando evaluaciones…':'Diagnóstico no disponible: '+diag.error.message,content).className='am-load-msg';
+     if(!ready)el('p',diag.pending?'Consultando evaluaciones…':'Diagnóstico no disponible. Reintenta.',content).className='am-load-msg';
      const rings=el('div','',content);rings.className='am-compact-rings';
      academyPercentRing(rings,'Conocimiento',average,rr.length+' evaluados · promedio','#55d6a0');
      academyPercentRing(rings,'Participación',covered,ready?rr.length+'/'+people.length+' evaluados':'Sin datos','#77a9e7');
@@ -14573,9 +14532,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const msg=el('p','Consultando asignaciones…',body);
     let res;
     try{res=await fetchDirectory();}
-    catch(error){if(msg.isConnected){msg.textContent='No se pudo consultar: '+error.message;button('Reintentar',()=>management(),body);}return;}
+    catch(error){if(msg.isConnected){msg.textContent='No se pudo consultar. Reintenta.';button('Reintentar',()=>management(),body);}return;}
     if(!p.isConnected||!msg.isConnected)return;
-    if(res.error){msg.textContent='Error: '+res.error.message;button('Reintentar',()=>management(),body);return;}
+    if(res.error){msg.textContent='No se pudo completar la consulta.';button('Reintentar',()=>management(),body);return;}
     const all=res.data||[];
     rows.splice(0,rows.length,...all);people.splice(0,people.length,...all.filter(x=>x.role==='promoter'));
     const supervisors=all.filter(x=>x.role==='supervisor');

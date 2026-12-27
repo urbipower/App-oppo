@@ -4,7 +4,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 function academyHeaders(req: Request): Record<string,string> {
  const origin=req.headers.get("origin");
  const allowed=new Set(["https://urbipower.github.io",...(Deno.env.get("ACADEMY_ALLOWED_ORIGINS")||"").split(",").map(s=>s.trim()).filter(Boolean)]);
- return {"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS",...(origin&&allowed.has(origin)?{"Access-Control-Allow-Origin":origin}:{})};
+ return {"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS",...(origin&&allowed.has(origin)?{"Access-Control-Allow-Origin":origin}:{})};
 }
 function academyError(headers:Record<string,string>,status:number,error:string){return new Response(JSON.stringify({error}),{status,headers:{...headers,...(status===429?{"Retry-After":"60"}:{})}});}
 async function academyGate(req:Request,headers:Record<string,string>){
@@ -30,6 +30,18 @@ async function academyGate(req:Request,headers:Record<string,string>){
   text+=decoder.decode();let body:any;
   try{body=JSON.parse(text);}catch{return {response:academyError(headers,400,"Consulta no válida.")};}
   if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.question!=="string"||!body.question.trim()||body.question.length>6000)return {response:academyError(headers,400,"Escribe una consulta válida de hasta 6000 caracteres.")};
+  // Reject malformed optional fields before hitting the provider or its usage quota.
+  const modes=new Set(["coach","ollie-coach","client_roleplay","convince-ai-buyer","free_buyer_v1"]);
+  if(body.mode!==undefined&&(typeof body.mode!=="string"||!modes.has(body.mode)))return {response:academyError(headers,400,"Modo no válido.")};
+  if(body.phase!==undefined&&!["opening","turn"].includes(body.phase))return {response:academyError(headers,400,"Fase no válida.")};
+  const bounds:Record<string,number>={scenario:12000,trainingFocus:1000,focusedModel:12000,buyerPersona:1000,buyerNeed:2000,rivalModel:3000,seed:128};
+  for(const [key,maxLength] of Object.entries(bounds))if(body[key]!==undefined&&(typeof body[key]!=="string"||body[key].length>maxLength))return {response:academyError(headers,400,"Campos no válidos.")};
+  if(body.history!==undefined){
+   const h=body.history;
+   const valid=typeof h==="string"?h.length<=120000:Array.isArray(h)&&h.length<=30&&h.every((m:any)=>m&&typeof m==="object"&&!Array.isArray(m)&&["advisor","buyer","user","assistant"].includes(m.role)&&typeof (m.text??m.content)==="string"&&(m.text??m.content).length<=12000);
+   if(!valid)return {response:academyError(headers,400,"Historial no válido.")};
+   if(body.mode==="free_buyer_v1"&&(!Array.isArray(h)||!h.every((m:any)=>["advisor","buyer"].includes(m.role)&&typeof m.text==="string")))return {response:academyError(headers,400,"Historial no válido.")};
+  }
   const rate=await fetch(url+"/rest/v1/rpc/academy_ai_rate_limit",{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"},body:JSON.stringify({p_uid:user.id}),signal:AbortSignal.timeout(5000)});
   if(!rate.ok)return {response:academyError(headers,503,"Servicio temporalmente no disponible.")};
   if(await rate.json()!==true)return {response:academyError(headers,429,"Demasiadas consultas. Espera un minuto.")};
@@ -64,7 +76,7 @@ serve(async (req) => {
     const apiKey = Deno.env.get("GEMINI_API_KEY");
     if (!apiKey) {
       return new Response(
-        JSON.stringify({ error: "Falta configurar GEMINI_API_KEY en Secrets de Supabase." }),
+        JSON.stringify({ error: "Servicio temporalmente no disponible." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -170,7 +182,7 @@ Instrucciones obligatorias:
 
     const reply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "No se recibió texto de respuesta desde Gemini.";
+      "No se recibió respuesta del servicio de IA.";
 
     return new Response(
       JSON.stringify({ reply, mode: isRoleplay ? "client_roleplay" : "coach" }),

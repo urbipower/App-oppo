@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const js=fs.readFileSync('academy-v1652.js','utf8'),html=fs.readFileSync('index.html','utf8');
+const escape=js.match(/function esc\(s\)\s*\{[\s\S]*?\n  \}/)[0];
+const ctx={};vm.createContext(ctx);vm.runInContext(escape,ctx);
+assert.equal(ctx.esc("<img src='x' onerror=\"x\">&"),"&lt;img src=&#39;x&#39; onerror=&quot;x&quot;&gt;&amp;");
+const login=js.slice(js.indexOf('let academyLoginBusy=false'),js.indexOf('// Clasificación común para registro'));
+const el={classList:{add(){},remove(){}},textContent:'',disabled:false},fields={loginEmailInput:{value:'test@example.invalid'},loginPassInput:{value:'incorrect'},loginErrorText:el,btnSubmitLogin:{...el}};
+let calls=0;
+Object.assign(ctx,{document:{getElementById:id=>fields[id]},recoveryFlow:{active:false},recoveryStored:()=>false,supabaseClient:{auth:{signInWithPassword:async()=>{calls++;return {error:{status:400,code:'invalid_credentials'}}}}}});
+vm.runInContext(login,ctx);
+(async()=>{
+ for(let i=0;i<6;i++)await ctx.handleExistingAccountLogin({preventDefault(){}});
+ assert.equal(calls,5);assert.match(el.textContent,/Demasiados intentos/);
+ assert.ok(js.includes('if (freshAuth && authUser && authUser.email && authUser.is_anonymous!==true)'));
+ assert.ok(!js.includes("session.mode === 'account' && session.email"));
+ assert.ok(js.includes('academyClearOllieThread();'));
+ assert.match(html,/Content-Security-Policy[^>]*connect-src/);
+ assert.ok(fs.readFileSync('.gitignore','utf8').includes('.env.*'));
+ console.log('OK: escape de cinco caracteres, bloqueo tras 5 fallos, autenticación fresca, limpieza de conversación, CSP y gitignore.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
