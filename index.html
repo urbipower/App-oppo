@@ -12,7 +12,7 @@
  <meta name="apple-mobile-web-app-title" content="OPPO Academy MX" />
  <meta name="theme-color" content="#00A859" />
  <meta name="referrer" content="no-referrer" />
- <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net 'unsafe-inline' 'unsafe-eval'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://acymyyeslkybmjsnqumh.supabase.co wss://acymyyeslkybmjsnqumh.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src 'none'; worker-src 'self' blob:" />
  <style>
  .academy-feedback-trigger{display:inline-flex;align-items:center;gap:5px;color:inherit;font-size:10px;font-weight:700;text-align:left;line-height:1.1;border:0;background:transparent;padding:3px 0;cursor:pointer;max-width:122px}
  .academy-feedback-trigger .academy-feedback-circle{width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:#0a8456;color:#fff;font-size:17px;border:1px solid #23a970}
@@ -1447,7 +1447,7 @@ html.dark .academy-main-nav{
     </div>
     <div>
      <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Contraseña</label>
-     <input id="loginPassInput" type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
+     <input id="loginPassInput" type="password" autocomplete="current-password" maxlength="1024" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" />
      <div class="mt-1.5 text-right">
       <button type="button" onclick="sendPasswordResetFromLogin()" class="text-[11px] font-bold text-[#00A859] hover:underline">¿Olvidaste tu contraseña? Recuperar</button>
      </div>
@@ -1477,9 +1477,9 @@ html.dark .academy-main-nav{
      </div>
      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       <div><label for="regPassInput" class="block text-xs font-bold mb-1">Contraseña</label>
-       <input id="regPassInput" type="password" autocomplete="new-password" required minlength="6" oninput="updateStarterUnlockState()" placeholder="Mín. 6 caracteres" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
+       <input id="regPassInput" type="password" autocomplete="new-password" required minlength="8" maxlength="128" oninput="updateStarterUnlockState()" placeholder="Mín. 8 caracteres" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
       <div><label for="regPassConfirmInput" class="block text-xs font-bold mb-1">Confirmar contraseña</label>
-       <input id="regPassConfirmInput" type="password" autocomplete="new-password" required minlength="6" oninput="updateStarterUnlockState()" placeholder="Repite contraseña" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
+       <input id="regPassConfirmInput" type="password" autocomplete="new-password" required minlength="8" maxlength="128" oninput="updateStarterUnlockState()" placeholder="Repite contraseña" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#00A859]" /></div>
      </div>
     </section>
     <section class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-700">

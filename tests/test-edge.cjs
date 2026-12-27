@@ -12,10 +12,14 @@ async function test(name){
  assert.equal((await handler(req({body:'{bad'}))).status,400);
  assert.equal((await handler(req({body:JSON.stringify({question:'x'.repeat(6001)})}))).status,400);
  assert.equal((await handler(req({body:JSON.stringify({question:'a',history:'x'.repeat(263000)})}))).status,413);
+ assert.equal((await handler(req({body:JSON.stringify({question:'a',mode:{bad:true}})}))).status,400);
+ assert.equal((await handler(req({body:JSON.stringify({question:'a',history:[{role:'admin',text:'x'}]})}))).status,400);
+ assert.equal((await handler(req({body:JSON.stringify({question:'a',phase:'bad'})}))).status,400);
+ assert.equal((await handler(req({body:JSON.stringify({question:'a',focusedModel:23})}))).status,400);
  assert.equal(provider,0);
  const pre=await handler(new Request('https://edge.test',{method:'OPTIONS',headers:{origin:'https://urbipower.github.io'}}));assert.equal(pre.status,204);assert.equal(pre.headers.get('access-control-allow-origin'),'https://urbipower.github.io');
  allow=false;const limit=await handler(req());assert.equal(limit.status,429);assert.equal(limit.headers.get('retry-after'),'60');assert.equal(provider,0);
  allow=true;const ok=await handler(req());assert.equal(ok.status,200);assert.equal((await ok.json()).reply,'Respuesta de prueba');assert.equal(provider,1);
- return {name,checks:10,auth,rate,provider};
+ return {name,checks:14,auth,rate,provider};
 }
 (async()=>console.log(JSON.stringify(await Promise.all(['ollie-ai','hyper-api'].map(test)),null,2)))().catch(e=>{console.error(e);process.exit(1)});
