@@ -6947,6 +6947,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
   // 10. NAVEGACIÓN PRINCIPAL Y ACTUALIZACIÓN DE HEADER
   // =========================================================================
   function hideBootSplash() {
+   if (typeof window.academyBootDismiss === 'function') { window.academyBootDismiss(); return; }
    const sp = document.getElementById('bootSplashOverlay');
    if (sp) sp.classList.add('hidden');
   }
