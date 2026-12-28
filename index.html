@@ -1407,54 +1407,36 @@ html.dark .academy-main-nav{
 .dark .ac-ollie-shell #ollieChatFeed{background:#101e18!important}
 </style>
 <style id="academy-action-lighting">
-/* All interactive surfaces share a directional inner reflection, including dynamic cards and menus. */
+/* El acabado de navegación se reserva para los botones de Inicio y la barra principal. */
 :root{
  --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.52),inset 1px 2px 5px rgba(255,255,255,.17),inset -2px -3px 5px rgba(12,37,27,.22);
  --academy-action-soft:inset 0 1px 1px rgba(255,255,255,.30),inset 0 -1px 3px rgba(12,37,27,.10);
  --academy-action-pressed:inset 0 3px 6px rgba(12,37,27,.34),inset 0 -1px 1px rgba(255,255,255,.22);
 }
-html.dark,#academyAdmin,#academyArena,#academyFeedbackDialog,#academyRetoResultDialog{
+html.dark{
  --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.25),inset 1px 2px 5px rgba(255,255,255,.08),inset -2px -3px 6px rgba(0,0,0,.34);
  --academy-action-soft:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -1px 3px rgba(0,0,0,.20);
  --academy-action-pressed:inset 0 3px 7px rgba(0,0,0,.48),inset 0 -1px 1px rgba(255,255,255,.15);
 }
-/* Native buttons, function tiles, disclosure rows, links, selectors and semantic custom controls.
-   Backdrop click-catchers are not visible buttons; they must not acquire a frame. */
-body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,summary,a[href],
- [role="button"],[role="tab"],[role="menuitem"],[role="option"],
- [onclick]:not(svg,svg *,#deviceModal,#olliePreviewModal,[role="dialog"],[aria-modal="true"]),
- label:has(>input:is([type="checkbox"],[type="radio"]))):not(:disabled,[aria-disabled="true"],[hidden],.academy-no-action-shadow){
+body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])):not(:disabled,[aria-disabled="true"],[hidden],.academy-no-action-shadow){
  box-shadow:var(--academy-action-surface,var(--academy-action-default,var(--academy-action-inner))),
   var(--academy-action-extra,0 0 0 transparent),
   var(--tw-ring-offset-shadow,0 0 0 transparent),
   var(--tw-ring-shadow,0 0 0 transparent),
   var(--tw-shadow,0 0 0 transparent)!important;
 }
-/* Text actions and narrow table rows get a shallower reflection without changing their footprint. */
-body :is(a[href],summary,.am-name-link,.am-result-link,.am-roster-row,.am-person-row,.am-directory-name,
- button[class*="hover:underline"],.academy-vs-link,.rec-back,.rec-show,
- .academy-main-nav [data-mainnav]:not([aria-current="page"]),.ara-online-tabs button:not([aria-current="page"])){
- --academy-action-default:var(--academy-action-soft);
-}
-body :is(a[href],summary,.am-name-link,.am-result-link,.am-directory-name,button[class*="hover:underline"]){border-radius:6px}
-body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,summary,a[href],
- [role="button"],[role="tab"],[role="menuitem"],[role="option"],[onclick],
- label:has(>input:is([type="checkbox"],[type="radio"]))):active:not(:disabled,[aria-disabled="true"]){--academy-action-surface:var(--academy-action-pressed)}
-/* Preserve the sliding glass lens and the role-specific selection indicator. */
-.academy-main-nav [data-mainnav][aria-current="page"]{
- --academy-action-default:var(--academy-action-soft);
- --academy-action-extra:inset 0 0 0 1px var(--nav-lens-edge);
-}
+body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])):active:not(:disabled,[aria-disabled="true"]){--academy-action-surface:var(--academy-action-pressed)}
+.academy-main-nav [data-mainnav]{--academy-action-default:var(--academy-action-soft)}
+.academy-main-nav [data-mainnav][aria-current="page"]{--academy-action-extra:inset 0 0 0 1px var(--nav-lens-edge)}
 @supports selector(:has(*)){
  .academy-main-nav [data-mainnav][aria-current="page"]{--academy-action-extra:0 0 0 transparent}
 }
-#academyAdmin .am-analysis-tabs .am-button[aria-pressed="true"]{--academy-action-extra:inset 0 -2px var(--am-accent)}
-.ara-online-tabs button[aria-current="page"]:disabled{box-shadow:var(--academy-action-inner)!important;opacity:1}
+.ara-online-tabs button[aria-current="page"]:disabled{opacity:1}
 @media(prefers-reduced-motion:reduce){
  #academyAdmin :is(button,summary,select),#toastBanner{transition:none!important;scroll-behavior:auto!important}
 }
 @media(forced-colors:active){
- body :is(button,summary,select,a[href],[role="button"],[onclick]){box-shadow:none!important}
+ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])){box-shadow:none!important}
 }
 </style>
 <style id="academy-staff-ux">
