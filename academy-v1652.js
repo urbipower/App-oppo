@@ -12325,21 +12325,88 @@ function arenaChallengeOpen(){
  const first=arenaChallengeAlerts(arenaChallengeRows)[0];arenaChallengeInbox(first?.direction==='sent'?'sent':'received');
 }
 const ARENA_THEMED_ART={"challenges":"assets/v1649/arena-challenges.webp","matches":"assets/v1649/arena-matches.webp"};
+// A richer roster than the native select: local, allow-listed Ollie assets only.
+function arenaRivalAvatar(host,r){
+ const avatar=arenaEl('span',null,host,'ara-rival-avatar');
+ if(r&&typeof r.ollie==='string'&&Object.prototype.hasOwnProperty.call(OLLIE_PHOTOS,r.ollie)){
+  const img=arenaEl('img',null,avatar);img.src=OLLIE_PHOTOS[r.ollie];img.alt='Ollie '+(OLLIE_COLLECTION.find(o=>o.id===r.ollie)?.name||r.ollie);img.width=56;img.height=56;img.loading='lazy';img.decoding='async';img.draggable=false;
+  img.onerror=()=>{img.remove();arenaRivalInitials(avatar,r.name);};
+ }else if(r)arenaRivalInitials(avatar,r.name);
+ else{avatar.classList.add('ara-rival-placeholder');arenaEl('span','⚔',avatar).setAttribute('aria-hidden','true');}
+ return avatar;
+}
+function arenaRivalInitials(avatar,name){
+ avatar.classList.add('ara-rival-initials');const initials=String(name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]||'').join('').toLocaleUpperCase('es-MX');
+ const badge=arenaEl('span',initials||'?',avatar);badge.setAttribute('aria-label','Ollie no disponible');
+}
+function arenaRivalPicker(host,onSelect,ownerId){
+ const root=arenaEl('div',null,host,'ara-rival-picker');arenaEl('h3','Elegir rival',root,'ara-heading');
+ const trigger=arenaEl('button',null,root,'ara-rival-trigger');trigger.type='button';trigger.disabled=true;trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','araRivalOptions');
+ const panel=arenaEl('div',null,root,'ara-rival-panel');panel.id='araRivalOptions';panel.hidden=true;
+ const search=arenaEl('input',null,panel,'ara-search ara-rival-search');search.type='search';search.placeholder='Buscar por nombre';search.setAttribute('aria-label','Buscar participante por nombre');search.autocomplete='off';
+ const count=arenaEl('p','',panel,'ara-rival-count');count.setAttribute('role','status');
+ const list=arenaEl('div',null,panel,'ara-rival-list');list.setAttribute('role','group');list.setAttribute('aria-label','Participantes disponibles');
+ let rows=[],selected=null,open=false,busy=false;
+ const roleName=r=>r.role==='supervisor'?'Supervisor':'Promotor';
+ function copy(host,r){
+  const body=arenaEl('span',null,host,'ara-rival-copy');const name=arenaEl('strong',r.name,body,'ara-rival-name');name.title=r.name;
+  const meta=arenaEl('span',null,body,'ara-rival-meta');arenaEl('span',roleName(r),meta);const presence=arenaEl('span',r.online?'En línea':'Desconectado',meta,'ara-rival-presence'+(r.online?' online':''));arenaEl('i',null,presence,'ara-rival-dot').setAttribute('aria-hidden','true');
+  return body;
+ }
+ function drawTrigger(){
+  trigger.replaceChildren();arenaRivalAvatar(trigger,selected);
+  if(selected)copy(trigger,selected);else{const c=arenaEl('span',null,trigger,'ara-rival-copy');arenaEl('strong','Seleccionar participante',c,'ara-rival-name');arenaEl('small',rows.length?rows.length+' disponibles':'Sin participantes disponibles',c,'ara-rival-hint');}
+  const arrow=arenaEl('span',open?'⌃':'⌄',trigger,'ara-rival-chevron');arrow.setAttribute('aria-hidden','true');
+  trigger.disabled=busy||!rows.length;trigger.setAttribute('aria-expanded',String(open));trigger.setAttribute('aria-label',selected?'Cambiar rival: '+selected.name:'Seleccionar participante');
+ }
+ function draw(){
+  const q=academyFold(search.value||'');const filtered=rows.filter(r=>!q||academyFold(r.name).includes(q));
+  count.textContent=filtered.length+' de '+rows.length+' participantes';list.replaceChildren();
+  if(!filtered.length){arenaEl('p','No se encontraron participantes.',list,'ara-rival-empty');return;}
+  for(const r of filtered){
+   const b=arenaEl('button',null,list,'ara-rival-option');b.type='button';b.disabled=busy;b.setAttribute('aria-pressed',String(selected?.id===r.id));
+   arenaRivalAvatar(b,r);copy(b,r);const mark=arenaEl('span',selected?.id===r.id?'✓':'',b,'ara-rival-check');mark.setAttribute('aria-hidden','true');
+   b.onclick=()=>{if(busy)return;selected=r;setOpen(false,true);onSelect(selected);};
+  }
+ }
+ function setOpen(next,focus=false){
+  open=!!next&&!busy&&rows.length>0;panel.hidden=!open;drawTrigger();
+  if(open){draw();if(focus)search.focus?.();}else if(focus)trigger.focus?.();
+ }
+ trigger.onclick=()=>setOpen(!open,true);search.oninput=draw;
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();setOpen(false,true);}});
+ function setRows(data){
+  const ids=new Set();rows=(Array.isArray(data)?data:[]).filter(r=>{
+   if(!r||!['promoter','supervisor'].includes(r.role)||typeof r.id!=='string'||!r.id||r.id===ownerId||ids.has(r.id)||typeof r.name!=='string'||!r.name.trim())return false;
+   ids.add(r.id);return true;
+  }).map(r=>({id:r.id,name:r.name.trim(),role:r.role,online:r.online===true,ollie:typeof r.ollie==='string'&&Object.prototype.hasOwnProperty.call(OLLIE_PHOTOS,r.ollie)?r.ollie:null}));
+  rows.sort((a,b)=>a.name.localeCompare(b.name,'es-MX',{sensitivity:'base'}));
+  selected=rows.find(r=>r.id===selected?.id)||null;search.value='';setOpen(false);onSelect(selected);return rows.length;
+ }
+ drawTrigger();
+ return {setRows,setBusy(value){busy=!!value;search.disabled=busy;if(busy)setOpen(false);else drawTrigger();},get value(){return selected?.id||'';},get selected(){return selected;}};
+}
 function arenaChallengeComposer(initial='flag'){
- if(!arenaOnlineAllowed())return;const shell=arenaFrame('online-compose','Retar a un participante',arenaOnlineLobby);if(!shell)return;arenaThemedBanner(shell,'Desafío','challenges');
+ if(!arenaOnlineAllowed())return;const scope=arenaOnlineKey(),ownerId=String(academyVerifiedAccess?.id||'');const shell=arenaFrame('online-compose','Retar a un participante',arenaOnlineLobby);if(!shell)return;arenaThemedBanner(shell,'Desafío','challenges');
  const section=arenaEl('section',null,shell,'ara-section');arenaLabel(section,'Si tu rival está en línea, jueguen en vivo. Si no está disponible, comienza por turnos: tienen hasta 48 horas para responder cada turno.');
  const mode=arenaModeSelector(section,initial,v=>picker.setMode(v));const picker=arenaModeMapPicker(section,mode.value);
- const rival=arenaEl('select',null,section,'ara-select');rival.setAttribute('aria-label','Rival');rival.disabled=true;
- const empty=arenaEl('option','Seleccionar participante…',rival);empty.value='';
+ let busy=false;const current=()=>shell.isConnected&&arenaOnlineKey()===scope&&arenaOnlineAllowed();
+ const rival=arenaRivalPicker(section,()=>{send.disabled=busy||!rival.value;},ownerId);
  const turnOption=arenaEl('label',null,section,'ara-alert');turnOption.style.cssText='display:flex;align-items:center;gap:10px;cursor:pointer';const turnOnly=arenaEl('input',null,turnOption);turnOnly.type='checkbox';turnOnly.style.cssText='width:20px;height:20px;accent-color:#35ac78;flex-shrink:0';arenaEl('span','Prefiero jugar por turnos incluso si está en línea',turnOption);
  const status=arenaLabel(section,'Buscando participantes autorizados…');status.setAttribute('role','status');
+ const retry=arenaButton(section,'Volver a cargar participantes',()=>void loadDirectory());retry.hidden=true;
  const send=arenaButton(section,'Enviar reto',async()=>{
-  if(!rival.value)return;send.disabled=true;status.textContent='Enviando…';
-  try{const r=await arenaChallengeRpc('send',{recipient:rival.value,map:picker.value.id,mode:mode.value,async:turnOnly.checked});if(!shell.isConnected)return;if(r?.room?.id){arenaOnlineOpenRoom(r.room.id,r.room);return;}status.textContent='Reto enviado.';arenaChallengeInbox('sent');}
-  catch(e){if(shell.isConnected){status.textContent=e?.message||'No se pudo enviar el reto.';send.disabled=false;}}
+  if(busy||!rival.value||!current())return;busy=true;send.disabled=true;rival.setBusy(true);status.textContent='Enviando…';
+  try{const r=await arenaChallengeRpc('send',{recipient:rival.value,map:picker.value.id,mode:mode.value,async:turnOnly.checked});if(!current())return;if(r?.room?.id){arenaOnlineOpenRoom(r.room.id,r.room);return;}status.textContent='Reto enviado.';arenaChallengeInbox('sent');}
+  catch(e){if(current()){status.textContent=e?.message||'No se pudo enviar el reto.';busy=false;rival.setBusy(false);send.disabled=!rival.value;}}
  },'ara-btn-primary');send.disabled=true;
- rival.onchange=()=>{send.disabled=!rival.value;};
- void arenaChallengeRpc('directory').then(rows=>{if(!shell.isConnected)return;if(!Array.isArray(rows))throw Error('Sin directorio');for(const r of rows){const o=arenaEl('option',r.name+(r.role==='supervisor'?' · Supervisor':r.role==='master'?' · Máster':'')+(r.online?' · En línea':' · Por turnos'),rival);o.value=r.id;}rival.disabled=!rows.length;status.textContent=rows.length?'Selecciona con quién quieres competir.':'No hay otros probadores autorizados.';}).catch(e=>{if(shell.isConnected)status.textContent=e?.message||'No fue posible cargar los participantes.';});
+ async function loadDirectory(){
+  if(!current())return;retry.hidden=true;retry.disabled=true;status.textContent='Buscando participantes autorizados…';
+  try{const rows=await arenaChallengeRpc('directory');if(!current())return;if(!Array.isArray(rows))throw Error('Sin directorio');const n=rival.setRows(rows);status.textContent=n?'Selecciona con quién quieres competir.':'No hay otros participantes autorizados.';retry.hidden=!!n;}
+  catch(e){if(current()){rival.setRows([]);status.textContent='No fue posible cargar los participantes.';retry.hidden=false;}}
+  finally{if(current())retry.disabled=false;}
+ }
+ void loadDirectory();
 }
 let arenaChallengeInboxUpdate=null;
 function arenaChallengeInbox(initial='received'){
