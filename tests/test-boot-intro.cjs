@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=fs.readFileSync(path.join(root,'academy-v1652.js'),'utf8');
 const intro=html.match(/<div id="bootSplashOverlay"[\s\S]*?<\/small>\s*<\/div>\s*<script>([\s\S]*?)<\/script>/);
 assert.ok(intro,'Splash markup/logic');
-for(const text of ['@keyframes academyBootRing','rotateY(90deg)','@keyframes academyBootStroke','rotate(90deg)','@keyframes academyBootWrite','prefers-reduced-motion:reduce','conic-gradient','OPPO Academy MX','V16.52'])assert.ok(html.includes(text),text);
+for(const text of ['@keyframes academyBootRing','rotateY(90deg)','@keyframes academyBootStroke','rotate(90deg)','@keyframes academyBootWrite','@keyframes academyBootReveal','ellipse(0% 0% at 85% 0%)','prefers-reduced-motion:reduce','conic-gradient','OPPO Academy MX','V16.52'])assert.ok(html.includes(text),text);
 const light=html.match(/<style id="academy-action-lighting">([\s\S]*?)<\/style>/)[1];
 assert.ok(light.includes('rgba(255,255,255,.52)'),'Original light reflection retained');
 assert.ok(light.includes('rgba(255,255,255,.25)'),'Original dark reflection retained');
@@ -25,7 +25,10 @@ function harness({reduced=false,background=false}={}){
 async function test(){
  let h=harness(),done=false;
  const wait=h.win.academyBootWait(h.win.academyBootToken()).then(()=>{done=true;});
- h.advance(1859);await Promise.resolve();assert.equal(done,false);h.advance(1);await wait;assert.equal(done,true);h.win.academyBootHide(1);assert.equal(h.hidden(),true);
+ h.advance(1859);await Promise.resolve();assert.equal(done,false);h.advance(1);await wait;assert.equal(done,true);h.win.academyBootHide(1);assert.equal(h.hidden(),false,'Curved exit starts after full intro');
+ assert.equal(h.els.bootSplashOverlay.getAttribute('data-outro'),'true');
+ h.win.academyBootHide(1);h.advance(339);assert.equal(h.hidden(),false,'Repeated hide cannot cut the outro short');h.advance(1);assert.equal(h.hidden(),true);
+ h=harness();h.advance(1860);h.win.academyBootHide(1);const next=h.win.academyBootShow('Nuevo acceso');h.advance(340);assert.equal(h.hidden(),false,'Earlier exit cannot hide a newer intro');h.win.academyBootHide(next);assert.equal(h.hidden(),true,'Early login failure closes immediately');
  const token=h.win.academyBootShow('Iniciando sesión…');assert.equal(h.hidden(),false);assert.equal(h.els.bootSplashOverlay.getAttribute('data-intro'),'true');assert.equal(h.els.academyBootStatus.textContent,'Iniciando sesión…');
  h.win.academyBootMessage(token,'Sincronizando');assert.equal(h.els.academyBootStatus.textContent,'Sincronizando');
  h.win.academyBootHide(1);assert.equal(h.hidden(),false,'Old boot cannot dismiss fresh login');
@@ -35,7 +38,7 @@ async function test(){
  h=harness();t=h.win.academyBootShow();h.win.academyBootRecovery('Prueba');h.advance(13000);h.win.academyBootHide(t);assert.equal(h.hidden(),false,'Recovery not hidden by stale timer');assert.equal(h.els.academyBootRetry.hidden,false);assert.equal(h.els.academyBootTitle.textContent,'No pudimos completar el inicio');
  h.win.academyBootReady();h.els.mainApp.classList.remove('hidden');h.intervals.forEach(fn=>fn());assert.equal(h.hidden(),true);
  h=harness();h.advance(12001);h.intervals.forEach(fn=>fn());assert.equal(h.els.academyBootRetry.hidden,false);
- for(const opts of [{reduced:true},{background:true}]){h=harness(opts);await h.win.academyBootWait(1);assert.equal(h.queued.size,0);}
+ for(const opts of [{reduced:true},{background:true}]){h=harness(opts);await h.win.academyBootWait(1);h.advance(1860);h.win.academyBootHide(1);assert.equal(h.hidden(),true);assert.equal(h.queued.size,0);}
  const login=js.slice(js.indexOf('async function handleExistingAccountLogin'),js.indexOf('// Clasificación común para registro'));
  assert.ok(login.includes('academyBootShow'));assert.ok(login.includes('academyBootMessage'));assert.ok(login.includes('await window.academyBootWait'));assert.ok(login.includes('if(loginBoot!=null)hideBootSplash(loginBoot)'));
  assert.ok(login.indexOf('academyLoginBusy=true')<login.indexOf('academyBootShow'));assert.ok(login.indexOf('academyBootWait')<login.indexOf('openMainApp();'));
