@@ -40,7 +40,7 @@
   font:600 15px "Inter",system-ui,sans-serif;overflow:hidden;isolation:isolate;
  }
  #bootSplashOverlay.hidden,#bootSplashOverlay[hidden],#academyBootRetry[hidden],#authScreen.hidden,#mainApp.hidden,#mainApp[hidden],#acRecovery[hidden]{display:none!important}
- #bootSplashOverlay[data-retry="true"]{z-index:2147483647}
+ #bootSplashOverlay[data-retry="true"],#bootSplashOverlay[data-verifying="true"],#bootSplashOverlay[data-outro="true"]{z-index:2147483647}
  #bootSplashOverlay::before,#bootSplashOverlay::after{content:"";position:absolute;z-index:-1;pointer-events:none;will-change:transform,opacity}
  #bootSplashOverlay::before{width:142vmax;height:142vmax;left:50%;top:50%;border-radius:50%;background:radial-gradient(ellipse at center,#123e2a 0%,#10251b 29%,#080f0c 66%);transform:translate(-50%,-50%) scale(.83);opacity:.9}
  #bootSplashOverlay::after{width:146vmax;height:100vmax;left:50%;top:50%;border:1px solid #328f5b30;border-radius:50%;background:linear-gradient(145deg,transparent 44%,#1d6d4924 74%,#00391c10);transform:translate(-38%,18%) rotate(-29deg);opacity:.7}
@@ -123,7 +123,7 @@
  }
  @media(max-height:340px){#academyBootIdentity{height:96px;--boot-mark:74px}#bootSplashOverlay{gap:3px;padding:12px}}
  </style>
- <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1608,7 +1608,7 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
   function get(id){return document.getElementById(id);}
   function cancelManual(){clearTimeout(manualTimer);manualTimer=0;}
   function cancelExit(){clearTimeout(exitTimer);exitTimer=0;}
-  function conceal(splash){cancelExit();splash.classList.add('hidden');splash.removeAttribute('data-intro');splash.removeAttribute('data-outro');}
+  function conceal(splash){cancelExit();splash.classList.add('hidden');splash.removeAttribute('data-intro');splash.removeAttribute('data-outro');splash.removeAttribute('data-verifying');}
   function reduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
   window.academyBootToken=function(){return generation;};
   window.academyBootMessage=function(token,message){
@@ -1618,6 +1618,7 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
    var splash=get('bootSplashOverlay');if(!splash)return null;
    cancelManual();cancelExit();generation++;animationStart=Date.now();blankSince=0;
    splash.removeAttribute('data-outro');
+   splash.removeAttribute('data-verifying');
    splash.removeAttribute('data-retry');
    get('academyBootRetry').hidden=true;
    get('academyBootTitle').textContent='OPPO Academy MX';
@@ -1632,8 +1633,9 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
   };
   window.academyBootHide=function(token,immediate){
    if(token!=null&&token!==generation)return;
-   cancelManual();
    var splash=get('bootSplashOverlay');if(!splash)return;
+   if(splash.getAttribute('data-verifying')==='true')return;
+   cancelManual();
    if(splash.classList.contains('hidden'))return;
    if(immediate){conceal(splash);return;}
    if(splash.getAttribute('data-outro')==='true')return;
@@ -1645,6 +1647,31 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
    splash.setAttribute('data-outro','true');
    splash.removeAttribute('data-intro');
    exitTimer=setTimeout(function(){if(closingGeneration===generation)conceal(splash);},exitMs);
+  };
+  // The branded cover stays over the actual application until the server verifies the diagnostic.
+  // This hold is UI-only: it never grants access and will time out to a recovery screen.
+  window.academyBootVerify=function(message){
+   var splash=get('bootSplashOverlay');if(!splash)return null;
+   if(!visible(splash)||splash.getAttribute('data-outro')==='true'||splash.getAttribute('data-retry')==='true')window.academyBootShow(message);
+   cancelManual();blankSince=0;
+   splash.setAttribute('data-verifying','true');
+   get('academyBootStatus').textContent=message||'Verificando tu acceso…';
+   var token=generation;
+   manualTimer=setTimeout(function(){
+    if(token===generation&&splash.getAttribute('data-verifying')==='true')retry('No pudimos verificar tu acceso a tiempo. Reintenta para continuar con tu evaluación guardada.');
+   },28000);
+   return token;
+  };
+  window.academyBootReleaseVerification=function(token){
+   var splash=get('bootSplashOverlay');
+   if(token==null||token!==generation||!splash||splash.getAttribute('data-verifying')!=='true')return;
+   splash.removeAttribute('data-verifying');cancelManual();
+   window.academyBootHide(token);
+  };
+  window.academyBootCancelVerification=function(){
+   var splash=get('bootSplashOverlay');
+   if(!splash||splash.getAttribute('data-verifying')!=='true')return;
+   cancelManual();conceal(splash);generation++;
   };
   window.academyBootWait=function(token){
    var splash=get('bootSplashOverlay');
@@ -1664,7 +1691,7 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
   function retry(message){
    var splash=get('bootSplashOverlay');
    if(!splash)return;
-   cancelManual();cancelExit();generation++;splash.removeAttribute('data-intro');splash.removeAttribute('data-outro');
+   cancelManual();cancelExit();generation++;splash.removeAttribute('data-intro');splash.removeAttribute('data-outro');splash.removeAttribute('data-verifying');
    get('academyBootTitle').textContent='No pudimos completar el inicio';
    get('academyBootStatus').textContent=message||'Intenta cargar Academy otra vez. Tu cuenta y tu progreso no se borrarán.';
    get('academyBootRetry').hidden=false;
@@ -1685,6 +1712,7 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
     if(now-start>12000)retry('Academy no terminó de cargar. Comprueba tu conexión y vuelve a intentar.');
     return;
    }
+   if(splash.getAttribute('data-verifying')==='true'){blankSince=0;return;}
    if(hasScreen()){
     blankSince=0;
     if(splash.getAttribute('data-retry')==='true'){
@@ -1942,6 +1970,6 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
 
 
  <script defer src="./academy-report-export.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1"></script>
+ <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=1"></script>
 </body>
 </html>
