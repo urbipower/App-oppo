@@ -31,82 +31,95 @@
  #academyFeedbackDialog button:disabled{opacity:.6}
  #academyDailyDialog::backdrop,#academyRetoResultDialog::backdrop{background:rgba(7,21,15,.76)}
  #academyRetoResultDialog{width:min(94vw,450px);max-width:none;max-height:90dvh;margin:auto;padding:0;border:0;border-radius:24px;background:#10151d;color:#fff;overflow:auto;overscroll-behavior:contain} #academyRetoResultDialog:not([open]){display:none}
+ /* OPPO Academy: a light trace resolves into our name, then a curved reveal opens the app. */
  #bootSplashOverlay{
-  --boot-ink:#103d2c;--boot-accent:#008f50;--boot-edge:#13b86e;--boot-highlight:#64e89f;
-  --boot-mark:clamp(96px,33vw,148px);--boot-duration:1.8s;
-  position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  background:radial-gradient(ellipse at 50% 43%,#fff 0%,#f5fbf7 34%,#edf5f0 80%);color:var(--boot-ink);
-  text-align:center;padding:24px;box-sizing:border-box;font:600 15px system-ui,sans-serif;overflow:hidden;isolation:isolate;
+  --boot-ink:#f7fcf9;--boot-accent:#00b76a;--boot-edge:#32d889;--boot-highlight:#d0ffe1;
+  --boot-mark:clamp(96px,32vw,142px);--boot-duration:1.8s;--boot-exit:320ms;
+  position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:#080f0c;color:var(--boot-ink);text-align:center;padding:24px;box-sizing:border-box;
+  font:600 15px "Inter",system-ui,sans-serif;overflow:hidden;isolation:isolate;
  }
  #bootSplashOverlay.hidden,#bootSplashOverlay[hidden],#academyBootRetry[hidden],#authScreen.hidden,#mainApp.hidden,#mainApp[hidden],#acRecovery[hidden]{display:none!important}
  #bootSplashOverlay[data-retry="true"]{z-index:2147483647}
- #academyBootIdentity{position:relative;width:min(100%,380px);height:calc(var(--boot-mark) + 30px);display:grid;place-items:center;isolation:isolate}
- #academyBootIdentity::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#00a85912 0%,transparent 65%)}
+ #bootSplashOverlay::before,#bootSplashOverlay::after{content:"";position:absolute;z-index:-1;pointer-events:none;will-change:transform,opacity}
+ #bootSplashOverlay::before{width:142vmax;height:142vmax;left:50%;top:50%;border-radius:50%;background:radial-gradient(ellipse at center,#123e2a 0%,#10251b 29%,#080f0c 66%);transform:translate(-50%,-50%) scale(.83);opacity:.9}
+ #bootSplashOverlay::after{width:146vmax;height:100vmax;left:50%;top:50%;border:1px solid #328f5b30;border-radius:50%;background:linear-gradient(145deg,transparent 44%,#1d6d4924 74%,#00391c10);transform:translate(-38%,18%) rotate(-29deg);opacity:.7}
+ #academyBootIdentity{position:relative;width:min(100%,420px);height:calc(var(--boot-mark) + 24px);display:grid;place-items:center;isolation:isolate}
  #academyBootBrand{position:absolute;inset:0;pointer-events:none}
  #academyBootBrand::before,#academyBootBrand::after{content:"";position:absolute;left:50%;top:50%;box-sizing:border-box;pointer-events:none}
  #academyBootBrand::before{
-  width:var(--boot-mark);height:var(--boot-mark);border:clamp(10px,3.2vw,17px) solid var(--boot-accent);border-top-color:var(--boot-edge);
-  border-right-color:var(--boot-highlight);border-radius:50%;
-  box-shadow:inset 0 2px 5px #ffffff55,0 5px 28px #00a85924;
-  transform:translate(-50%,-50%);opacity:0;
+  width:var(--boot-mark);height:var(--boot-mark);border:clamp(9px,2.8vw,14px) solid var(--boot-accent);border-top-color:var(--boot-highlight);border-right-color:var(--boot-edge);border-radius:50%;
+  box-shadow:0 0 24px #00b76a25;transform:translate(-50%,-50%);opacity:0;
  }
  @supports ((mask-image:radial-gradient(circle,#000,transparent)) or (-webkit-mask-image:radial-gradient(circle,#000,transparent))){
   #academyBootBrand::before{
-   --boot-stroke:clamp(10px,3.2vw,17px);
-   border:0;background:conic-gradient(from -52deg,var(--boot-highlight),var(--boot-edge) 24%,var(--boot-accent) 54%,var(--boot-edge) 79%,var(--boot-highlight));
+   --boot-stroke:clamp(9px,2.8vw,14px);border:0;
+   background:conic-gradient(from -115deg,#006c39 0%,var(--boot-accent) 27%,var(--boot-edge) 56%,var(--boot-highlight) 71%,var(--boot-edge) 81%,#006c39 100%);
    -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - var(--boot-stroke)),#000 calc(100% - var(--boot-stroke) + 1px),#000 99%,transparent 100%);
    mask-image:radial-gradient(circle closest-side,transparent calc(100% - var(--boot-stroke)),#000 calc(100% - var(--boot-stroke) + 1px),#000 99%,transparent 100%);
   }
  }
  #academyBootBrand::after{
-  width:6px;height:var(--boot-mark);border-radius:999px;background:linear-gradient(180deg,var(--boot-edge),var(--boot-accent));
-  box-shadow:0 0 14px #00a85925;transform:translate(-50%,-50%) translateY(28px) rotate(90deg) scaleY(.44) scaleX(.5);opacity:1;
+  width:4px;height:var(--boot-mark);border-radius:999px;background:linear-gradient(180deg,var(--boot-highlight),var(--boot-accent));box-shadow:0 0 14px #00b76a30;
+  transform:translate(-50%,-50%) translateY(32px) rotate(90deg) scaleY(.43) scaleX(.72);opacity:1;
  }
  #academyBootTitle{
-  position:relative;color:var(--boot-ink);font-size:clamp(20px,6.2vw,32px);font-weight:780;letter-spacing:-.045em;
-  line-height:1.2;margin:0;max-width:100%;white-space:nowrap;clip-path:none;opacity:1;
+  position:relative;color:var(--boot-ink);font-size:clamp(22px,6.9vw,35px);font-weight:710;letter-spacing:-.055em;
+  line-height:1.25;margin:0;max-width:100%;white-space:nowrap;clip-path:none;opacity:1;
  }
- #academyBootStatus{max-width:330px;color:#46665a;font-weight:500;font-size:13px;line-height:1.55;letter-spacing:.01em}
+ #academyBootStatus{max-width:330px;color:#bfd3c6;font-weight:500;font-size:13px;line-height:1.55;letter-spacing:.01em}
  #academyBootRetry{display:block;background:#008f4c;color:white;border:0;border-radius:14px;padding:13px 28px;font:700 15px system-ui;cursor:pointer}
- #bootSplashOverlay small{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:11px;font-weight:500;line-height:1.2;color:#557669;opacity:.85;pointer-events:none}
- html.dark #bootSplashOverlay{
-  --boot-ink:#eaf7ee;--boot-accent:#28cf79;--boot-edge:#20a965;--boot-highlight:#a5ffce;
-  background:radial-gradient(ellipse at 50% 43%,#152e22 0%,#101f19 40%,#08140f 85%);
- }
- html.dark #academyBootIdentity::before{background:radial-gradient(ellipse at center,#39dc8a16,transparent 65%)}
- html.dark #academyBootStatus,html.dark #bootSplashOverlay small{color:#b3c9ba}
- #bootSplashOverlay[data-intro="true"] #academyBootBrand::before{animation:academyBootRing var(--boot-duration) cubic-bezier(.38,.06,.19,1) both}
- #bootSplashOverlay[data-intro="true"] #academyBootBrand::after{animation:academyBootStroke var(--boot-duration) cubic-bezier(.32,.05,.2,1) both}
- #bootSplashOverlay[data-intro="true"] #academyBootTitle{animation:academyBootWrite var(--boot-duration) cubic-bezier(.25,.1,.25,1) both}
+ #bootSplashOverlay small{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:11px;font-weight:500;line-height:1.2;color:#a6c0af;opacity:.88;pointer-events:none}
+ #bootSplashOverlay[data-intro="true"]::before{animation:academyBootHalo var(--boot-duration) cubic-bezier(.22,.72,.23,1) both}
+ #bootSplashOverlay[data-intro="true"]::after{animation:academyBootArc var(--boot-duration) cubic-bezier(.22,.72,.23,1) both}
+ #bootSplashOverlay[data-intro="true"] #academyBootBrand::before{animation:academyBootRing var(--boot-duration) cubic-bezier(.4,.05,.2,1) both}
+ #bootSplashOverlay[data-intro="true"] #academyBootBrand::after{animation:academyBootStroke var(--boot-duration) cubic-bezier(.24,.65,.22,1) both}
+ #bootSplashOverlay[data-intro="true"] #academyBootTitle{animation:academyBootWrite var(--boot-duration) cubic-bezier(.3,.05,.2,1) both}
  #bootSplashOverlay[data-intro="true"] #academyBootStatus{animation:academyBootStatusIn var(--boot-duration) ease-out both}
+ @keyframes academyBootHalo{
+  0%{opacity:.08;transform:translate(-50%,-50%) scale(.46)}
+  45%{opacity:1;transform:translate(-50%,-50%) scale(.92)}
+  100%{opacity:.9;transform:translate(-50%,-50%) scale(.83)}
+ }
+ @keyframes academyBootArc{
+  0%{opacity:0;transform:translate(-55%,47%) rotate(-39deg)}
+  56%{opacity:.88;transform:translate(-38%,13%) rotate(-29deg)}
+  100%{opacity:.7;transform:translate(-38%,18%) rotate(-29deg)}
+ }
  @keyframes academyBootRing{
-  0%{opacity:0;transform:translate(-50%,-50%) perspective(580px) rotateY(-13deg) scale(.76)}
-  15%{opacity:1;transform:translate(-50%,-50%) perspective(580px) rotateY(0deg) scale(1)}
-  28%{opacity:1;transform:translate(-50%,-50%) perspective(580px) rotateY(0deg) scale(1)}
-  46%{opacity:1;transform:translate(-50%,-50%) perspective(580px) rotateY(83deg) scale(1)}
-  51%,100%{opacity:0;transform:translate(-50%,-50%) perspective(580px) rotateY(90deg)}
+  0%{opacity:0;transform:translate(-50%,-50%) perspective(640px) rotateY(-18deg) rotate(-36deg) scale(.67)}
+  19%{opacity:1;transform:translate(-50%,-50%) perspective(640px) rotateY(0deg) rotate(0deg) scale(1)}
+  35%{opacity:1;transform:translate(-50%,-50%) perspective(640px) rotateY(0deg) rotate(12deg) scale(1.02)}
+  53%{opacity:1;transform:translate(-50%,-50%) perspective(640px) rotateY(86deg) rotate(0deg) scale(.99)}
+  57%,100%{opacity:0;transform:translate(-50%,-50%) perspective(640px) rotateY(90deg)}
  }
  @keyframes academyBootStroke{
-  0%,40%{opacity:0;transform:translate(-50%,-50%) rotate(0deg)}
-  48%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scaleY(.98)}
-  62%{opacity:1;transform:translate(-50%,-50%) rotate(90deg) scaleY(1.03) scaleX(.67)}
-  76%{opacity:1;transform:translate(-50%,-50%) translateY(28px) rotate(90deg) scaleY(1.7) scaleX(.5)}
-  100%{opacity:1;transform:translate(-50%,-50%) translateY(28px) rotate(90deg) scaleY(.44) scaleX(.5)}
+  0%,44%{opacity:0;transform:translate(-50%,-50%) rotate(0deg) scaleY(.8)}
+  54%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scaleY(1)}
+  67%{opacity:1;transform:translate(-50%,-50%) translateY(32px) rotate(90deg) scaleY(1.72) scaleX(.7)}
+  82%{opacity:1;transform:translate(-50%,-50%) translateY(32px) rotate(90deg) scaleY(1.72) scaleX(.7)}
+  100%{opacity:1;transform:translate(-50%,-50%) translateY(32px) rotate(90deg) scaleY(.43) scaleX(.72)}
  }
  @keyframes academyBootWrite{
-  0%,64%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(5px)}
-  66%{opacity:1;clip-path:inset(0 100% 0 0);transform:translateY(5px)}
-  96%,100%{opacity:1;clip-path:inset(0);transform:translateY(0)}
+  0%,65%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(8px)}
+  67%{opacity:1;clip-path:inset(0 100% 0 0);transform:translateY(8px)}
+  95%,100%{opacity:1;clip-path:inset(0);transform:translateY(0)}
  }
- @keyframes academyBootStatusIn{0%{opacity:.45;transform:translateY(4px)}30%,100%{opacity:1;transform:translateY(0)}}
+ @keyframes academyBootStatusIn{0%,68%{opacity:0;transform:translateY(7px)}94%,100%{opacity:1;transform:translateY(0)}}
+ #bootSplashOverlay[data-outro="true"]{animation:academyBootReveal var(--boot-exit) cubic-bezier(.61,.03,.25,1) both;pointer-events:none}
+ @keyframes academyBootReveal{
+  0%{clip-path:ellipse(156% 148% at 50% 0%);opacity:1}
+  72%{clip-path:ellipse(108% 21% at 73% 0%);opacity:1}
+  100%{clip-path:ellipse(0% 0% at 85% 0%);opacity:0}
+ }
  #bootSplashOverlay[data-retry="true"] #academyBootIdentity{height:auto}
- #bootSplashOverlay[data-retry="true"] #academyBootIdentity::before,#bootSplashOverlay[data-retry="true"] #academyBootBrand{display:none}
+ #bootSplashOverlay[data-retry="true"] #academyBootBrand{display:none}
  #bootSplashOverlay[data-retry="true"] #academyBootTitle{animation:none;white-space:normal;clip-path:none;opacity:1;transform:none}
  #bootSplashOverlay[data-retry="true"] #academyBootStatus{animation:none;opacity:1;transform:none}
  @media(prefers-reduced-motion:reduce){
+  #bootSplashOverlay[data-intro="true"]::before,#bootSplashOverlay[data-intro="true"]::after,#bootSplashOverlay[data-outro="true"]{animation:none}
   #bootSplashOverlay[data-intro="true"] #academyBootBrand::before{animation:none;opacity:0}
-  #bootSplashOverlay[data-intro="true"] #academyBootBrand::after,#bootSplashOverlay[data-intro="true"] #academyBootTitle,#bootSplashOverlay[data-intro="true"] #academyBootStatus{animation:none;opacity:1;clip-path:none;transform:revert}
-  #bootSplashOverlay[data-intro="true"] #academyBootBrand::after{transform:translate(-50%,-50%) translateY(28px) rotate(90deg) scaleY(.44) scaleX(.5)}
+  #bootSplashOverlay[data-intro="true"] #academyBootBrand::after,#bootSplashOverlay[data-intro="true"] #academyBootTitle,#bootSplashOverlay[data-intro="true"] #academyBootStatus{animation:none;opacity:1;clip-path:none}
  }
  @media(max-height:340px){#academyBootIdentity{height:96px;--boot-mark:74px}#bootSplashOverlay{gap:3px;padding:12px}}
  </style>
@@ -1590,9 +1603,12 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
  <script>
  (function(){
   // Independent of the main application; never unlocks the diagnostic, roles or recovery.
-  var start=Date.now(),animationStart=start,blankSince=0,ready=false,generation=1,manualTimer=0;
+  var start=Date.now(),animationStart=start,blankSince=0,ready=false,generation=1,manualTimer=0,exitTimer=0;
+  var introMs=1860,exitMs=340;
   function get(id){return document.getElementById(id);}
   function cancelManual(){clearTimeout(manualTimer);manualTimer=0;}
+  function cancelExit(){clearTimeout(exitTimer);exitTimer=0;}
+  function conceal(splash){cancelExit();splash.classList.add('hidden');splash.removeAttribute('data-intro');splash.removeAttribute('data-outro');}
   function reduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
   window.academyBootToken=function(){return generation;};
   window.academyBootMessage=function(token,message){
@@ -1600,7 +1616,8 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
   };
   window.academyBootShow=function(message){
    var splash=get('bootSplashOverlay');if(!splash)return null;
-   cancelManual();generation++;animationStart=Date.now();blankSince=0;
+   cancelManual();cancelExit();generation++;animationStart=Date.now();blankSince=0;
+   splash.removeAttribute('data-outro');
    splash.removeAttribute('data-retry');
    get('academyBootRetry').hidden=true;
    get('academyBootTitle').textContent='OPPO Academy MX';
@@ -1610,19 +1627,29 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
    splash.setAttribute('data-intro','true');
    var token=generation;
    // Do not strand the access form behind an overlay if an authentication request stalls.
-   manualTimer=setTimeout(function(){window.academyBootHide(token);},12000);
+   manualTimer=setTimeout(function(){window.academyBootHide(token,true);},12000);
    return token;
   };
-  window.academyBootHide=function(token){
+  window.academyBootHide=function(token,immediate){
    if(token!=null&&token!==generation)return;
    cancelManual();
    var splash=get('bootSplashOverlay');if(!splash)return;
-   splash.classList.add('hidden');splash.removeAttribute('data-intro');
+   if(splash.classList.contains('hidden'))return;
+   if(immediate){conceal(splash);return;}
+   if(splash.getAttribute('data-outro')==='true')return;
+   if(splash.getAttribute('data-intro')!=='true'||splash.getAttribute('data-retry')==='true'||document.hidden||reduced()||Date.now()-animationStart<introMs){
+    conceal(splash);return;
+   }
+   // Reveal the real access/home screen only after the intro; never delay errors or recovery.
+   var closingGeneration=generation;
+   splash.setAttribute('data-outro','true');
+   splash.removeAttribute('data-intro');
+   exitTimer=setTimeout(function(){if(closingGeneration===generation)conceal(splash);},exitMs);
   };
   window.academyBootWait=function(token){
    var splash=get('bootSplashOverlay');
    if((token!=null&&token!==generation)||!visible(splash)||splash.getAttribute('data-retry')==='true'||document.hidden||reduced())return Promise.resolve();
-   var remaining=1860-(Date.now()-animationStart);
+   var remaining=introMs-(Date.now()-animationStart);
    return remaining>0?new Promise(function(resolve){setTimeout(resolve,remaining);}):Promise.resolve();
   };
   function visible(el){
@@ -1637,7 +1664,7 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
   function retry(message){
    var splash=get('bootSplashOverlay');
    if(!splash)return;
-   cancelManual();generation++;splash.removeAttribute('data-intro');
+   cancelManual();cancelExit();generation++;splash.removeAttribute('data-intro');splash.removeAttribute('data-outro');
    get('academyBootTitle').textContent='No pudimos completar el inicio';
    get('academyBootStatus').textContent=message||'Intenta cargar Academy otra vez. Tu cuenta y tu progreso no se borrarán.';
    get('academyBootRetry').hidden=false;
