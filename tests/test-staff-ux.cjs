@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('academy-v1652.js','utf8');
 const lighting=html.match(/<style id="academy-action-lighting">([\s\S]*?)<\/style>/)[1],staff=html.match(/<style id="academy-staff-ux">([\s\S]*?)<\/style>/)[1];
-assert.match(lighting,/body :where\(#view-home,\.academy-main-nav\) :is\(button,\[role="button"\],input:is\(/);assert.doesNotMatch(lighting,/body :is\(button/);assert.doesNotMatch(lighting,/select,summary,a\[href\]/);
+assert.match(lighting,/body :where\(\.academy-main-nav\) :is\(button,\[role="button"\],input:is\(/);assert.doesNotMatch(lighting,/#view-home/);assert.doesNotMatch(lighting,/body :is\(button/);assert.doesNotMatch(lighting,/select,summary,a\[href\]/);
 assert.match(lighting,/:not\(:disabled,\[aria-disabled="true"\]/);assert.match(lighting,/--academy-action-pressed/);assert.match(lighting,/\.academy-main-nav \[data-mainnav\]/);assert.match(lighting,/html\.dark\s*\{/);assert.match(lighting,/prefers-reduced-motion/);
 assert.match(staff,/min-height:44px!important/);assert.match(staff,/data-role="supervisor"\] \.am-nav/);assert.match(staff,/z-index:12001!important/);assert.match(html,/id="toastMsg" role="status"/);
 for(const css of [lighting,staff]){assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);assert.equal((css.match(/\(/g)||[]).length,(css.match(/\)/g)||[]).length);}
