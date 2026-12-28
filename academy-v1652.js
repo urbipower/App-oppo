@@ -6248,6 +6248,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    if(academyLoginBusy)return;
    if(Date.now()<academyLoginBlockedUntil){if(errEl){errEl.textContent='Demasiados intentos. Espera un minuto antes de reintentar.';errEl.classList.remove('hidden');}return;}
    academyLoginBusy=true;
+   const loginBoot=typeof window!=='undefined'&&typeof window.academyBootShow==='function'?window.academyBootShow('Iniciando sesión…'):null;
    if (errEl) errEl.classList.add('hidden');
    if (btn) {
     btn.disabled = true;
@@ -6260,6 +6261,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      if (!error && data?.user && data?.session && data.user.is_anonymous!==true) {
       academyLoginFailures=0;academyLoginBlockedUntil=0;
       if(academyTempGate(data.user,true))return;
+      if(loginBoot!=null)window.academyBootMessage?.(loginBoot,'Sincronizando tu perfil y progreso…');
       const metaName = data.user?.user_metadata?.full_name || email.split('@')[0];
       const metaStore = data.user?.user_metadata?.store || 'Punto de Venta México';
       const metaStarter = data.user?.user_metadata?.starter_ollie || 'rana';
@@ -6282,6 +6284,8 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
       state.user = userObj;
       saveUserProgress();
       await syncUserToSupabase(state.user);
+      if(loginBoot!=null)await window.academyBootWait?.(loginBoot);
+      if(recoveryFlow.active||recoveryStored()||!state.user)return;
       openMainApp();
       showToast(`¡Bienvenido de vuelta, ${state.user.name}!`, 'ok');
       return;
@@ -6306,6 +6310,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      errEl.classList.remove('hidden');
     }
    } finally {
+    if(loginBoot!=null)hideBootSplash(loginBoot);
     academyLoginBusy=false;
     if (btn) {
      btn.disabled = false;
@@ -6946,7 +6951,8 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
   // =========================================================================
   // 10. NAVEGACIÓN PRINCIPAL Y ACTUALIZACIÓN DE HEADER
   // =========================================================================
-  function hideBootSplash() {
+  function hideBootSplash(token) {
+   if(typeof window.academyBootHide==='function'){window.academyBootHide(token);return;}
    const sp = document.getElementById('bootSplashOverlay');
    if (sp) sp.classList.add('hidden');
   }
@@ -12904,8 +12910,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
   }
 
   async function initAcademyApp() {
+   const bootToken=window.academyBootToken?.();
    const safetyTimer = setTimeout(() => {
-    hideBootSplash();
+    hideBootSplash(bootToken);
     if (!state.user) {
      document.getElementById('authScreen').classList.remove('hidden');
      document.getElementById('mainApp').classList.add('hidden');
@@ -12937,6 +12944,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       if(!authUser&&navigator.onLine!==false)safeStorage.removeItem(KEYS.SESSION);
       if(authUser&&academyTempGate(authUser,freshAuth))return;
       if (freshAuth && authUser && authUser.email && authUser.is_anonymous!==true) {
+       window.academyBootMessage?.(bootToken,'Sincronizando tu perfil y progreso…');
        const email = authUser.email.toLowerCase();
        const metaName = authUser.user_metadata?.full_name || email.split('@')[0];
        const metaStore = authUser.user_metadata?.store || 'Punto de Venta México';
@@ -12963,6 +12971,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        if ((Number(state.user.xp) || 0) > 120) {
         syncUserToSupabase(state.user);
        }
+       await window.academyBootWait?.(bootToken);
+       if(recoveryFlow.active||recoveryFlow.verifiedId||!state.user)return;
        openMainApp();
        return;
       }
@@ -12982,7 +12992,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     document.getElementById('mainApp').classList.add('hidden');
    } finally {
     clearTimeout(safetyTimer);
-    hideBootSplash();
+    if(!recoveryFlow.active&&!recoveryFlow.verifiedId)await window.academyBootWait?.(bootToken);
+    hideBootSplash(bootToken);
    }
   }
 
