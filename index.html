@@ -1448,7 +1448,7 @@ html.dark .academy-main-nav{
 .dark .ac-ollie-shell #ollieChatFeed{background:#101e18!important}
 </style>
 <style id="academy-action-lighting">
-/* El acabado de navegación se reserva para los botones de Inicio y la barra principal. */
+/* El acabado de iluminación interior se reserva exclusivamente para la barra inferior de navegación. */
 :root{
  --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.52),inset 1px 2px 5px rgba(255,255,255,.17),inset -2px -3px 5px rgba(12,37,27,.22);
  --academy-action-soft:inset 0 1px 1px rgba(255,255,255,.30),inset 0 -1px 3px rgba(12,37,27,.10);
@@ -1459,14 +1459,14 @@ html.dark{
  --academy-action-soft:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -1px 3px rgba(0,0,0,.20);
  --academy-action-pressed:inset 0 3px 7px rgba(0,0,0,.48),inset 0 -1px 1px rgba(255,255,255,.15);
 }
-body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])):not(:disabled,[aria-disabled="true"],[hidden],.academy-no-action-shadow){
+body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])):not(:disabled,[aria-disabled="true"],[hidden],.academy-no-action-shadow){
  box-shadow:var(--academy-action-surface,var(--academy-action-default,var(--academy-action-inner))),
   var(--academy-action-extra,0 0 0 transparent),
   var(--tw-ring-offset-shadow,0 0 0 transparent),
   var(--tw-ring-shadow,0 0 0 transparent),
   var(--tw-shadow,0 0 0 transparent)!important;
 }
-body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])):active:not(:disabled,[aria-disabled="true"]){--academy-action-surface:var(--academy-action-pressed)}
+body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])):active:not(:disabled,[aria-disabled="true"]){--academy-action-surface:var(--academy-action-pressed)}
 .academy-main-nav [data-mainnav]{--academy-action-default:var(--academy-action-soft)}
 .academy-main-nav [data-mainnav][aria-current="page"]{--academy-action-extra:inset 0 0 0 1px var(--nav-lens-edge)}
 @supports selector(:has(*)){
@@ -1477,7 +1477,7 @@ body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([t
  #academyAdmin :is(button,summary,select),#toastBanner{transition:none!important;scroll-behavior:auto!important}
 }
 @media(forced-colors:active){
- body :where(#view-home,.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])){box-shadow:none!important}
+ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit"],[type="button"],[type="reset"])){box-shadow:none!important}
 }
 </style>
 <style id="academy-staff-ux">
