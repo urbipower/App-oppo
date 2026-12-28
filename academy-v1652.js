@@ -13279,6 +13279,90 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const rows=directory.filter(x=>x.role==='promoter'&&ids.has(x.id)).map(x=>({...x,assigned:[],xp:progress?x.xp:null,courses:progress?x.courses:null,last_active:activity?x.last_active:null}));
    return {supervisors,chosen,selected:demo?'__demo__':chosen.id,active,progress,activity,rows,demo};
   }
+  // Staff charts use only the already-authorized roster and report data. No extra RPCs.
+  const ACADEMY_STAFF_CATEGORIES=['Venta','Equipos','Tecnología','ColorOS','Competencia'];
+  function academyChartCategory(row,key){
+   const entry=row?.categories?.[key],hits=Number(entry?.correct),count=Number(entry?.total);
+   return entry?.correct!=null&&Number.isFinite(hits)&&Number.isFinite(count)&&count>0&&hits>=0&&hits<=count?{hits,count}:null;
+  }
+  function academyChartCategories(people,map){
+   return ACADEMY_STAFF_CATEGORIES.map(k=>{
+    let hits=0,count=0;
+    for(const person of people){const v=academyChartCategory(map.get(person.id),k);if(v){hits+=v.hits;count+=v.count;}}
+    return {k,value:count?Math.round(100*hits/count):null,hits,count};
+   });
+  }
+  function academyChartActivity(people,now=new Date()){
+   const day=86400000,parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+   const get=t=>Number(parts.find(p=>p.type===t)?.value);
+   const today=Date.UTC(get('year'),get('month')-1,get('day')),start=today-29*day;
+   const format=n=>new Date(n).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short'});
+   const periods=Array.from({length:6},(_,i)=>({label:format(start+i*5*day),end:format(start+(i*5+4)*day),n:0}));
+   let known=0,within=0;
+   for(const person of people){
+    const raw=typeof person.last_active==='string'?person.last_active:'';
+    const date=raw.match(/^\d{4}-\d{2}-\d{2}(?:$|T| )/)?.[0]?.slice(0,10);
+    const stamp=date?Date.parse(date+'T00:00:00Z'):NaN;
+    if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==date||stamp>today)continue;
+    known++;if(stamp<start)continue;
+    const slot=Math.floor((stamp-start)/(5*day));periods[slot].n++;within++;
+   }
+   return {periods,known,within,total:people.length};
+  }
+  function academyChartCard(parent,title,sub){
+   const card=academyPathEl('section','',parent,'am-visual-card');
+   academyPathEl('h3',title,card,'am-visual-title');if(sub)academyPathEl('p',sub,card,'am-visual-caption');return card;
+  }
+  function academyChartBars(parent,cats){
+   const card=academyChartCard(parent,'Conocimiento por categoría','Aciertos sobre preguntas respondidas');
+   if(!cats.some(c=>c.value!==null)){academyPathEl('p','Sin resultados disponibles',card,'am-visual-empty');return card;}
+   const chart=academyPathEl('div','',card,'am-visual-bars');
+   const axis=academyPathEl('div','',chart,'am-visual-axis');for(const n of [100,75,50,25,0])academyPathEl('span',n+'%',axis);
+   const cols=academyPathEl('div','',chart,'am-visual-columns');
+   for(const c of cats){
+    const col=academyPathEl('div','',cols,'am-visual-column');
+    const track=academyPathEl('div','',col,'am-visual-bar-track');
+    const fill=academyPathEl('div','',track,'am-visual-bar-fill');fill.style.height=(c.value??0)+'%';fill.dataset.band=c.value===null?'none':c.value<60?'low':c.value<80?'mid':'high';
+    const value=academyPathEl('strong',c.value===null?'—':c.value+'%',track,'am-visual-bar-value');value.style.bottom='clamp(0px, '+(c.value??0)+'%, calc(100% - 17px))';
+    col.setAttribute('role','img');col.setAttribute('aria-label',c.k+': '+(c.value===null?'Sin datos':c.value+'%, '+c.hits+' de '+c.count+' aciertos'));
+    academyPathEl('span',c.k,col,'am-visual-bar-label');
+   }
+   academyPathEl('p','— Sin datos · 0% Sin aciertos',card,'am-visual-caption');return card;
+  }
+  function academyChartActivityCard(parent,people){
+   const card=academyChartCard(parent,'Última actividad registrada','Últimos 30 días · grupos de 5 días');
+   const a=academyChartActivity(people);
+   if(!a.known){academyPathEl('p','Sin fechas de actividad disponibles',card,'am-visual-empty');return card;}
+   const headline=academyPathEl('div','',card,'am-visual-headline');academyPathEl('strong',String(a.within),headline);academyPathEl('span','promotores con actividad registrada en este periodo',headline);
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 300 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','am-visual-line');svg.setAttribute('role','img');
+   svg.setAttribute('aria-label',a.periods.map(p=>p.label+' a '+p.end+': '+p.n).join('; '));
+   const max=Math.max(1,...a.periods.map(p=>p.n)),points=a.periods.map((p,i)=>[6+i*57.6,92-78*p.n/max]);
+   const add=(tag,attrs)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));svg.append(node);};
+   for(const y of [14,40,66,92])add('line',{x1:0,y1:y,x2:300,y2:y,stroke:'#34433e','stroke-width':.65,'stroke-dasharray':'3 4'});
+   const coords=points.map(p=>p.join(',')).join(' ');
+   add('polygon',{points:'6,92 '+coords+' 294,92',fill:'#29d694',opacity:.13});
+   add('polyline',{points:coords,fill:'none',stroke:'#52e7ac','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'});
+   for(const [x,y] of points)add('circle',{cx:x,cy:y,r:2.6,fill:'#a3ffcf'});
+   card.append(svg);
+   const labels=academyPathEl('div','',card,'am-visual-periods');for(const p of a.periods){const item=academyPathEl('div','',labels);academyPathEl('strong',String(p.n),item);academyPathEl('small',p.label,item);}
+   academyPathEl('p','Cada promotor se cuenta una sola vez, según su última fecha registrada. No representa el total de visitas. '+(a.total-a.known)+' sin fecha disponible.',card,'am-visual-caption');return card;
+  }
+  function academyChartHeatmap(parent,people,map,state,onOpen,nameForDisplay){
+   const card=academyChartCard(parent,'Mapa de conocimiento','Por promotor y categoría · porcentaje de aciertos');
+   if(!people.length||!people.some(p=>ACADEMY_STAFF_CATEGORIES.some(k=>academyChartCategory(map.get(p.id),k)))){academyPathEl('p','Sin resultados disponibles',card,'am-visual-empty');return card;}
+   const legend=academyPathEl('div','',card,'am-visual-legend');
+   for(const [band,label] of [['low','0–59%'],['mid','60–79%'],['high','80–100%'],['none','Sin datos']]){const item=academyPathEl('span',label,legend);item.dataset.band=band;}
+   const sorted=[...people].sort((a,b)=>nameForDisplay(a).localeCompare(nameForDisplay(b),'es-MX'));
+   academyStaffPaged(card,sorted,(host,page)=>{
+    const table=academyPathEl('table','',host,'am-visual-heatmap');
+    const head=academyPathEl('tr','',academyPathEl('thead','',table));academyPathEl('th','Promotor',head);
+    for(const [i,k] of ACADEMY_STAFF_CATEGORIES.entries()){const th=academyPathEl('th',['Venta','Eq.','Tec.','OS','Comp.'][i],head);th.title=k;th.setAttribute('aria-label',k);}
+    const body=academyPathEl('tbody','',table);
+    for(const person of page){const tr=academyPathEl('tr','',body),name=academyPathEl('th','',tr);name.setAttribute('scope','row');const link=academyPathEl('button',nameForDisplay(person),name,'am-name-link');link.type='button';link.onclick=()=>onOpen(person);
+     for(const k of ACADEMY_STAFF_CATEGORIES){const v=academyChartCategory(map.get(person.id),k),n=v?Math.round(100*v.hits/v.count):null;const cell=academyPathEl('td',n===null?'—':n+'%',tr);cell.dataset.band=n===null?'none':n<60?'low':n<80?'mid':'high';cell.title=k+': '+(v?v.hits+'/'+v.count+' aciertos':'Sin datos');}
+    }
+   },12,state);return card;
+  }
   async function academyPanel(role,initialView='Inicio',previewTeamId=null,restoredDirectoryState=null){
    const preview=role==='supervisor'&&previewTeamId!==null;
    const actualRole=academySessionRole();
@@ -14212,10 +14296,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      const priorities=el('details','',content);priorities.className='am-fold';priorities.setAttribute('data-academy-priority','');el('summary','Promotores con prioridad de refuerzo · '+(ready?weak.length:'—'),priorities).setAttribute('data-staff-focus-key','reinforcement-list');
      if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Venta'],(tr,x)=>{const r=map.get(x.id);promoterLink(el('td','',tr),x);el('td',pct(r)+'%',tr);el('td',salesPct(r)===null?'—':salesPct(r)+'%',tr);});},20);
      else el('p',ready?'Sin casos bajo el umbral de refuerzo.':'Resultados pendientes o no disponibles.',priorities).className='am-muted';
-     const cats=['Venta','Equipos','Tecnología','ColorOS','Competencia'].map(k=>{const v=rr.map(r=>r.categories?.[k]).filter(x=>x&&Number(x.total)>0),hits=v.reduce((a,x)=>a+Number(x.correct||0),0),count=v.reduce((a,x)=>a+Number(x.total),0);return {k,value:count?Math.round(100*hits/count):null,hits,count};}).sort((a,b)=>(a.value??101)-(b.value??101));
-     el('h3','Conocimiento por categoría',content).className='am-module-title';
-     const bars=el('div','',content);bars.className='am-category-bars';
-     for(const c of cats){const row=el('div','',bars);row.className='am-category-row';el('span',c.k,row);const rail=el('div','',row);rail.className='am-category-track';const fill=el('div','',rail);fill.className='am-category-fill';fill.style.width=(c.value??0)+'%';fill.style.background=scoreColor(c.value);rail.setAttribute('role','img');rail.setAttribute('aria-label',c.k+': '+(c.value==null?'Sin datos':c.hits+'/'+c.count+' aciertos'));const score=el('strong',c.value==null?'—':c.value+'%',row);score.style.color=scoreColor(c.value);if(c.count)score.title=c.hits+'/'+c.count+' aciertos';}
+     const cats=academyChartCategories(people,map).sort((a,b)=>(a.value??101)-(b.value??101));
+     academyChartBars(content,academyChartCategories(people,map));
+     academyChartHeatmap(content,people,map,directoryState.heatmap||(directoryState.heatmap={}),x=>detail(x,false,'Diagnóstico'),nameForDisplay);
      const weakCat=cats.find(c=>c.value!==null);if(weakCat){const notice=el('p','Área prioritaria: '+weakCat.k+' · '+weakCat.value+'% de aciertos.',content);notice.className='am-priority-note';}
      const levelFold=el('details','',content);levelFold.className='am-inline-fold';el('summary','Distribución de nivel',levelFold);
      const levels=['A1','A2','A3','A4','A5'].map((label,i)=>({label,n:rr.filter(r=>level(r)===label).length,color:['#f18b85','#e9a86d','#e4ba65','#77a9e7','#55d6a0'][i]}));
@@ -14311,12 +14394,15 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const questions=sum(crBrief,'questions'),correct=sum(crBrief,'correct'),games=sum(crBrief,'rounds'),crPct=questions?100*correct/questions:null;
     summaryTile('Contrarreloj',crPct===null?'—':Math.round(crPct)+'%',crPct,briefErrors.cr?'No disponible':crBrief?games+' partidas · últimos 30 días':'Consultando…','#77a9e7','partidas');
     const started=(engineBrief||[]).filter(x=>x.started_at).length,finished=(engineBrief||[]).filter(x=>x.finished).length,questPct=started?100*finished/started:null;
-    summaryTile('Camino del Máster',engineBrief?String(started):'—',questPct,briefErrors.engine?'No disponible':engineBrief?started+' iniciados · '+finished+' completados · '+sum(questBrief,'accepted')+' retos anteriores':'Consultando…','#e4ba65','retos');
+    summaryTile('Camino del Máster',questPct===null?'—':Math.round(questPct)+'%',questPct,briefErrors.engine?'No disponible':engineBrief?started+' iniciados · '+finished+' completados · '+sum(questBrief,'accepted')+' retos anteriores':'Consultando…','#e4ba65','retos');
     const ar=(arenaBrief?.rows||[]).filter(x=>people.some(y=>String(y.id)===String(x.id))),arTotal=sum(ar,'total'),arCorrect=sum(ar,'correct'),arPct=arTotal?100*arCorrect/arTotal:null;
     summaryTile('Arena',arPct===null?'—':Math.round(arPct)+'%',arPct,briefErrors.arena?'No disponible':arenaBrief?(arenaBrief.activity?sum(ar,'played')+' online · '+ar.reduce((n,r)=>n+Number(r.practice?.played||0),0)+' IA · ':'')+(arTotal?arCorrect+'/'+arTotal+' aciertos':'Sin respuestas online'):'Consultando…','#d6b270','arena');
     const practice=practiceReport.data||[],attempts=practiceSum(practice,'attempts'),assessed=practice.reduce((n,r)=>n+practiceAssessed(r),0),grade=assessed?Math.round(practice.reduce((n,r)=>n+Number(r.average||0)*practiceAssessed(r),0)/assessed):null;
     summaryTile('Simulaciones',grade===null?'—':grade+'/100',grade,practiceReport.error?'No disponible':practiceReport.pending?'Consultando…':attempts+' intentos · '+practiceSum(practice,'wins')+' cierres','#bd9ee3','simulaciones');
 
+    const visuals=el('section','',body);visuals.className='am-visual-grid';
+    academyChartActivityCard(visuals,people);
+    academyChartBars(visuals,academyChartCategories(people,map));
     const teamSection=el('section','',body);teamSection.className='am-team-summary-section';
     if(masterMode){title('Rendimiento por supervisor',teamSection);supervisorTable(teamSection,rows.filter(x=>x.role==='supervisor'),directoryState.summarySupervisors||(directoryState.summarySupervisors={}));el('p','Diagnóstico: promedio de evaluados. Los bancos de preguntas tienen distinta dificultad.',teamSection).className='am-muted';}
     else{title('Mi grupo',teamSection);groupScoreTable(teamSection,people,directoryState.teamSummary||(directoryState.teamSummary={}),x=>detail(x));}
