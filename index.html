@@ -123,7 +123,7 @@
  }
  @media(max-height:340px){#academyBootIdentity{height:96px;--boot-mark:74px}#bootSplashOverlay{gap:3px;padding:12px}}
  </style>
- <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1544,6 +1544,50 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
  #academyAdmin .am-staff-quick strong{font-size:13px}
 }
 </style>
+<style id="academy-staff-charts">
+#academyAdmin.am-master .am-visual-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0 18px}
+#academyAdmin.am-master .am-visual-card{min-width:0;padding:15px 14px;border:1px solid #35443e;border-radius:17px;background:linear-gradient(145deg,#202a27,#171f1d 70%);margin:10px 0;box-shadow:0 3px 12px #0002}
+#academyAdmin.am-master .am-visual-grid .am-visual-card{margin:0}
+#academyAdmin.am-master .am-visual-title{font-size:15px;font-weight:750;margin:0 0 4px;line-height:1.35;color:#f4faf7}
+#academyAdmin.am-master .am-visual-caption{font-size:11px;color:#bac8c1;line-height:1.45;margin:5px 0 0}
+#academyAdmin.am-master .am-visual-empty{border:1px dashed #44554e;padding:23px 10px;text-align:center;color:#bcc8c2;border-radius:10px;margin:14px 0 2px;font-size:13px}
+#academyAdmin.am-master .am-visual-headline{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+#academyAdmin.am-master .am-visual-headline strong{font-size:28px;font-variant-numeric:tabular-nums;font-weight:800;color:#80efbc;line-height:1}
+#academyAdmin.am-master .am-visual-headline span{font-size:11px;line-height:1.35;color:#d0ddd6}
+#academyAdmin.am-master .am-visual-line{display:block;width:100%;height:112px;margin:8px 0 2px;overflow:visible;animation:academy-chart-appear .35s ease-out both}
+#academyAdmin.am-master .am-visual-periods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;text-align:center}
+#academyAdmin.am-master .am-visual-periods strong,#academyAdmin.am-master .am-visual-periods small{display:block;line-height:1.3;font-variant-numeric:tabular-nums}
+#academyAdmin.am-master .am-visual-periods strong{font-size:12px;color:#f0faf5}
+#academyAdmin.am-master .am-visual-periods small{font-size:9px;color:#b7c4bd}
+#academyAdmin.am-master .am-visual-bars{display:grid;grid-template-columns:29px minmax(0,1fr);gap:4px;margin:14px 0 6px}
+#academyAdmin.am-master .am-visual-axis{height:126px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:9px;color:#abbcb4;line-height:1}
+#academyAdmin.am-master .am-visual-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:repeating-linear-gradient(to bottom,#394b4333 0 1px,transparent 1px 31.5px);background-size:100% 126px;background-repeat:no-repeat}
+#academyAdmin.am-master .am-visual-column{display:grid;grid-template-rows:126px auto;gap:7px;text-align:center}
+#academyAdmin.am-master .am-visual-bar-track{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:flex-end}
+#academyAdmin.am-master .am-visual-bar-fill{width:min(66%,43px);border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#7cf4b9,#168656);box-shadow:inset 0 1px 0 #ffffff50;transform-origin:bottom;animation:academy-chart-rise .38s ease-out both}
+#academyAdmin.am-master .am-visual-bar-fill[data-band="mid"]{background:linear-gradient(180deg,#ebcc89,#9a713e)}
+#academyAdmin.am-master .am-visual-bar-fill[data-band="low"]{background:linear-gradient(180deg,#f29b9a,#a95151)}
+#academyAdmin.am-master .am-visual-bar-value{position:absolute;left:0;right:0;line-height:17px;color:#fff;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000,0 0 2px #000}
+#academyAdmin.am-master .am-visual-bar-label{min-width:0;overflow-wrap:anywhere;line-height:1.25;font-size:10px;color:#cfddd5}
+#academyAdmin.am-master .am-visual-legend{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;font-size:10px}
+#academyAdmin.am-master .am-visual-legend span{padding:3px 7px;border-radius:5px;white-space:nowrap}
+#academyAdmin.am-master .am-visual-heatmap{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:10px;text-align:center;margin:6px 0}
+#academyAdmin.am-master .am-visual-heatmap th{font-weight:650;color:#cad7d0;padding:4px 0;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-visual-heatmap th:first-child{width:31%;text-align:left}
+#academyAdmin.am-master .am-visual-heatmap td{border-radius:6px;padding:8px 0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#academyAdmin.am-master .am-visual-heatmap .am-name-link{display:block;text-align:left;width:100%;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+#academyAdmin.am-master :is(.am-visual-heatmap td,.am-visual-legend span)[data-band="high"]{background:#1b6448;color:#dcfff0}
+#academyAdmin.am-master :is(.am-visual-heatmap td,.am-visual-legend span)[data-band="mid"]{background:#69502a;color:#fff0cf}
+#academyAdmin.am-master :is(.am-visual-heatmap td,.am-visual-legend span)[data-band="low"]{background:#683e40;color:#ffe1de}
+#academyAdmin.am-master :is(.am-visual-heatmap td,.am-visual-legend span)[data-band="none"]{background:#2d3835;color:#c9d3ce}
+#academyAdmin.am-master .am-summary-ring,#academyAdmin.am-master .am-analysis-panel .am-compact-ring-graphic{box-shadow:0 0 0 2px #718c7e26,0 0 10px #69c6a01b,inset 0 0 0 1px #ffffff17}
+#academyAdmin.am-master .am-summary-value,#academyAdmin.am-master .am-compact-ring-graphic>span{font-variant-numeric:tabular-nums}
+@keyframes academy-chart-rise{from{transform:scaleY(.02);opacity:.45}to{transform:scaleY(1);opacity:1}}
+@keyframes academy-chart-appear{from{opacity:.15}to{opacity:1}}
+@media(min-width:700px){#academyAdmin.am-master .am-visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#academyAdmin.am-master .am-visual-card{padding:18px}#academyAdmin.am-master .am-visual-heatmap,#academyAdmin.am-master .am-visual-heatmap .am-name-link{font-size:12px}#academyAdmin.am-master .am-visual-bar-label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#academyAdmin.am-master :is(.am-visual-bar-fill,.am-visual-line){animation:none!important}}
+</style>
+
 <style id="academy-excel-style">
 #academyAdmin .am-excel-report{display:grid;gap:11px;min-width:0}
 #academyAdmin .am-excel-scope{font-size:13px;line-height:1.45;color:var(--am-accent-text);margin:0;padding:10px 12px;background:var(--am-active-bg);border:1px solid var(--am-accent-border);border-radius:11px}
@@ -1970,6 +2014,6 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 
 
  <script defer src="./academy-report-export.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2"></script>
+ <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1"></script>
 </body>
 </html>
