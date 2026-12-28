@@ -23,12 +23,12 @@ class El{
  matches(sel){return sel.split(',').some(q=>{q=q.trim();if(q.startsWith('.'))return this.classList.contains(q.slice(1));if(q.startsWith('#'))return this.id===q.slice(1);const m=q.match(/^([a-z]+)?\[([^=\]]+)(?:=["']?([^"'\]]+)["']?)?\]$/);if(m){const value=m[2]==='open'?this.open? '':null:this.getAttribute(m[2]);return (!m[1]||this.tagName===m[1])&&(m[3]?value===m[3]:value!==null);}return this.tagName===q;});}
  querySelector(sel){return this.querySelectorAll(sel)[0]||null}
 }
-const body=new El('body');doc={body,documentElement:new El('html'),activeElement:body,hidden:false,createElement:t=>new El(t),createTextNode:s=>s,getElementById:id=>body.querySelector('#'+id),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s),addEventListener(){},removeEventListener(){}};
+const body=new El('body');doc={body,documentElement:new El('html'),activeElement:body,hidden:false,createElement:t=>new El(t),createElementNS:(_ns,t)=>new El(t),createTextNode:s=>s,getElementById:id=>body.querySelector('#'+id),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s),addEventListener(){},removeEventListener(){}};
 let role='master';const roster=[
  {id:'leader',role:'supervisor',name:'Supervisor ensayo',region:'R9A',active:true,assigned:['p1','p2'],activity:true,progress:true},
- {id:'p1',role:'promoter',name:'Promotor grupo bajo',store:'Tienda A',region:'R9A',active:true},
+ {id:'p1',role:'promoter',last_active:new Date().toLocaleDateString('sv-SE',{timeZone:'America/Mexico_City'}),name:'Promotor grupo bajo',store:'Tienda A',region:'R9A',active:true},
  {id:'p2',role:'promoter',name:'Promotor grupo alto',store:'Tienda A',region:'R9A',active:true},
- {id:'p3',role:'promoter',name:'Promotor externo bajo',store:'Tienda B',region:'R9B',active:true}];
+ {id:'p3',role:'promoter',last_active:new Date().toLocaleDateString('sv-SE',{timeZone:'America/Mexico_City'}),name:'Promotor externo bajo',store:'Tienda B',region:'R9B',active:true}];
 const diag=[{id:'p1',score:4,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:3,total:11}}},{id:'p2',score:13,total:15,categories:{Venta:{correct:4,total:4},Equipos:{correct:9,total:11}}},{id:'p3',score:3,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:2,total:11}}}];
 let diagOverride=null;const calls=[],store=new Map(),stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
 const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,args)=>{
@@ -48,10 +48,17 @@ const byKey=(p,key)=>p.querySelector('[data-staff-focus-key="'+key+'"]');
  assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,4);
  assert.match(byKey(p,'reinforcement').textContent,/2 promotores con prioridad/);
  assert.match(byKey(p,'assignment').textContent,/1 sin equipo/);
- byKey(p,'reinforcement').focus();byKey(p,'reinforcement').onclick();let fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.equal(p.querySelector('.am-nav').querySelector('[aria-current=page]').getAttribute('aria-label'),'Resultados');assert.equal(doc.activeElement,fold.querySelector('summary'));assert.match(fold.textContent,/Promotor externo bajo/i);
+ assert.ok(p.querySelector('.am-visual-grid'));assert.ok(p.querySelector('[class=am-visual-line]'));
+ assert.equal(p.querySelector('.am-visual-headline').querySelector('strong').textContent,'2');
+ assert.equal(p.querySelector('.am-visual-bars').querySelectorAll('.am-visual-column').length,5);
+ assert.equal(run("academyChartActivity([{last_active:'2026-12-28'},{last_active:'2026-12-10'},{last_active:'2026-11-01'},{last_active:'2026-12-31'},{last_active:null}],new Date('2026-12-28T16:00:00Z')).within"),2);
+ assert.equal(run("academyChartCategory({categories:{Venta:{correct:0,total:4}}},'Venta').hits"),0);
+ assert.equal(run("academyChartCategory({categories:{Venta:{correct:null,total:4}}},'Venta')"),null);
+ byKey(p,'reinforcement').focus();byKey(p,'reinforcement').onclick();let fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.equal(p.querySelector('.am-nav').querySelector('[aria-current=page]').getAttribute('aria-label'),'Resultados');assert.equal(doc.activeElement,fold.querySelector('summary'));assert.match(fold.textContent,/Promotor externo bajo/i);assert.match(p.querySelector('.am-visual-heatmap').textContent,/Promotor externo bajo/i);
  await login('supervisor');p=panel();assert.equal(p.dataset.role,'supervisor');assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,3);
  assert.match(byKey(p,'reinforcement').textContent,/1 promotor con prioridad/);assert.match(byKey(p,'assignment').textContent,/Asignar a mi grupo/);assert.doesNotMatch(p.textContent,/Promotor externo bajo/i);assert.doesNotMatch(p.textContent,/Gestionar supervisor/);assert.equal(p.querySelector('.am-body').children.findIndex(e=>e.className==='am-staff-quick')<p.querySelector('.am-body').children.findIndex(e=>e.className==='am-team-summary-section'),true);
- byKey(p,'reinforcement').onclick();fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.match(fold.textContent,/Promotor grupo bajo/i);assert.doesNotMatch(fold.textContent,/Promotor externo bajo/i);
+ assert.equal(p.querySelector('.am-visual-headline').querySelector('strong').textContent,'1');
+ byKey(p,'reinforcement').onclick();fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.match(fold.textContent,/Promotor grupo bajo/i);assert.doesNotMatch(fold.textContent,/Promotor externo bajo/i);assert.doesNotMatch(p.querySelector('.am-visual-heatmap').textContent,/Promotor externo bajo/i);
  // Pending report resolves while the user is inspecting the fold: preserve the open state and focus.
  let resolve;diagOverride=new Promise(r=>resolve=r);
  await run("academyPanel('supervisor')");p=panel();assert.match(byKey(p,'reinforcement').textContent,/Consultando evaluaciones/);
