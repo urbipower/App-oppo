@@ -35,6 +35,12 @@ async function test(){
  h.win.academyBootHide(token);assert.equal(h.hidden(),true,'Login failures return to form');
  assert.equal(h.queued.size,0,'Manual safety timer cleared');
  h=harness();let t=h.win.academyBootShow('Inicio');h.advance(12000);assert.equal(h.hidden(),true,'Stalled requests cannot trap overlay');
+ h=harness();h.win.academyBootReady();h.els.authScreen.classList.add('hidden');t=h.win.academyBootVerify('Verificando tu evaluación');
+ h.advance(6000);h.intervals.forEach(fn=>fn());h.win.academyBootHide(t);assert.equal(h.hidden(),false,'The access check cannot be hidden by startup/login timers');
+ assert.equal(h.els.bootSplashOverlay.getAttribute('data-verifying'),'true');
+ h.els.mainApp.classList.remove('hidden');h.win.academyBootReleaseVerification(t);h.win.academyBootHide(t);assert.equal(h.els.bootSplashOverlay.getAttribute('data-outro'),'true');h.advance(340);assert.equal(h.hidden(),true);
+ h=harness();h.win.academyBootReady();t=h.win.academyBootVerify('Comprobación');h.advance(28000);assert.equal(h.els.bootSplashOverlay.getAttribute('data-retry'),'true','Hung verification recovers safely');h.win.academyBootReleaseVerification(t);assert.equal(h.hidden(),false);
+ h=harness();t=h.win.academyBootVerify();h.win.academyBootCancelVerification();assert.equal(h.hidden(),true);const newGate=h.win.academyBootVerify();h.win.academyBootReleaseVerification(t);assert.equal(h.els.bootSplashOverlay.getAttribute('data-verifying'),'true');h.win.academyBootCancelVerification();assert.equal(h.hidden(),true);
  h=harness();t=h.win.academyBootShow();h.win.academyBootRecovery('Prueba');h.advance(13000);h.win.academyBootHide(t);assert.equal(h.hidden(),false,'Recovery not hidden by stale timer');assert.equal(h.els.academyBootRetry.hidden,false);assert.equal(h.els.academyBootTitle.textContent,'No pudimos completar el inicio');
  h.win.academyBootReady();h.els.mainApp.classList.remove('hidden');h.intervals.forEach(fn=>fn());assert.equal(h.hidden(),true);
  h=harness();h.advance(12001);h.intervals.forEach(fn=>fn());assert.equal(h.els.academyBootRetry.hidden,false);
