@@ -31,48 +31,18 @@
  #academyFeedbackDialog button:disabled{opacity:.6}
  #academyDailyDialog::backdrop,#academyRetoResultDialog::backdrop{background:rgba(7,21,15,.76)}
  #academyRetoResultDialog{width:min(94vw,450px);max-width:none;max-height:90dvh;margin:auto;padding:0;border:0;border-radius:24px;background:#10151d;color:#fff;overflow:auto;overscroll-behavior:contain} #academyRetoResultDialog:not([open]){display:none}
-#bootSplashOverlay{--boot-accent:#008d50;--boot-shine:#53d88d;--boot-mark-size:clamp(88px,30vw,132px);position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f0f8f3 72%);color:#123428;text-align:center;padding:24px;font:600 15px system-ui,sans-serif}
+ #bootSplashOverlay{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f0f8f3;color:#123428;text-align:center;padding:24px;font:600 15px system-ui,sans-serif}
  #bootSplashOverlay.hidden,#bootSplashOverlay[hidden],#academyBootRetry[hidden],#authScreen.hidden,#mainApp.hidden,#mainApp[hidden],#acRecovery[hidden]{display:none!important}
  #bootSplashOverlay[data-retry="true"]{z-index:2147483647}
- #academyBootIdentity{position:relative;width:min(100%,370px);height:calc(var(--boot-mark-size) + 20px);display:grid;place-items:center;isolation:isolate}
- #academyBootBrand{position:absolute;inset:0;pointer-events:none}
- #academyBootBrand::before,#academyBootBrand::after{content:"";position:absolute;left:50%;top:50%;box-sizing:border-box;pointer-events:none}
- #academyBootBrand::before{width:var(--boot-mark-size);height:var(--boot-mark-size);border:clamp(9px,2.8vw,13px) solid var(--boot-accent);border-radius:50%;box-shadow:inset 0 2px 5px var(--boot-shine),0 3px 18px #009a5220;transform:translate(-50%,-50%);animation:academyBootRing 1.5s cubic-bezier(.2,.65,.32,1) both}
- #academyBootBrand::after{width:7px;height:var(--boot-mark-size);border-radius:20px;background:var(--boot-accent);box-shadow:0 0 10px #00a85930;transform:translate(-50%,-50%) translateY(29px) rotate(90deg) scaleY(1.72) scaleX(.46);animation:academyBootStroke 1.5s cubic-bezier(.22,.65,.3,1) both}
- #academyBootTitle{position:relative;font-size:clamp(22px,6.4vw,30px);font-weight:850;letter-spacing:-.045em;line-height:1.2;margin:0;max-width:100%;white-space:nowrap;animation:academyBootWrite 1.5s linear both}
+ #academyBootBrand{display:block;background:#00a859;color:white;padding:9px 18px;border-radius:14px;font-weight:900;letter-spacing:.08em}
+ #academyBootTitle{font-size:22px;font-weight:850;margin:4px 0}
  #academyBootStatus{max-width:330px;color:#496457;font-weight:500;line-height:1.55}
  #academyBootRetry{display:block;background:#008f4c;color:white;border:0;border-radius:14px;padding:13px 28px;font:700 15px system-ui;cursor:pointer}
  #bootSplashOverlay small{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:11px;font-weight:500;line-height:1.2;color:#557669;opacity:.85;pointer-events:none}
- html.dark #bootSplashOverlay{--boot-accent:#3ce08b;--boot-shine:#a2ffca;background:radial-gradient(ellipse at 50% 42%,#14291e 0%,#091712 73%);color:#e7f3eb}
+ html.dark #bootSplashOverlay{background:#091712;color:#e7f3eb}
  html.dark #academyBootStatus,html.dark #bootSplashOverlay small{color:#b0c5b8}
- @keyframes academyBootRing{
-  0%{opacity:1;transform:translate(-50%,-50%) perspective(500px) rotateY(0deg) scale(.95)}
-  20%{opacity:1;transform:translate(-50%,-50%) perspective(500px) rotateY(0deg) scale(1)}
-  39%{opacity:1;transform:translate(-50%,-50%) perspective(500px) rotateY(67deg) scale(1)}
-  46%{opacity:0;transform:translate(-50%,-50%) perspective(500px) rotateY(90deg)}
-  100%{opacity:0;transform:translate(-50%,-50%) perspective(500px) rotateY(90deg)}
- }
- @keyframes academyBootStroke{
-  0%,38%{opacity:0;transform:translate(-50%,-50%) rotate(0deg)}
-  45%{opacity:1;transform:translate(-50%,-50%) rotate(0deg)}
-  62%{opacity:1;transform:translate(-50%,-50%) rotate(90deg) scaleY(1.12) scaleX(.68)}
-  78%,100%{opacity:1;transform:translate(-50%,-50%) translateY(29px) rotate(90deg) scaleY(1.72) scaleX(.46)}
- }
- @keyframes academyBootWrite{
-  0%,64%{clip-path:inset(0 100% 0 0);opacity:0}
-  65%{clip-path:inset(0 100% 0 0);opacity:1;animation-timing-function:steps(15,end)}
-  98%,100%{clip-path:inset(0);opacity:1}
- }
- #bootSplashOverlay[data-retry="true"] #academyBootIdentity{height:auto}
- #bootSplashOverlay[data-retry="true"] #academyBootBrand{display:none}
- #bootSplashOverlay[data-retry="true"] #academyBootTitle{animation:none;white-space:normal;clip-path:none;opacity:1}
- @media(prefers-reduced-motion:reduce){
-  #academyBootBrand::before{display:none;animation:none}
-  #academyBootBrand::after,#academyBootTitle{animation:none;opacity:1;clip-path:none}
- }
- @media(max-height:320px){#academyBootIdentity{height:100px;--boot-mark-size:74px}#bootSplashOverlay{gap:4px;padding:12px}}
  </style>
- <link rel="preload" href="./academy-v1652.js?report=1&intro=1" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1371,14 +1341,14 @@ html.dark .academy-main-nav{
 <style id="academy-action-lighting">
 /* All interactive surfaces share a directional inner reflection, including dynamic cards and menus. */
 :root{
- --academy-action-inner:inset 0 1px 2px rgba(116,255,170,.76),inset 1px 2px 6px rgba(0,168,89,.19),inset -2px -3px 6px rgba(0,118,62,.30);
- --academy-action-soft:inset 0 1px 1px rgba(92,233,145,.48),inset 0 -1px 3px rgba(0,137,69,.16);
- --academy-action-pressed:inset 0 3px 7px rgba(0,111,57,.39),inset 0 -1px 2px rgba(99,246,151,.50);
+ --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.52),inset 1px 2px 5px rgba(255,255,255,.17),inset -2px -3px 5px rgba(12,37,27,.22);
+ --academy-action-soft:inset 0 1px 1px rgba(255,255,255,.30),inset 0 -1px 3px rgba(12,37,27,.10);
+ --academy-action-pressed:inset 0 3px 6px rgba(12,37,27,.34),inset 0 -1px 1px rgba(255,255,255,.22);
 }
 html.dark,#academyAdmin,#academyArena,#academyFeedbackDialog,#academyRetoResultDialog{
- --academy-action-inner:inset 0 1px 2px rgba(116,255,170,.44),inset 1px 2px 6px rgba(26,210,112,.15),inset -2px -3px 6px rgba(0,102,49,.44);
- --academy-action-soft:inset 0 1px 1px rgba(99,241,153,.29),inset 0 -1px 4px rgba(0,104,51,.28);
- --academy-action-pressed:inset 0 3px 8px rgba(0,91,45,.62),inset 0 -1px 2px rgba(99,247,153,.31);
+ --academy-action-inner:inset 0 1px 1px rgba(255,255,255,.25),inset 1px 2px 5px rgba(255,255,255,.08),inset -2px -3px 6px rgba(0,0,0,.34);
+ --academy-action-soft:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -1px 3px rgba(0,0,0,.20);
+ --academy-action-pressed:inset 0 3px 7px rgba(0,0,0,.48),inset 0 -1px 1px rgba(255,255,255,.15);
 }
 /* Native buttons, function tiles, disclosure rows, links, selectors and semantic custom controls.
    Backdrop click-catchers are not visible buttons; they must not acquire a frame. */
@@ -1531,10 +1501,8 @@ body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,
  <div id="acRecovery" role="dialog" aria-modal="true" aria-hidden="true" hidden></div>
 
  <div id="bootSplashOverlay" role="status" aria-live="polite">
-  <div id="academyBootIdentity">
-   <span id="academyBootBrand" aria-hidden="true"></span>
-   <div id="academyBootTitle">OPPO Academy MX</div>
-  </div>
+  <span id="academyBootBrand">OPPO</span>
+  <div id="academyBootTitle">OPPO Academy MX</div>
   <div id="academyBootStatus">Sincronizando tu perfil y progreso…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
   <small aria-label="Versión de Academy">V16.52</small>
@@ -1542,20 +1510,7 @@ body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,
  <script>
  (function(){
   // Independent of the main application; never unlocks the diagnostic, roles or recovery.
-  var start=Date.now(),blankSince=0,ready=false,dismissTimer=0;
-  // Give the one-shot brand reveal time to finish on a fast startup. Never delay reduced motion or recovery.
-  window.academyBootDismiss=function(){
-   var splash=get('bootSplashOverlay');
-   if(!splash||splash.classList.contains('hidden'))return;
-   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   var remaining=1600-(Date.now()-start);
-   if(!reduced&&!document.hidden&&splash.getAttribute('data-retry')!=='true'&&remaining>0){
-    if(!dismissTimer)dismissTimer=setTimeout(function(){dismissTimer=0;if(splash.getAttribute('data-retry')!=='true')splash.classList.add('hidden');},remaining);
-    return;
-   }
-   clearTimeout(dismissTimer);dismissTimer=0;
-   splash.classList.add('hidden');
-  };
+  var start=Date.now(),blankSince=0,ready=false;
   function get(id){return document.getElementById(id);}
   function visible(el){
    return !!(el&&!el.hidden&&!el.inert&&!el.classList.contains('hidden')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
@@ -1569,7 +1524,6 @@ body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,
   function retry(message){
    var splash=get('bootSplashOverlay');
    if(!splash)return;
-   clearTimeout(dismissTimer);dismissTimer=0;
    get('academyBootTitle').textContent='No pudimos completar el inicio';
    get('academyBootStatus').textContent=message||'Intenta cargar Academy otra vez. Tu cuenta y tu progreso no se borrarán.';
    get('academyBootRetry').hidden=false;
@@ -1847,6 +1801,6 @@ body :is(button,input:is([type="submit"],[type="button"],[type="reset"]),select,
 
 
  <script defer src="./academy-report-export.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&intro=1"></script>
+ <script defer src="./academy-v1652.js?report=1"></script>
 </body>
 </html>
