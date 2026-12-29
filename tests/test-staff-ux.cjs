@@ -70,6 +70,12 @@ function checkLayout(p){
 
 }
 
+// Ranking is one leaderboard: role is neither a filter nor a grouping.
+const rankCode=js.slice(js.indexOf('function arenaRankRows('),js.indexOf('async function arenaHistory('));
+assert.doesNotMatch(rankCode,/Filtrar por perfil|Todos los perfiles|role\.value|role\.onchange/);
+assert.match(rankCode,/r\.detail_allowed/);
+assert.match(rankCode,/Buscar participante/);
+assert.match(rankCode,/r\.position/);
 (async()=>{
  await login('master');let p=panel();assert.equal(p.dataset.role,'master');checkLayout(p);
  assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,4);
