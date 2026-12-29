@@ -11743,9 +11743,19 @@ function arenaMapViewport(box,mode,redraw,zoomState={zoom:false,left:0,top:0}){
 function arenaDrawResult(host,reason){const card=arenaEl('div',null,host,'ara-draw-result');arenaEl('strong','Empate',card);arenaEl('small',arenaMatchReason(reason,'draw'),card);}
 
 class AcademyArenaGame {
- constructor(map,bank,level='estratega',random=Math.random,mode='classic',recent=[],remember=null){
+ constructor(map,bank,level='estratega',random=Math.random,mode='classic',recent=[],remember=null,focus=[]){
   this.map=map;this.bank=bank;this.random=random;this.mode=ARENA_MATCH_MODES[mode]?mode:'classic';this.reason=null;this.level=ARENA_BOT[level]?level:'estratega';this.bot=ARENA_BOT[this.level];
-  this.owners=arenaInitialOwners(map);this.clock=0;this.lastCaptureAt=0;this.suddenDeath=false;this.suddenTies=0;this.revision=1;this.events=[];this.attempt=null;this.ai=null;this.duel=null;this.result=null;this.points=0;this.correct=0;this.total=0;this.captured=new Set();this.used=new Set();this.recent=new Set(recent);this.remember=remember;this.answers=[];this.aiDue=750;this.message='Selecciona un territorio conectado con tu capital.';this.topics={};
+  this.owners=arenaInitialOwners(map);this.clock=0;this.lastCaptureAt=0;this.suddenDeath=false;this.suddenTies=0;this.revision=1;this.events=[];this.attempt=null;this.ai=null;this.duel=null;this.result=null;this.points=0;this.correct=0;this.total=0;this.captured=new Set();this.used=new Set();this.recent=new Set();this.familyRecent=[];this.remember=remember;this.focus=new Set(focus.filter(x=>ARENA_PRACTICE_TOPICS.includes(x)));
+  // Deduplicate by normalized statement before selecting. Keep original IDs/options
+  // so telemetry is still validated against the original immutable variant.
+  this.bankByTier=new Map();const byId=new Map(),byLegacy=new Map();
+  for(const q of bank){
+   const key=arenaPracticeTextKey(q.q);byId.set(q.id,q);const old=arenaPracticeQuestionKey(q.q);if(!byLegacy.has(old))byLegacy.set(old,q);
+   if(!this.bankByTier.has(q.tier))this.bankByTier.set(q.tier,new Map());
+   const tier=this.bankByTier.get(q.tier);if(!tier.has(key))tier.set(key,{q,key,family:arenaPracticeFamily(q.id)});
+  }
+  for(const id of recent){const q=byId.get(id)||byLegacy.get(id);if(q){const k=arenaPracticeTextKey(q.q);this.recent.delete(k);this.recent.add(k);this.familyRecent.push(arenaPracticeFamily(q.id));}}
+  this.familyRecent=this.familyRecent.slice(-40);this.answers=[];this.aiDue=750;this.message='Selecciona un territorio conectado con tu capital.';this.topics={};
   this.record('start',{level:this.level,mode:this.mode});
  }
  changed(){this.revision++;}
@@ -11756,11 +11766,17 @@ class AcademyArenaGame {
  reachable(side){return this.map.regions.map((r,i)=>i).filter(i=>this.owners[i]!==side&&this.adjacent(i,side));}
  tier(i){return this.map.regions[i].questions;}
  question(i){
-  const tier=this.tier(i),key=q=>arenaPracticeQuestionKey(q.q),all=this.bank.filter(q=>q.tier===tier);let pool=all.filter(q=>!this.used.has(key(q)));
-  if(!pool.length){all.forEach(q=>this.used.delete(key(q)));pool=all;}
-  if(!pool.length)throw Error('No hay preguntas para este nivel.');
-  const fresh=pool.filter(q=>!this.recent.has(key(q)));if(fresh.length)pool=fresh;else{const orderSeen=[...this.recent];const oldest=Math.min(...pool.map(q=>orderSeen.indexOf(key(q))));pool=pool.filter(q=>orderSeen.indexOf(key(q))===oldest);}
-  const q=pool[Math.floor(this.random()*pool.length)],seen=key(q);this.used.add(seen);this.recent.delete(seen);this.recent.add(seen);if(this.remember)this.remember(seen);
+  const all=[...(this.bankByTier.get(this.tier(i))?.values()||[])];if(!all.length)throw Error('No hay preguntas para este nivel.');
+  let pool=all.filter(x=>!this.used.has(x.key));if(!pool.length)pool=all;
+  const fresh=pool.filter(x=>!this.recent.has(x.key));
+  if(fresh.length)pool=fresh;
+  else{const seenOrder=new Map([...this.recent].map((k,i)=>[k,i])),oldest=Math.min(...pool.map(x=>seenOrder.get(x.key)??-1));pool=pool.filter(x=>(seenOrder.get(x.key)??-1)===oldest);}
+  // Keep a 40-question cooling period for shared concepts, without sacrificing exact novelty or difficulty.
+  const recentFamilies=new Set(this.familyRecent),varied=pool.filter(x=>!recentFamilies.has(x.family));if(varied.length)pool=varied;
+  const relevant=pool.filter(x=>this.focus.has(x.q.category));if(relevant.length&&this.random()<.5)pool=relevant;
+  const applied=pool.filter(x=>!x.q.id.includes(':calc:'));if(applied.length&&this.random()<.7)pool=applied;
+  const item=pool[Math.floor(this.random()*pool.length)],q=item.q;this.used.add(item.key);this.recent.delete(item.key);this.recent.add(item.key);
+  this.familyRecent.push(item.family);if(this.familyRecent.length>40)this.familyRecent.shift();if(this.remember)this.remember(q.id);
   const order=q.opts.map((_,k)=>k);
   for(let k=order.length-1;k>0;k--){const j=Math.floor(this.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}
   return {...q,opts:order.map(j=>q.opts[j]),answer:order.indexOf(q.answer),originalOrder:order};
@@ -11890,7 +11906,7 @@ function academyArenaUser(){return academyArenaAllowed()?String(academyVerifiedA
 function arenaEl(tag,text,host,cls){const e=document.createElement(tag);if(text!==null&&text!==undefined)e.textContent=String(text);if(cls)e.className=cls;if(host)host.append(e);return e;}
 function arenaButton(host,label,onClick,cls=''){const b=arenaEl('button',label,host,'ara-btn '+cls);b.type='button';b.onclick=onClick;return b;}
 function arenaLabel(host,text){return arenaEl('p',text,host,'ara-sub');}
-function academyArenaClose(){imperialReset();arenaOnlineStop();if(academyArenaTimer){clearInterval(academyArenaTimer);academyArenaTimer=null;}academyArenaRankRequest++;academyArenaOverlay?.remove();academyArenaOverlay=null;academyArenaUI=null;academyArenaSpectator=false;arenaChallengeRenderNotice();}
+function academyArenaClose(){if(academyArenaAllowed())void arenaPracticeSync(false);imperialReset();arenaOnlineStop();if(academyArenaTimer){clearInterval(academyArenaTimer);academyArenaTimer=null;}academyArenaRankRequest++;academyArenaOverlay?.remove();academyArenaOverlay=null;academyArenaUI=null;academyArenaSpectator=false;arenaChallengeRenderNotice();}
 function academyArenaReset(){academyArenaClose();arenaChallengeStop();arenaOnlineCap=null;arenaOnlinePending=null;academyArenaCap=null;academyArenaPending=null;academyArenaBank=null;academyArenaBankPromise=null;academyArenaGame=null;academyArenaGameId=null;academyArenaSaved=false;document.getElementById('academyArenaProfile')?.replaceChildren();}
 const ARENA_COLOSSEUM_ART='assets/v1649/arena-colosseum.webp';
 async function academyArenaProfile(){
@@ -11911,9 +11927,93 @@ async function academyArenaProfile(){
  const b=arenaEl('button','Entrar a Arena ›',copy,'aca-colosseum-enter');b.type='button';b.onclick=academyArenaOpen;
  if(academyArenaAllowed())void academyArenaFlush();
 }
+// Practice stores stable IDs (not scores or competitive answers), with a durable
+// account-scoped outbox. Legacy hashes still migrate on the same device.
 function arenaPracticeQuestionKey(q){let n=2166136261;for(const c of String(q||'')){n^=c.codePointAt(0);n=Math.imul(n,16777619);}return 'p:'+((n>>>0).toString(36));}
-function arenaPracticeRecent(){const uid=academyArenaUser();if(!uid)return [];try{const d=JSON.parse(safeStorage.getItem('academy-arena-recent-v2:'+uid)||'[]');return Array.isArray(d)?d.filter(x=>typeof x==='string'&&x.startsWith('p:')).slice(-1800):[];}catch{return [];}}
-function arenaPracticeRemember(key){const uid=academyArenaUser();if(!uid)return;const list=arenaPracticeRecent().filter(x=>x!==key);safeStorage.setItem('academy-arena-recent-v2:'+uid,JSON.stringify([...list,key].slice(-1800)));}
+function arenaPracticeTextKey(q){return String(q||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es-MX');}
+function arenaPracticeFamily(id){
+ const a=String(id||'').split(':'),kind=a[3],x=a[4],y=a[5];
+ if(['single','calc','applied'].includes(kind))return kind+':'+x;
+ if(['pair','catalogpair'].includes(kind))return kind+':'+[x,y].sort().join(':');
+ if(kind==='catalog')return kind+':'+x+':'+y;
+ return String(id||'');
+}
+const ARENA_PRACTICE_TOPICS=['Venta','Equipos','Tecnología','ColorOS','Competencia'];
+const ARENA_PRACTICE_HISTORY_LIMIT=4096,ARENA_PRACTICE_BATCH=100;
+const arenaPracticeMemory=new Map();
+function arenaPracticeValidId(x){return typeof x==='string'&&x.length<=200&&/^gen:practice:[1-4]:[a-zA-Z0-9:_-]+$/.test(x);}
+function arenaPracticeUnique(list){return [...new Set([...list].reverse())].reverse().slice(-ARENA_PRACTICE_HISTORY_LIMIT);}
+function arenaPracticeState(uid=academyArenaUser()){
+ if(!uid)return null;
+ if(arenaPracticeMemory.has(uid))return arenaPracticeMemory.get(uid);
+ let raw={};try{raw=JSON.parse(safeStorage.getItem('academy-arena-seen-v3:'+uid)||'{}')||{};}catch(_){}
+ const ids=x=>Array.isArray(x)?arenaPracticeUnique(x.filter(arenaPracticeValidId)):[];
+ const s={uid,history:ids(raw.history),pending:new Map(),serial:0,migrated:raw.migrated===true,focus:Array.isArray(raw.focus)?raw.focus.filter(x=>ARENA_PRACTICE_TOPICS.includes(x)).slice(0,2):[],timer:null,inflight:null};
+ for(const id of ids(raw.pending))s.pending.set(id,++s.serial);
+ arenaPracticeMemory.set(uid,s);return s;
+}
+function arenaPracticePersist(s){
+ if(!s)return;
+ safeStorage.setItem('academy-arena-seen-v3:'+s.uid,JSON.stringify({history:s.history,pending:[...s.pending.keys()],migrated:s.migrated,focus:s.focus}));
+}
+function arenaPracticeMigrate(bank,s){
+ if(!s||s.migrated)return;
+ let legacy=[];try{const x=JSON.parse(safeStorage.getItem('academy-arena-recent-v2:'+s.uid)||'[]');if(Array.isArray(x))legacy=x.filter(y=>typeof y==='string'&&y.startsWith('p:')).slice(-1800);}catch(_){}
+ const found=new Map();for(const q of bank){const h=arenaPracticeQuestionKey(q.q);if(!found.has(h))found.set(h,q.id);}
+ const known=new Set(s.history),old=arenaPracticeUnique(legacy.map(h=>found.get(h)).filter(arenaPracticeValidId));
+ // Oldest first; never erase new local observations or the old storage record.
+ s.history=arenaPracticeUnique([...old,...s.history]);for(const id of old)if(!known.has(id))s.pending.set(id,++s.serial);
+ s.migrated=true;arenaPracticePersist(s);
+}
+function arenaPracticeRecent(){return arenaPracticeState()?.history.slice()||[];}
+function arenaPracticeSchedule(s,delay=2000){
+ if(!s||s.timer!==null||!s.pending.size||navigator.onLine===false)return;
+ s.timer=setTimeout(()=>{s.timer=null;if(academyArenaUser()===s.uid)void arenaPracticeSync(false);},delay);
+}
+function arenaPracticeRemember(id){
+ const s=arenaPracticeState();if(!s||!arenaPracticeValidId(id))return;
+ s.history=arenaPracticeUnique([...s.history,id]);s.pending.delete(id);s.pending.set(id,++s.serial);
+ while(s.pending.size>ARENA_PRACTICE_HISTORY_LIMIT)s.pending.delete(s.pending.keys().next().value);
+ arenaPracticePersist(s);arenaPracticeSchedule(s,s.pending.size>=12?0:2000);
+}
+async function arenaPracticeSync(context=false){
+ const uid=academyArenaUser(),access=academyArenaKey(),s=arenaPracticeState(uid);
+ if(!s||navigator.onLine===false)return false;
+ if(s.inflight){const ok=await s.inflight;if(academyArenaKey()!==access)return false;if(!context)return ok;}
+ if(!context&&!s.pending.size)return true;
+ if(s.timer!==null){clearTimeout(s.timer);s.timer=null;}
+ const batch=[...s.pending.entries()].slice(0,ARENA_PRACTICE_BATCH);
+ const task=(async()=>{
+  try{
+   const r=await academyPathRpc('academy_arena_practice_sync_v1',{p_owner:uid,p_seen:batch.map(([id])=>id),p_context:!!context});
+   if(academyArenaKey()!==access||academyArenaUser()!==uid||r?.ok!==true)return false;
+   for(const [id,serial] of batch)if(s.pending.get(id)===serial)s.pending.delete(id);
+   if(context&&Array.isArray(r.ids)&&Array.isArray(r.focus)){
+    s.history=arenaPracticeUnique([...s.history,...r.ids.filter(arenaPracticeValidId),...s.pending.keys()]);
+    s.focus=r.focus.filter(x=>ARENA_PRACTICE_TOPICS.includes(x)).slice(0,2);
+   }
+   arenaPracticePersist(s);
+   return true;
+  }catch(_){return false;}
+ })();
+ s.inflight=task;
+ const ok=await task;if(s.inflight===task)s.inflight=null;
+ // Avoid retry loops when offline or on error; next observation, resume or new match retries.
+ if(ok&&academyArenaKey()===access&&s.pending.size)arenaPracticeSchedule(s,120);
+ return ok;
+}
+async function arenaPracticePrepare(bank){
+ const access=academyArenaKey(),s=arenaPracticeState();if(!s)return {recent:[],focus:[]};
+ arenaPracticeMigrate(bank,s);
+ if(navigator.onLine!==false){
+  // Flush completed results first so the recommendation can incorporate the latest practice.
+  try{await withTimeout(academyArenaFlush(),2200);}catch(_){}
+  if(academyArenaKey()!==access)return {recent:[],focus:[]};
+  try{await withTimeout(arenaPracticeSync(true),4500);}catch(_){}
+ }
+ if(academyArenaKey()!==access)return {recent:[],focus:[]};
+ return {recent:s.history.slice(),focus:s.focus.slice()};
+}
 async function academyArenaLoadBank(){
  if(academyArenaBank?.length)return academyArenaBank;
  const key=academyArenaKey();if(!academyArenaAllowed())return null;
@@ -11933,8 +12033,9 @@ async function academyArenaFlush(){const uid=academyArenaUser();if(!uid||arenaFl
  for(const x of arenaReadLocal().filter(x=>!x.synced)){if(academyArenaUser()!==uid)break;await academyPathRpc('academy_arena_save',{p_id:x.id,p_data:x.data});if(academyArenaUser()!==uid)break;arenaWriteLocal(arenaReadLocal().map(y=>y.id===x.id?{...y,synced:true}:y));}
  }catch(_){}finally{if(arenaFlushLock===uid)arenaFlushLock=null;}
 }
-window.addEventListener('online',()=>{if(academyArenaAllowed())void academyArenaFlush();});
-function arenaCommitResult(){const g=academyArenaGame;if(!g?.result||academyArenaSaved||!academyArenaAllowed())return;academyArenaSaved=true;const item={id:academyArenaGameId,saved_at:new Date().toISOString(),data:g.snapshot(),synced:false};arenaWriteLocal([item,...arenaReadLocal().filter(x=>x.id!==item.id)]);void academyArenaFlush();}
+window.addEventListener('online',()=>{if(academyArenaAllowed()){void academyArenaFlush();void arenaPracticeSync(false);}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&academyArenaAllowed())void arenaPracticeSync(false);});
+function arenaCommitResult(){const g=academyArenaGame;if(!g?.result||academyArenaSaved||!academyArenaAllowed())return;academyArenaSaved=true;const item={id:academyArenaGameId,saved_at:new Date().toISOString(),data:g.snapshot(),synced:false};arenaWriteLocal([item,...arenaReadLocal().filter(x=>x.id!==item.id)]);void academyArenaFlush();void arenaPracticeSync(false);}
 function academyArenaOpen(){if(!arenaAnyAllowed())return;academyArenaClose();document.querySelectorAll?.('#academyArena').forEach(e=>e.remove());const overlay=arenaEl('section',null,document.body);overlay.id='academyArena';overlay.setAttribute('aria-label','Arena OPPO Academy');academyArenaOverlay=overlay;document.getElementById('arenaChallengeNotice')?.remove();academyBackArm();arenaMenu();}
 function arenaFrame(view,title,onBack=arenaMenu){if(!view.startsWith('imperial-'))imperialStop();if(!(view.startsWith('imperial-')?imperialAllowed():(view==='menu'||view==='rank')?arenaAnyAllowed():view.startsWith('online-')?arenaOnlineAllowed():academyArenaAllowed())||!academyArenaOverlay?.isConnected)return null;if(view!=='online-room')arenaOnlineStop();if(view!=='menu'&&academyArenaView!==view)academyBackArm();academyArenaView=view;academyArenaOverlay.replaceChildren();academyArenaOverlay.scrollTop=0;const shell=arenaEl('div',null,academyArenaOverlay,'ara-shell'),head=arenaEl('header',null,shell,'ara-top');
  if(view==='menu'){
@@ -12148,8 +12249,8 @@ function arenaSetup(){
  const card=arenaEl('section',null,shell,'ara-section');arenaEl('h3','Elegir modalidad',card,'ara-heading');const mode=arenaModeSelector(card,'flag',v=>picker.setMode(v));const picker=arenaModeMapPicker(card,mode.value);
  const level=arenaEl('select',null,card,'ara-select');level.setAttribute('aria-label','Dificultad del rival');for(const [id,bot] of Object.entries(ARENA_BOT)){const o=arenaEl('option',bot.name,level);o.value=id;}level.value='estratega';
  arenaLabel(card,'Conquista tierras neutrales sin límite por pregunta. Si atacas o te atacan, resuelve un duelo de 15 segundos por pregunta.');
- const status=arenaLabel(card,'Preparando banco de preguntas…');const play=arenaButton(card,'Jugar contra IA',async()=>{if(!academyArenaAllowed())return;play.disabled=true;status.textContent='Preparando partida…';try{const bank=await academyArenaLoadBank();if(!bank||!shell.isConnected)return;academyArenaGame=new AcademyArenaGame(picker.value,bank,level.value,Math.random,mode.value,arenaPracticeRecent(),arenaPracticeRemember);academyArenaGameId=retoAnalyticsId();academyArenaSaved=false;academyArenaSelection=academyArenaGame.reachable('player')[0]??0;arenaOpenGame();}catch(_){if(shell.isConnected){status.textContent='No se pudo cargar el banco. Conéctate y vuelve a intentar.';play.disabled=false;}}},'ara-btn-primary');
- void academyArenaLoadBank().then(bank=>{if(shell.isConnected)status.textContent=bank?.length?'Banco listo · '+bank.length+' preguntas · puede jugar sin conexión durante esta sesión.':'Conéctate para preparar las preguntas.';}).catch(()=>{if(shell.isConnected)status.textContent='Conéctate para preparar el banco de preguntas.';});
+ const status=arenaLabel(card,'Preparando banco de preguntas…');const play=arenaButton(card,'Jugar contra IA',async()=>{if(!academyArenaAllowed())return;play.disabled=true;status.textContent='Preparando partida…';try{const access=academyArenaKey(),bank=await academyArenaLoadBank();if(!bank||!shell.isConnected||academyArenaKey()!==access)return;status.textContent='Sincronizando tu historial de preguntas…';const ctx=await arenaPracticePrepare(bank);if(!shell.isConnected||academyArenaKey()!==access)return;academyArenaGame=new AcademyArenaGame(picker.value,bank,level.value,Math.random,mode.value,ctx.recent,arenaPracticeRemember,ctx.focus);academyArenaGameId=retoAnalyticsId();academyArenaSaved=false;academyArenaSelection=academyArenaGame.reachable('player')[0]??0;arenaOpenGame();}catch(_){if(shell.isConnected){status.textContent='No se pudo cargar el banco. Conéctate y vuelve a intentar.';play.disabled=false;}}},'ara-btn-primary');
+ void academyArenaLoadBank().then(bank=>{if(shell.isConnected)status.textContent=bank?.length?'Banco listo · '+new Set(bank.map(q=>arenaPracticeTextKey(q.q))).size+' enunciados distintos · práctica sin conexión durante esta sesión.':'Conéctate para preparar las preguntas.';}).catch(()=>{if(shell.isConnected)status.textContent='Conéctate para preparar el banco de preguntas.';});
  if(arenaOnlineAllowed()){const online=arenaEl('section',null,shell,'ara-section');arenaEl('h3','Multijugador online',online,'ara-heading');arenaButton(online,'Crear o unirme a una sala',arenaOnlineLobby,'ara-btn-primary');}
 }
 function arenaGetImage(id,callback){let image=academyArenaImages.get(id);if(!image){image=new Image();image.src=ARENA_ART[id];academyArenaImages.set(id,image);}if(!image.complete)image.addEventListener('load',callback,{once:true});return image;}
