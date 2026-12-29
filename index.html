@@ -123,7 +123,7 @@
  }
  @media(max-height:340px){#academyBootIdentity{height:96px;--boot-mark:74px}#bootSplashOverlay{gap:3px;padding:12px}}
  </style>
- <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1&staff=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1711,6 +1711,89 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 }
 @media(max-width:350px){#academyAdmin.am-master .am-attention-heading h3{font-size:15px}}
 </style>
+<style id="academy-staff-workspace">
+/* Common OPPO Academy staff hierarchy: decisions, compact filters and records. */
+#academyAdmin.am-master .am-body.am-staff-workspace:not([data-staff-view="Inicio"]){display:grid;gap:10px;min-width:0}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"])>h2{font-size:22px;letter-spacing:-.025em;margin:0;line-height:1.3}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"])>:is(.am-subtabs,.am-analysis-tabs,.am-module-head,.am-action-grid,.am-return){margin:0}
+#academyAdmin.am-master .am-staff-workspace .am-staff-block{background:#1a2420;border:1px solid #35443e;border-radius:15px;padding:12px;min-width:0;box-sizing:border-box;margin:0;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-staff-block-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+#academyAdmin.am-master .am-staff-block-head h3{font-size:15px;line-height:1.35;color:#f2f8f4;margin:0;font-weight:750}
+#academyAdmin.am-master .am-staff-block .am-module-title{font-size:14px;margin:8px 0 6px;color:#f2f8f4}
+#academyAdmin.am-master .am-staff-block .am-muted{line-height:1.45;margin:6px 0}
+#academyAdmin.am-master .am-staff-priority-block{border:1px solid #67553e;background:#292821;border-left:3px solid #d6b271;border-radius:13px;padding:10px 12px;min-width:0}
+#academyAdmin.am-master .am-staff-block.am-staff-priority-block{background:#292821;border-color:#67553e;border-left:3px solid #d6b271}
+#academyAdmin.am-master .am-diagnostic-top .am-staff-priority-block{margin:0}
+#academyAdmin.am-master .am-staff-coaching-link{display:block;text-align:left;width:100%;padding:8px 9px;margin:5px 0;min-height:44px!important;border:1px solid #715e46;border-radius:9px;background:#3d3327;color:#f7dfaf;font-size:12px;font-weight:700;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+#academyAdmin.am-master .am-staff-coaching-link[data-band="high"]{background:#492e30;border-color:#795252;color:#ffc5c0}
+#academyAdmin.am-master .am-staff-filter-block .am-search,#academyAdmin.am-master .am-staff-filter-block .am-directory-controls{margin:0 0 9px}
+#academyAdmin.am-master .am-staff-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:end}
+#academyAdmin.am-master .am-staff-filter-grid .am-search{margin:0}
+#academyAdmin.am-master .am-staff-filter-grid select{display:block;width:100%;min-width:0;box-sizing:border-box}
+#academyAdmin.am-master .am-staff-inline-filters:not(:empty){border:1px solid #35443e;background:#1c2822;padding:10px;border-radius:12px;margin-bottom:9px}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-mini-stats,.am-flat-metrics,.am-brief-stats,.am-team-summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-mini-stat,.am-mini-stat-button,.am-flat-metrics>div,.am-brief-stat,.am-team-stat){min-width:0;background:#1e2b24;border:1px solid #384a3e;border-radius:12px;padding:10px 11px;box-sizing:border-box;box-shadow:none}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-mini-stat,.am-flat-metrics>div,.am-brief-stat) small{font-size:11px;color:#c0cdc4;line-height:1.35}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-mini-stat,.am-flat-metrics>div,.am-brief-stat) strong{font-variant-numeric:tabular-nums}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) .am-analysis-panel{border:1px solid #35443e;border-radius:15px;background:#17211d;padding:11px;min-width:0;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-module-flat,.am-compact-ring,.am-history-entry,.am-feedback-item,.am-arena-match,.am-supervisor-activity-person,.am-arena-team-person){border:1px solid #3a4a41;border-radius:12px;background:#202a25;padding:10px;margin:7px 0;box-shadow:none;min-width:0;box-sizing:border-box}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-card,.am-fold,.am-inline-fold){border-color:#394b42;border-radius:12px}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) .am-card:not(.am-compact-ring){background:#1b2621;box-shadow:none}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-analysis-tabs,.am-subtabs){gap:6px;min-width:0}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-analysis-tabs,.am-subtabs) button{background:#202b25;border:1px solid #3b4b41;color:#d3ded7;border-radius:10px;box-shadow:none;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-analysis-tabs,.am-subtabs) button:is([aria-current="page"],[aria-pressed="true"]){background:#264134;border-color:#579777;color:#b8f2d2;box-shadow:none}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-directory-heading,.am-team-score-table .am-region-row){background:#26382f;color:#c4ebd3}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-directory-row,.am-available-direct,.am-available-row){border-color:#3d4a42;min-width:0}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-compact-table th,.am-excel-table th){background:#24342c;color:#d0ebdb}
+#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) .am-compact-table td{border-color:#3a4a41;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-staff-record-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#academyAdmin.am-master .am-staff-result-person{border:1px solid #3d4c43;border-radius:12px;padding:9px 10px;background:#202d26;min-width:0;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-staff-result-person[data-band="high"]{border-left:3px solid #ed8c87}
+#academyAdmin.am-master .am-staff-result-person[data-band="medium"]{border-left:3px solid #d8b777}
+#academyAdmin.am-master .am-staff-person-head{display:flex;justify-content:space-between;align-items:start;gap:7px;margin:0 0 6px}
+#academyAdmin.am-master .am-staff-person-head>div{min-width:0;flex:1}
+#academyAdmin.am-master .am-staff-person-head .am-name-link{font-size:14px;font-weight:750;text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-staff-person-head small{display:block;font-size:11px;color:#c1d0c7;line-height:1.3}
+#academyAdmin.am-master .am-staff-tag{padding:5px 7px;border-radius:6px;font-size:10px;font-weight:750;line-height:1.3;flex:0 0 auto;display:inline-block;background:#303d35;color:#d6e5db}
+#academyAdmin.am-master .am-staff-tag[data-band="high"]{background:#4a3031;color:#ffc5c0}
+#academyAdmin.am-master .am-staff-tag[data-band="medium"]{background:#453a24;color:#f7d99b}
+#academyAdmin.am-master .am-staff-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#academyAdmin.am-master .am-staff-metric-button{background:#19251f;border:1px solid #405046;border-radius:8px;padding:7px 6px;min-width:0;min-height:54px!important;margin:0;box-shadow:none;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;white-space:normal}
+#academyAdmin.am-master .am-staff-metric-button small{color:#c1cfc7;font-size:10px;line-height:1.2}
+#academyAdmin.am-master .am-staff-metric-button strong{font-size:17px;line-height:1.2;color:#d3dfd7;font-variant-numeric:tabular-nums}
+#academyAdmin.am-master .am-staff-metric-button[data-band="high"] strong{color:#ffaaa6}
+#academyAdmin.am-master .am-staff-metric-button[data-band="medium"] strong{color:#f5cf82}
+#academyAdmin.am-master .am-staff-metric-button[data-band="good"] strong{color:#81efb0}
+#academyAdmin.am-master .am-staff-person-focus{font-size:12px;color:#ead6ac;margin:7px 0 2px;line-height:1.4}
+#academyAdmin.am-master .am-staff-tool-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#academyAdmin.am-master .am-staff-tool{display:flex;flex-direction:column;gap:5px}
+#academyAdmin.am-master .am-staff-tool>.am-main-action{margin-top:auto;min-height:44px!important}
+#academyAdmin.am-master .am-staff-requests:empty{display:none}
+#academyAdmin.am-master .am-staff-export-block .am-excel-table-host{min-width:0;background:#1d2a23;border:1px solid #405147;border-radius:12px;padding:10px}
+#academyAdmin.am-master .am-staff-export-block .am-excel-table-scroll{max-width:100%;overflow:auto}
+#academyAdmin.am-master .am-staff-export-block .am-excel-filters{border:1px solid #3b4b41;background:#202c25;padding:10px;border-radius:10px}
+#academyAdmin.am-master .am-staff-export-block .am-excel-download[hidden]{display:none!important}
+#academyAdmin.am-master .am-staff-workspace .am-staff-profile{background:#1a2420!important;border:1px solid #35443e!important;padding:10px 12px!important;border-radius:14px!important;margin:0}
+#academyAdmin.am-master .am-staff-workspace[data-staff-view="Expediente"] .am-analysis-panel>.am-staff-block+.am-staff-block{margin-top:9px}
+#academyAdmin.am-master .am-staff-workspace[data-staff-view="Expediente"] .am-profile-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:720px){
+ #academyAdmin.am-master .am-staff-workspace .am-staff-block{padding:15px}
+ #academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) :is(.am-mini-stats,.am-flat-metrics,.am-brief-stats,.am-team-summary){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) .am-team-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #academyAdmin.am-master .am-staff-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #academyAdmin.am-master .am-staff-filter-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ #academyAdmin.am-master .am-staff-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #academyAdmin.am-master .am-staff-tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #academyAdmin.am-master .am-staff-workspace[data-staff-view="Expediente"] .am-profile-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+ #academyAdmin.am-master .am-staff-export-block .am-excel-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:350px){#academyAdmin.am-master .am-staff-workspace .am-staff-block{padding:10px}#academyAdmin.am-master .am-staff-workspace:not([data-staff-view="Inicio"]) .am-analysis-panel{padding:8px}}
+#academyAdmin.am-master .am-staff-member-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:9px}
+#academyAdmin.am-master .am-staff-check-row{display:flex;align-items:center;gap:9px;min-height:44px;border-bottom:1px solid #3d4a42;color:#d3dfd7;font-size:13px}
+#academyAdmin.am-master .am-staff-check-row input{accent-color:#2bb87c;width:18px;height:18px}
+@media(min-width:720px){#academyAdmin.am-master .am-staff-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#academyAdmin.am-master .am-staff-filter-block .am-dir-three{grid-template-columns:repeat(2,minmax(0,1fr))}#academyAdmin.am-master .am-staff-filter-block .am-dir-three>label:last-child:nth-child(odd){grid-column:1/-1}}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -2106,6 +2189,6 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 
 
  <script defer src="./academy-report-export.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1"></script>
+ <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1&staff=1"></script>
 </body>
 </html>
