@@ -145,14 +145,15 @@ assert.match(rankCode,/r\.position/);
  // A weak historical average must not trump two recent good attempts. A different low
  // activity can still require coaching, and scope cannot be broadened by a snapshot.
  currentOverride=[
-  {uid:'p1',metrics:{},topics:{Venta:{correct:8,total:10},Equipos:{correct:8,total:10}},bonus_xp:500},
-  {uid:'p2',metrics:{cr:{correct:35,total:100,n:2},cliente_dificil:{correct:170,total:200,n:3,recovered:true}},topics:{}},
+  {uid:'p1',general:{score:79,baseline:27,delta:52,coverage:5},metrics:{},topics:{Venta:{score:80,baseline:25,delta:55,total:10,baseline_total:4},Equipos:{score:80,baseline:27,delta:53,total:10,baseline_total:11}},bonus_xp:500},
+  {uid:'p2',general:{score:55,baseline:87,delta:-32,coverage:5},metrics:{cr:{correct:70,total:100,score:35,n:2,delta:-50},cliente_dificil:{correct:170,total:200,n:3,score:85,recovered:true}},topics:{Venta:{score:43,baseline:100,delta:-57,total:10,baseline_total:4}}},
   {uid:'p3',metrics:{cr:{correct:1,total:10}},topics:{}}
  ];
  await login('supervisor');p=panel();coaching=p.querySelector('.am-attention-list');
  assert.match(coaching.textContent,/Promotor grupo alto/i);assert.match(coaching.textContent,/Contrarreloj 35%/);
  assert.doesNotMatch(coaching.textContent,/Simulaciones 56%|Promotor grupo bajo|Promotor externo/i);
- assert.match(p.querySelector('.am-attention-counts').textContent,/Mejora confirmada/);
+ assert.match(p.querySelector('.am-attention-counts').textContent,/Con mejora reciente/);
+ assert.match(coaching.textContent,/Venta 43%/);assert.match(p.querySelector('.am-attention-counts').textContent,/Con descenso/);
  currentOverride=null;
  // 300 synthetic promoters: the visible coaching list stays bounded, missing diagnostics are separate.
  for(let i=0;i<297;i++){const id='scale-'+i;roster.push({id,role:'promoter',name:'Promotor prueba '+i,region:'R9B',active:true});if(i<290)diag.push({id,score:4,total:15,categories:{Venta:{correct:1,total:4}}});}
