@@ -16,6 +16,12 @@ let room,rows=[],calls=[],target,matchmakingTest=false,matchmakingRace=false,sto
 const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,{p_action:a,p_args:args}={})=>{
  calls.push({name,a,args});
  if(name==='academy_arena_online_access')return {data:true,error:null};
+ if(name==='academy_op_rank')return {data:{kind:'op',period:'all',rows:[
+  {id:'r1',name:'Líder',own:false,points:1500,position:1,ollie:'rana',detail_allowed:false},
+  {id:'mock',name:'Mi cuenta',own:true,points:1013,position:2,ollie:'alas',detail_allowed:true,op:{base:383,verified:630,journey:500,arena_human:100,arena_bot:30,other:0}},
+  {id:'r2',name:'Rival',own:false,points:900,position:3,ollie:'llamas',detail_allowed:false}
+ ]},error:null};
+ if(name==='academy_arena_rank')return {data:{period:'all',rows:[{id:'mock',name:'Mi cuenta',own:true,points:650,position:1,coverage:3,detail_allowed:true}]},error:null};
  if(name==='academy_reward_summary')return {data:{total:500,journey:500,arena_bot:0,arena_human:0,award:0},error:null};
  if(name==='academy_arena_challenge_api'){
   if(a==='directory')return {data:[
@@ -75,5 +81,13 @@ function has(t){return flatten().some(e=>e.isConnected&&e.textContent.includes(t
  // If a real rival joined during cancellation, the real room wins over a bot.
  ctx.testBotMode=undefined;matchmakingRace=true;run("arenaMatchmakingScreen('flag')");btn('Buscar partida').onclick();await flush();clock+=16000;tick();await flush();await flush();
  assert.equal(ctx.testHuman,'human-match');assert.equal(ctx.testBotMode,undefined);
+ // The default ranking is accumulated OP (not normalized performance).
+ run("arenaRanking()");await flush();assert.ok(calls.some(c=>c.name==='academy_op_rank'));
+ assert.ok(has('1,013 OP acumulados'));assert.ok(!has('/ 1,000 pts'));
+ assert.equal(flatten().filter(e=>e.className.includes('ara-podium-card')&&e.isConnected).length,3);
+ const ownPodium=flatten().find(e=>e.className.includes('ara-podium-card')&&e.className.includes('own')&&e.isConnected);assert.ok(ownPodium);ownPodium.onclick();
+ assert.ok(has('Camino del Máster'));assert.ok(has('500 OP'));assert.ok(has('100 OP'));assert.ok(has('30 OP'));assert.ok(has('383 OP'));
+ btn('Rendimiento').onclick();await flush();assert.ok(has('650 / 1,000 pts'));assert.ok(btn('Este mes'));
+ btn('OP acumulados').onclick();await flush();assert.ok(has('1,013 OP acumulados'));assert.ok(!btn('Este mes'));
  console.log('PASS: avatar rival picker, search, presence, self/master exclusion, selection, async create, capture, saved turn, resume, pending notice, live room rendering (simulated DOM/RPC).');
 })().catch(e=>{console.error(e);process.exit(1)});
