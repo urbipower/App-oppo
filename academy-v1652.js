@@ -5702,36 +5702,59 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
   }
 
   const academyRewardTotals=new Map();
-  let academyOpWallet=null;
+  let academyOpWallet=null,academyRewardRetry=null;
+  function academyApplyRewardWallet(key,r){
+   if(!key||key!==arenaOnlineKey()||!Number.isSafeInteger(Number(r?.available))||Number(r.available)<0||!Number.isSafeInteger(Number(r?.reserved))||Number(r.reserved)<0)return null;
+   academyOpWallet={key,available:Number(r.available),reserved:Number(r.reserved)};
+   const access=academyVerifiedAccess;
+   if(access?.id&&access.email===String(state.user?.email||'').trim().toLowerCase()&&r.verified_earned!=null&&Number.isSafeInteger(Number(r.verified_earned))&&Number(r.verified_earned)>=0){
+    const id=String(access.id),old=academyRewardTotals.get(id)||{},base=Number(r.opening);
+    academyRewardTotals.set(id,{...old,total:Math.max(Number(old.total)||0,Number(r.verified_earned)),base:Math.max(Number(old.base)||0,Number.isSafeInteger(base)&&base>=0?base:0)});
+    academyPaintRewardTotals();
+   }
+   for(const node of document.querySelectorAll('[data-op-balance]'))node.textContent=academyOpFormat(academyOpWallet.available)+' OP disponibles · '+academyOpFormat(academyOpWallet.reserved)+' OP reservados';
+   return academyOpWallet;
+  }
+  function academyPaintRewardTotals(){
+   updateHeaderUI();
+   for(const node of document.querySelectorAll('[data-academy-xp-total]'))node.textContent='⚡ '+academyOpFormat(academyTotalXp(state.user))+' OP históricos';
+   const t=academyRewardTotals.get(String(academyVerifiedAccess?.id));
+   for(const node of document.querySelectorAll('[data-op-journey]'))node.textContent=t?.journey!=null?'Camino del Máster: '+academyOpFormat(t.journey)+' OP acreditados':'Recompensas pendientes de sincronizar';
+  }
   const academyOpFormat=n=>Number(n).toLocaleString('es-MX');
   function academyOpCurrent(){return academyOpWallet?.key===arenaOnlineKey()?academyOpWallet:null;}
   async function academyRefreshOpWallet(){
    const key=arenaOnlineKey();if(!key||state.user?.isGuest||academyMasterTrialActive())return null;
    try{
     const r=await arenaChallengeRpc('wallet');
-    if(key!==arenaOnlineKey()||!Number.isSafeInteger(Number(r?.available))||Number(r.available)<0||!Number.isSafeInteger(Number(r?.reserved))||Number(r.reserved)<0)return null;
-    academyOpWallet={key,available:Number(r.available),reserved:Number(r.reserved)};
-    for(const node of document.querySelectorAll('[data-op-balance]'))node.textContent=academyOpFormat(academyOpWallet.available)+' OP disponibles · '+academyOpFormat(academyOpWallet.reserved)+' OP reservados';
-    return academyOpWallet;
+    return academyApplyRewardWallet(key,r);
    }catch{return null;}
   }
   function academyRewardXp(userObj){
    if(!userObj||userObj.isGuest||userObj!==state.user||!academyVerifiedAccess?.id||academyVerifiedAccess.email!==String(userObj.email||'').trim().toLowerCase())return 0;
    return academyRewardTotals.get(String(academyVerifiedAccess.id))?.total||0;
   }
-  function academyTotalXp(userObj){return (Number(userObj?.xp)||0)+academyRewardXp(userObj);}
+  function academyTotalXp(userObj){
+   const reward=academyRewardXp(userObj),base=reward&&userObj===state.user?Number(academyRewardTotals.get(String(academyVerifiedAccess?.id))?.base)||0:0;
+   return Math.max(Number(userObj?.xp)||0,base)+reward;
+  }
   async function academyRefreshRewards(kind=null,source=null){
-   const access=academyVerifiedAccess,user=state.user;if(!access?.id||!user||user.isGuest||academyMasterTrialActive())return null;
+   const access=academyVerifiedAccess,user=state.user,key=arenaOnlineKey(),epoch=academyEpoch;
+   if(!access?.id||!user||user.isGuest||academyMasterTrialActive())return null;
+   const same=()=>epoch===academyEpoch&&key===arenaOnlineKey()&&String(academyVerifiedAccess?.id)===String(access.id)&&String(state.user?.email||'').trim().toLowerCase()===access.email;
    try{
     const r=await academyPathRpc('academy_reward_summary',{p_kind:kind,p_source:source});
-    if(academyVerifiedAccess!==access||state.user!==user||!Number.isSafeInteger(Number(r?.total))||Number(r.total)<0)return null;
-    const old=academyRewardTotals.get(String(access.id));
-    if(!old||Number(r.total)>=old.total)academyRewardTotals.set(String(access.id),{total:Number(r.total),journey:Number(r.journey)||0,arena_human:Number(r.arena_human)||0,arena_bot:Number(r.arena_bot)||0});
-    updateHeaderUI();
-    for(const node of document.querySelectorAll('[data-academy-xp-total]'))node.textContent='⚡ '+academyTotalXp(user).toLocaleString('es-MX')+' OP históricos';
-    void academyRefreshOpWallet();
+    if(!same()||r?.total==null||!Number.isSafeInteger(Number(r.total))||Number(r.total)<0)return null;
+    const id=String(access.id),old=academyRewardTotals.get(id)||{};
+    academyRewardTotals.set(id,{...old,total:Math.max(Number(old.total)||0,Number(r.total)),base:Math.max(Number(old.base)||0,Number(r.base)||0),journey:Math.max(Number(old.journey)||0,Number(r.journey)||0),arena_human:Number(r.arena_human)||0,arena_bot:Number(r.arena_bot)||0});
+    academyPaintRewardTotals();
+    if(!academyApplyRewardWallet(key,r.wallet))void academyRefreshOpWallet();
     return r;
-   }catch(_){return null;}
+   }catch(_){
+    if(same())void academyRefreshOpWallet();
+    if(same()&&!academyRewardRetry){academyRewardRetry=setTimeout(()=>{if(same())void academyRefreshRewards().finally(()=>{academyRewardRetry=null;});else academyRewardRetry=null;},3000);}
+    return null;
+   }
   }
   function isOllieUnlockedForUser(userObj, ollieItem) {
    if (!ollieItem) return false;
@@ -7147,7 +7170,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    else if (tabName === 'learn') setLearnTab(state.learnTab || 'models');
    else if (tabName === 'ollie') renderOllieView();
    else if (tabName === 'practice') setPracticeTab(state.practiceTab || 'reto');
-   else if (tabName === 'profile') {renderProfileSection();void academyRefreshOwnIdentity();void academyRefreshOpWallet();}
+   else if (tabName === 'profile') {renderProfileSection();void academyRefreshOwnIdentity();void academyRefreshRewards();}
   }
 
   // =========================================================================
@@ -12093,7 +12116,8 @@ async function academyArenaFlush(){
  }catch(_){return false;}})();
  try{return await lock.promise;}finally{if(arenaFlushLock===lock)arenaFlushLock=null;}
 }
-window.addEventListener('online',()=>{if(academyArenaAllowed()){void academyArenaFlush().then(()=>academyRefreshRewards());void arenaPracticeSync(false);}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&academyVerifiedAccess?.id)void academyRefreshRewards();});
+window.addEventListener('online',()=>{if(academyVerifiedAccess?.id)void academyRefreshRewards();if(academyArenaAllowed()){void academyArenaFlush().then(()=>academyRefreshRewards());void arenaPracticeSync(false);}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&academyArenaAllowed())void arenaPracticeSync(false);});
 function arenaCommitResult(){const g=academyArenaGame;if(!g?.result||academyArenaSaved||!academyArenaAllowed())return;academyArenaSaved=true;const item={id:academyArenaGameId,saved_at:new Date().toISOString(),data:g.snapshot(),synced:false};arenaWriteLocal([item,...arenaReadLocal().filter(x=>x.id!==item.id)]);academyArenaRewardSync=academyArenaFlush().then(ok=>ok?academyRefreshRewards('arena_bot',item.id):null);void arenaPracticeSync(false);}
 function academyArenaOpen(){if(!arenaAnyAllowed())return;academyArenaClose();document.querySelectorAll?.('#academyArena').forEach(e=>e.remove());const overlay=arenaEl('section',null,document.body);overlay.id='academyArena';overlay.setAttribute('aria-label','Arena OPPO Academy');academyArenaOverlay=overlay;document.getElementById('arenaChallengeNotice')?.remove();academyBackArm();arenaMenu();}
@@ -12933,6 +12957,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        <div class="flex flex-wrap gap-2 mt-2 text-xs font-extrabold">
         <span class="px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300">🔥 Racha: ${u.streakDays || 1} días</span>
         <span data-academy-xp-total class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">⚡ ${academyTotalXp(u).toLocaleString('es-MX')} OP históricos</span>
+        ${!u.isGuest?'<span data-op-journey class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">'+(academyRewardXp(u)&&academyRewardTotals.get(String(academyVerifiedAccess?.id))?.journey!=null?'Camino del Máster: '+academyOpFormat(academyRewardTotals.get(String(academyVerifiedAccess.id)).journey)+' OP acreditados':'Recompensas pendientes de sincronizar')+'</span>':''}
         ${!u.isGuest?'<span data-op-balance class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">'+(academyOpCurrent()?academyOpFormat(academyOpCurrent().available)+' OP disponibles · '+academyOpFormat(academyOpCurrent().reserved)+' reservados':'Saldo OP pendiente de sincronizar')+'</span>':''}
        </div>
       </div>
@@ -13559,7 +13584,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    academyPathEl('h3',title,card,'am-visual-title');if(sub)academyPathEl('p',sub,card,'am-visual-caption');return card;
   }
   function academyChartBars(parent,cats){
-   const card=academyChartCard(parent,'Conocimiento por categoría','Aciertos sobre preguntas respondidas');
+   const card=academyChartCard(parent,'Conocimiento por categoría',cats.some(c=>c.current)?'Calificación actual · promedio por promotor':'Aciertos sobre preguntas respondidas');
    if(!cats.some(c=>c.value!==null)){academyPathEl('p','Sin resultados disponibles',card,'am-visual-empty');return card;}
    const chart=academyPathEl('div','',card,'am-visual-bars');
    const axis=academyPathEl('div','',chart,'am-visual-axis');for(const n of [100,75,50,25,0])academyPathEl('span',n+'%',axis);
@@ -13569,7 +13594,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const track=academyPathEl('div','',col,'am-visual-bar-track');
     const fill=academyPathEl('div','',track,'am-visual-bar-fill');fill.style.height=(c.value??0)+'%';fill.dataset.band=c.value===null?'none':c.value<60?'low':c.value<80?'mid':'high';
     const value=academyPathEl('strong',c.value===null?'—':c.value+'%',track,'am-visual-bar-value');value.style.bottom='clamp(0px, '+(c.value??0)+'%, calc(100% - 17px))';
-    col.setAttribute('role','img');col.setAttribute('aria-label',c.k+': '+(c.value===null?'Sin datos':c.value+'%, '+c.hits+' de '+c.count+' aciertos'));
+    col.setAttribute('role','img');col.setAttribute('aria-label',c.k+': '+(c.value===null?'Sin datos':c.current?c.value+'% actual':c.value+'%, '+c.hits+' de '+c.count+' aciertos'));
     academyPathEl('span',c.k,col,'am-visual-bar-label');
    }
    academyPathEl('p','— Sin datos · 0% Sin aciertos',card,'am-visual-caption');return card;
@@ -14523,10 +14548,10 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     render();
    }
    function resultsDashboard(){
-    liveReportRender=resultsDashboard;body.replaceChildren();
+    liveReportRender=resultsDashboard;body.replaceChildren();loadBriefs();
     const rr=people.map(x=>map.get(x.id)).filter(Boolean),ready=!diag.pending&&!diag.error;
     const average=rr.length?Math.round(rr.reduce((a,r)=>a+100*r.score/total(r),0)/rr.length):null,covered=ready&&people.length?Math.round(100*rr.length/people.length):null;
-    const salesRows=rr.filter(r=>salesPct(r)!==null),sales=salesRows.length?Math.round(salesRows.reduce((a,r)=>a+salesPct(r),0)/salesRows.length):null;
+    const sales=averageScores(people.map(x=>topicScore(x,'Venta')));
     const tech=rr.flatMap(r=>Object.entries(r.categories||{}).filter(([k,v])=>k!=='Venta'&&Number(v?.total)>0).map(([k,v])=>v)),techTotal=tech.reduce((a,v)=>a+Number(v.total),0),techHits=tech.reduce((a,v)=>a+Number(v.correct||0),0);
     title('Resultados por prueba');resultsNavigation('Pruebas');
     if(masterMode){const activityLinks=el('div','',body);activityLinks.className='am-action-grid';button('Actividad de supervisores ›',()=>goMaster('Supervisores'),activityLinks).classList.add('am-secondary-action');}
@@ -14548,7 +14573,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      const diagnosticTop=el('div','',content);diagnosticTop.className='am-diagnostic-top';
      const weak=priorityPeople();
      const priorities=el('details','',diagnosticTop);priorities.className='am-fold am-staff-priority-block';priorities.setAttribute('data-academy-priority','');priorities.open=directoryState.diagnosticPriorityOpen??(weak.length>0);priorities.ontoggle=()=>{directoryState.diagnosticPriorityOpen=priorities.open;};el('summary','Promotores con prioridad de refuerzo · '+(ready?weak.length:'—'),priorities).setAttribute('data-staff-focus-key','reinforcement-list');
-     if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Área prioritaria'],(tr,x)=>{const r=map.get(x.id),weak=diagnosticAttention(x).sort((a,b)=>a.value-b.value)[0];promoterLink(el('td','',tr),x);el('td',pct(r)+'%',tr);el('td',weak?weak.label+' · '+weak.value+'%':'—',tr);});},20);
+     if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Área prioritaria'],(tr,x)=>{const r=map.get(x.id),weak=diagnosticAttention(x).sort((a,b)=>a.value-b.value)[0];promoterLink(el('td','',tr),x);el('td',knowledgeScore(x)==null?'—':knowledgeScore(x)+'%',tr);el('td',weak?weak.label+' · '+weak.value+'%':'—',tr);});},20);
      else el('p',ready?'Sin casos bajo el umbral de refuerzo.':'Resultados pendientes o no disponibles.',priorities).className='am-muted';
      const rings=el('div','',diagnosticTop);rings.className='am-compact-rings';
      academyPercentRing(rings,'Conocimiento',average,rr.length+' evaluados · promedio','#55d6a0');
@@ -14573,18 +14598,27 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     draw();
    }
    let briefLoaded=false,crBrief=null,questBrief=null,engineBrief=null,arenaBrief=null,currentCoaching=null,coachingError=false,briefDetailRender=null,briefTeamRender=null,briefErrors={cr:false,quest:false,engine:false,arena:false};
+   let coachingAt=0,coachingPending=false;
+   function refreshCoaching(force=false){
+    if(coachingPending||(!force&&Date.now()-coachingAt<30000)||preview&&!scope.progress)return;
+    coachingAt=Date.now();coachingPending=true;
+    void academyPathRpc('academy_staff_current_v1',{p_ids:people.map(x=>String(x.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id))}).then(data=>{
+     if(!Array.isArray(data))throw Error('Formato inesperado');const ids=new Set(people.map(x=>String(x.id)));
+     if(alive()){currentCoaching=new Map(data.filter(r=>ids.has(String(r.uid))).map(r=>[String(r.uid),r]));coachingError=false;}
+    }).catch(()=>{coachingError=true;}).finally(()=>{coachingPending=false;if(alive()&&([dashboard,performanceList,resultsDashboard].includes(liveReportRender)||liveReportRender===briefTeamRender||(liveReportRender===briefDetailRender&&historyTab==='Resumen')))refreshReportView();});
+   }
    function loadBriefs(){
+    refreshCoaching();
     if(briefLoaded)return;briefLoaded=true;
     if(preview&&!scope.progress&&!scope.activity){briefErrors={cr:true,quest:true,engine:true,arena:true};return;}
     const filter=data=>{if(!Array.isArray(data))throw Error('Formato inesperado');const ids=new Set(people.map(x=>String(x.id)));return data.filter(r=>ids.has(String(r.uid)));};
-    const refresh=()=>{if(alive()&&([dashboard,performanceList].includes(liveReportRender)||liveReportRender===briefTeamRender||(liveReportRender===briefDetailRender&&historyTab==='Resumen')))refreshReportView();};
+    const refresh=()=>{if(alive()&&([dashboard,performanceList,resultsDashboard].includes(liveReportRender)||liveReportRender===briefTeamRender||(liveReportRender===briefDetailRender&&historyTab==='Resumen')))refreshReportView();};
     void academyPathRpc('academy_cr_staff_report').then(data=>{crBrief=filter(data);}).catch(()=>{briefErrors.cr=true;}).finally(refresh);
     void academyPathRpc('academy_quest_staff_report').then(data=>{questBrief=filter(data);}).catch(()=>{briefErrors.quest=true;}).finally(refresh);
     if(preview&&!scope.progress)briefErrors.engine=true;
     else void academyPathRpc('academy_engine_staff_brief',{p_ids:people.map(x=>String(x.id))}).then(data=>{engineBrief=filter(data);}).catch(()=>{briefErrors.engine=true;}).finally(refresh);
     void fetchArenaStaff().then(data=>{arenaBrief=data;}).catch(()=>{briefErrors.arena=true;}).finally(refresh);
-    if(!preview||scope.progress)void academyPathRpc('academy_staff_current_v1',{p_ids:people.map(x=>String(x.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id))}).then(data=>{currentCoaching=new Map(filter(data).map(r=>[String(r.uid),r]));}).catch(()=>{coachingError=true;}).finally(refresh);
-    else coachingError=true;
+    if(preview&&!scope.progress)coachingError=true;
    }
    function teamMembers(x){const ids=new Set((x.assigned||[]).map(String));return people.filter(y=>ids.has(String(y.id)));}
    // Training triage uses only authorized report rows; missing/restricted data is never a low score.
@@ -14593,18 +14627,33 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const c=Number(correct),t=Number(total);
     return Number.isFinite(c)&&Number.isFinite(t)&&t>=min&&c>=0&&c<=t?Math.round(100*c/t):null;
    }
+   const coachingScore=v=>v!=null&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100?Math.round(Number(v)):null;
+   function currentMetric(m,min){return m&&Number(m.total)>=min?(coachingScore(m.score)??attentionRate(m.correct,m.total,min)):null;}
+   function topicScore(x,k,min=1){
+    const t=currentCoaching?.get(String(x.id))?.topics?.[k];
+    if(t&&Number(t.total||0)+Number(t.baseline_total||0)>=min)return coachingScore(t.score)??attentionRate(t.correct,t.total,min);
+    if(currentCoaching?.get(String(x.id))?.general)return null;
+    const c=academyChartCategory(map.get(x.id),k);return c?attentionRate(c.hits,c.count,min):null;
+   }
+   function knowledgeScore(x){
+    const g=currentCoaching?.get(String(x.id))?.general;
+    if(g&&Number(g.coverage)>0)return coachingScore(g.score);
+    const r=map.get(x.id);return r?attentionRate(r.score,total(r),5):null;
+   }
    function diagnosticAttention(x){
-    const r=map.get(x.id);if(!r||diag.pending||diag.error||preview&&!scope.progress)return [];
-    const reasons=[],recent=currentCoaching?.get(String(x.id))?.topics||{};
-    const recovered=k=>{const t=recent[k];return t&&attentionRate(t.correct,t.total,5)>=70;};
-    const add=(key,label,value,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab:'Diagnóstico',advice});};
-    const baseline=attentionRate(r.score,total(r),5),weak=ACADEMY_STAFF_CATEGORIES.filter(k=>{const c=academyChartCategory(r,k);return c&&attentionRate(c.hits,c.count,3)!==null&&attentionRate(c.hits,c.count,3)<60;});
-    const generalRecovered=weak.length?weak.every(recovered):ACADEMY_STAFF_CATEGORIES.filter(recovered).length>=3;
-    if(!generalRecovered)add('diagnostico','Diagnóstico',baseline,'Diagnóstico inicial pendiente de reforzar con evidencia posterior del mismo tema.');
-    for(const k of ACADEMY_STAFF_CATEGORIES){
-     const c=academyChartCategory(r,k);if(!c)continue;
-     if(!recovered(k))add('cat:'+k,k,attentionRate(c.hits,c.count,3),k==='Venta'?'Practicar argumentos y beneficios con ejemplos de clientes.':'Reforzar '+k+' y revisar los errores de la evaluación.');
+    if(preview&&!scope.progress)return [];
+    const r=map.get(x.id),recent=currentCoaching?.get(String(x.id)),reasons=[];
+    const add=(key,label,value,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab:'Resumen',advice});};
+    if(recent?.general){
+     if(Number(recent.general.coverage)>=3||r)add('diagnostico','Conocimiento actual',knowledgeScore(x),'Reforzar las áreas con menor resultado actual.');
+     for(const k of ACADEMY_STAFF_CATEGORIES)add('cat:'+k,k,topicScore(x,k,3),k==='Venta'?'Practicar argumentos y beneficios con ejemplos de clientes.':'Reforzar '+k+' con base en los resultados recientes.');
+     return reasons;
     }
+    if(!r||diag.pending||diag.error)return [];
+    const recovered=k=>{const t=recent?.topics?.[k];return t&&attentionRate(t.correct,t.total,5)>=70;};
+    const weak=ACADEMY_STAFF_CATEGORIES.filter(k=>{const c=academyChartCategory(r,k);return c&&attentionRate(c.hits,c.count,3)!==null&&attentionRate(c.hits,c.count,3)<60;});
+    if(!(weak.length?weak.every(recovered):ACADEMY_STAFF_CATEGORIES.filter(recovered).length>=3))add('diagnostico','Diagnóstico inicial',attentionRate(r.score,total(r),5),'Resultado histórico; verificar el progreso reciente.');
+    for(const k of ACADEMY_STAFF_CATEGORIES){const c=academyChartCategory(r,k);if(c&&!recovered(k))add('cat:'+k,k,attentionRate(c.hits,c.count,3),'Resultado histórico; revisar la evidencia posterior de '+k+'.');}
     return reasons;
    }
    function attentionEntries(){
@@ -14619,7 +14668,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     for(const x of people){
      if(x.active===false)continue;
      const reasons=diagnosticAttention(x),id=String(x.id),c=cr.get(id),a=arena.get(id),v=sim.get(id),recent=currentCoaching?.get(id)?.metrics;
-     const latest=(source,min)=>{const m=recent?.[source];return m?attentionRate(m.correct,m.total,min):null;};
+     const latest=(source,min)=>{const m=recent?.[source];return currentMetric(m,min);};
      const add=(key,label,value,tab,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab,advice});};
      if(c||recent?.cr)add('contrarreloj','Contrarreloj',recent?latest('cr',5):attentionRate(c.correct,c.questions,5),'Partidas','Repetir ejercicios dirigidos a sus errores de Contrarreloj.');
      if(a||recent?.human||recent?.bot){
@@ -14651,9 +14700,10 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      const chip=el('span','',totals);chip.dataset.band=band;el('strong',unknown?'—':String(count),chip);el('span',label,chip);
     }
     if(currentCoaching){
-     const improved=[...currentCoaching.values()].filter(r=>Object.values(r.metrics||{}).some(v=>v.recovered===true)).length;
-     if(improved){const chip=el('span','',totals);chip.dataset.band='neutral';el('strong',String(improved),chip);el('span','Mejora confirmada',chip);}
+     const improved=[...currentCoaching.values()].filter(r=>Number(r.general?.delta)>=5||Object.values(r.metrics||{}).some(v=>Number(v.delta)>=5||v.recovered===true)).length;
+     if(improved){const chip=el('span','',totals);chip.dataset.band='neutral';el('strong',String(improved),chip);el('span','Con mejora reciente',chip);}
     }
+    if(currentCoaching){const declined=[...currentCoaching.values()].filter(r=>Number(r.general?.delta)<=-5||Object.values(r.metrics||{}).some(v=>Number(v.delta)<=-5)||Object.values(r.topics||{}).some(v=>Number(v.delta)<=-5)).length;if(declined){const chip=el('span','',totals);chip.dataset.band='medium';el('strong',String(declined),chip);el('span','Con descenso',chip);}}
     if(!diag.pending&&!diag.error&&(!preview||scope.progress)){
      const missing=people.filter(x=>x.active!==false&&!map.has(x.id)).length;
      if(missing){const chip=el('span','',totals);chip.dataset.band='neutral';el('strong',String(missing),chip);el('span','Sin diagnóstico',chip);}
@@ -14663,7 +14713,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const byTopic=ACADEMY_STAFF_CATEGORIES.map(k=>({label:k,n:entries.filter(e=>e.reasons.some(r=>r.key==='cat:'+k)).length})).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'es-MX'));
     if(byTopic[0]?.n>0){const focus=el('p','Área de refuerzo más frecuente: '+byTopic[0].label+' · '+byTopic[0].n+' '+plural(byTopic[0].n,'promotor','promotores'),parent);focus.className='am-attention-focus';}
     const state=directoryState.attention||(directoryState.attention={severity:'all',area:'all',page:0});
-    const areaOptions=[['all','Todas las áreas'],['diagnostico','Diagnóstico general'],...ACADEMY_STAFF_CATEGORIES.map(k=>['cat:'+k,k]),['contrarreloj','Contrarreloj'],['arena','Arena'],['simulaciones','Simulaciones']];
+    const areaOptions=[['all','Todas las áreas'],['diagnostico','Conocimiento actual'],...ACADEMY_STAFF_CATEGORIES.map(k=>['cat:'+k,k]),['contrarreloj','Contrarreloj'],['arena','Arena'],['simulaciones','Simulaciones']];
     const controls=el('div','',parent);controls.className='am-attention-filters';
     const control=(label,key,options)=>{const field=el('label',label,controls);field.className='am-filter-label';const select=el('select','',field);select.className='am-sort';select.setAttribute('data-staff-focus-key','attention-'+key);for(const [value,text] of options){const opt=el('option',text,select);opt.value=value;}select.value=options.some(o=>o[0]===state[key])?state[key]:'all';select.onchange=()=>{state[key]=select.value;state.page=0;draw();};return select;};
     control('Prioridad','severity',[['all','Todas'],['high','Prioridad alta'],['medium','Refuerzo']]);
@@ -14696,29 +14746,30 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     draw();
     const criteria=el('details','',parent);criteria.className='am-inline-fold am-attention-criteria';el('summary','Cómo se determina la prioridad',criteria);
-    el('p','Prioridad alta: menos de 50%; refuerzo: de 50% a 59%. Se requieren al menos 5 respuestas para diagnóstico general, Contrarreloj y Arena, 3 por categoría del diagnóstico o una simulación evaluada. Se consideran las últimas tres prácticas por modalidad; dos resultados consecutivos de 70% o más acreditan recuperación. El diagnóstico inicial queda en el historial y una debilidad temática se levanta con evidencia posterior comparable de 70% o más. Terminar el Camino no sustituye una evaluación. Los datos ausentes no cuentan como errores.',criteria).className='am-muted';
+    el('p','Prioridad alta: menos de 50%; refuerzo: de 50% a 59%. Resultados de los últimos 30 días, con mayor peso a los recientes. Las cinco categorías combinan diagnóstico, evaluaciones, Camino, Contrarreloj, Arena y simulaciones según el tema. La calificación puede subir o bajar; el diagnóstico inicial queda en el historial. Sin evidencia suficiente no se genera una alerta.',criteria).className='am-muted';
    }
    function openStaffPriorities(){
     analyticsTab='diagnostico';goMaster('Pruebas');
     const fold=body.querySelector('[data-academy-priority]');
     if(fold){fold.open=true;fold.scrollIntoView({block:'start'});fold.querySelector('summary')?.focus({preventScroll:true});}
    }
-   function avgKnowledge(members){const vals=members.map(x=>map.get(x.id)).filter(Boolean);return vals.length?Math.round(vals.reduce((s,r)=>s+100*Number(r.score)/total(r),0)/vals.length):null;}
+   function avgKnowledge(members){return averageScores(members.map(knowledgeScore));}
+   function averageScores(values){const v=values.filter(n=>n!==null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
    function scoreColor(n){return n==null?'#aeb7c1':n>=80?'#55d6a0':n>=60?'#d5b477':'#f18b85';}
    function miniStats(parent,items){const grid=el('div','',parent);grid.className='am-mini-stats';for(const [label,v,color] of items){const cell=el('div','',grid);cell.className='am-mini-stat';el('small',label,cell);const value=el('strong',String(v),cell);if(color)value.style.color=color;}return grid;}
    function groupScoreTable(parent,members,state={},onOpen=x=>detail(x),pageSize=20){
     const sorted=[...members].sort((a,b)=>nameForDisplay(a).localeCompare(nameForDisplay(b),'es-MX'));
     if(!sorted.length){el('p','No hay promotores asignados.',parent).className='am-muted';return;}
     academyStaffPaged(parent,sorted,(host,page)=>{const table=el('table','',host);table.className='am-compact-table am-team-score-table';
-     const head=el('tr','',el('thead','',table));for(const label of ['Promotor','Diag.','Venta'])el('th',label,head);
-     const tb=el('tbody','',table);for(const x of page){const tr=el('tr','',tb),name=el('td','',tr);const link=button(nameForDisplay(x),()=>onOpen(x),name);link.className='am-name-link';const r=map.get(x.id),d=r?pct(r):null,s=r?salesPct(r):null;el('td',d==null?'—':d+'%',tr).style.color=scoreColor(d);el('td',s==null?'—':s+'%',tr).style.color=scoreColor(s);}
+     const head=el('tr','',el('thead','',table));for(const label of ['Promotor','Actual','Venta'])el('th',label,head);
+     const tb=el('tbody','',table);for(const x of page){const tr=el('tr','',tb),name=el('td','',tr);const link=button(nameForDisplay(x),()=>onOpen(x),name);link.className='am-name-link';const d=knowledgeScore(x),s=topicScore(x,'Venta');el('td',d==null?'—':d+'%',tr).style.color=scoreColor(d);el('td',s==null?'—':s+'%',tr).style.color=scoreColor(s);}
     },pageSize,state);
    }
    function supervisorTable(parent,supervisors,state={},onOpen=x=>openTeam(x,()=>goMaster('Inicio')),pageSize=10){
     const sorted=[...supervisors].sort((a,b)=>{const ar=a.region||'Sin registrar',br=b.region||'Sin registrar';return ar.localeCompare(br,'es-MX')||nameForDisplay(a).localeCompare(nameForDisplay(b),'es-MX');});
     if(!sorted.length){el('p','No hay supervisores registrados.',parent).className='am-muted';return;}
     academyStaffPaged(parent,sorted,(host,page)=>{const table=el('table','',host);table.className='am-compact-table am-team-score-table';
-     const head=el('tr','',el('thead','',table));for(const label of ['Supervisor','Equipo','Diag.'])el('th',label,head);const tb=el('tbody','',table);
+     const head=el('tr','',el('thead','',table));for(const label of ['Supervisor','Equipo','Actual'])el('th',label,head);const tb=el('tbody','',table);
      let previous=null;for(const x of page){const region=x.region||'Sin región registrada';if(region!==previous){const row=el('tr','',tb);const cell=el('td',region,row);cell.colSpan=3;cell.className='am-region-row';previous=region;}
       const tr=el('tr','',tb),td=el('td','',tr),b=button(nameForDisplay(x),()=>onOpen(x),td);b.className='am-name-link';if(x.active===false)el('small','Inactivo',td).className='am-muted';const members=teamMembers(x),avg=avgKnowledge(members);el('td',String(members.length),tr);el('td',avg==null?'—':avg+'%',tr).style.color=scoreColor(avg);
      }
@@ -14739,14 +14790,14 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     button('Gestionar supervisor',()=>managePerson(current,()=>openTeam(current,back)),actions);
     const list=staffBlock(body,'Promotores del equipo','am-staff-record-block');
     groupScoreTable(list,members,{},y=>detail(y,false,'Resumen',()=>openTeam(current,back)));
-    el('p','Diagnóstico y venta: promedios de aciertos, no ventas reales.',body).className='am-muted';
+    el('p','Conocimiento actual y venta: indicadores formativos, no ventas reales.',body).className='am-muted';
    }
    function dashboard(){
     liveReportRender=dashboard;body.replaceChildren();body.dataset.staffView='Inicio';title(masterMode?'Resumen general':'Resumen de mi grupo');loadBriefs();
     const rr=people.map(x=>map.get(x.id)).filter(Boolean),ready=!diag.pending&&!diag.error;
     const average=avgKnowledge(people),covered=ready&&people.length?Math.round(100*rr.length/people.length):null;
     const salesRows=rr.filter(r=>salesPct(r)!==null),sales=salesRows.length?Math.round(salesRows.reduce((a,r)=>a+salesPct(r),0)/salesRows.length):null;
-    const attention=el('section','',body);attention.className='am-dashboard-attention';renderAttention(attention);
+    const attention=el('section','',body);attention.className='am-dashboard-attention';renderAttention(attention);if(!preview||scope.progress)button('Actualizar resultados',()=>refreshCoaching(true),attention).className='am-dashboard-link';
     const quick=el('div','',attention);quick.className='am-staff-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Acciones prioritarias');
     const priority=button('',openStaffPriorities,quick);priority.setAttribute('data-staff-focus-key','reinforcement');el('strong','Refuerzo de conocimiento',priority);const priorityCount=ready?priorityPeople().length:null;el('small',priorityCount!==null?priorityCount+' '+plural(priorityCount,'promotor con prioridad','promotores con prioridad'):diag.pending?'Consultando evaluaciones…':'Diagnóstico no disponible',priority);
     const assign=button('',()=>goMaster('Disponibles'),quick);assign.setAttribute('data-staff-focus-key','assignment');el('strong',masterMode?'Promotores sin asignar':'Asignar a mi grupo',assign);
@@ -14759,7 +14810,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      miniStats(overview,[['Integrantes',people.length,accent],['Participación',covered==null?'—':covered+'%','#55d6a0'],['Conocimiento',average==null?'—':average+'%',scoreColor(average)],['Argumentos de venta',sales==null?'—':sales+'%',scoreColor(sales)]]);
     }
     const visuals=el('section','',body);visuals.className='am-visual-grid am-dashboard-charts';visuals.setAttribute('aria-label','Conocimiento y actividad');
-    academyChartBars(visuals,academyChartCategories(people,map));
+    academyChartBars(visuals,ACADEMY_STAFF_CATEGORIES.map(k=>({k,value:averageScores(people.map(x=>topicScore(x,k))),current:true})));
     academyChartActivityCard(visuals,people);
     const workbench=el('div','',body);workbench.className='am-dashboard-workbench';
     const modules=el('section','',workbench);modules.className='am-dashboard-section am-dashboard-modules';
@@ -14768,7 +14819,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const grid=el('div','',modules);grid.className='am-summary-grid';
     const summaryTile=(label,metric,value,foot,color,tab)=>{const b=button('',()=>{if(tab==='arena')goMaster('ArenaResultados');else{analyticsTab=tab;goMaster('Pruebas');}},grid);b.className='am-button am-summary-tile';const ring=el('div','',b);ring.className='am-summary-ring';const n=value==null?null:Math.max(0,Math.min(100,Math.round(value)));ring.style.background=n===null?'#343d46':'conic-gradient('+color+' '+n+'%, #343d46 0)';const core=el('span',metric,ring);core.className='am-summary-value';const info=el('div','',b);info.className='am-summary-info';el('strong',label,info);el('small',foot,info);const arrow=el('span','›',b);arrow.className='am-summary-arrow';arrow.setAttribute('aria-hidden','true');b.setAttribute('aria-label',label+' · '+metric+' · '+foot);};
     const sum=(rs,k)=>(rs||[]).reduce((n,r)=>n+Number(r[k]||0),0);
-    summaryTile('Diagnóstico',average===null?'—':average+'%',average,diag.error?'No disponible':diag.pending?'Consultando…':rr.length+' evaluados'+(sales===null?'':' · Venta '+sales+'%'),'#55d6a0','diagnostico');
+    summaryTile('Diagnóstico',rr.length?Math.round(rr.reduce((a,r)=>a+pct(r),0)/rr.length)+'%':'—',rr.length?Math.round(rr.reduce((a,r)=>a+pct(r),0)/rr.length):null,diag.error?'No disponible':diag.pending?'Consultando…':rr.length+' evaluados · inicial','#55d6a0','diagnostico');
     const questions=sum(crBrief,'questions'),correct=sum(crBrief,'correct'),games=sum(crBrief,'rounds'),crPct=questions?100*correct/questions:null;
     summaryTile('Contrarreloj',crPct===null?'—':Math.round(crPct)+'%',crPct,briefErrors.cr?'No disponible':crBrief?games+' partidas · últimos 30 días':'Consultando…','#77a9e7','partidas');
     const started=(engineBrief||[]).filter(x=>x.started_at).length,finished=(engineBrief||[]).filter(x=>x.finished).length,questPct=started?100*finished/started:null;
@@ -14782,7 +14833,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const teamHead=el('div','',teamSection);teamHead.className='am-dashboard-section-head';
     el('h3',masterMode?'Equipos por supervisor':'Mi grupo',teamHead);
     button(masterMode?'Ver equipos ›':'Ver grupo ›',()=>goMaster(masterMode?'Gestión':'Directorio'),teamHead).className='am-dashboard-link';
-    if(masterMode){supervisorTable(teamSection,rows.filter(x=>x.role==='supervisor'),directoryState.summarySupervisors||(directoryState.summarySupervisors={}),x=>openTeam(x,()=>goMaster('Inicio')),5);el('p','Diagnóstico: promedio de evaluados. Los bancos tienen distinta dificultad.',teamSection).className='am-muted';}
+    if(masterMode){supervisorTable(teamSection,rows.filter(x=>x.role==='supervisor'),directoryState.summarySupervisors||(directoryState.summarySupervisors={}),x=>openTeam(x,()=>goMaster('Inicio')),5);el('p','Calificación actual: las cinco categorías, con evidencia reciente.',teamSection).className='am-muted';}
     else{groupScoreTable(teamSection,people,directoryState.teamSummary||(directoryState.teamSummary={}),x=>detail(x),5);}
     if(!people.length)el('p',masterMode?'Todavía no hay promotores registrados.':'Todavía no tienes promotores asignados.',body).className='am-muted';
    }
@@ -14818,8 +14869,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        if(e)staffTag(top,e.severity==='high'?'Prioridad alta':'Refuerzo',e.severity);
        const canProgress=!preview||scope.progress,d=canProgress?map.get(x.id):null,c=canProgress?cr.get(String(x.id)):null,q=canProgress?quest.get(String(x.id)):null,eng=canProgress?engine.get(String(x.id)):null,a=arena.get(String(x.id)),sim=canProgress?practice.get(String(x.id)):null;
        const metric=el('div','',row);metric.className='am-staff-metric-grid';
-       const crScore=c?attentionRate(c.correct,c.questions,1):null,arenaScore=a&&arenaBrief?.progress&&canProgress?attentionRate(a.correct,a.total,1):null,simScore=sim&&sim.assessed?Math.round(sim.sum/sim.assessed):null;
-       for(const [label,tab,value,score] of [['Diagnóstico','Diagnóstico',d?pct(d)+'%':'—',d?attentionRate(d.score,total(d),5):null],['Contrarreloj','Partidas',crScore===null?'—':crScore+'%',c?attentionRate(c.correct,c.questions,5):null],['Camino del Máster','Retos',eng?.started_at?Number(eng.steps||0)+'/20':q&&Number(q.accepted)>0?'Hist.':'—',null],['Simulaciones','Simulaciones',simScore===null?'—':simScore+'/100',simScore],['Arena','Arena',arenaScore!==null?arenaScore+'%':a&&arenaBrief?.activity&&Number(a.played)>0?String(a.played)+' P':arenaBrief?.activity&&Number(a?.practice?.played)>0?'IA':'—',a&&arenaBrief?.progress&&canProgress?attentionRate(a.correct,a.total,5):null]]){
+       const snap=currentCoaching?.get(String(x.id)),m=snap?.metrics;
+       const crScore=m?currentMetric(m.cr,1):c?attentionRate(c.correct,c.questions,1):null,arenaScore=m?currentMetric(m.human,1):a&&arenaBrief?.progress&&canProgress?attentionRate(a.correct,a.total,1):null,simScore=m?averageScores([currentMetric(m.cliente_dificil,100),currentMetric(m.cliente_ia,100),currentMetric(m.ai,100)]):sim&&sim.assessed?Math.round(sim.sum/sim.assessed):null,knowledge=knowledgeScore(x);
+       for(const [label,tab,value,score] of [['Conocimiento actual','Resumen',knowledge==null?'—':knowledge+'%',knowledge],['Contrarreloj','Partidas',crScore===null?'—':crScore+'%',crScore],['Camino del Máster','Retos',eng?.started_at?Number(eng.steps||0)+'/20':q&&Number(q.accepted)>0?'Hist.':'—',null],['Simulaciones','Simulaciones',simScore===null?'—':simScore+'/100',simScore],['Arena','Arena',arenaScore!==null?arenaScore+'%':a&&arenaBrief?.activity&&Number(a.played)>0?String(a.played)+' P':arenaBrief?.activity&&Number(a?.practice?.played)>0?'IA':'—',arenaScore]]){
         const tile=button('',()=>detail(x,false,tab),metric);tile.className='am-staff-metric-button';tile.dataset.band=staffScoreBand(score);tile.setAttribute('data-staff-focus-key','staff-result:'+String(x.id)+':'+tab);tile.setAttribute('aria-label',nameForDisplay(x)+' · '+label+' · '+value);el('small',label,tile);el('strong',value,tile);
        }
        if(e)el('p',e.reasons[0].label+' · '+e.reasons[0].value+'% · '+e.reasons[0].advice,row).className='am-staff-person-focus';
@@ -14916,17 +14968,23 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       const snapshot=currentCoaching?.get(String(x.id));
       if(snapshot){
        const recentScores=staffBlock(target,'Evolución reciente');
+       const trend=v=>v==null?'Sin comparación':Number(v)>0?'↑ +'+v+' pts':Number(v)<0?'↓ '+v+' pts':'Sin cambio';
+       if(snapshot.general?.score!=null){
+        const g=snapshot.general;el('h3','Conocimiento actual: '+g.score+'%',recentScores).style.color=scoreColor(g.score);el('p',trend(g.delta)+' · promedio de '+g.coverage+' categorías · comparación con el diagnóstico por categoría',recentScores).className='am-muted';
+        const tg=el('div','',recentScores);tg.className='am-staff-metric-grid';
+        for(const k of ACADEMY_STAFF_CATEGORIES){const t=snapshot.topics?.[k],n=topicScore(x,k);const c=el('div','',tg);c.className='am-staff-metric-button';c.dataset.band=staffScoreBand(n);el('small',k,c);el('strong',n==null?'—':n+'%',c);el('small',t?trend(t.delta)+(t.baseline!=null?' · inicial '+t.baseline+'%':''):'Sin datos',c);}
+       }
        const recentGrid=el('div','',recentScores);recentGrid.className='am-staff-metric-grid';
        for(const [key,label,min] of [['cliente_dificil','Cliente difícil',100],['cliente_ia','Cliente IA',100],['cr','Contrarreloj',5],['human','Arena online',5],['bot','Arena contra IA',5]]){
-        const m=snapshot.metrics?.[key],n=m?attentionRate(m.correct,m.total,min):null;if(n===null)continue;
-        const card=el('div','',recentGrid);card.className='am-staff-metric-button';card.dataset.band=staffScoreBand(n);el('small',label,card);el('strong',n+'%',card);el('small',m.recovered?'Recuperación confirmada':Number(m.n)+' actividad(es) recientes',card);
+        const m=snapshot.metrics?.[key],n=currentMetric(m,min);if(n===null)continue;
+        const card=el('div','',recentGrid);card.className='am-staff-metric-button';card.dataset.band=staffScoreBand(n);el('small',label,card);el('strong',n+'%',card);el('small',m.delta!=null?trend(m.delta)+' · última '+m.latest_score+'%':Number(m.n)+' actividad(es) recientes',card);
        }
        if(!recentGrid.children.length)el('p','Aún sin evidencia reciente suficiente.',recentScores).className='am-muted';
        if(Number(snapshot.bonus_xp)>0)el('p','⚡ '+Number(snapshot.bonus_xp)+' OP en recompensas verificadas',recentScores).className='am-muted';
       }
       const resume=staffBlock(target,'Resultados por actividad');el('p','Historial acumulado; la prioridad utiliza la evolución reciente.',resume).className='am-muted';
       const metrics=el('div','',resume);metrics.className='am-mini-stats';
-      for(const [label,v,foot,tab,color] of [['Diagnóstico',r?pct(r)+'%':'—',r?bankLabel(r)+' · '+level(r):'Sin evaluación','Diagnóstico',scoreColor(r?pct(r):null)],['Contrarreloj',crPct==null?'—':crPct+'%',c?c.rounds+' partidas · 30 días':crBrief?'Sin partidas':briefErrors.cr?'No disponible':'Consultando…','Partidas',scoreColor(crPct)],['Camino del Máster',eng?.started_at?(eng.steps||0)+'/20':q&&Number(q.accepted)>0?'Hist.':'—',eng?.started_at?'Misiones completadas':q&&Number(q.accepted)>0?q.accepted+' retos anteriores':'Sin iniciar','Retos',accent],['Arena',ar&&Number(ar.total)>0?Math.round(100*Number(ar.correct||0)/Number(ar.total))+'%':'—',ar?.played!=null?ar.played+' online · '+(ar.practice?.played||0)+' IA':'Sin partidas disponibles','Arena',accent],['Simulaciones',simAvg==null?'—':simAvg+'/100',sim.length?practiceSum(sim,'attempts')+' intentos':'Sin intentos evaluados','Simulaciones',scoreColor(simAvg)]]){
+      for(const [label,v,foot,tab,color] of [['Diagnóstico inicial',r?pct(r)+'%':'—',r?bankLabel(r)+' · '+level(r):'Sin evaluación','Diagnóstico',scoreColor(r?pct(r):null)],['Contrarreloj',crPct==null?'—':crPct+'%',c?c.rounds+' partidas · 30 días':crBrief?'Sin partidas':briefErrors.cr?'No disponible':'Consultando…','Partidas',scoreColor(crPct)],['Camino del Máster',eng?.started_at?(eng.steps||0)+'/20':q&&Number(q.accepted)>0?'Hist.':'—',eng?.started_at?'Misiones completadas':q&&Number(q.accepted)>0?q.accepted+' retos anteriores':'Sin iniciar','Retos',accent],['Arena',ar&&Number(ar.total)>0?Math.round(100*Number(ar.correct||0)/Number(ar.total))+'%':'—',ar?.played!=null?ar.played+' online · '+(ar.practice?.played||0)+' IA':'Sin partidas disponibles','Arena',accent],['Simulaciones',simAvg==null?'—':simAvg+'/100',sim.length?practiceSum(sim,'attempts')+' intentos':'Sin intentos evaluados','Simulaciones',scoreColor(simAvg)]]){
        const tile=button('',()=>{historyTab=tab;draw();},metrics);tile.className='am-mini-stat am-mini-stat-button';el('small',label,tile);el('strong',v,tile).style.color=color;el('small',foot,tile);
       }
       const recent=staffBlock(target,'Últimos resultados registrados');const entries=[];
@@ -14939,7 +14997,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       entries.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
       if(entries.length){const tbl=el('table','',recent);tbl.className='am-compact-table am-latest-results';const tb=el('tbody','',tbl);for(const entry of entries){const tr=el('tr','',tb),td=el('td','',tr);const b=button(entry.label,()=>{historyTab=entry.tab;draw();},td);b.className='am-name-link';if(entry.date)el('small',academyPathDate(entry.date),td).className='am-muted';el('td',String(entry.value),tr);}}
       else el('p','Aún no hay resultados registrados o disponibles.',recent).className='am-muted';
-      if(r)el('p','El diagnóstico inicial es una sola evaluación. La evolución requiere resultados posteriores comparables.',target).className='am-muted';
+      if(r)el('p','El diagnóstico inicial se conserva como referencia histórica. El conocimiento actual se recalcula con resultados recientes comparables.',target).className='am-muted';
       return;
      }
      if(historyTab==='Partidas'||historyTab==='Retos'){
@@ -14951,7 +15009,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      if(historyTab==='Actividad'){
       const grid=el('div','',target);grid.className='am-flat-metrics';
       for(const [label,value] of [['OP históricos',x.xp==null?'No disponible':Number(x.xp)+(Number(currentCoaching?.get(String(x.id))?.bonus_xp)||0)],['Cursos',Array.isArray(x.courses)?x.courses.length:'No disponible']]){const m=el('div','',grid);m.className='am-flat-metric';el('small',label,m);el('strong',String(value),m);}
-      el('p','Última actividad: '+(x.last_active??'No disponible'),target).className='am-muted';el('p','Para medir evolución se requiere una segunda evaluación comparable.',target).className='am-muted';return;
+      el('p','Última actividad: '+(x.last_active??'No disponible'),target).className='am-muted';el('p','El progreso actual se consulta en Resumen.',target).className='am-muted';return;
      }
      if(!r){el('p',diagnosticLabel(r),target).className='am-muted';return;}
      const dg=el('div','',target);dg.className='am-compact-rings';
