@@ -123,7 +123,7 @@
  }
  @media(max-height:340px){#academyBootIdentity{height:96px;--boot-mark:74px}#bootSplashOverlay{gap:3px;padding:12px}}
  </style>
- <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1673,6 +1673,44 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
  #academyAdmin.am-master .am-dashboard-modules .am-summary-tile.am-button{gap:6px;padding:8px 7px}
 }
 </style>
+<style id="academy-staff-attention">
+/* Prioritize coaching, then show overall metrics; staff-only, no permissions changed. */
+#academyAdmin.am-master .am-dashboard-attention{border-color:#5a5540;background:#1b2520;padding:12px}
+#academyAdmin.am-master .am-attention-heading{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#academyAdmin.am-master .am-attention-heading h3{font-size:17px;line-height:1.3;min-width:0}
+#academyAdmin.am-master .am-attention-total{color:#f0d79c;background:#493e26;border:1px solid #68583a;border-radius:9px;padding:4px 9px;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
+#academyAdmin.am-master .am-attention-counts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#academyAdmin.am-master .am-attention-counts>span{display:flex;align-items:center;gap:5px;border-radius:7px;padding:5px 7px;font-size:11px;line-height:1.25}
+#academyAdmin.am-master .am-attention-counts strong{font-size:15px;font-variant-numeric:tabular-nums}
+#academyAdmin.am-master :is(.am-attention-counts>span,.am-attention-band,.am-attention-metric)[data-band="high"]{background:#4a3031;color:#ffc5c0;border-color:#795252}
+#academyAdmin.am-master :is(.am-attention-counts>span,.am-attention-band,.am-attention-metric)[data-band="medium"]{background:#453a24;color:#f7d99b;border-color:#725d31}
+#academyAdmin.am-master .am-attention-counts>span[data-band="neutral"]{background:#303a36;color:#d1ded6}
+#academyAdmin.am-master .am-attention-focus{font-size:12px;font-weight:650;color:#e7dcaf;margin:8px 0;line-height:1.4}
+#academyAdmin.am-master .am-attention-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#academyAdmin.am-master .am-attention-filters select{display:block;width:100%;min-width:0;box-sizing:border-box}
+#academyAdmin.am-master .am-attention-output{min-width:0}
+#academyAdmin.am-master .am-attention-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#academyAdmin.am-master .am-attention-person{min-width:0;background:#202c26;border:1px solid #3d4b40;border-left:3px solid #d8b777;border-radius:11px;padding:7px 10px 9px;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-attention-person[data-band="high"]{border-left-color:#ed8c87}
+#academyAdmin.am-master .am-attention-person-head{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+#academyAdmin.am-master .am-attention-identity{min-width:0;flex:1}
+#academyAdmin.am-master button.am-attention-name{color:#f3faf6;background:transparent;border:0;box-shadow:none;display:block;font-size:14px;font-weight:750;text-align:left;padding:0;margin:0;min-height:44px!important;white-space:normal;line-height:1.3;overflow-wrap:anywhere;max-width:100%}
+#academyAdmin.am-master .am-attention-identity small{display:block;color:#b9c9c0;font-size:11px;line-height:1.3;margin:-4px 0 5px}
+#academyAdmin.am-master .am-attention-band{flex:0 0 auto;padding:5px 7px;border-radius:6px;font-size:10px;font-weight:750;line-height:1.3;margin-top:9px}
+#academyAdmin.am-master .am-attention-reasons{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+#academyAdmin.am-master button.am-attention-metric,#academyAdmin.am-master button.am-attention-more{font-size:11px;font-weight:700;line-height:1.2;max-width:100%;white-space:normal;padding:4px 7px;border-radius:7px;box-shadow:none;border:1px solid #5a634d;min-height:44px!important;margin:0}
+#academyAdmin.am-master button.am-attention-more{background:#24362c;color:#b6edd1;border-color:#456454}
+#academyAdmin.am-master .am-attention-advice{font-size:12px;color:#d4dfd7;line-height:1.4;margin:5px 0 0}
+#academyAdmin.am-master .am-attention-notice{font-size:11px;margin:6px 0}
+#academyAdmin.am-master .am-attention-empty{font-size:13px;color:#c8d6ce;margin:9px 0;padding:11px;border:1px dashed #53655b;border-radius:9px}
+#academyAdmin.am-master .am-attention-criteria{margin:8px 0 0}
+@media(min-width:700px){
+ #academyAdmin.am-master .am-attention-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #academyAdmin.am-master .am-attention-filters{max-width:540px}
+ #academyAdmin.am-master .am-dashboard-attention{padding:15px}
+}
+@media(max-width:350px){#academyAdmin.am-master .am-attention-heading h3{font-size:15px}}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -2068,6 +2106,6 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 
 
  <script defer src="./academy-report-export.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1"></script>
+ <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1"></script>
 </body>
 </html>
