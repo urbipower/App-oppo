@@ -123,7 +123,7 @@
  }
  @media(max-height:340px){#academyBootIdentity{height:96px;--boot-mark:74px}#bootSplashOverlay{gap:3px;padding:12px}}
  </style>
- <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1619,6 +1619,60 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 @media(max-width:350px){#academyAdmin .am-excel-filters{grid-template-columns:1fr}#academyAdmin .am-excel-table th:first-child,#academyAdmin .am-excel-table td:first-child{width:130px}}
 @media(min-width:650px){#academyAdmin .am-excel-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<style id="academy-staff-dashboard-layout">
+/* Compact data dashboard; all data, navigation routes and role checks stay in academyPanel. */
+#academyAdmin.am-master[data-active-view="Inicio"] .am-body{display:grid;gap:12px}
+#academyAdmin.am-master[data-active-view="Inicio"] .am-body>h2{margin:0 0 2px;font-size:23px;letter-spacing:-.025em}
+#academyAdmin.am-master .am-dashboard-overview .am-mini-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#academyAdmin.am-master .am-dashboard-overview .am-mini-stat{min-width:0;min-height:80px;box-sizing:border-box;border:1px solid #35443e;background:#1b2421;border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+#academyAdmin.am-master .am-dashboard-overview .am-mini-stat small{font-size:11px;color:#c1d1c7;line-height:1.25}
+#academyAdmin.am-master .am-dashboard-overview .am-mini-stat strong{font-variant-numeric:tabular-nums;font-size:26px;line-height:1.05;letter-spacing:-.04em}
+#academyAdmin.am-master .am-dashboard-attention{padding:12px 13px;border:1px solid #384940;border-radius:16px;background:#18221e;min-width:0}
+#academyAdmin.am-master :is(.am-dashboard-attention,.am-dashboard-section-head) h3{margin:0;color:#f0f7f2;font-size:15px;line-height:1.35;font-weight:750}
+#academyAdmin.am-master .am-dashboard-attention .am-staff-quick{margin:9px 0 0;gap:8px}
+#academyAdmin.am-master .am-dashboard-attention .am-staff-quick .am-button{min-height:64px!important;padding:9px 10px;background:#22312a;border-color:#456352;color:#c6f2d9;border-radius:10px;box-shadow:none}
+#academyAdmin.am-master .am-dashboard-attention .am-staff-quick strong{font-size:12px}
+#academyAdmin.am-master .am-dashboard-attention .am-staff-quick small{font-size:11px;color:#c6d5cc}
+#academyAdmin.am-master .am-dashboard-charts.am-visual-grid{margin:0;gap:12px;align-items:stretch}
+#academyAdmin.am-master .am-dashboard-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+#academyAdmin.am-master .am-dashboard-section{background:#1a2420;border:1px solid #35443e;padding:13px 12px;border-radius:16px;min-width:0;margin:0}
+#academyAdmin.am-master .am-dashboard-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#academyAdmin.am-master .am-dashboard-section-head h3{flex:1;min-width:0}
+#academyAdmin.am-master .am-dashboard-link{border:none!important;box-shadow:none!important;background:transparent!important;color:#92edbc!important;min-height:44px!important;padding:3px 2px!important;font-size:12px!important;font-weight:700;text-align:right;white-space:normal;max-width:44%;margin:0}
+#academyAdmin.am-master .am-dashboard-modules .am-summary-grid{display:grid;grid-template-columns:minmax(0,1fr);margin:0;gap:6px}
+#academyAdmin.am-master .am-dashboard-modules .am-summary-tile.am-button{display:grid;grid-template-columns:50px minmax(0,1fr) 12px;align-items:center;justify-items:start;gap:10px;margin:0;padding:9px 10px;min-height:65px;border:1px solid #33473b;border-radius:11px;background:#202d26;text-align:left;box-shadow:none}
+#academyAdmin.am-master .am-dashboard-modules .am-summary-ring{width:49px;height:49px;box-shadow:none}
+#academyAdmin.am-master .am-dashboard-modules .am-summary-value{width:39px;height:39px;font-size:11px;background:#202d26}
+#academyAdmin.am-master .am-summary-info{min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+#academyAdmin.am-master .am-summary-info strong{font-size:13px;line-height:1.25;color:#f1f6f2}
+#academyAdmin.am-master .am-summary-info small{font-size:11px;line-height:1.3;color:#c3d1c8}
+#academyAdmin.am-master .am-summary-arrow{font-size:20px;color:#85dbae;line-height:1}
+#academyAdmin.am-master .am-dashboard-section .am-team-score-table{margin:0 0 6px}
+#academyAdmin.am-master .am-diagnostic-top,#academyAdmin.am-master .am-diagnostic-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0 12px;align-items:start}
+#academyAdmin.am-master .am-diagnostic-top .am-compact-rings,#academyAdmin.am-master .am-diagnostic-top .am-fold,#academyAdmin.am-master .am-diagnostic-charts .am-visual-card{margin:0}
+#academyAdmin.am-master .am-diagnostic-charts .am-priority-note{margin:9px 0 0}
+#academyAdmin.am-master .am-diagnostic-level .am-level-distribution{margin:14px 0 4px}
+#academyAdmin.am-master .am-results-expanded-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#academyAdmin.am-master .am-results-expanded-tabs button[aria-pressed="true"]{box-shadow:none;background:#233d30;color:#b7f6d3}
+#academyAdmin.am-master .am-results-expanded-tabs button:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:700px){
+ #academyAdmin.am-master .am-dashboard-overview .am-mini-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #academyAdmin.am-master .am-dashboard-workbench{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+ #academyAdmin.am-master .am-dashboard-charts.am-visual-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+ #academyAdmin.am-master .am-diagnostic-top,#academyAdmin.am-master .am-diagnostic-charts{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #academyAdmin.am-master .am-results-expanded-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #academyAdmin.am-master .am-results-expanded-tabs button:last-child:nth-child(odd){grid-column:auto}
+}
+@media(min-width:1120px){
+ #academyAdmin.am-master .am-dashboard-overview .am-mini-stat{min-height:90px;padding:13px 16px}
+ #academyAdmin.am-master .am-dashboard-overview .am-mini-stat strong{font-size:30px}
+ #academyAdmin.am-master .am-dashboard-section{padding:16px}
+}
+@media(max-width:350px){
+ #academyAdmin.am-master .am-dashboard-overview .am-mini-stat{padding:10px 8px}
+ #academyAdmin.am-master .am-dashboard-modules .am-summary-tile.am-button{gap:6px;padding:8px 7px}
+}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -2014,6 +2068,6 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 
 
  <script defer src="./academy-report-export.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1"></script>
+ <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1"></script>
 </body>
 </html>
