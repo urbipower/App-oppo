@@ -11808,7 +11808,12 @@ class AcademyArenaGame {
   // Keep a 40-question cooling period for shared concepts, without sacrificing exact novelty or difficulty.
   const recentFamilies=new Set(this.familyRecent),varied=pool.filter(x=>!recentFamilies.has(x.family));if(varied.length)pool=varied;
   const relevant=pool.filter(x=>this.focus.has(x.q.category));if(relevant.length&&this.random()<.5)pool=relevant;
-  const applied=pool.filter(x=>!x.q.id.includes(':calc:'));if(applied.length&&this.random()<.7)pool=applied;
+  // First preserve a fresh statement and learning focus, then emphasize sales and
+  // competitive arguments rather than allowing the largest technical category to dominate.
+  const weights={'Venta':45,'Competencia':35,'Equipos':8,'Tecnología':7,'ColorOS':5};
+  const topics=[...new Set(pool.map(x=>x.q.category))],sum=topics.reduce((n,t)=>n+(weights[t]||5),0);
+  if(topics.length>1){let draw=this.random()*sum;const topic=topics.find(t=>{draw-=(weights[t]||5);return draw<0;})||topics[topics.length-1];pool=pool.filter(x=>x.q.category===topic);}
+  const applied=pool.filter(x=>x.q.id.includes(':applied:'));if(applied.length&&this.random()<.65)pool=applied;
   const item=pool[Math.floor(this.random()*pool.length)],q=item.q;this.used.add(item.key);this.recent.delete(item.key);this.recent.add(item.key);
   this.familyRecent.push(item.family);if(this.familyRecent.length>40)this.familyRecent.shift();if(this.remember)this.remember(q.id);
   const order=q.opts.map((_,k)=>k);
@@ -12054,7 +12059,7 @@ async function academyArenaLoadBank(){
  if(academyArenaBankPromise?.key===key)return academyArenaBankPromise.promise;
  const promise=(async()=>{const data=await academyPathRpc('academy_arena_bootstrap');if(academyArenaKey()!==key||!academyArenaAllowed())return null;
  if(!Array.isArray(data))throw Error('Banco no disponible');
- const filtered=data.filter(x=>typeof x.id==='string'&&x.id.startsWith('gen:practice:')&&Number.isInteger(x.tier)&&x.tier>=1&&x.tier<=4&&typeof x.q==='string'&&typeof x.category==='string'&&Array.isArray(x.opts)&&x.opts.length>=2&&x.opts.every(o=>typeof o==='string')&&Number.isInteger(x.answer)&&x.answer>=0&&x.answer<x.opts.length);
+ const filtered=data.filter(x=>typeof x.id==='string'&&x.id.startsWith('gen:practice:')&&!/:calc:|:catalog/.test(x.id)&&Number.isInteger(x.tier)&&x.tier>=1&&x.tier<=4&&typeof x.q==='string'&&typeof x.category==='string'&&Array.isArray(x.opts)&&x.opts.length>=2&&x.opts.every(o=>typeof o==='string')&&Number.isInteger(x.answer)&&x.answer>=0&&x.answer<x.opts.length);
  if(![1,2,3,4].every(n=>filtered.some(q=>q.tier===n)))throw Error('Faltan preguntas');academyArenaBank=filtered;return filtered;})();
  academyArenaBankPromise={key,promise};
  try{return await promise;}finally{if(academyArenaBankPromise?.promise===promise)academyArenaBankPromise=null;}
@@ -12543,7 +12548,7 @@ function arenaRivalPicker(host,onSelect,ownerId){
 }
 function arenaChallengeComposer(initial='flag'){
  if(!arenaOnlineAllowed())return;const scope=arenaOnlineKey(),ownerId=String(academyVerifiedAccess?.id||'');const shell=arenaFrame('online-compose','Retar a un participante',arenaOnlineLobby);if(!shell)return;arenaThemedBanner(shell,'Desafío','challenges');
- const section=arenaEl('section',null,shell,'ara-section');arenaLabel(section,'Si tu rival está en línea, jueguen en vivo. Si no está disponible, comienza por turnos: tienen hasta 48 horas para responder cada turno.');
+ const section=arenaEl('section',null,shell,'ara-section');arenaLabel(section,'Si tu rival está en línea, jueguen en vivo. Si juegan por turnos, cada jugador tiene hasta 48 horas: acierta y continúa; equivócate y cede el turno.');
  const mode=arenaModeSelector(section,initial,v=>picker.setMode(v));const picker=arenaModeMapPicker(section,mode.value);
  let busy=false;const current=()=>shell.isConnected&&arenaOnlineKey()===scope&&arenaOnlineAllowed();
  const rival=arenaRivalPicker(section,()=>{send.disabled=busy||!rival.value;},ownerId);
@@ -12751,7 +12756,7 @@ function arenaOnlineOpenRoom(id,initial=null){
   }
   if(x.status==='cancelled'){arenaLabel(content,x.async?'Reto cerrado sin participación suficiente.':'Sala cancelada.');arenaButton(content,'Volver a salas',arenaOnlineLobby);clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;return;}
   const spectator=x.side<0,myTurn=!x.async||x.turn===x.side;if(x.status==='playing'){if(x.async){
-   const turn=arenaEl('section',null,content,'ara-section ara-async-turn');arenaEl('small','CONQUISTA POR TURNOS · '+arenaModeName(x.mode),turn,'ara-kicker');arenaEl('h3',spectator?'En espera del turno '+(x.turn===0?x.mine:x.opponent):myTurn?'⚔ Es tu turno':'⏳ Turno de '+x.opponent,turn,'ara-heading');turnClock=arenaEl('strong','',turn,'ara-online-clock');arenaLabel(turn,'Vence: '+arenaAsyncDue(x.turn_deadline));if(x.mode==='territory')arenaLabel(turn,Math.min(x.turn_count||0,20)+'/20 movimientos · mayor superficie gana');arenaLabel(turn,myTurn?'Tienes 48 horas para jugar tu turno.':'Tu avance queda guardado. Recibirás un aviso en Academy cuando te toque.');if(x.sudden_death)arenaSuddenBanner(content);
+   const turn=arenaEl('section',null,content,'ara-section ara-async-turn');arenaEl('p','Acierta y continúa · Falla y cede el turno',turn,'ara-async-rule');arenaEl('small','CONQUISTA POR TURNOS · '+arenaModeName(x.mode),turn,'ara-kicker');arenaEl('h3',spectator?'En espera del turno '+(x.turn===0?x.mine:x.opponent):myTurn?'⚔ Es tu turno':'⏳ Turno de '+x.opponent,turn,'ara-heading');turnClock=arenaEl('strong','',turn,'ara-online-clock');arenaLabel(turn,'Vence: '+arenaAsyncDue(x.turn_deadline));if(x.mode==='territory')arenaLabel(turn,Math.min(x.turn_count||0,20)+'/20 movimientos · mayor superficie gana');arenaLabel(turn,myTurn?'Tienes 48 horas para jugar tu turno.':'Tu avance queda guardado. Recibirás un aviso en Academy cuando te toque.');if(x.sudden_death)arenaSuddenBanner(content);
   }else if(x.sudden_death){arenaSuddenBanner(content);}else{const t=arenaModeStrip(content,x.mode,Number(x.ends_at)-Date.now()-clockOffset);if(x.mode==='territory')matchClocks.push(t);}}else arenaLabel(content,arenaModeName(x.mode)+' · '+m.name+(x.async?' · Por turnos':''));
   if(x.status==='finished'){
    if(x.winner===-1)arenaDrawResult(content,x.reason);else if(!spectator)arenaResultIllustration(content,x.winner===x.side,arenaMatchReason(x.reason,x.winner===x.side?'victory':'defeat'));else arenaEl('h3','Victoria de '+(x.winner===0?x.mine:x.opponent),content,'ara-heading');
@@ -12768,7 +12773,7 @@ function arenaOnlineOpenRoom(id,initial=null){
   const box=arenaEl('div',null,content,'ara-mapbox'),view=arenaMapViewport(box,x.mode,()=>paint(),zoomState),canvas=arenaEl('canvas',null,view);canvas.setAttribute('aria-label','Mapa de Conquista online');
   const own=spectator?0:x.side,owners=x.owners.map(v=>v===own?'player':v===1-own?'ai':'neutral'),seen=i=>x.owners[i]!==-2;arenaLegend(box);
   const playable=i=>!spectator&&myTurn&&x.status==='playing'&&seen(i)&&!x.sudden_death&&x.owners[i]!==own&&m.regions[i].neighbors.some(j=>x.owners[j]===own);
-  if(selected===null||!seen(selected))selected=m.regions.findIndex((_,i)=>playable(i));
+  if(selected===null||!seen(selected)||(!spectator&&myTurn&&x.status==='playing'&&x.owners[selected]===own))selected=m.regions.findIndex((_,i)=>playable(i));
   const paint=()=>arenaDrawMap(canvas,m,owners,seen,selected??-1,paint);paint();
   if(x.status==='finished'){arenaButton(content,'Volver a salas',arenaOnlineLobby,'ara-btn-primary');clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;return;}
   if(spectator){arenaLabel(content,'Espectador en directo · solo lectura');if(x.duel)arenaLabel(content,'Duelo por '+(m.regions[x.duel.i]?.name||'Muerte súbita')+' · ronda '+x.duel.round+'/'+x.duel.need);return;}
@@ -12790,11 +12795,15 @@ function arenaOnlineOpenRoom(id,initial=null){
   if(x.duel||x.attempt){
    const d=x.duel,a=x.attempt,bg=arenaEl('div',null,content,'ara-modalbg'),p=arenaEl('section',null,bg,'ara-modal');p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label',d?.sudden?'Muerte súbita':'Pregunta online');if(d?.sudden)arenaSuddenBanner(p);if(!x.async&&x.mode==='territory'&&!d?.sudden)matchClocks.push(arenaModeStrip(p,x.mode,Number(x.ends_at)-Date.now()-clockOffset));
    if(d){
-    if(!d.sudden){arenaEl('p',d.attacker===own?'TERRITORIO EN DISPUTA':'¡DEFIENDE TU TERRITORIO!',p,'ara-kicker');arenaEl('h3',m.regions[d.i].name,p,'ara-heading');arenaLabel(p,'Tú '+d.score[own]+' · '+d.score[1-own]+' Rival · Ronda '+d.round+'/'+d.need);}
+    if(!d.sudden){arenaEl('p',d.attacker===own?'TERRITORIO EN DISPUTA':'¡DEFIENDE TU TERRITORIO!',p,'ara-kicker');arenaEl('h3',m.regions[d.i].name,p,'ara-heading');arenaLabel(p,x.async?'Tú '+d.score[own]+' · '+d.score[1-own]+' Rival · Meta: '+d.need+' aciertos':'Tú '+d.score[own]+' · '+d.score[1-own]+' Rival · Ronda '+d.round+'/'+d.need);}
+    if(x.async){
+     arenaLabel(p,'Si aciertas, conservas la iniciativa. Un fallo o el tiempo agotado pasa el turno.');
+     if(/^¡Correcto!/.test(x.message||''))arenaEl('p',x.message,p,'ara-async-success');
+    }
     if(d.phase==='feedback'){arenaEl('p',d.roundWinner===own?'¡Ganaste la ronda!':d.roundWinner===-1?'Ronda empatada':'El rival gana la ronda',p,'ara-alert');arenaLabel(p,'Respuesta correcta: '+d.correctLabel);arenaLabel(p,'La partida continuará automáticamente…');}
     else if(x.async&&d.phase==='await_open'){arenaLabel(p,'El cronómetro de 15 segundos comienza cuando pulses Responder.');arenaButton(p,'Responder',()=>request('open_question'),'ara-btn-primary');arenaButton(p,'Responder más tarde',arenaOnlineRooms);}
-    else {start=d.start;deadline=d.deadline;clockLabel=arenaEl('strong','',p,'ara-online-clock');const active=Date.now()+clockOffset>=start;if(!active||!d.q){arenaLabel(p,'Prepárate para la misma pregunta que tu rival.');}else{options(p,d.q,d.submitted);if(d.submitted)arenaLabel(p,'Respuesta registrada. Esperando al rival…');}}
-   }else{arenaEl('h3',m.regions[a.i].name,p,'ara-heading');arenaLabel(p,a.done+'/'+a.need+' aciertos · Sin contrarreloj');options(p,a.q,false);arenaButton(p,x.async?'Ceder turno':'Retirarme',()=>request('cancel'));if(x.async)arenaButton(p,'Continuar más tarde',arenaOnlineRooms);}
+    else {start=d.start;deadline=d.deadline;clockLabel=arenaEl('strong','',p,'ara-online-clock');const active=Date.now()+clockOffset>=start;if(!active||!d.q){arenaLabel(p,x.async?'Prepárate para tu siguiente pregunta.':'Prepárate para la misma pregunta que tu rival.');}else{options(p,d.q,d.submitted);if(d.submitted)arenaLabel(p,'Respuesta registrada. Esperando al rival…');}}
+   }else{arenaEl('h3',m.regions[a.i].name,p,'ara-heading');arenaLabel(p,a.done+'/'+a.need+' aciertos · Sin contrarreloj');if(x.async&&/^¡Correcto!/.test(x.message||''))arenaEl('p',x.message,p,'ara-async-success');options(p,a.q,false);arenaButton(p,x.async?'Ceder turno':'Retirarme',()=>request('cancel'));if(x.async)arenaButton(p,'Continuar más tarde',arenaOnlineRooms);}
   }
   if(x.async)arenaButton(content,'Guardar y salir',arenaOnlineRooms);
   arenaButton(content,'Abandonar partida',()=>{if(confirm(x.async?'¿Abandonar esta partida por turnos?':'¿Abandonar? La victoria será para tu rival.'))void request('quit');},'ara-btn-danger');
