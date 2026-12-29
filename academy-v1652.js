@@ -13841,7 +13841,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    function redrawStaffReport(){
     if(!liveReportRender)return;
     const scroll=p.scrollTop,focused=document.activeElement;
-    const selector='button,summary,a[href]';
+    const selector='button,summary,a[href],select[data-staff-focus-key]';
     const controlKey=node=>node.getAttribute('data-staff-focus-key')||node.getAttribute('aria-label')||node.textContent.trim();
     const focusKey=focused&&body.contains(focused)&&focused.matches(selector)?controlKey(focused):null;
     const openFolds=new Set(Array.from(body.querySelectorAll('details[open]'),d=>d.hasAttribute('data-academy-priority')?'priority':d.querySelector('summary')?.textContent.trim()).filter(Boolean));
@@ -14396,7 +14396,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      academyPercentRing(rings,'Participación',covered,ready?rr.length+'/'+people.length+' evaluados':'Sin datos','#77a9e7');
      const weak=priorityPeople();
      const priorities=el('details','',diagnosticTop);priorities.className='am-fold';priorities.setAttribute('data-academy-priority','');el('summary','Promotores con prioridad de refuerzo · '+(ready?weak.length:'—'),priorities).setAttribute('data-staff-focus-key','reinforcement-list');
-     if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Venta'],(tr,x)=>{const r=map.get(x.id);promoterLink(el('td','',tr),x);el('td',pct(r)+'%',tr);el('td',salesPct(r)===null?'—':salesPct(r)+'%',tr);});},20);
+     if(weak.length)academyStaffPaged(priorities,weak,(host,page)=>{tableOf(host,page,['Promotor','Conoc.','Área prioritaria'],(tr,x)=>{const r=map.get(x.id),weak=diagnosticAttention(x).sort((a,b)=>a.value-b.value)[0];promoterLink(el('td','',tr),x);el('td',pct(r)+'%',tr);el('td',weak?weak.label+' · '+weak.value+'%':'—',tr);});},20);
      else el('p',ready?'Sin casos bajo el umbral de refuerzo.':'Resultados pendientes o no disponibles.',priorities).className='am-muted';
      const cats=academyChartCategories(people,map).sort((a,b)=>(a.value??101)-(b.value??101));
      const diagnosticCharts=el('div','',content);diagnosticCharts.className='am-diagnostic-charts';
@@ -14430,8 +14430,106 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     void fetchArenaStaff().then(data=>{arenaBrief=data;}).catch(()=>{briefErrors.arena=true;}).finally(refresh);
    }
    function teamMembers(x){const ids=new Set((x.assigned||[]).map(String));return people.filter(y=>ids.has(String(y.id)));}
+   // Training triage uses only authorized report rows; missing/restricted data is never a low score.
+   function attentionRate(correct,total,min){
+    if(correct==null||total==null)return null;
+    const c=Number(correct),t=Number(total);
+    return Number.isFinite(c)&&Number.isFinite(t)&&t>=min&&c>=0&&c<=t?Math.round(100*c/t):null;
+   }
+   function diagnosticAttention(x){
+    const r=map.get(x.id);if(!r||diag.pending||diag.error||preview&&!scope.progress)return [];
+    const reasons=[];
+    const add=(key,label,value,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab:'Diagnóstico',advice});};
+    add('diagnostico','Diagnóstico',attentionRate(r.score,total(r),5),'Revisar respuestas incorrectas del diagnóstico.');
+    for(const k of ACADEMY_STAFF_CATEGORIES){
+     const c=academyChartCategory(r,k);if(!c)continue;
+     add('cat:'+k,k,attentionRate(c.hits,c.count,3),k==='Venta'?'Practicar argumentos y beneficios con ejemplos de clientes.':'Reforzar '+k+' y revisar los errores de la evaluación.');
+    }
+    return reasons;
+   }
+   function attentionEntries(){
+    if(preview&&!scope.progress)return [];
+    const cr=new Map((crBrief||[]).map(r=>[String(r.uid),r])),arena=new Map((arenaBrief?.progress?(arenaBrief.rows||[]):[]).map(r=>[String(r.id),r])),sim=new Map();
+    for(const r of practiceReport.data||[]){
+     const n=practiceAssessed(r),v=r.average==null?null:Number(r.average);
+     if(!Number.isFinite(n)||n<1||v==null||!Number.isFinite(v)||v<0||v>100)continue;
+     const id=String(r.id),acc=sim.get(id)||{n:0,sum:0};acc.n+=n;acc.sum+=n*v;sim.set(id,acc);
+    }
+    const list=[];
+    for(const x of people){
+     if(x.active===false)continue;
+     const reasons=diagnosticAttention(x),id=String(x.id),c=cr.get(id),a=arena.get(id),v=sim.get(id);
+     const add=(key,label,value,tab,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab,advice});};
+     if(c)add('contrarreloj','Contrarreloj',attentionRate(c.correct,c.questions,5),'Partidas','Repetir ejercicios dirigidos a sus errores de Contrarreloj.');
+     if(a){
+      add('arena','Arena online',attentionRate(a.correct,a.total,5),'Arena','Revisar las preguntas falladas en Conquista.');
+      if(a.practice)add('arena','Arena contra IA',attentionRate(a.practice.correct,a.practice.total,5),'Arena','Revisar las preguntas falladas en la práctica contra IA.');
+     }
+     if(v&&!practiceReport.pending&&!practiceReport.error)add('simulaciones','Simulaciones',Math.round(v.sum/v.n),'Simulaciones','Practicar casos de cliente y revisar la retroalimentación.');
+     if(!reasons.length)continue;
+     reasons.sort((a,b)=>a.value-b.value||a.label.localeCompare(b.label,'es-MX'));
+     list.push({person:x,reasons,lowest:reasons[0].value,severity:reasons[0].value<50?'high':'medium'});
+    }
+    return list.sort((a,b)=>a.lowest-b.lowest||b.reasons.length-a.reasons.length||nameForDisplay(a.person).localeCompare(nameForDisplay(b.person),'es-MX'));
+   }
    function priorityPeople(){
-    return people.filter(x=>map.has(x.id)&&(pct(map.get(x.id))<=47||(salesPct(map.get(x.id))??100)<60)).sort((a,b)=>Math.min(pct(map.get(a.id)),salesPct(map.get(a.id))??100)-Math.min(pct(map.get(b.id)),salesPct(map.get(b.id))??100));
+    return people.filter(x=>x.active!==false&&diagnosticAttention(x).length).sort((a,b)=>Math.min(...diagnosticAttention(a).map(v=>v.value))-Math.min(...diagnosticAttention(b).map(v=>v.value)));
+   }
+   function renderAttention(parent){
+    const entries=attentionEntries(),high=entries.filter(x=>x.severity==='high').length,medium=entries.length-high;
+    const loading=diag.pending||practiceReport.pending||(!crBrief&&!briefErrors.cr)||(!arenaBrief&&!briefErrors.arena);
+    const incomplete=diag.error||practiceReport.error||briefErrors.cr||briefErrors.arena||preview&&!scope.progress;
+    const heading=el('div','',parent);heading.className='am-attention-heading';
+    el('h3','Promotores que necesitan atención',heading);
+    const unknown=!entries.length&&(loading||incomplete);
+    const totalBadge=el('strong',unknown?'—':String(entries.length),heading);totalBadge.className='am-attention-total';totalBadge.setAttribute('aria-label',unknown?'Pendiente de confirmar':entries.length+' promotores con resultados bajos');
+    const totals=el('div','',parent);totals.className='am-attention-counts';
+    for(const [label,count,band] of [['Prioridad alta',high,'high'],['Refuerzo',medium,'medium']]){
+     const chip=el('span','',totals);chip.dataset.band=band;el('strong',unknown?'—':String(count),chip);el('span',label,chip);
+    }
+    if(!diag.pending&&!diag.error&&(!preview||scope.progress)){
+     const missing=people.filter(x=>x.active!==false&&!map.has(x.id)).length;
+     if(missing){const chip=el('span','',totals);chip.dataset.band='neutral';el('strong',String(missing),chip);el('span','Sin diagnóstico',chip);}
+    }
+    if(loading||incomplete){const status=el('p',loading?'Consultando resultados; las prioridades pueden actualizarse.':'Algunos resultados no están disponibles. Solo se muestran casos comprobados.',parent);status.className='am-muted am-attention-notice';status.setAttribute('role','status');}
+    if(!entries.length){el('p',loading?'Buscando casos que requieran refuerzo…':incomplete?'No se pueden confirmar todos los resultados disponibles.':'No hay resultados bajos detectados en las evaluaciones disponibles.',parent).className='am-attention-empty';return;}
+    const byTopic=ACADEMY_STAFF_CATEGORIES.map(k=>({label:k,n:entries.filter(e=>e.reasons.some(r=>r.key==='cat:'+k)).length})).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'es-MX'));
+    if(byTopic[0]?.n>0){const focus=el('p','Área de refuerzo más frecuente: '+byTopic[0].label+' · '+byTopic[0].n+' '+plural(byTopic[0].n,'promotor','promotores'),parent);focus.className='am-attention-focus';}
+    const state=directoryState.attention||(directoryState.attention={severity:'all',area:'all',page:0});
+    const areaOptions=[['all','Todas las áreas'],['diagnostico','Diagnóstico general'],...ACADEMY_STAFF_CATEGORIES.map(k=>['cat:'+k,k]),['contrarreloj','Contrarreloj'],['arena','Arena'],['simulaciones','Simulaciones']];
+    const controls=el('div','',parent);controls.className='am-attention-filters';
+    const control=(label,key,options)=>{const field=el('label',label,controls);field.className='am-filter-label';const select=el('select','',field);select.className='am-sort';select.setAttribute('data-staff-focus-key','attention-'+key);for(const [value,text] of options){const opt=el('option',text,select);opt.value=value;}select.value=options.some(o=>o[0]===state[key])?state[key]:'all';select.onchange=()=>{state[key]=select.value;state.page=0;draw();};return select;};
+    control('Prioridad','severity',[['all','Todas'],['high','Prioridad alta'],['medium','Refuerzo']]);
+    control('Área de mejora','area',areaOptions);
+    const output=el('div','',parent);output.className='am-attention-output';
+    const owner=new Map();if(masterMode)for(const supervisor of rows.filter(x=>x.role==='supervisor'))for(const id of supervisor.assigned||[])owner.set(String(id),supervisor);
+    function draw(){
+     output.replaceChildren();
+     const filtered=entries.filter(e=>(state.severity==='all'||e.severity===state.severity)&&(state.area==='all'||e.reasons.some(r=>r.key===state.area)));
+     const count=el('p',filtered.length+' de '+entries.length+' promotores con prioridad',output);count.className='am-result-count';count.setAttribute('role','status');
+     if(!filtered.length){el('p','No hay casos con estos filtros.',output).className='am-attention-empty';return;}
+     academyStaffPaged(output,filtered,(host,page)=>{
+      const list=el('div','',host);list.className='am-attention-list';
+      for(const e of page){
+       const x=e.person,focus=state.area==='all'?e.reasons[0]:e.reasons.find(r=>r.key===state.area)||e.reasons[0];
+       const row=el('article','',list);row.className='am-attention-person';row.dataset.band=e.severity;
+       const top=el('div','',row);top.className='am-attention-person-head';
+       const identity=el('div','',top);identity.className='am-attention-identity';
+       const name=button(nameForDisplay(x),()=>detail(x,false,focus.tab),identity);name.className='am-attention-name';name.setAttribute('data-staff-focus-key','attention-person:'+String(x.id));name.setAttribute('aria-label','Consultar '+focus.label+' de '+nameForDisplay(x));
+       const supervisor=owner.get(String(x.id)),meta=[x.store,x.region,masterMode?(supervisor?nameForDisplay(supervisor):'Sin equipo'):null].filter(Boolean);
+       if(meta.length)el('small',meta.join(' · '),identity);
+       const tag=el('span',e.severity==='high'?'Prioridad alta':'Refuerzo',top);tag.className='am-attention-band';tag.dataset.band=e.severity;
+       const reasons=el('div','',row);reasons.className='am-attention-reasons';
+       const ordered=[focus,...e.reasons.filter(r=>r!==focus)];
+       for(const r of ordered.slice(0,3)){const metric=button(r.label+' '+r.value+'%',()=>detail(x,false,r.tab),reasons);metric.className='am-attention-metric';metric.dataset.band=r.value<50?'high':'medium';metric.setAttribute('data-staff-focus-key','attention-reason:'+String(x.id)+':'+r.label);metric.setAttribute('aria-label',nameForDisplay(x)+' · '+r.label+' · '+r.value+'%');}
+       if(ordered.length>3)button('+'+(ordered.length-3)+' áreas',()=>detail(x,false,'Resumen'),reasons).className='am-attention-more';
+       el('p',focus.advice,row).className='am-attention-advice';
+      }
+     },4,state);
+    }
+    draw();
+    const criteria=el('details','',parent);criteria.className='am-inline-fold am-attention-criteria';el('summary','Cómo se determina la prioridad',criteria);
+    el('p','Prioridad alta: menos de 50%; refuerzo: de 50% a 59%. Se requieren al menos 5 respuestas para diagnóstico general, Contrarreloj y Arena, 3 por categoría del diagnóstico o una simulación evaluada. El avance del Camino del Máster no equivale a una mala calificación. Los datos ausentes no cuentan como errores.',criteria).className='am-muted';
    }
    function openStaffPriorities(){
     analyticsTab='diagnostico';goMaster('Pruebas');
@@ -14476,21 +14574,21 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    }
    function dashboard(){
     liveReportRender=dashboard;body.replaceChildren();title(masterMode?'Resumen general':'Resumen de mi grupo');loadBriefs();
-    const overview=el('section','',body);overview.className='am-dashboard-overview';overview.setAttribute('aria-label','Indicadores principales');
     const rr=people.map(x=>map.get(x.id)).filter(Boolean),ready=!diag.pending&&!diag.error;
     const average=avgKnowledge(people),covered=ready&&people.length?Math.round(100*rr.length/people.length):null;
     const salesRows=rr.filter(r=>salesPct(r)!==null),sales=salesRows.length?Math.round(salesRows.reduce((a,r)=>a+salesPct(r),0)/salesRows.length):null;
-    if(masterMode){
-     miniStats(overview,[['Promotores',people.length,accent],['Supervisores',rows.filter(x=>x.role==='supervisor').length,accent],['Participación',covered==null?'—':covered+'%','#55d6a0'],['Conocimiento',average==null?'—':average+'%',scoreColor(average)]]);
-    }else{
-     miniStats(overview,[['Integrantes',people.length,accent],['Participación',covered==null?'—':covered+'%','#55d6a0'],['Conocimiento',average==null?'—':average+'%',scoreColor(average)],['Argumentos de venta',sales==null?'—':sales+'%',scoreColor(sales)]]);
-    }
-    const attention=el('section','',body);attention.className='am-dashboard-attention';el('h3','Requiere atención',attention);
+    const attention=el('section','',body);attention.className='am-dashboard-attention';renderAttention(attention);
     const quick=el('div','',attention);quick.className='am-staff-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Acciones prioritarias');
     const priority=button('',openStaffPriorities,quick);priority.setAttribute('data-staff-focus-key','reinforcement');el('strong','Refuerzo de conocimiento',priority);const priorityCount=ready?priorityPeople().length:null;el('small',priorityCount!==null?priorityCount+' '+plural(priorityCount,'promotor con prioridad','promotores con prioridad'):diag.pending?'Consultando evaluaciones…':'Diagnóstico no disponible',priority);
     const assign=button('',()=>goMaster('Disponibles'),quick);assign.setAttribute('data-staff-focus-key','assignment');el('strong',masterMode?'Promotores sin asignar':'Asignar a mi grupo',assign);
     if(masterMode){const assigned=new Set(rows.filter(x=>x.role==='supervisor').flatMap(x=>x.assigned||[]).map(String));el('small',people.filter(x=>!assigned.has(String(x.id))).length+' sin equipo',assign);}
     else el('small','Consultar disponibles',assign);
+    const overview=el('section','',body);overview.className='am-dashboard-overview';overview.setAttribute('aria-label','Indicadores principales');
+    if(masterMode){
+     miniStats(overview,[['Promotores',people.length,accent],['Supervisores',rows.filter(x=>x.role==='supervisor').length,accent],['Participación',covered==null?'—':covered+'%','#55d6a0'],['Conocimiento',average==null?'—':average+'%',scoreColor(average)]]);
+    }else{
+     miniStats(overview,[['Integrantes',people.length,accent],['Participación',covered==null?'—':covered+'%','#55d6a0'],['Conocimiento',average==null?'—':average+'%',scoreColor(average)],['Argumentos de venta',sales==null?'—':sales+'%',scoreColor(sales)]]);
+    }
     const visuals=el('section','',body);visuals.className='am-visual-grid am-dashboard-charts';visuals.setAttribute('aria-label','Conocimiento y actividad');
     academyChartBars(visuals,academyChartCategories(people,map));
     academyChartActivityCard(visuals,people);
