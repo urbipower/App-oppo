@@ -34,10 +34,11 @@ let role='master';const roster=[
  {id:'p2',role:'promoter',name:'Promotor grupo alto',store:'Tienda A',region:'R9A',active:true},
  {id:'p3',role:'promoter',last_active:new Date().toLocaleDateString('sv-SE',{timeZone:'America/Mexico_City'}),name:'Promotor externo bajo',store:'Tienda B',region:'R9B',active:true}];
 const diag=[{id:'p1',score:4,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:3,total:11}}},{id:'p2',score:13,total:15,categories:{Venta:{correct:4,total:4},Equipos:{correct:9,total:11}}},{id:'p3',score:3,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:2,total:11}}}];
-let diagOverride=null;const calls=[],store=new Map(),stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+let diagOverride=null,currentOverride=null;const calls=[],store=new Map(),stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
 const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,args)=>{
  calls.push({name,args});if(name==='academy_directory')return {data:role==='master'?roster:roster.filter(r=>['p1','p2'].includes(r.id)),error:null};
  if(name==='academy_diag_report_v2')return diagOverride||{data:diag,error:null};
+ if(name==='academy_staff_current_v1')return {data:currentOverride||[],error:null};
  if(name==='academy_cr_staff_report')return {data:[{uid:'p2',questions:20,correct:11,rounds:2},{uid:'p3',questions:10,correct:1},{uid:'unauthorized',questions:20,correct:0}],error:null};
  if(name==='academy_practice_report')return {data:[{id:'p2',mode:'cliente_dificil',assessed:2,attempts:2,average:56,latest_grade:56,wins:1},{id:'p1',mode:'cliente_dificil',assessed:0,attempts:2,average:0,wins:0}],error:null};
  if(name==='academy_arena_team_results')return {data:{activity:true,progress:true,rows:[{id:'p2',name:'Promotor grupo alto',played:1,total:4,correct:0,practice:{total:5,correct:3}},{id:'p3',name:'Promotor externo bajo',played:2,total:20,correct:2},{id:'unauthorized',name:'Cuenta ajena',total:20,correct:0}]},error:null};
@@ -141,6 +142,18 @@ assert.match(rankCode,/r\.position/);
  await login('master','Ollie');view=assertWorkspace('Ollie');assert.match(view.textContent,/Necesitan mejorar/);assert.ok(view.querySelector('.am-staff-inline-filters'));
  await login('master','Supervisores');view=assertWorkspace('Supervisores');assert.match(view.textContent,/Retos pendientes de seguimiento/);
  await login('master','Mejoras');view=assertWorkspace('Mejoras');assert.match(view.textContent,/Sin revisar/);assert.match(view.textContent,/Bandeja de comentarios/);clickLabel(view,'Revisados');await flush();assert.ok(view.querySelector('[aria-pressed="true"]'));
+ // A weak historical average must not trump two recent good attempts. A different low
+ // activity can still require coaching, and scope cannot be broadened by a snapshot.
+ currentOverride=[
+  {uid:'p1',metrics:{},topics:{Venta:{correct:8,total:10},Equipos:{correct:8,total:10}},bonus_xp:500},
+  {uid:'p2',metrics:{cr:{correct:35,total:100,n:2},cliente_dificil:{correct:170,total:200,n:3,recovered:true}},topics:{}},
+  {uid:'p3',metrics:{cr:{correct:1,total:10}},topics:{}}
+ ];
+ await login('supervisor');p=panel();coaching=p.querySelector('.am-attention-list');
+ assert.match(coaching.textContent,/Promotor grupo alto/i);assert.match(coaching.textContent,/Contrarreloj 35%/);
+ assert.doesNotMatch(coaching.textContent,/Simulaciones 56%|Promotor grupo bajo|Promotor externo/i);
+ assert.match(p.querySelector('.am-attention-counts').textContent,/Mejora confirmada/);
+ currentOverride=null;
  // 300 synthetic promoters: the visible coaching list stays bounded, missing diagnostics are separate.
  for(let i=0;i<297;i++){const id='scale-'+i;roster.push({id,role:'promoter',name:'Promotor prueba '+i,region:'R9B',active:true});if(i<290)diag.push({id,score:4,total:15,categories:{Venta:{correct:1,total:4}}});}
  await login('master');p=panel();const attention=p.querySelector('.am-dashboard-attention');
