@@ -5701,6 +5701,24 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    return userObj;
   }
 
+  const academyRewardTotals=new Map();
+  function academyRewardXp(userObj){
+   if(!userObj||userObj.isGuest||userObj!==state.user||!academyVerifiedAccess?.id||academyVerifiedAccess.email!==String(userObj.email||'').trim().toLowerCase())return 0;
+   return academyRewardTotals.get(String(academyVerifiedAccess.id))?.total||0;
+  }
+  function academyTotalXp(userObj){return (Number(userObj?.xp)||0)+academyRewardXp(userObj);}
+  async function academyRefreshRewards(kind=null,source=null){
+   const access=academyVerifiedAccess,user=state.user;if(!access?.id||!user||user.isGuest||academyMasterTrialActive())return null;
+   try{
+    const r=await academyPathRpc('academy_reward_summary',{p_kind:kind,p_source:source});
+    if(academyVerifiedAccess!==access||state.user!==user||!Number.isSafeInteger(Number(r?.total))||Number(r.total)<0)return null;
+    const old=academyRewardTotals.get(String(access.id));
+    if(!old||Number(r.total)>=old.total)academyRewardTotals.set(String(access.id),{total:Number(r.total),journey:Number(r.journey)||0,arena_human:Number(r.arena_human)||0,arena_bot:Number(r.arena_bot)||0});
+    updateHeaderUI();
+    for(const node of document.querySelectorAll('[data-academy-xp-total]'))node.textContent='⚡ '+academyTotalXp(user).toLocaleString('es-MX')+' XP';
+    return r;
+   }catch(_){return null;}
+  }
   function isOllieUnlockedForUser(userObj, ollieItem) {
    if (!ollieItem) return false;
    if (userObj===state.user&&academyMasterTrialActive()) return true;
@@ -5708,7 +5726,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    if (!userObj || userObj.isGuest) return false;
    if (STARTER_OLLIES.some(o => o.id === ollieItem.id)) return userObj.starterOllie === ollieItem.id;
    if (Array.isArray(userObj.demoUnlockedOllies) && userObj.demoUnlockedOllies.includes(ollieItem.id)) return true;
-   return (Number(userObj.xp) || 0) >= (Number(ollieItem.xp) || 0);
+   return academyTotalXp(userObj) >= (Number(ollieItem.xp) || 0);
   }
 
   // =========================================================================
@@ -7006,7 +7024,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
     el.textContent = u.name;
    });
    if (streakEl) streakEl.textContent = `${u.streakDays || 1}d`;
-   if (xpEl) xpEl.textContent = `${(u.xp || 0).toLocaleString('es-MX')} XP`;
+   if (xpEl) xpEl.textContent = `${academyTotalXp(u).toLocaleString('es-MX')} XP`;
    if (miniMob) miniMob.innerHTML = buildOllieAvatarSVG(ollieId, 24);
    if (miniDesk) miniDesk.innerHTML = buildOllieAvatarSVG(ollieId, 26);
    if (navOllie) navOllie.innerHTML = buildOllieAvatarSVG('clasico', 38);
@@ -7326,7 +7344,14 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
     academyPathEl('p',steps===20?'Tu camino queda guardado. Puedes comenzar otro cuando quieras.':'Una misión a la vez. Ollie prepara cada nuevo paso para ti.',card,'text-sm text-slate-600 dark:text-slate-300');
     academyEngineProgress(card,steps);
     academyPathButton(card,preview?'Probar misión de ejemplo':steps===20?'Iniciar otro camino':status.pending?'Continuar misión '+(steps+1):steps===0?'Comenzar mi camino':'Jugar misión '+(steps+1),()=>academyEngineOpen(steps===20,preview)).classList.add('w-full');
-    if(!preview&&Number(status.completed_journeys)>0)academyPathEl('p','🏅 '+status.completed_journeys+' camino(s) completado(s)',card,'text-xs font-bold text-emerald-600 dark:text-emerald-400');
+    if(!preview){
+     academyPathEl('p','Recompensa por completar las 20 misiones: +500 XP y reconocimiento Máster.',card,'text-xs font-bold text-emerald-600 dark:text-emerald-400');
+     if(Number(status.completed_journeys)>0){
+      academyPathEl('p','🏅 '+status.completed_journeys+' camino(s) completado(s)',card,'text-xs font-bold text-emerald-600 dark:text-emerald-400');
+      const reward=academyPathEl('p','Consultando tus recompensas…',card,'text-xs');
+      void academyRefreshRewards().then(r=>{if(reward.isConnected&&epoch===academyEpoch)reward.textContent=r?'⚡ '+Number(r.journey||0).toLocaleString('es-MX')+' XP por Caminos completados':'Tu recompensa se sincronizará al recuperar conexión.';});
+     }
+    }
     const previous=academyPathEl('details','',card,'border-t border-slate-200 dark:border-slate-700 pt-2');
     academyPathEl('summary','Retos y medallas anteriores',previous,'text-xs font-bold cursor-pointer text-slate-500 dark:text-slate-400');
     const old=academyPathEl('div','',previous);previous.addEventListener('toggle',()=>{if(previous.open)void academyLegacyQuestMount(old);});
@@ -7347,7 +7372,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    function base(){box.replaceChildren();const row=academyPathEl('div','',box,'flex items-center justify-between gap-2');academyPathEl('strong',preview?'Ollie Engine · Prueba':'El Camino del Máster',row,'text-sm font-black');academyPathButton(row,'Cerrar',close,false);}
    function renderMission(q){
     if(!alive())return;mission=q;base();
-    if(q.finished){academyPathEl('h2','🏅 ¡Camino completado!',box,'text-2xl font-black');academyEngineProgress(box,20);academyPathButton(box,'Volver',close).classList.add('w-full');return;}
+    if(q.finished){academyPathEl('h2','🏅 ¡Camino completado!',box,'text-2xl font-black');academyEngineProgress(box,20);academyPathEl('p','+500 XP por completar las 20 misiones.',box,'text-sm font-bold text-emerald-600');if(!preview)void academyRefreshRewards();academyPathButton(box,'Volver',close).classList.add('w-full');return;}
     if(!q.id||!Array.isArray(q.options)||q.options.length<2)throw Error('Misión no disponible');
     academyPathEl('p','MISIÓN '+q.step+' / 20 · '+ACADEMY_ENGINE_BANDS[Math.min(4,Math.max(0,Number(q.difficulty)-1))],box,'text-xs font-black text-[#008E4B] dark:text-emerald-400');
     academyEngineProgress(box,Number(q.step)-1);academyPathEl('h2',q.question,box,'text-lg font-black leading-snug');
@@ -7364,7 +7389,11 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
      if(!a.passed&&a.correct_option)academyPathEl('p','La mejor respuesta: '+a.correct_option,box,'text-sm rounded-xl bg-slate-100 dark:bg-slate-800 p-3');
      academyEngineProgress(box,Number(a.steps||0));
      if(preview)academyPathEl('p','Ejemplo de la experiencia. No se registró ningún resultado.',box,'text-xs text-slate-500');
-     if(a.finished)academyPathEl('h3','🏅 ¡Has completado las 20 misiones!',box,'text-lg font-black');
+     if(a.finished){
+      academyPathEl('h3','🏅 ¡Has completado las 20 misiones!',box,'text-lg font-black');
+      const reward=academyPathEl('p','Confirmando tu recompensa de 500 XP…',box,'text-base font-extrabold text-[#008E4B] dark:text-emerald-400');
+      if(!preview)void academyRefreshRewards().then(r=>{if(alive()&&reward.isConnected)reward.textContent=r?'⚡ +500 XP · Recompensa registrada':'Tu recompensa está registrada en el servidor; se mostrará al sincronizar.';});
+     }
      academyPathButton(box,preview||a.finished?'Volver':a.passed?'Siguiente misión':'Intentar otra misión',preview||a.finished?close:()=>loadMission(false)).classList.add('w-full');
      if(!preview&&!a.finished)academyPathButton(box,'Continuar después',close,false).classList.add('w-full');
     }catch(e){if(alive()){base();academyPathEl('p','No pudimos confirmar tu respuesta. Tu progreso se conserva.',box,'text-sm');academyPathButton(box,'Reintentar',()=>loadMission(false),false).classList.add('w-full');}}
@@ -7663,14 +7692,15 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
     if(!panel.isConnected)return;reload.disabled=true;content.replaceChildren();academyPathEl('p','Consultando partidas…',content,'am-muted');
     try{
      const single=detail&&persons.length===1;
-     const data=await academyPathRpc('academy_cr_staff_report',single?{p_uid:persons[0].id}:{});
+     const [data,current]=await Promise.all([academyPathRpc('academy_cr_staff_report',single?{p_uid:persons[0].id}:{}),academyPathRpc('academy_staff_current_v1',{p_ids:persons.map(x=>String(x.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id))}).catch(()=>null)]);
+     const recent=new Map((Array.isArray(current)?current:[]).map(x=>[String(x.uid),x.metrics?.cr]));
      if(!panel.isConnected)return;content.replaceChildren();
      if(!Array.isArray(data))throw new Error('Formato inesperado');
      const allowed=new Map(persons.map(x=>[String(x.id),x.name||'Promotor']));
      const rows=data.filter(x=>allowed.has(String(x.uid))), byId=new Map(rows.map(x=>[String(x.uid),x]));
      const sum=k=>rows.reduce((n,x)=>n+Number(x[k]||0),0);
      const games=sum('rounds'),questions=sum('questions'),correct=sum('correct'),wrong=sum('wrong'),blank=sum('unanswered');
-     const accuracy=x=>{const r=byId.get(String(x.id)),n=Number(r?.questions),hits=Number(r?.correct);return r?.correct!=null&&Number.isFinite(n)&&n>=5&&Number.isFinite(hits)&&hits>=0&&hits<=n?Math.round(100*hits/n):null;};
+     const accuracy=x=>{const m=recent.get(String(x.id)),r=byId.get(String(x.id)),n=Number(m?m.total:r?.questions),hits=Number(m?m.correct:r?.correct);return (m?m.correct:r?.correct)!=null&&Number.isFinite(n)&&n>=5&&Number.isFinite(hits)&&hits>=0&&hits<=n?Math.round(100*hits/n):null;};
      if(!single){const weak=persons.filter(x=>accuracy(x)!==null&&accuracy(x)<60).sort((a,b)=>accuracy(a)-accuracy(b));if(weak.length){const block=academyPathEl('section','',content,'am-staff-block am-staff-priority-block');academyPathEl('h3','Promotores que necesitan refuerzo · '+weak.length,block,'am-module-title');academyStaffPaged(block,weak,(host,page)=>{for(const x of page){const v=accuracy(x);const b=academyPathEl('button',allowed.get(String(x.id))+' · '+v+'%',host,'am-staff-coaching-link');b.type='button';b.dataset.band=v<50?'high':'medium';b.onclick=()=>onOpen?.(x.id);if(!onOpen)b.disabled=true;}},4);}}
      academyPathEl('p','Últimos 30 días · solo partidas registradas.',content,'am-muted');
      const rings=academyPathEl('div','',content,'am-compact-rings');
@@ -7783,7 +7813,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    const u = state.user;
    const activeOllie = OLLIE_COLLECTION.find((o) => o.id === academyActiveOllieId(u)) || OLLIE_COLLECTION[0];
    const nextOllie = OLLIE_COLLECTION.find((o) => !isOllieUnlockedForUser(u, o));
-   const nextPct = nextOllie ? Math.min(100, Math.round(((u.xp || 0) / nextOllie.xp) * 100)) : 100;
+   const nextPct = nextOllie ? Math.min(100, Math.round((academyTotalXp(u) / nextOllie.xp) * 100)) : 100;
    const focusModels = OPPO_MODELS.filter((m) => FOCUS_IDS.includes(m.id));
 
    el.innerHTML = `
@@ -12032,14 +12062,20 @@ async function academyArenaLoadBank(){
 function arenaLocalKey(){const uid=academyArenaUser();return uid?'academy-arena-beta-v1:'+uid:null;}
 function arenaReadLocal(){const key=arenaLocalKey();if(!key)return [];try{const x=JSON.parse(safeStorage.getItem(key)||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
 function arenaWriteLocal(rows){const key=arenaLocalKey();if(key)safeStorage.setItem(key,JSON.stringify(rows.slice(0,30)));}
-let arenaFlushLock=null;
-async function academyArenaFlush(){const uid=academyArenaUser();if(!uid||arenaFlushLock===uid)return;arenaFlushLock=uid;try{
- for(const x of arenaReadLocal().filter(x=>!x.synced)){if(academyArenaUser()!==uid)break;await academyPathRpc('academy_arena_save',{p_id:x.id,p_data:x.data});if(academyArenaUser()!==uid)break;arenaWriteLocal(arenaReadLocal().map(y=>y.id===x.id?{...y,synced:true}:y));}
- }catch(_){}finally{if(arenaFlushLock===uid)arenaFlushLock=null;}
+let arenaFlushLock=null,academyArenaRewardSync=null;
+async function academyArenaFlush(){
+ const uid=academyArenaUser();if(!uid)return false;
+ if(arenaFlushLock?.uid===uid){const ok=await arenaFlushLock.promise;if(!ok||academyArenaUser()!==uid)return false;return arenaReadLocal().some(x=>!x.synced)?academyArenaFlush():true;}
+ const lock={uid,promise:null};arenaFlushLock=lock;
+ lock.promise=(async()=>{try{
+  for(const x of arenaReadLocal().filter(x=>!x.synced)){if(academyArenaUser()!==uid)return false;const saved=await academyPathRpc('academy_arena_save',{p_id:x.id,p_data:x.data});if(saved!==true||academyArenaUser()!==uid)return false;arenaWriteLocal(arenaReadLocal().map(y=>y.id===x.id?{...y,synced:true}:y));}
+  return true;
+ }catch(_){return false;}})();
+ try{return await lock.promise;}finally{if(arenaFlushLock===lock)arenaFlushLock=null;}
 }
-window.addEventListener('online',()=>{if(academyArenaAllowed()){void academyArenaFlush();void arenaPracticeSync(false);}});
+window.addEventListener('online',()=>{if(academyArenaAllowed()){void academyArenaFlush().then(()=>academyRefreshRewards());void arenaPracticeSync(false);}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&academyArenaAllowed())void arenaPracticeSync(false);});
-function arenaCommitResult(){const g=academyArenaGame;if(!g?.result||academyArenaSaved||!academyArenaAllowed())return;academyArenaSaved=true;const item={id:academyArenaGameId,saved_at:new Date().toISOString(),data:g.snapshot(),synced:false};arenaWriteLocal([item,...arenaReadLocal().filter(x=>x.id!==item.id)]);void academyArenaFlush();void arenaPracticeSync(false);}
+function arenaCommitResult(){const g=academyArenaGame;if(!g?.result||academyArenaSaved||!academyArenaAllowed())return;academyArenaSaved=true;const item={id:academyArenaGameId,saved_at:new Date().toISOString(),data:g.snapshot(),synced:false};arenaWriteLocal([item,...arenaReadLocal().filter(x=>x.id!==item.id)]);academyArenaRewardSync=academyArenaFlush().then(ok=>ok?academyRefreshRewards('arena_bot',item.id):null);void arenaPracticeSync(false);}
 function academyArenaOpen(){if(!arenaAnyAllowed())return;academyArenaClose();document.querySelectorAll?.('#academyArena').forEach(e=>e.remove());const overlay=arenaEl('section',null,document.body);overlay.id='academyArena';overlay.setAttribute('aria-label','Arena OPPO Academy');academyArenaOverlay=overlay;document.getElementById('arenaChallengeNotice')?.remove();academyBackArm();arenaMenu();}
 function arenaFrame(view,title,onBack=arenaMenu){if(!view.startsWith('imperial-'))imperialStop();if(!(view.startsWith('imperial-')?imperialAllowed():(view==='menu'||view==='rank')?arenaAnyAllowed():view.startsWith('online-')?arenaOnlineAllowed():academyArenaAllowed())||!academyArenaOverlay?.isConnected)return null;if(view!=='online-room')arenaOnlineStop();if(view!=='menu'&&academyArenaView!==view)academyBackArm();academyArenaView=view;academyArenaOverlay.replaceChildren();academyArenaOverlay.scrollTop=0;const shell=arenaEl('div',null,academyArenaOverlay,'ara-shell'),head=arenaEl('header',null,shell,'ara-top');
  if(view==='menu'){
@@ -12243,15 +12279,26 @@ function arenaMenu(){
  }
  tile('Clasificación','Rendimiento general',ARENA_MENU_ART.ranking,()=>arenaRanking('all'),'rank');
  tile('Partidas',arenaOnlineAllowed()?'Victorias, derrotas e historial':'Historial de práctica',ARENA_THEMED_ART.matches,arenaOnlineAllowed()?arenaOnlineRooms:arenaHistory,'history');
- if(practiceAvailable){const b=arenaEl('button',null,shell,'ara-online-feature');b.type='button';const c=arenaEl('span',null,b);arenaEl('strong',active?'Continuar práctica contra IA':'Entrenar contra IA',c);arenaEl('small','Banco independiente · sin puntos competitivos',c);arenaEl('span','›',b,'arrow');b.onclick=active?arenaOpenGame:arenaSetup;arenaButton(shell,'Historial de práctica',arenaHistory);}
+ if(practiceAvailable){const b=arenaEl('button',null,shell,'ara-online-feature');b.type='button';const c=arenaEl('span',null,b);arenaEl('strong',active?'Continuar práctica contra IA':'Entrenar contra IA',c);arenaEl('small','Banco independiente · hasta 30 XP por victoria',c);arenaEl('span','›',b,'arrow');b.onclick=active?arenaOpenGame:arenaSetup;arenaButton(shell,'Historial de práctica',arenaHistory);}
 }
 
 
-function arenaSetup(){
+function arenaSetup(initialMode='flag',matchedBots=false){
  if(academyArenaGame&&!academyArenaGame.result){arenaOpenGame();return;}
  const shell=arenaFrame('setup','Conquista');if(!shell)return;
- const card=arenaEl('section',null,shell,'ara-section');arenaEl('h3','Elegir modalidad',card,'ara-heading');const mode=arenaModeSelector(card,'flag',v=>picker.setMode(v));const picker=arenaModeMapPicker(card,mode.value);
+ const card=arenaEl('section',null,shell,'ara-section');arenaEl('h3','Elegir modalidad',card,'ara-heading');const mode=arenaModeSelector(card,initialMode==='territory'?'territory':'flag',v=>picker.setMode(v));const picker=arenaModeMapPicker(card,mode.value);
  const level=arenaEl('select',null,card,'ara-select');level.setAttribute('aria-label','Dificultad del rival');for(const [id,bot] of Object.entries(ARENA_BOT)){const o=arenaEl('option',bot.name,level);o.value=id;}level.value='estratega';
+ if(matchedBots===true){
+  arenaLabel(card,'No hay rival humano disponible. Puedes seguir jugando contra un rival de entrenamiento (IA).');
+  const rivals=arenaEl('div',null,card,'ara-bot-profiles');level.hidden=true;
+  const cards=[];
+  for(const [key,bot] of Object.entries(ARENA_BOT)){
+   const b=arenaEl('button',null,rivals,'ara-rival-option');b.type='button';b.setAttribute('aria-pressed',String(key===level.value));
+   arenaRivalAvatar(b,{ollie:({aprendiz:'clasico',estratega:'rana',elite:'ejecutiva'})[key],name:bot.name});
+   const copy=arenaEl('span',null,b,'ara-rival-copy');arenaEl('strong',bot.name+' · Bot IA',copy,'ara-rival-name');arenaEl('small',key==='aprendiz'?'Ritmo inicial':key==='estratega'?'Desafío intermedio':'Máxima dificultad',copy,'ara-rival-meta');
+   cards.push({key,b});b.onclick=()=>{level.value=key;for(const c of cards)c.b.setAttribute('aria-pressed',String(c.key===key));};
+  }
+ }
  arenaLabel(card,'Conquista tierras neutrales sin límite por pregunta. Si atacas o te atacan, resuelve un duelo de 15 segundos por pregunta.');
  const status=arenaLabel(card,'Preparando banco de preguntas…');const play=arenaButton(card,'Jugar contra IA',async()=>{if(!academyArenaAllowed())return;play.disabled=true;status.textContent='Preparando partida…';try{const access=academyArenaKey(),bank=await academyArenaLoadBank();if(!bank||!shell.isConnected||academyArenaKey()!==access)return;status.textContent='Sincronizando tu historial de preguntas…';const ctx=await arenaPracticePrepare(bank);if(!shell.isConnected||academyArenaKey()!==access)return;academyArenaGame=new AcademyArenaGame(picker.value,bank,level.value,Math.random,mode.value,ctx.recent,arenaPracticeRemember,ctx.focus);academyArenaGameId=retoAnalyticsId();academyArenaSaved=false;academyArenaSelection=academyArenaGame.reachable('player')[0]??0;arenaOpenGame();}catch(_){if(shell.isConnected){status.textContent='No se pudo cargar el banco. Conéctate y vuelve a intentar.';play.disabled=false;}}},'ara-btn-primary');
  void academyArenaLoadBank().then(bank=>{if(shell.isConnected)status.textContent=bank?.length?'Banco listo · '+new Set(bank.map(q=>arenaPracticeTextKey(q.q))).size+' enunciados distintos · práctica sin conexión durante esta sesión.':'Conéctate para preparar las preguntas.';}).catch(()=>{if(shell.isConnected)status.textContent='Conéctate para preparar el banco de preguntas.';});
@@ -12307,7 +12354,12 @@ function arenaQuestionUI(g,ui){
  }else if(a){const r=g.map.regions[a.i];arenaEl('p',r.name,p,'ara-kicker');arenaEl('h3',a.done+'/'+a.need+' aciertos · '+ARENA_TIERS[a.need],p,'ara-heading');arenaLabel(p,a.q.category+' · Sin contrarreloj');arenaEl('p',a.q.q,p,'ara-question');const opts=arenaEl('div',null,p,'ara-options');a.q.opts.forEach((o,i)=>arenaButton(opts,o,()=>{g.answerPlayer(i);arenaRefreshGame(true);},'ara-option'));arenaButton(p,'Retirarse del territorio',()=>{g.cancelPlayer();arenaRefreshGame(true);});
  }
 }
-function arenaResult(){const g=academyArenaGame;if(!g?.result)return;if(academyArenaTimer){clearInterval(academyArenaTimer);academyArenaTimer=null;}academyArenaUI=null;const shell=arenaFrame('result',g.result==='victory'?'¡Conquista lograda!':g.result==='defeat'?'La IA gana':g.result==='draw'?'Empate':'Partida finalizada');if(!shell)return;if(g.result==='victory'||g.result==='defeat')arenaResultIllustration(shell,g.result==='victory',arenaMatchReason(g.reason,g.result));else if(g.result==='draw')arenaDrawResult(shell,g.reason);const card=arenaEl('section',null,shell,'ara-section');arenaEl('h3',arenaModeName(g.mode)+' · '+g.map.name,card,'ara-heading');const stats=arenaEl('div',null,card,'ara-stats');for(const [v,l] of [[g.points,'Puntos de prueba'],[g.correct+'/'+g.total,'Aciertos'],[g.area('player').toFixed(1)+'%','Tu superficie'],[g.area('ai').toFixed(1)+'%','Superficie rival']]){const s=arenaEl('div',null,stats,'ara-stat');arenaEl('b',v,s);arenaEl('small',l,s);}arenaLabel(card,'Práctica contra IA. No otorga puntos competitivos ni modifica la clasificación general.');const mapbox=arenaEl('div',null,card,'ara-mapbox'),view=arenaMapViewport(mapbox,g.mode,()=>draw()),canvas=arenaEl('canvas',null,view);arenaLegend(mapbox);const draw=()=>arenaDrawMap(canvas,g.map,g.owners,()=>true,-1,draw);draw();arenaButton(card,'Jugar otra partida',arenaSetup,'ara-btn-primary');arenaButton(card,'Ver historial',arenaHistory);}
+function arenaResult(){const g=academyArenaGame;if(!g?.result)return;if(academyArenaTimer){clearInterval(academyArenaTimer);academyArenaTimer=null;}academyArenaUI=null;const shell=arenaFrame('result',g.result==='victory'?'¡Conquista lograda!':g.result==='defeat'?'La IA gana':g.result==='draw'?'Empate':'Partida finalizada');if(!shell)return;if(g.result==='victory'||g.result==='defeat')arenaResultIllustration(shell,g.result==='victory',arenaMatchReason(g.reason,g.result));else if(g.result==='draw')arenaDrawResult(shell,g.reason);const card=arenaEl('section',null,shell,'ara-section');arenaEl('h3',arenaModeName(g.mode)+' · '+g.map.name,card,'ara-heading');const stats=arenaEl('div',null,card,'ara-stats');for(const [v,l] of [[g.points,'Puntos de prueba'],[g.correct+'/'+g.total,'Aciertos'],[g.area('player').toFixed(1)+'%','Tu superficie'],[g.area('ai').toFixed(1)+'%','Superficie rival']]){const s=arenaEl('div',null,stats,'ara-stat');arenaEl('b',v,s);arenaEl('small',l,s);}arenaLabel(card,'Práctica contra IA. No modifica la clasificación general.');
+ if(g.result==='victory'){
+  const badge=arenaLabel(card,'Confirmando recompensa de práctica…'),gameId=academyArenaGameId;
+  const req=academyArenaRewardSync||academyRefreshRewards('arena_bot',gameId);
+  void req.then(r=>{if(badge.isConnected&&gameId===academyArenaGameId)badge.textContent=r?(Number(r.award)>0?'⚡ +'+r.award+' XP · Victoria contra IA':'Sin XP adicional: se requieren 5 aciertos validados y máximo 3 victorias premiadas al día.'):'Recompensa pendiente de sincronización.';});
+ }const mapbox=arenaEl('div',null,card,'ara-mapbox'),view=arenaMapViewport(mapbox,g.mode,()=>draw()),canvas=arenaEl('canvas',null,view);arenaLegend(mapbox);const draw=()=>arenaDrawMap(canvas,g.map,g.owners,()=>true,-1,draw);draw();arenaButton(card,'Jugar otra partida',arenaSetup,'ara-btn-primary');arenaButton(card,'Ver historial',arenaHistory);}
 function arenaRanking(period){
  const shell=arenaFrame('rank','Clasificación');if(!shell)return;shell.classList.add('ara-rank-screen');const request=++academyArenaRankRequest;
  const switcher=arenaEl('div',null,shell,'ara-row ara-rank-period');for(const [value,label] of [['all','Histórico'],['month','Este mes']]){const b=arenaButton(switcher,label,()=>arenaRanking(value));b.setAttribute('aria-pressed',String(period===value));}
@@ -12556,7 +12608,7 @@ function arenaMatchmakingScreen(initial='flag',resume=false){
  arenaThemedBanner(shell,'Encuentra un rival','matches');
  const panel=arenaEl('section',null,shell,'ara-section');arenaEl('h3','Modalidad',panel,'ara-heading');
  const selector=arenaModeSelector(panel,mode,v=>{mode=v;});
- const status=arenaEl('div','Elige un modo y busca a otro jugador.',panel,'ara-alert');status.setAttribute('role','status');
+ const status=arenaEl('div','Buscaremos primero un rival real. Si no aparece, podrás elegir un bot de entrenamiento.',panel,'ara-alert');status.setAttribute('role','status');
  const elapsed=arenaEl('p','',panel,'ara-sub');let started=0;
  const b=arenaButton(panel,'Buscar partida',()=>start(),'ara-btn-primary');
  const stop=arenaButton(panel,'Cancelar búsqueda',()=>void cancel(),'ara-btn-danger');stop.hidden=true;
@@ -12566,15 +12618,15 @@ function arenaMatchmakingScreen(initial='flag',resume=false){
   if(!valid()||!active||pending||cancelling||document.hidden)return;
   elapsed.textContent=arenaFormatMatchTime(Date.now()-started)+' buscando';
   const task=arenaOnlineRpc('matchmake',{mode:selector.value});pending=task;
-  try{const x=await task;if(!valid()||cancelling)return;if(x?.status==='playing'&&x.id){active=false;arenaOnlineOpenRoom(x.id,x);return;}if(x?.status==='waiting'){status.textContent='Buscando rival…';}else{status.textContent='No se pudo encontrar una sala. Vuelve a buscar.';setActive(false);if(arenaOnlineTimer)clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;}}
+  try{const x=await task;if(!valid()||cancelling)return;if(x?.status==='playing'&&x.id){active=false;arenaOnlineOpenRoom(x.id,x);return;}if(x?.status==='waiting'){status.textContent='Buscando rival…';if(Date.now()-started>=15000&&academyArenaAllowed())void cancel(true);}else{status.textContent='No se pudo encontrar una sala. Vuelve a buscar.';setActive(false);if(arenaOnlineTimer)clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;}}
   catch(e){if(valid()&&!cancelling){status.textContent=e?.message||'Conexión interrumpida. Reintentando…';if(/partida abierta/i.test(status.textContent)){setActive(false);if(arenaOnlineTimer)clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;}}}
   finally{if(pending===task)pending=null;}
  }
  function start(){if(active||cancelling)return;started=Date.now();setActive(true);status.textContent='Buscando rival…';elapsed.textContent='0:00 buscando';void poll();arenaOnlineTimer=setInterval(()=>{if(!valid()){arenaOnlineStop();return;}if(active)void poll();},2500);}
- async function cancel(){
+ async function cancel(useBot=false){
   if(cancelling)return;if(!active){arenaOnlineLobby();return;}cancelling=true;stop.disabled=true;status.textContent='Cancelando búsqueda…';
   if(arenaOnlineTimer){clearInterval(arenaOnlineTimer);arenaOnlineTimer=null;}
-  try{if(pending)try{await pending}catch{}const x=await arenaOnlineRpc('cancel_matchmaking');if(!valid())return;if(x?.status==='playing'&&x.id){arenaOnlineOpenRoom(x.id,x);return;}arenaOnlineLobby();}
+  try{if(pending)try{await pending}catch{}const x=await arenaOnlineRpc('cancel_matchmaking');if(!valid())return;if(x?.status==='playing'&&x.id){arenaOnlineOpenRoom(x.id,x);return;}if(useBot&&x?.status==='cancelled'&&academyArenaAllowed()){setActive(false);arenaSetup(selector.value,true);return;}arenaOnlineLobby();}
   catch(e){if(valid()){status.textContent='No se pudo confirmar la cancelación. La búsqueda expirará sin conexión.';setActive(false);elapsed.textContent='';}}
   finally{cancelling=false;}
  }
@@ -12706,6 +12758,10 @@ function arenaOnlineOpenRoom(id,initial=null){
    const stats=arenaEl('div',null,content,'ara-stats');
    for(const [v,l] of spectator?[[(x.areas?.[0]??0)+'%',x.mine],[(x.areas?.[1]??0)+'%',x.opponent]]:[[Number(x.area).toFixed(1)+'%','Tu superficie'],[Number(x.areas?.[1-x.side]??0).toFixed(1)+'%','Superficie rival'],[x.stats.correct+'/'+x.stats.total,'Aciertos']]){const c=arenaEl('div',null,stats,'ara-stat');arenaEl('b',v,c);arenaEl('small',l,c);}
    arenaLabel(content,'La precisión de las respuestas online se registra en Academy.');
+   if(!spectator&&x.winner===x.side){
+    const badge=arenaLabel(content,'Confirmando recompensa de victoria online…');
+    void academyRefreshRewards('arena_human',id).then(r=>{if(badge.isConnected)badge.textContent=r?(Number(r.award)>0?'⚡ +'+r.award+' XP · Victoria contra una persona':'Sin XP adicional: se requiere participación real de ambos jugadores.'):'Recompensa pendiente de sincronización.';});
+   }
   } else {
    const score=arenaEl('div',null,content,'ara-stats'); for(const [v,l] of spectator?[[x.mine,'Verde'],[x.opponent,'Rojo']]:[[Number(x.area).toFixed(1)+'%','Tu territorio'],[x.stats.total?Math.round(x.stats.correct/x.stats.total*100)+'%':'—','Precisión'],[x.opponent||'Rival','Contra']]){const c=arenaEl('div',null,score,'ara-stat');arenaEl('b',v,c);arenaEl('small',l,c);}
   }
@@ -12792,7 +12848,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        <p class="text-xs text-slate-500 dark:text-slate-400">${esc(u.store)}</p>
        <div class="flex flex-wrap gap-2 mt-2 text-xs font-extrabold">
         <span class="px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300">🔥 Racha: ${u.streakDays || 1} días</span>
-        <span class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">⚡ ${(u.xp || 0).toLocaleString('es-MX')} XP</span>
+        <span data-academy-xp-total class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">⚡ ${academyTotalXp(u).toLocaleString('es-MX')} XP</span>
        </div>
       </div>
      </div>
@@ -13227,7 +13283,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      console.warn('Academy home:',error);
      document.getElementById('view-home')?.classList.remove('hidden');
     }finally{academyBackRestoring=false;}
-    void academyRefreshOwnIdentity();void arenaChallengeStart();
+    void academyRefreshOwnIdentity();void arenaChallengeStart();void academyRefreshRewards();
    }
    // V15.7 supports the existing V15.2/V15.3 installation as well as the V15.5 RPCs.
    const academyMissingRpc=e=>['PGRST202','42883'].includes(String(e?.code));
@@ -14085,8 +14141,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      target.replaceChildren();for(const [mode,b] of btns)b.setAttribute('aria-pressed',String(practiceMode===mode));
      const group=rr.filter(v=>v.mode===practiceMode),n=practiceSum(group,'attempts'),w=practiceSum(group,'wins'),assessed=group.reduce((a,r)=>a+practiceAssessed(r),0);
      const score=assessed?group.reduce((a,r)=>a+Number(r.average||0)*practiceAssessed(r),0)/assessed:null;
-     const flags=group.filter(r=>r.latest_grade!=null&&Number.isFinite(Number(r.latest_grade))&&Number(r.latest_grade)>=0&&Number(r.latest_grade)<60).sort((a,b)=>a.latest_grade-b.latest_grade);
-     if(flags.length){const priority=staffBlock(target,'Prioridad de acompañamiento · '+flags.length,'am-staff-priority-block');academyStaffPaged(priority,flags,(host,page)=>{for(const r of page){const x=people.find(y=>y.id===r.id);if(x){const gap=practiceSkillHints(r.latest_rubric)[0],b=button(nameForDisplay(x)+' · '+r.latest_grade+'/100'+(gap?' · '+gap.label:''),()=>detail(x,false,'Simulaciones'),host);b.className='am-staff-coaching-link';b.dataset.band=Number(r.latest_grade)<50?'high':'medium';}}},4);}
+     const currentGrade=r=>{const snapshot=currentCoaching?.get(String(r.id));if(snapshot){const m=snapshot.metrics?.[r.mode];return m?attentionRate(m.correct,m.total,100):null;}return r.latest_grade!=null&&Number.isFinite(Number(r.latest_grade))?Number(r.latest_grade):null;};
+     const flags=group.filter(r=>currentGrade(r)!==null&&currentGrade(r)>=0&&currentGrade(r)<60).sort((a,b)=>currentGrade(a)-currentGrade(b));
+     if(flags.length){const priority=staffBlock(target,'Prioridad de acompañamiento · '+flags.length,'am-staff-priority-block');academyStaffPaged(priority,flags,(host,page)=>{for(const r of page){const x=people.find(y=>y.id===r.id);if(x){const gap=practiceSkillHints(r.latest_rubric)[0],b=button(nameForDisplay(x)+' · '+currentGrade(r)+'/100'+(gap?' · '+gap.label:''),()=>detail(x,false,'Simulaciones'),host);b.className='am-staff-coaching-link';b.dataset.band=currentGrade(r)<50?'high':'medium';}}},4);}
      const rings=el('div','',target);rings.className='am-compact-rings';academyPercentRing(rings,'Calificación media',score,assessed+' intentos evaluados','#77a9e7');academyPercentRing(rings,'Cierres simulados',n?100*w/n:null,w+'/'+n+' intentos','#55d6a0');
      if(n&&practiceMode==='cliente_dificil')practiceDynamicsPanel(target,group,true);else if(n){const count=practiceSum(group,'response_count');el('p','Tiempo medio de respuesta: '+(count?practiceTimeLabel(practiceSum(group,'response_total_ms')/count):'—')+' · indicador, no penalización en el modo libre. Los registros anteriores corresponden al método estructurado.',target).className='am-muted';}else el('p','Sin simulaciones terminadas en esta modalidad.',target).className='am-muted';
      el('h3','Resultados por promotor',target).className='am-module-title';
@@ -14299,7 +14356,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       const data=await fetchArenaStaff();if(!safe(token))return;content.replaceChildren();
       if(!data?.activity&&!data?.progress){el('p','No tienes permiso para consultar estos resultados.',content).className='am-muted';return;}
       const rows=Array.isArray(data.rows)?data.rows:[];
-      const lowRate=r=>{if(!data.progress)return null;const vals=[attentionRate(r.correct,r.total,5),attentionRate(r.practice?.correct,r.practice?.total,5)].filter(v=>v!==null);return vals.length?Math.min(...vals):null;};
+      const lowRate=r=>{if(!data.progress)return null;const snapshot=currentCoaching?.get(String(r.id));const vals=(snapshot?[snapshot.metrics?.human,snapshot.metrics?.bot].map(m=>m?attentionRate(m.correct,m.total,5):null):[attentionRate(r.correct,r.total,5),attentionRate(r.practice?.correct,r.practice?.total,5)]).filter(v=>v!==null);return vals.length?Math.min(...vals):null;};
       const visibleIds=new Set(people.map(x=>String(x.id)));const flags=rows.filter(r=>visibleIds.has(String(r.id))&&lowRate(r)!==null&&lowRate(r)<60).sort((a,b)=>lowRate(a)-lowRate(b));
       if(flags.length){const coaching=staffBlock(content,'Participantes que necesitan refuerzo · '+flags.length,'am-staff-priority-block');academyStaffPaged(coaching,flags,(host,page)=>{for(const r of page){const x=people.find(y=>String(y.id)===String(r.id));if(!x)continue;const score=lowRate(r);const b=button(nameForDisplay(x)+' · '+score+'%',()=>detail(x,false,'Arena'),host);b.className='am-staff-coaching-link';b.dataset.band=staffScoreBand(score);}},4,{});}
       const metrics=[];if(data.activity)metrics.push(['Partidas online',rows.reduce((n,r)=>n+Number(r.played||0),0)],['Prácticas contra IA',rows.reduce((n,r)=>n+Number(r.practice?.played||0),0)]);
@@ -14430,7 +14487,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     draw();
    }
-   let briefLoaded=false,crBrief=null,questBrief=null,engineBrief=null,arenaBrief=null,briefDetailRender=null,briefTeamRender=null,briefErrors={cr:false,quest:false,engine:false,arena:false};
+   let briefLoaded=false,crBrief=null,questBrief=null,engineBrief=null,arenaBrief=null,currentCoaching=null,coachingError=false,briefDetailRender=null,briefTeamRender=null,briefErrors={cr:false,quest:false,engine:false,arena:false};
    function loadBriefs(){
     if(briefLoaded)return;briefLoaded=true;
     if(preview&&!scope.progress&&!scope.activity){briefErrors={cr:true,quest:true,engine:true,arena:true};return;}
@@ -14441,6 +14498,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     if(preview&&!scope.progress)briefErrors.engine=true;
     else void academyPathRpc('academy_engine_staff_brief',{p_ids:people.map(x=>String(x.id))}).then(data=>{engineBrief=filter(data);}).catch(()=>{briefErrors.engine=true;}).finally(refresh);
     void fetchArenaStaff().then(data=>{arenaBrief=data;}).catch(()=>{briefErrors.arena=true;}).finally(refresh);
+    if(!preview||scope.progress)void academyPathRpc('academy_staff_current_v1',{p_ids:people.map(x=>String(x.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id))}).then(data=>{currentCoaching=new Map(filter(data).map(r=>[String(r.uid),r]));}).catch(()=>{coachingError=true;}).finally(refresh);
+    else coachingError=true;
    }
    function teamMembers(x){const ids=new Set((x.assigned||[]).map(String));return people.filter(y=>ids.has(String(y.id)));}
    // Training triage uses only authorized report rows; missing/restricted data is never a low score.
@@ -14451,12 +14510,15 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    }
    function diagnosticAttention(x){
     const r=map.get(x.id);if(!r||diag.pending||diag.error||preview&&!scope.progress)return [];
-    const reasons=[];
+    const reasons=[],recent=currentCoaching?.get(String(x.id))?.topics||{};
+    const recovered=k=>{const t=recent[k];return t&&attentionRate(t.correct,t.total,5)>=70;};
     const add=(key,label,value,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab:'Diagnóstico',advice});};
-    add('diagnostico','Diagnóstico',attentionRate(r.score,total(r),5),'Revisar respuestas incorrectas del diagnóstico.');
+    const baseline=attentionRate(r.score,total(r),5),weak=ACADEMY_STAFF_CATEGORIES.filter(k=>{const c=academyChartCategory(r,k);return c&&attentionRate(c.hits,c.count,3)!==null&&attentionRate(c.hits,c.count,3)<60;});
+    const generalRecovered=weak.length?weak.every(recovered):ACADEMY_STAFF_CATEGORIES.filter(recovered).length>=3;
+    if(!generalRecovered)add('diagnostico','Diagnóstico',baseline,'Diagnóstico inicial pendiente de reforzar con evidencia posterior del mismo tema.');
     for(const k of ACADEMY_STAFF_CATEGORIES){
      const c=academyChartCategory(r,k);if(!c)continue;
-     add('cat:'+k,k,attentionRate(c.hits,c.count,3),k==='Venta'?'Practicar argumentos y beneficios con ejemplos de clientes.':'Reforzar '+k+' y revisar los errores de la evaluación.');
+     if(!recovered(k))add('cat:'+k,k,attentionRate(c.hits,c.count,3),k==='Venta'?'Practicar argumentos y beneficios con ejemplos de clientes.':'Reforzar '+k+' y revisar los errores de la evaluación.');
     }
     return reasons;
    }
@@ -14471,14 +14533,17 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const list=[];
     for(const x of people){
      if(x.active===false)continue;
-     const reasons=diagnosticAttention(x),id=String(x.id),c=cr.get(id),a=arena.get(id),v=sim.get(id);
+     const reasons=diagnosticAttention(x),id=String(x.id),c=cr.get(id),a=arena.get(id),v=sim.get(id),recent=currentCoaching?.get(id)?.metrics;
+     const latest=(source,min)=>{const m=recent?.[source];return m?attentionRate(m.correct,m.total,min):null;};
      const add=(key,label,value,tab,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab,advice});};
-     if(c)add('contrarreloj','Contrarreloj',attentionRate(c.correct,c.questions,5),'Partidas','Repetir ejercicios dirigidos a sus errores de Contrarreloj.');
-     if(a){
-      add('arena','Arena online',attentionRate(a.correct,a.total,5),'Arena','Revisar las preguntas falladas en Conquista.');
-      if(a.practice)add('arena','Arena contra IA',attentionRate(a.practice.correct,a.practice.total,5),'Arena','Revisar las preguntas falladas en la práctica contra IA.');
+     if(c||recent?.cr)add('contrarreloj','Contrarreloj',recent?latest('cr',5):attentionRate(c.correct,c.questions,5),'Partidas','Repetir ejercicios dirigidos a sus errores de Contrarreloj.');
+     if(a||recent?.human||recent?.bot){
+      add('arena','Arena online',recent?latest('human',5):attentionRate(a.correct,a.total,5),'Arena','Revisar las preguntas falladas en Conquista.');
+      if(a?.practice||recent?.bot)add('arena','Arena contra IA',recent?latest('bot',5):attentionRate(a.practice.correct,a.practice.total,5),'Arena','Revisar las preguntas falladas en la práctica contra IA.');
      }
-     if(v&&!practiceReport.pending&&!practiceReport.error)add('simulaciones','Simulaciones',Math.round(v.sum/v.n),'Simulaciones','Practicar casos de cliente y revisar la retroalimentación.');
+     if(recent){
+      for(const [key,label] of [['cliente_dificil','Cliente difícil'],['cliente_ia','Cliente IA'],['ai','Cliente IA']])if(recent[key])add('simulaciones',label,latest(key,100),'Simulaciones','Revisar las últimas prácticas de este modo y reforzar los errores.');
+     }else if(v&&!practiceReport.pending&&!practiceReport.error)add('simulaciones','Simulaciones',Math.round(v.sum/v.n),'Simulaciones','Practicar casos de cliente y revisar la retroalimentación.');
      if(!reasons.length)continue;
      reasons.sort((a,b)=>a.value-b.value||a.label.localeCompare(b.label,'es-MX'));
      list.push({person:x,reasons,lowest:reasons[0].value,severity:reasons[0].value<50?'high':'medium'});
@@ -14490,8 +14555,8 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    }
    function renderAttention(parent){
     const entries=attentionEntries(),high=entries.filter(x=>x.severity==='high').length,medium=entries.length-high;
-    const loading=diag.pending||practiceReport.pending||(!crBrief&&!briefErrors.cr)||(!arenaBrief&&!briefErrors.arena);
-    const incomplete=diag.error||practiceReport.error||briefErrors.cr||briefErrors.arena||preview&&!scope.progress;
+    const loading=diag.pending||practiceReport.pending||(!crBrief&&!briefErrors.cr)||(!arenaBrief&&!briefErrors.arena)||(!currentCoaching&&!coachingError);
+    const incomplete=diag.error||practiceReport.error||briefErrors.cr||briefErrors.arena||coachingError||preview&&!scope.progress;
     const heading=el('div','',parent);heading.className='am-attention-heading';
     el('h3','Promotores que necesitan atención',heading);
     const unknown=!entries.length&&(loading||incomplete);
@@ -14499,6 +14564,10 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     const totals=el('div','',parent);totals.className='am-attention-counts';
     for(const [label,count,band] of [['Prioridad alta',high,'high'],['Refuerzo',medium,'medium']]){
      const chip=el('span','',totals);chip.dataset.band=band;el('strong',unknown?'—':String(count),chip);el('span',label,chip);
+    }
+    if(currentCoaching){
+     const improved=[...currentCoaching.values()].filter(r=>Object.values(r.metrics||{}).some(v=>v.recovered===true)).length;
+     if(improved){const chip=el('span','',totals);chip.dataset.band='neutral';el('strong',String(improved),chip);el('span','Mejora confirmada',chip);}
     }
     if(!diag.pending&&!diag.error&&(!preview||scope.progress)){
      const missing=people.filter(x=>x.active!==false&&!map.has(x.id)).length;
@@ -14542,7 +14611,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     draw();
     const criteria=el('details','',parent);criteria.className='am-inline-fold am-attention-criteria';el('summary','Cómo se determina la prioridad',criteria);
-    el('p','Prioridad alta: menos de 50%; refuerzo: de 50% a 59%. Se requieren al menos 5 respuestas para diagnóstico general, Contrarreloj y Arena, 3 por categoría del diagnóstico o una simulación evaluada. El avance del Camino del Máster no equivale a una mala calificación. Los datos ausentes no cuentan como errores.',criteria).className='am-muted';
+    el('p','Prioridad alta: menos de 50%; refuerzo: de 50% a 59%. Se requieren al menos 5 respuestas para diagnóstico general, Contrarreloj y Arena, 3 por categoría del diagnóstico o una simulación evaluada. Se consideran las últimas tres prácticas por modalidad; dos resultados consecutivos de 70% o más acreditan recuperación. El diagnóstico inicial queda en el historial y una debilidad temática se levanta con evidencia posterior comparable de 70% o más. Terminar el Camino no sustituye una evaluación. Los datos ausentes no cuentan como errores.',criteria).className='am-muted';
    }
    function openStaffPriorities(){
     analyticsTab='diagnostico';goMaster('Pruebas');
@@ -14759,7 +14828,18 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       const assessed=sim.reduce((n,v)=>n+practiceAssessed(v),0),simAvg=assessed?Math.round(sim.reduce((n,v)=>n+Number(v.average||0)*practiceAssessed(v),0)/assessed):null;
       const needs=attentionEntries().find(e=>String(e.person.id)===String(x.id));
       if(needs){const focus=staffBlock(target,'Prioridad de reforzamiento','am-staff-priority-block');staffTag(focus,needs.severity==='high'?'Prioridad alta':'Refuerzo',needs.severity);const reasons=el('div','',focus);reasons.className='am-attention-reasons';for(const r of needs.reasons){const b=button(r.label+' '+r.value+'%',()=>{historyTab=r.tab;draw();},reasons);b.className='am-attention-metric';b.dataset.band=r.value<50?'high':'medium';}el('p',needs.reasons[0].advice,focus).className='am-attention-advice';}
-      const resume=staffBlock(target,'Resultados por actividad');
+      const snapshot=currentCoaching?.get(String(x.id));
+      if(snapshot){
+       const recentScores=staffBlock(target,'Evolución reciente');
+       const recentGrid=el('div','',recentScores);recentGrid.className='am-staff-metric-grid';
+       for(const [key,label,min] of [['cliente_dificil','Cliente difícil',100],['cliente_ia','Cliente IA',100],['cr','Contrarreloj',5],['human','Arena online',5],['bot','Arena contra IA',5]]){
+        const m=snapshot.metrics?.[key],n=m?attentionRate(m.correct,m.total,min):null;if(n===null)continue;
+        const card=el('div','',recentGrid);card.className='am-staff-metric-button';card.dataset.band=staffScoreBand(n);el('small',label,card);el('strong',n+'%',card);el('small',m.recovered?'Recuperación confirmada':Number(m.n)+' actividad(es) recientes',card);
+       }
+       if(!recentGrid.children.length)el('p','Aún sin evidencia reciente suficiente.',recentScores).className='am-muted';
+       if(Number(snapshot.bonus_xp)>0)el('p','⚡ '+Number(snapshot.bonus_xp)+' XP en recompensas verificadas',recentScores).className='am-muted';
+      }
+      const resume=staffBlock(target,'Resultados por actividad');el('p','Historial acumulado; la prioridad utiliza la evolución reciente.',resume).className='am-muted';
       const metrics=el('div','',resume);metrics.className='am-mini-stats';
       for(const [label,v,foot,tab,color] of [['Diagnóstico',r?pct(r)+'%':'—',r?bankLabel(r)+' · '+level(r):'Sin evaluación','Diagnóstico',scoreColor(r?pct(r):null)],['Contrarreloj',crPct==null?'—':crPct+'%',c?c.rounds+' partidas · 30 días':crBrief?'Sin partidas':briefErrors.cr?'No disponible':'Consultando…','Partidas',scoreColor(crPct)],['Camino del Máster',eng?.started_at?(eng.steps||0)+'/20':q&&Number(q.accepted)>0?'Hist.':'—',eng?.started_at?'Misiones completadas':q&&Number(q.accepted)>0?q.accepted+' retos anteriores':'Sin iniciar','Retos',accent],['Arena',ar&&Number(ar.total)>0?Math.round(100*Number(ar.correct||0)/Number(ar.total))+'%':'—',ar?.played!=null?ar.played+' online · '+(ar.practice?.played||0)+' IA':'Sin partidas disponibles','Arena',accent],['Simulaciones',simAvg==null?'—':simAvg+'/100',sim.length?practiceSum(sim,'attempts')+' intentos':'Sin intentos evaluados','Simulaciones',scoreColor(simAvg)]]){
        const tile=button('',()=>{historyTab=tab;draw();},metrics);tile.className='am-mini-stat am-mini-stat-button';el('small',label,tile);el('strong',v,tile).style.color=color;el('small',foot,tile);
@@ -14785,7 +14865,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      if(historyTab==='Simulaciones'){practiceDetail(x,target);return;}
      if(historyTab==='Actividad'){
       const grid=el('div','',target);grid.className='am-flat-metrics';
-      for(const [label,value] of [['XP',x.xp??'No disponible'],['Cursos',Array.isArray(x.courses)?x.courses.length:'No disponible']]){const m=el('div','',grid);m.className='am-flat-metric';el('small',label,m);el('strong',String(value),m);}
+      for(const [label,value] of [['XP',x.xp==null?'No disponible':Number(x.xp)+(Number(currentCoaching?.get(String(x.id))?.bonus_xp)||0)],['Cursos',Array.isArray(x.courses)?x.courses.length:'No disponible']]){const m=el('div','',grid);m.className='am-flat-metric';el('small',label,m);el('strong',String(value),m);}
       el('p','Última actividad: '+(x.last_active??'No disponible'),target).className='am-muted';el('p','Para medir evolución se requiere una segunda evaluación comparable.',target).className='am-muted';return;
      }
      if(!r){el('p',diagnosticLabel(r),target).className='am-muted';return;}
