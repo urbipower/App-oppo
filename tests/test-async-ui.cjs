@@ -12,10 +12,11 @@ class El{
  querySelector(sel){return this.querySelectorAll(sel)[0]||null}
 }
 const body=new El('body'),doc={body,documentElement:new El('html'),hidden:false,createElement:t=>new El(t),createTextNode:s=>s,getElementById:id=>body.querySelector('#'+id),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s),addEventListener(){},removeEventListener(){}};
-let room,rows=[],calls=[],target,store=new Map();const stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+let room,rows=[],calls=[],target,matchmakingTest=false,matchmakingRace=false,store=new Map();const stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
 const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,{p_action:a,p_args:args}={})=>{
  calls.push({name,a,args});
  if(name==='academy_arena_online_access')return {data:true,error:null};
+ if(name==='academy_reward_summary')return {data:{total:500,journey:500,arena_bot:0,arena_human:0,award:0},error:null};
  if(name==='academy_arena_challenge_api'){
   if(a==='directory')return {data:[
    {id:'rival',name:'Rival Águila',online:false,role:'promoter',ollie:'rana'},
@@ -29,6 +30,8 @@ const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subsc
   if(a==='inbox')return {data:rows,error:null};
  }
  if(name==='academy_arena_online_api'){
+  if(matchmakingTest&&a==='matchmake')return {data:{status:'waiting',id:'queue'},error:null};
+  if(matchmakingTest&&a==='cancel_matchmaking')return {data:matchmakingRace?{status:'playing',id:'human-match'}:{status:'cancelled'},error:null};
   if(a==='list')return {data:{rooms:[{...room,mine:true,awaiting_you:room.turn===0,p1:'Yo',p2:'Rival'}]},error:null};
   if(a==='target')room.attempt={i:args.target,need:1,done:0,q:{category:'ColorOS',q:'Pregunta de territorio',opts:['A','B','C','D'],token:'t1'}};
   if(a==='answer'){room.attempt=null;room.turn=1;room.turn_serial++;room.owners[target]=0;room.stats={total:1,correct:1};}
@@ -55,5 +58,17 @@ function has(t){return flatten().some(e=>e.isConnected&&e.textContent.includes(t
  const sel=flatten().find(e=>e.attributes['aria-label']==='Elegir territorio');sel.value=String(target);sel.onchange();btn('Conquistar').onclick();await flush();assert(has('Pregunta de territorio'));btn('A').onclick();await flush();assert(has('Turno de Rival'));assert(!btn('Conquistar'));btn('Volver a mis partidas').onclick();await flush();assert(has('Turno del rival'));
  room.turn=0;room.duel={i:target,attacker:1,defender:0,round:1,need:1,score:[0,0],phase:'await_open',submitted:false};ctx.demo=room;run("arenaOnlineOpenRoom(demo.id,demo)");assert(btn('Responder más tarde'));assert(!has('Pregunta de disputa'));btn('Responder').onclick();await flush();assert(has('Pregunta de disputa'));
  run("academyArenaClose();arenaChallengeStop();arenaChallengePollKey=arenaOnlineKey()");rows=[{id:'challenge',async:true,direction:'received',status:'accepted',room_status:'playing',awaiting_you:true,turn_serial:3,turn_deadline:room.turn_deadline,name:'Rival',map:room.map,mode:room.mode,created_at:new Date().toISOString(),room_id:room.id}];await run("arenaChallengePoll(true)");assert(has('Turno pendiente contra Rival'));assert(run("arenaChallengeAlerts(arenaChallengeRows).length")===1);assert.notEqual(run("arenaChallengeSignature(arenaChallengeRows[0])"),run("arenaChallengeSignature({...arenaChallengeRows[0],turn_serial:4})"));
- run("academyArenaOverlay=arenaEl('section',null,document.body)");room.async=false;room.duel=null;room.ends_at=Date.now()+600000;ctx.demo=room;run("arenaOnlineOpenRoom(demo.id,demo)");assert(!has('CONQUISTA POR TURNOS'));assert(btn('Abandonar partida'));console.log('PASS: avatar rival picker, search, presence, self/master exclusion, selection, async create, capture, saved turn, resume, pending notice, live room rendering (simulated DOM/RPC).');
+ run("academyArenaOverlay=arenaEl('section',null,document.body)");room.async=false;room.duel=null;room.ends_at=Date.now()+600000;ctx.demo=room;run("arenaOnlineOpenRoom(demo.id,demo)");assert(!has('CONQUISTA POR TURNOS'));assert(btn('Abandonar partida'));// Reward XP is displayed once without ever inflating the legacy synced XP field.
+ const base=run('state.user.xp');await run('academyRefreshRewards()');await run('academyRefreshRewards()');
+ assert.equal(run('academyTotalXp(state.user)'),base+500);assert.equal(run('state.user.xp'),base);
+ // Exercise the actual matchmaking poll using a deterministic clock and timer.
+ let tick,clock=1000;ctx.Date=class extends Date{static now(){return clock;}};
+ ctx.setInterval=fn=>{tick=fn;return 7;};
+ matchmakingTest=true;run("academyArenaCap=academyArenaKey();arenaSetup=(mode,bots)=>{globalThis.testBotMode=mode;globalThis.testBotProfiles=bots};arenaOnlineOpenRoom=(id)=>{globalThis.testHuman=id};arenaMatchmakingScreen('territory')");
+ btn('Buscar partida').onclick();await flush();assert.equal(ctx.testBotMode,undefined);
+ clock+=16000;tick();await flush();await flush();assert.equal(ctx.testBotMode,'territory');assert.equal(ctx.testBotProfiles,true);assert.ok(calls.some(c=>c.a==='cancel_matchmaking'));
+ // If a real rival joined during cancellation, the real room wins over a bot.
+ ctx.testBotMode=undefined;matchmakingRace=true;run("arenaMatchmakingScreen('flag')");btn('Buscar partida').onclick();await flush();clock+=16000;tick();await flush();await flush();
+ assert.equal(ctx.testHuman,'human-match');assert.equal(ctx.testBotMode,undefined);
+ console.log('PASS: avatar rival picker, search, presence, self/master exclusion, selection, async create, capture, saved turn, resume, pending notice, live room rendering (simulated DOM/RPC).');
 })().catch(e=>{console.error(e);process.exit(1)});
