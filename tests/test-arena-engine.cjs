@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const source=fs.readFileSync('academy-v1652.js','utf8');
 const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
 let uid='synthetic-A',epoch=1,offline=false,fail=false,delay=null,calls=[],local=new Map(),remote=new Map(),now=0;
-const context={console,Math,Map,Set,navigator:{get onLine(){return !offline;}},safeStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,String(v))},academyArenaUser:()=>uid,academyArenaKey:()=>epoch+':'+uid,academyArenaFlush:async()=>{},withTimeout:p=>p,setTimeout:()=>++now,clearTimeout(){},academyPathRpc:async(name,args)=>{
+const context={console,Math,Map,Set,navigator:{get onLine(){return !offline;}},safeStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,String(v))},academyMasterTrialActive:()=>false,academyArenaUser:()=>uid,academyArenaKey:()=>epoch+':'+uid,academyArenaFlush:async()=>{},withTimeout:p=>p,setTimeout:()=>++now,clearTimeout(){},academyPathRpc:async(name,args)=>{
  assert.equal(name,'academy_arena_practice_sync_v1');assert.equal(args.p_owner,uid);assert.ok(args.p_seen.length<=100);calls.push({uid,args});
  if(delay){const hold=delay;delay=null;await hold;}
  if(fail)throw Error('Mock network error');
