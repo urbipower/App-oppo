@@ -17,7 +17,7 @@ const destinations=[];
 const context={state:{mainTab:'home',learnTab:'coloros',practiceTab:'client'},academyClientPickerState:false,practiceNow:()=>0,practiceClockLast:0,
  document:{getElementById:id=>views.find(v=>v.id===id)||null,querySelectorAll:s=>s==='.view-section'?views:buttons.filter(b=>b.className.includes('main-nav-btn')),querySelector:s=>s.includes('ollie')?buttons[2]:null},
  shouldFlashChallenge:()=>false,
- renderHomeSection:()=>destinations.push('home'),setLearnTab:t=>destinations.push('learn:'+t),renderOllieView:()=>destinations.push('ollie'),setPracticeTab:t=>destinations.push('practice:'+t),renderProfileSection:()=>destinations.push('profile'),academyRefreshOwnIdentity:()=>Promise.resolve(),academyRefreshOpWallet:()=>Promise.resolve()
+ renderHomeSection:()=>destinations.push('home'),setLearnTab:t=>destinations.push('learn:'+t),renderOllieView:()=>destinations.push('ollie'),setPracticeTab:t=>destinations.push('practice:'+t),renderProfileSection:()=>destinations.push('profile'),academyRefreshOwnIdentity:()=>Promise.resolve(),academyRefreshOpWallet:()=>Promise.resolve(),academyRefreshRewards:()=>Promise.resolve()
 };
 for(const n of ['academyColorDemoStop','academyCompetitionStopMotion','retoCloseResultDialog','academyBackCapture','closeAcademyClientPicker','stopRetoVibration','stopClientVoiceDictation','stopAiDuelVoiceDictation','updateChallengeFlashOverlay'])context[n]=()=>{};
 vm.createContext(context);
