@@ -12314,7 +12314,7 @@ function arenaRanking(period){
  const loading=arenaLabel(shell,'Consultando resultados reales…');void academyPathRpc('academy_arena_rank',{p_period:period}).then(data=>{if(!shell.isConnected||request!==academyArenaRankRequest||!arenaAnyAllowed())return;loading.remove();if(!Array.isArray(data?.rows))throw Error('Resultados inválidos');arenaRankRows(shell,data);}).catch(()=>{if(shell.isConnected&&request===academyArenaRankRequest){loading.textContent='No se pudo consultar la clasificación. Necesitas conexión.';arenaButton(shell,'Reintentar',()=>arenaRanking(period));}});
 }
 function arenaRankRows(shell,data){
- const rows=data.rows,own=rows.find(x=>x.own),number=n=>Number(n||0).toLocaleString('es-MX'),profile=r=>({master:'Máster',supervisor:'Supervisor',promoter:'Promotor'}[r.role]||'Participante'),metadata=r=>[profile(r),r.region,r.chain,r.coverage==null?'':r.coverage+'/6 fuentes'].filter(Boolean).join(' · ');
+ const rows=data.rows,own=rows.find(x=>x.own),number=n=>Number(n||0).toLocaleString('es-MX'),metadata=r=>[r.region,r.chain,r.coverage==null?'':r.coverage+'/6 fuentes'].filter(Boolean).join(' · ');
  const hero=arenaEl('section',null,shell,'ara-rank-hero'),trophy=arenaEl('img',null,hero,'ara-rank-hero-art');trophy.src=ARENA_MENU_ART.ranking;trophy.alt='';
  const personal=arenaEl('div',null,hero,'ara-rank-personal');arenaEl('h3','Tu posición',personal,'ara-rank-eyebrow');arenaEl('strong',own?.position?'#'+own.position:'—',personal,'ara-rank-own-place');arenaEl('p',own?.position?number(own.points)+' / 1,000 pts':'Sin resultados comparables',personal,'ara-rank-own-points');
  const progress=arenaEl('div',null,personal,'ara-rank-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Puntuación de Academy');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','1000');progress.setAttribute('aria-valuenow',String(Math.max(0,Math.min(1000,Number(own?.points)||0))));arenaEl('i',null,progress).style.width=Math.max(0,Math.min(100,(Number(own?.points)||0)/10))+'%';
@@ -12323,13 +12323,12 @@ function arenaRankRows(shell,data){
  const local=arenaReadLocal();if(local.length)arenaLabel(notes,'Práctica contra IA · '+local.length+' partidas en este dispositivo · mejor puntuación '+Math.max(0,...local.map(x=>Number(x.data?.points)||0))+' pts (no suma al ranking).');
  const leaders=arenaEl('section',null,shell,'ara-rank-leaders');
  const filters=arenaEl('div',null,shell,'ara-rank-filters'),find=arenaEl('input',null,filters,'ara-search');find.type='search';find.placeholder='Buscar participante';find.setAttribute('aria-label','Buscar por nombre, cadena o región');
- const role=arenaEl('select',null,filters,'ara-select');role.setAttribute('aria-label','Filtrar por perfil');for(const [v,n] of [['all','Todos los perfiles'],['promoter','Promotores'],['supervisor','Supervisores'],['master','Máster']]){const o=arenaEl('option',n,role);o.value=v;}role.value='all';
  const table=arenaEl('section',null,shell,'ara-rank-table'),list=arenaEl('div',null,table,'ara-rank-table-list'),nav=arenaEl('div',null,shell,'ara-row ara-rank-nav');let page=0,expanded=null,podiumExpanded=null;
  const detail=(r,host)=>{const d=arenaEl('div',null,host,'ara-rank-details');for(const [label,v,summary] of [['Cliente difícil',r.difficult,r.difficult?r.difficult.wins+'/'+r.difficult.n+' cierres · '+r.difficult.grade+'/100 calif.':''],['Cliente IA',r.ai,r.ai?r.ai.wins+'/'+r.ai.n+' cierres · '+r.ai.grade+'/100 calif.':''],['Contrarreloj',r.cr,r.cr?r.cr.correct+'/'+r.cr.total+' aciertos · '+r.cr.n+' partidas':''],['Diagnóstico',r.diagnostic,r.diagnostic?r.diagnostic.correct+'/'+r.diagnostic.total+' aciertos':''],['Camino del Máster',r.path,r.path?r.path.completed+'/'+r.path.n+' completados':''],['Arena online',r.arena,r.arena?r.arena.correct+'/'+r.arena.total+' aciertos · '+r.arena.n+' partidas':'']]){const c=arenaEl('div',null,d,'ara-metric');arenaEl('strong',label,c);arenaEl('b',v?String(v.value)+'%':'—',c);arenaEl('small',v?summary:'Sin registro',c);}};
  const top=rows.filter(r=>Number(r.position)>0&&r.points!==null).sort((a,b)=>a.position-b.position).slice(0,3);
  let podiumPlayed=false;
  function renderPodium(){
-  leaders.replaceChildren();const show=top.length===3&&!find.value.trim()&&role.value==='all';leaders.hidden=!show;if(!show)return;
+  leaders.replaceChildren();const show=top.length===3&&!find.value.trim();leaders.hidden=!show;if(!show)return;
   arenaEl('h3','Podio',leaders,'ara-rank-section-title');const podium=arenaEl('div',null,leaders,'ara-rank-podium'),detailHost=arenaEl('div',null,leaders,'ara-rank-podium-detail');
   podium.style.setProperty('--arena-podium-art','url("'+ARENA_COLOSSEUM_ART+'")');
   if(!podiumPlayed){podium.classList.add('ara-podium-intro');podiumPlayed=true;}
@@ -12346,13 +12345,13 @@ function arenaRankRows(shell,data){
   const r=top.find(x=>x.id===podiumExpanded);if(r){arenaEl('strong',r.name,detailHost,'ara-rank-detail-name');arenaLabel(detailHost,metadata(r));detail(r,detailHost);}
  }
  function draw(){
-  const f=find.value.trim().toLocaleLowerCase('es-MX'),filtered=rows.filter(r=>(role.value==='all'||r.role===role.value)&&[r.name,r.region,r.chain].some(s=>String(s).toLocaleLowerCase('es-MX').includes(f))),showPodium=top.length===3&&!f&&role.value==='all',entries=showPodium?filtered.filter(r=>!top.some(x=>x.id===r.id)):filtered;
+  const f=find.value.trim().toLocaleLowerCase('es-MX'),filtered=rows.filter(r=>[r.name,r.region,r.chain].some(s=>String(s).toLocaleLowerCase('es-MX').includes(f))),showPodium=top.length===3&&!f,entries=showPodium?filtered.filter(r=>!top.some(x=>x.id===r.id)):filtered;
   const max=Math.max(0,Math.ceil(entries.length/15)-1);page=Math.min(page,max);list.replaceChildren();nav.replaceChildren();renderPodium();table.hidden=!entries.length&&showPodium;
   if(entries.length){const head=arenaEl('div',null,list,'ara-rank-table-head');arenaEl('span','Pos.',head);arenaEl('span','Participante',head);arenaEl('span','Puntos',head);}
   for(const r of entries.slice(page*15,page*15+15)){const row=arenaEl('div',null,list,'ara-rank-item'),b=arenaEl('button',null,row,'ara-rankrow'+(r.own?' own':''));b.type='button';b.setAttribute('aria-expanded',String(expanded===r.id));arenaEl('span',r.position?'#'+r.position:'—',b,'pos');const copy=arenaEl('div',null,b);arenaEl('span',r.name+(r.own?' · Tú':''),copy,'name');arenaEl('span',metadata(r),copy,'meta');const score=arenaEl('div',null,b,'ara-rank-score');arenaEl('span',r.points===null?'—':number(r.points),score,'points');arenaEl('small',r.points===null?'Sin datos':'pts',score);if(r.detail_allowed){b.onclick=()=>{expanded=expanded===r.id?null:r.id;draw();};if(expanded===r.id)detail(r,row);}else{b.removeAttribute('aria-expanded');b.setAttribute('aria-disabled','true');b.tabIndex=-1;}}
   if(!filtered.length)arenaLabel(list,'Sin coincidencias.');if(max>0){const prev=arenaButton(nav,'Anterior',()=>{page--;draw();});prev.disabled=page===0;arenaEl('span',(page+1)+'/'+(max+1),nav,'ara-caption');const next=arenaButton(nav,'Siguiente',()=>{page++;draw();});next.disabled=page===max;}
  }
- find.oninput=()=>{page=0;expanded=null;podiumExpanded=null;draw();};role.onchange=()=>{page=0;expanded=null;podiumExpanded=null;draw();};draw();
+ find.oninput=()=>{page=0;expanded=null;podiumExpanded=null;draw();};draw();
 }
 
 async function arenaHistory(){
