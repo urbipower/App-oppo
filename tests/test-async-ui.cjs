@@ -89,5 +89,13 @@ function has(t){return flatten().some(e=>e.isConnected&&e.textContent.includes(t
  assert.ok(has('Camino del Máster'));assert.ok(has('500 OP'));assert.ok(has('100 OP'));assert.ok(has('30 OP'));assert.ok(has('383 OP'));
  btn('Rendimiento').onclick();await flush();assert.ok(has('650 / 1,000 pts'));assert.ok(btn('Este mes'));
  btn('OP acumulados').onclick();await flush();assert.ok(has('1,013 OP acumulados'));assert.ok(!btn('Este mes'));
+ // Master is a local test participant only, while retaining admin viewing.
+ run("academyVerifiedAccess={...academyVerifiedAccess,role:'master'};academyArenaCap=academyArenaKey();arenaOnlineCap=arenaOnlineKey();academyArenaGame=null;academyArenaSaved=false;arenaMenu()");
+ assert.ok(has('Modo Máster'));assert.ok(btn('Observar partidas reales'));assert.ok(!btn('Buscar partida'));
+ const before=calls.length;run("academyArenaGame={result:'victory',snapshot:()=>({result:'victory',points:100})};academyArenaGameId='synthetic-master-match';arenaCommitResult()");
+ assert.ok(run("arenaReadLocal().some(x=>x.id==='synthetic-master-match'&&x.synced)"));
+ await run('academyArenaFlush()');await run('arenaPracticeSync(false)');await run('arenaChallengeStart()');
+ assert.equal(calls.slice(before).filter(c=>['academy_arena_save','academy_arena_practice_sync_v1','academy_reward_summary','academy_arena_challenge_api'].includes(c.name)).length,0);
+ run('arenaRanking()');await flush();assert.ok(has('Vista de Máster'));assert.ok(has('Sin posición'));assert.ok(has('fuera del podio'));
  console.log('PASS: avatar rival picker, search, presence, self/master exclusion, selection, async create, capture, saved turn, resume, pending notice, live room rendering (simulated DOM/RPC).');
 })().catch(e=>{console.error(e);process.exit(1)});
