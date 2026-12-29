@@ -94,7 +94,7 @@
   const metric=METRICS.find(([k])=>k===filters.metric)?.[1]||'Diagnóstico general',filterBand=BANDS.find(([k])=>k===filters.band)?.[1]||'Todos';
   const who=r=>[r.person.id,plain(r.person.name||r.person.email),plain(r.person.employee_id),plain(r.person.region),plain(r.person.chain),plain(r.person.store),snapshot.role==='master'?(r.owner?.name||'Sin asignar'):'Mi equipo'];
   const identity=['ID cuenta','Nombre completo','ID empleado','Región','Cadena','Tienda','Supervisor'];
-  const generalHeader=[...identity,'Correo registrado','Tipo de promotor','XP','Cursos completados','Última actividad','Diagnóstico %','Color diagnóstico','Nivel diagnóstico',...CATEGORIES.map(k=>k+' %'),'Contrarreloj % (30 días)','Camino completado %','Simulación %','Arena online %','Prioridad de refuerzo'];
+  const generalHeader=[...identity,'Correo registrado','Tipo de promotor','OP históricos','Cursos completados','Última actividad','Diagnóstico %','Color diagnóstico','Nivel diagnóstico',...CATEGORIES.map(k=>k+' %'),'Contrarreloj % (30 días)','Camino completado %','Simulación %','Arena online %','Prioridad de refuerzo'];
   const summary=[generalHeader,...rows.map(r=>[...who(r),plain(r.person.email),plain(r.person.promoter_type),count(r.person.xp),Array.isArray(r.person.courses)?r.person.courses.length:null,plain(r.person.last_active),metricCell(r.scores.general),colorCell(r.scores.general),diagnosticLevel(r.diag),...CATEGORIES.map(k=>metricCell(r.categories[k].score)),...['cr','engine','practice','arena'].map(k=>metricCell(r.scores[k])),r.scores.general===null?'Sin diagnóstico':r.priority?'Sí':'No'])];
   const diagnostic=[[...identity,'Banco','Fecha de evaluación','Aciertos','Total','Diagnóstico %','Color','Nivel',...CATEGORIES.flatMap(k=>[k+' aciertos',k+' total',k+' %',k+' color']),'Estado'],
    ...rows.map(r=>[...who(r),r.diag?(count(r.diag.bank_version)===2?'Aplicado':count(r.diag.bank_version)===1?'Original':'No especificado'):'',textDate(r.diag?.finished),count(r.diag?.score),count(r.diag?.total),metricCell(r.scores.general),colorCell(r.scores.general),diagnosticLevel(r.diag),...CATEGORIES.flatMap(k=>{const c=r.categories[k];return [c.correct,c.total,metricCell(c.score),colorCell(c.score)];}),stateLabel(snapshot,'diag',!!r.diag)])];
@@ -216,3 +216,4 @@
  const api={CATEGORIES,METRICS,BANDS,MIME,band,fraction,loadSnapshot,selectRows,workbookSheets,createWorkbook,mount};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyReports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
+
