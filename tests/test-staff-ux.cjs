@@ -4,7 +4,8 @@ const lighting=html.match(/<style id="academy-action-lighting">([\s\S]*?)<\/styl
 assert.match(lighting,/body :where\(\.academy-main-nav\) :is\(button,\[role="button"\],input:is\(/);assert.doesNotMatch(lighting,/#view-home/);assert.doesNotMatch(lighting,/body :is\(button/);assert.doesNotMatch(lighting,/select,summary,a\[href\]/);
 assert.match(lighting,/:not\(:disabled,\[aria-disabled="true"\]/);assert.match(lighting,/--academy-action-pressed/);assert.match(lighting,/\.academy-main-nav \[data-mainnav\]/);assert.match(lighting,/html\.dark\s*\{/);assert.match(lighting,/prefers-reduced-motion/);
 assert.match(staff,/min-height:44px!important/);assert.match(staff,/data-role="supervisor"\] \.am-nav/);assert.match(staff,/z-index:12001!important/);assert.match(html,/id="toastMsg" role="status"/);
-for(const css of [lighting,staff]){assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);assert.equal((css.match(/\(/g)||[]).length,(css.match(/\)/g)||[]).length);}
+const layout=html.match(/<style id="academy-staff-dashboard-layout">([\s\S]*?)<\/style>/)[1];assert.match(layout,/min-width:700px/);assert.match(layout,/repeat\(4,minmax\(0,1fr\)\)/);
+for(const css of [lighting,staff,layout]){assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);assert.equal((css.match(/\(/g)||[]).length,(css.match(/\)/g)||[]).length);}
 let doc;
 class El{
  constructor(tag='div'){this.tagName=tag;this.children=[];this.style={setProperty(k,v){this[k]=v;}};this.dataset={};this.attributes={};this.className='';this.classList={add:(...cs)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...cs])].join(' ');},remove:(...cs)=>{this.className=this.className.split(' ').filter(c=>!cs.includes(c)).join(' ');},contains:c=>this.className.split(' ').includes(c),toggle:(c,on)=>{(on??!this.classList.contains(c))?this.classList.add(c):this.classList.remove(c)}};this.hidden=false;this.disabled=false;this.connected=true;this.value='';this._text='';this.scrollTop=0;this.open=false;}
@@ -43,8 +44,22 @@ const flush=()=>new Promise(r=>setTimeout(r,15));
 const panel=()=>doc.getElementById('academyAdmin');
 async function login(r){role=r;run("state.user=defaultUserData({name:'Test',store:'Demo',email:'test@example.invalid',starterOllie:'rana'});academyEpoch++;academyVerifiedAccess={id:'leader',email:state.user.email,epoch:academyEpoch,role:"+JSON.stringify(r)+"}");await run("academyPanel("+JSON.stringify(r)+")");await flush();}
 const byKey=(p,key)=>p.querySelector('[data-staff-focus-key="'+key+'"]');
+function checkLayout(p){
+ const root=p.querySelector('.am-body'),children=root.children;
+ const ordered=['am-dashboard-overview','am-dashboard-attention','am-dashboard-charts','am-dashboard-workbench'];
+ const indices=ordered.map(c=>children.findIndex(x=>x.classList.contains(c)));
+ assert.ok(indices.every((n,i)=>n>=0&&(!i||n>indices[i-1])));
+ assert.equal(p.querySelector('.am-dashboard-overview').querySelectorAll('.am-mini-stat').length,4);
+ const tiles=p.querySelector('.am-dashboard-modules').querySelectorAll('.am-summary-tile');
+ assert.equal(tiles.length,5);
+ assert.deepEqual(tiles.map(x=>x.querySelector('strong').textContent).sort(),['Arena','Camino del Máster','Contrarreloj','Diagnóstico','Simulaciones'].sort());
+ assert.ok(tiles.every(x=>x.getAttribute('aria-label')&&x.querySelector('.am-summary-info')));
+ assert.ok(p.querySelector('.am-dashboard-workbench').contains(p.querySelector('.am-team-summary-section')));
+ const chart=p.querySelector('.am-dashboard-charts');assert.equal(chart.querySelectorAll('.am-visual-card').length,2);
+}
+
 (async()=>{
- await login('master');let p=panel();assert.equal(p.dataset.role,'master');
+ await login('master');let p=panel();assert.equal(p.dataset.role,'master');checkLayout(p);
  assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,4);
  assert.match(byKey(p,'reinforcement').textContent,/2 promotores con prioridad/);
  assert.match(byKey(p,'assignment').textContent,/1 sin equipo/);
@@ -54,9 +69,9 @@ const byKey=(p,key)=>p.querySelector('[data-staff-focus-key="'+key+'"]');
  assert.equal(run("academyChartActivity([{last_active:'2026-12-28'},{last_active:'2026-12-10'},{last_active:'2026-11-01'},{last_active:'2026-12-31'},{last_active:null}],new Date('2026-12-28T16:00:00Z')).within"),2);
  assert.equal(run("academyChartCategory({categories:{Venta:{correct:0,total:4}}},'Venta').hits"),0);
  assert.equal(run("academyChartCategory({categories:{Venta:{correct:null,total:4}}},'Venta')"),null);
- byKey(p,'reinforcement').focus();byKey(p,'reinforcement').onclick();let fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.equal(p.querySelector('.am-nav').querySelector('[aria-current=page]').getAttribute('aria-label'),'Resultados');assert.equal(doc.activeElement,fold.querySelector('summary'));assert.match(fold.textContent,/Promotor externo bajo/i);assert.match(p.querySelector('.am-visual-heatmap').textContent,/Promotor externo bajo/i);
- await login('supervisor');p=panel();assert.equal(p.dataset.role,'supervisor');assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,3);
- assert.match(byKey(p,'reinforcement').textContent,/1 promotor con prioridad/);assert.match(byKey(p,'assignment').textContent,/Asignar a mi grupo/);assert.doesNotMatch(p.textContent,/Promotor externo bajo/i);assert.doesNotMatch(p.textContent,/Gestionar supervisor/);assert.equal(p.querySelector('.am-body').children.findIndex(e=>e.className==='am-staff-quick')<p.querySelector('.am-body').children.findIndex(e=>e.className==='am-team-summary-section'),true);
+ byKey(p,'reinforcement').focus();byKey(p,'reinforcement').onclick();let fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.equal(p.querySelector('.am-nav').querySelector('[aria-current=page]').getAttribute('aria-label'),'Resultados');assert.equal(doc.activeElement,fold.querySelector('summary'));assert.match(fold.textContent,/Promotor externo bajo/i);assert.match(p.querySelector('.am-visual-heatmap').textContent,/Promotor externo bajo/i);assert.ok(p.querySelector('.am-diagnostic-charts').contains(p.querySelector('.am-diagnostic-level')));assert.ok(p.querySelector('.am-diagnostic-top').contains(fold));
+ await login('supervisor');p=panel();assert.equal(p.dataset.role,'supervisor');checkLayout(p);assert.equal(p.querySelector('.am-nav').querySelectorAll('button').length,3);
+ assert.match(byKey(p,'reinforcement').textContent,/1 promotor con prioridad/);assert.match(byKey(p,'assignment').textContent,/Asignar a mi grupo/);assert.doesNotMatch(p.textContent,/Promotor externo bajo/i);assert.doesNotMatch(p.textContent,/Gestionar supervisor/);assert.ok(p.querySelector('.am-dashboard-attention').contains(byKey(p,'reinforcement')));assert.ok(p.querySelector('.am-dashboard-workbench').contains(p.querySelector('.am-team-summary-section')));
  assert.equal(p.querySelector('.am-visual-headline').querySelector('strong').textContent,'1');
  byKey(p,'reinforcement').onclick();fold=p.querySelector('[data-academy-priority]');assert.ok(fold.open);assert.match(fold.textContent,/Promotor grupo bajo/i);assert.doesNotMatch(fold.textContent,/Promotor externo bajo/i);assert.doesNotMatch(p.querySelector('.am-visual-heatmap').textContent,/Promotor externo bajo/i);
  // Pending report resolves while the user is inspecting the fold: preserve the open state and focus.
