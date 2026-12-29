@@ -7,7 +7,7 @@ const light=html.match(/<style id="academy-action-lighting">([\s\S]*?)<\/style>/
 assert.ok(light.includes('rgba(255,255,255,.52)'),'Original light reflection retained');
 assert.ok(light.includes('rgba(255,255,255,.25)'),'Original dark reflection retained');
 assert.ok(!light.includes('rgba(116,255,170,.76)'),'No green button shadow');
-assert.ok(html.includes('academy-report-export.js?v=1'),'Excel module kept');
+assert.ok(/academy-report-export\.js\?v=\d+/.test(html),'Excel module kept');
 function harness({reduced=false,background=false}={}){
  let now=0,id=0;
  const queued=new Map(),intervals=[];
