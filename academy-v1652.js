@@ -5717,9 +5717,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
   }
   function academyPaintRewardTotals(){
    updateHeaderUI();
-   for(const node of document.querySelectorAll('[data-academy-xp-total]'))node.textContent='⚡ '+academyOpFormat(academyTotalXp(state.user))+' OP históricos';
-   const t=academyRewardTotals.get(String(academyVerifiedAccess?.id));
-   for(const node of document.querySelectorAll('[data-op-journey]'))node.textContent=t?.journey!=null?'Camino del Máster: '+academyOpFormat(t.journey)+' OP acreditados':'Recompensas pendientes de sincronizar';
+   for(const node of document.querySelectorAll('[data-academy-xp-total]'))node.textContent='⚡ '+academyOpFormat(academyTotalXp(state.user))+' OP';
   }
   const academyOpFormat=n=>Number(n).toLocaleString('es-MX');
   function academyOpCurrent(){return academyOpWallet?.key===arenaOnlineKey()?academyOpWallet:null;}
@@ -12966,25 +12964,23 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const earnedDeviceMedalsCount = deviceMedals.filter((m) => m.unlocked).length;
 
    el.innerHTML = `
-    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-     <div class="flex items-center gap-4">
-      <div class="p-2 rounded-3xl bg-emerald-500/10 border border-emerald-500/20">
-       ${buildOllieAvatarSVG(activeOllie.id, 78)}
+    <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col items-stretch gap-4">
+     <div class="academy-profile-identity" style="display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:14px;width:100%">
+      <div class="academy-profile-ollie rounded-3xl bg-emerald-500/10 border border-emerald-500/20" style="display:grid;place-items:center;width:86px;height:86px;box-sizing:border-box;flex-shrink:0;overflow:hidden">
+       ${buildOllieAvatarSVG(activeOllie.id, 82)}
       </div>
-      <div>
+      <div class="min-w-0 break-words">
        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#00A859] text-[10px] font-extrabold">${u.isGuest ? 'Cuenta Invitado' : masterTrial?'Cuenta máster':staffRole==='supervisor'?'Cuenta supervisor':'Asesor Certificado OPPO MX'}</span>
        <h2 class="text-xl font-black mt-0.5">${esc(u.name)}</h2>
        <p class="text-xs text-slate-500 dark:text-slate-400">${esc(u.store)}</p>
        <div class="flex flex-wrap gap-2 mt-2 text-xs font-extrabold">
         <span class="px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300">🔥 Racha: ${u.streakDays || 1} días</span>
-        <span data-academy-xp-total class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">⚡ ${academyTotalXp(u).toLocaleString('es-MX')} OP históricos</span>
-        ${!u.isGuest?'<span data-op-journey class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">'+(academyRewardXp(u)&&academyRewardTotals.get(String(academyVerifiedAccess?.id))?.journey!=null?'Camino del Máster: '+academyOpFormat(academyRewardTotals.get(String(academyVerifiedAccess.id)).journey)+' OP acreditados':'Recompensas pendientes de sincronizar')+'</span>':''}
-        ${!u.isGuest?'<span data-op-balance class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">'+(academyOpCurrent()?academyOpFormat(academyOpCurrent().available)+' OP disponibles · '+academyOpFormat(academyOpCurrent().reserved)+' reservados':'Saldo OP pendiente de sincronizar')+'</span>':''}
+        <span data-academy-xp-total class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-[#00A859]">⚡ ${academyTotalXp(u).toLocaleString('es-MX')} OP</span>
        </div>
       </div>
      </div>
 
-     <details class="academy-account-actions w-full sm:w-auto">
+     <details class="academy-account-actions w-full">
       <summary class="text-xs font-bold cursor-pointer">Configuración de cuenta</summary>
       <div class="flex gap-2 mt-3">
       ${!u.isGuest ? `<button type="button" onclick="academyOpenChangePassword()" class="flex-1 py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">Cambiar contraseña</button>` : ''}
