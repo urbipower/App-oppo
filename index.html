@@ -125,7 +125,7 @@
  .ara-op-card{border:1px solid #4c9572;border-radius:16px;padding:14px;margin:12px 0;background:#0a392933;display:grid;gap:9px}.ara-op-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ara-op-presets button[aria-pressed=true]{background:#0c7245;color:white;border-color:#69dca1}.ara-op-input{width:100%;min-width:0}.ara-op-balance{font-weight:850;color:#219b66;font-size:13px;margin:8px 0}.ara-op-card .ara-caption{margin:0}
 .ara-tactic-card{padding:10px;gap:6px;margin:10px 0}.ara-tactic-card summary{font-weight:850;color:#229968;cursor:pointer;padding:4px;line-height:1.4}.ara-tactic-body{display:grid;gap:6px;padding-top:7px}.ara-tactic-body .ara-op-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.ara-tactic-score .ara-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ara-tactic-score .ara-stat b{font-size:18px}.ara-modal .ara-tactic-card{flex-shrink:0}
 </style>
- <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1&staff=1&picker=1&rewards=1&sales=1&op=1&tactic=1&coaching=2&podium=1&masterpreview=1&profile=1" as="script" />
+ <link rel="preload" href="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1&staff=1&picker=1&rewards=1&sales=1&op=1&tactic=1&coaching=2&podium=1&masterpreview=1&profile=1&plan=1" as="script" />
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1249,7 +1249,7 @@ details[open]>.academy-vs-source-summary::after{content:'−'}
 
 </style>
 <style>
-/* V16.52: compact catalog selectors. */
+/* V16.52.1: compact catalog selectors. */
 .ac-os-lib-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
 .ac-os-lib-sections{border-radius:13px;background:#e7f2eb;padding:5px;border:1px solid #d1e3d8}
 .dark .ac-os-lib-sections{background:#243832;border-color:#3f554d}
@@ -1676,6 +1676,34 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 }
 </style>
 <style id="academy-staff-attention">
+
+#academyAdmin .am-coaching-overview,#academyAdmin .am-coaching-group{margin:10px 0;padding:12px;border:1px solid #466955;border-radius:12px;background:#23362b;color:#e4f3e9;overflow-wrap:anywhere}
+#academyAdmin .am-coaching-overview h4,#academyAdmin .am-coaching-group strong{font-size:15px;margin:0 0 8px;line-height:1.35}
+#academyAdmin .am-coaching-group p,#academyAdmin .am-coaching-intro{font-size:13px;line-height:1.5;margin:5px 0;color:#d1e7d9}
+#academyAdmin .am-coaching-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+#academyAdmin .am-coaching-counts div{background:#192b22;border:1px solid #40584a;border-radius:8px;padding:8px;min-width:0}
+#academyAdmin .am-coaching-counts strong,#academyAdmin .am-coaching-counts small{display:block;line-height:1.3}
+#academyAdmin .am-coaching-counts strong{font-size:21px;color:#a8e8bd}
+#academyAdmin .am-coaching-counts small{font-size:12px;color:#cbe7d3;margin-top:3px}
+#academyAdmin .am-coaching-card{display:grid;gap:7px;margin:10px 0;border:1px solid #415c4c;border-radius:12px;background:#202f27;padding:12px;min-width:0;overflow-wrap:anywhere}
+#academyAdmin .am-coaching-card p,#academyAdmin .am-coaching-card strong{margin:0;font-size:14px;line-height:1.5;color:#e6f0e9}
+#academyAdmin .am-coaching-card .am-coaching-meta{font-size:12px;color:#c0d4c5}
+#academyAdmin .am-coaching-head{display:flex;flex-wrap:wrap;align-items:start;justify-content:space-between;gap:7px}
+#academyAdmin .am-coaching-head h4{font-size:15px;line-height:1.3;margin:0;color:#eff9f1}
+#academyAdmin .am-coaching-status{font-size:12px;line-height:1.3;border-radius:7px;padding:4px 7px;background:#304737;color:#bceac8;font-weight:700}
+#academyAdmin .am-coaching-status[data-state="pending"]{background:#483d24;color:#f7dea8}
+#academyAdmin .am-coaching-status[data-state="in_progress"]{background:#304650;color:#cae7f4}
+#academyAdmin .am-coaching-status[data-state="done"]{background:#44385b;color:#e2d8f7}
+#academyAdmin .am-coaching-card .am-coaching-followup{font-size:13px;color:#f4dea9}
+#academyAdmin .am-coaching-steps{margin:0}
+#academyAdmin .am-coaching-steps ol{padding-left:21px;margin:8px 0 0;font-size:14px;line-height:1.5;color:#e3efe6}
+#academyAdmin .am-coaching-steps li+li{margin-top:6px}
+#academyAdmin button.am-coaching-action,#academyAdmin button.am-coaching-link{display:block;width:100%;min-height:44px;margin:7px 0 0;border:1px solid #518666;background:#31573e;color:#e6faec;font-size:13px;white-space:normal;line-height:1.35;padding:9px;border-radius:9px}
+#academyAdmin button.am-coaching-action:disabled{opacity:.55;cursor:not-allowed}
+#academyAdmin .am-coaching-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #40594a}
+#academyAdmin .am-coaching-track small{display:block;font-size:12px;color:#c6d9cc}
+@media(min-width:650px){#academyAdmin .am-coaching-counts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 /* Prioritize coaching, then show overall metrics; staff-only, no permissions changed. */
 #academyAdmin.am-master .am-dashboard-attention{border-color:#5a5540;background:#1b2520;padding:12px}
 #academyAdmin.am-master .am-attention-heading{display:flex;align-items:center;gap:9px;justify-content:space-between}
@@ -1850,7 +1878,7 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
   </div>
   <div id="academyBootStatus">Preparando Academy…</div>
   <button id="academyBootRetry" type="button" hidden onclick="location.reload()">Reintentar</button>
-  <small aria-label="Versión de Academy">V16.52</small>
+  <small aria-label="Versión de Academy">V16.52.1</small>
  </div>
  <script>
  (function(){
@@ -2223,6 +2251,6 @@ body :where(.academy-main-nav) :is(button,[role="button"],input:is([type="submit
 
  <script defer src="./academy-report-export.js?v=2"></script>
  <script defer src="./academy-select-picker.js?v=1"></script>
- <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1&staff=1&picker=1&rewards=1&sales=1&op=1&tactic=1&coaching=2&podium=1&masterpreview=1&profile=1"></script>
+ <script defer src="./academy-v1652.js?report=1&boot=2&rivals=1&gate=2&charts=1&engine=1&layout=1&attention=1&staff=1&picker=1&rewards=1&sales=1&op=1&tactic=1&coaching=2&podium=1&masterpreview=1&profile=1&plan=1"></script>
 </body>
 </html>

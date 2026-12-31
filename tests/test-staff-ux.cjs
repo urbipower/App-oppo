@@ -34,11 +34,22 @@ let role='master';const roster=[
  {id:'p2',role:'promoter',name:'Promotor grupo alto',store:'Tienda A',region:'R9A',active:true},
  {id:'p3',role:'promoter',last_active:new Date().toLocaleDateString('sv-SE',{timeZone:'America/Mexico_City'}),name:'Promotor externo bajo',store:'Tienda B',region:'R9B',active:true}];
 const diag=[{id:'p1',score:4,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:3,total:11}}},{id:'p2',score:13,total:15,categories:{Venta:{correct:4,total:4},Equipos:{correct:9,total:11}}},{id:'p3',score:3,total:15,categories:{Venta:{correct:1,total:4},Equipos:{correct:2,total:11}}}];
-let diagOverride=null,currentOverride=null;const calls=[],store=new Map(),stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+let diagOverride=null,currentOverride=null,planRows=[],newPlanEvidence=false;const calls=[],store=new Map(),stash={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
 const supabase={createClient(){return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})},rpc:async(name,args)=>{
  calls.push({name,args});if(name==='academy_directory')return {data:role==='master'?roster:roster.filter(r=>['p1','p2'].includes(r.id)),error:null};
  if(name==='academy_diag_report_v2')return diagOverride||{data:diag,error:null};
  if(name==='academy_staff_current_v1')return {data:currentOverride||[],error:null};
+ if(name==='academy_coaching_plan_list_v1'){
+  if(newPlanEvidence)for(const p of planRows)if(p.status==='done'){p.status='verified';p.verified_score=82;p.verified_at='2026-12-31T12:00:00Z';}
+  return {data:planRows.map(p=>({...p})),error:null};
+ }
+ if(name==='academy_coaching_plan_action_v1'){
+  let p=planRows.find(p=>p.uid===args.p_uid&&p.area===args.p_area);
+  if(args.p_action==='create'){p={id:'synthetic-plan',uid:args.p_uid,area:args.p_area,status:'pending',baseline:35,due_at:'2027-01-07T12:00:00Z'};planRows.push(p);}
+  else if(args.p_action==='start')p.status='in_progress';
+  else if(args.p_action==='complete')p.status='done';
+  return {data:{...p},error:null};
+ }
  if(name==='academy_cr_staff_report')return {data:[{uid:'p2',questions:20,correct:11,rounds:2},{uid:'p3',questions:10,correct:1},{uid:'unauthorized',questions:20,correct:0}],error:null};
  if(name==='academy_practice_report')return {data:[{id:'p2',mode:'cliente_dificil',assessed:2,attempts:2,average:56,latest_grade:56,wins:1},{id:'p1',mode:'cliente_dificil',assessed:0,attempts:2,average:0,wins:0}],error:null};
  if(name==='academy_arena_team_results')return {data:{activity:true,progress:true,rows:[{id:'p2',name:'Promotor grupo alto',played:1,total:4,correct:0,practice:{total:5,correct:3}},{id:'p3',name:'Promotor externo bajo',played:2,total:20,correct:2},{id:'unauthorized',name:'Cuenta ajena',total:20,correct:0}]},error:null};
@@ -167,6 +178,28 @@ assert.match(rankCode,/r\.position/);
  assert.equal(attention.querySelector('.am-attention-list').querySelectorAll('.am-attention-person').length,1);
  assert.match(attention.querySelector('.am-attention-list').textContent,/Promotor grupo alto/i);
 
+
+
+ // Scoped coaching workflow: actionable steps, group recommendation and persistent transitions.
+ const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';
+ roster.splice(0,roster.length,{id:a,role:'promoter',name:'Coaching Uno',active:true},{id:b,role:'promoter',name:'Coaching Dos',active:true});
+ diag.splice(0,diag.length);
+ currentOverride=[a,b].map(uid=>({uid,general:{score:35,coverage:3},topics:{Venta:{score:35,total:10,baseline_total:5}},metrics:{}}));
+ planRows=[{id:'outsider',uid:'10000000-0000-4000-8000-000000000099',area:'Venta',status:'pending',baseline:5}];
+ await login('master');p=panel();assert.match(p.textContent,/Capacitación grupal sugerida · 2 promotores/);
+ assert.ok(p.querySelector('.am-coaching-overview'));assert.doesNotMatch(p.textContent,/outsider/);
+ byKey(p,'plan:'+a).onclick();await flush();
+ assert.match(p.textContent,/Plan de acompañamiento inteligente/);assert.match(p.textContent,/Cómo trabajarlo/);
+ const getAction=()=>byKey(panel(),'coaching:'+a+':Venta');
+ assert.equal(getAction().textContent,'Registrar plan');assert.equal(getAction().disabled,false);
+ getAction().onclick();await flush();assert.equal(getAction().textContent,'Iniciar acompañamiento');
+ getAction().onclick();await flush();assert.equal(getAction().textContent,'Marcar actividad realizada');
+ getAction().onclick();await flush();assert.match(panel().textContent,/Esperando nueva evidencia/);
+ assert.equal(planRows.find(p=>p.uid===a).status,'done');
+ newPlanEvidence=true;currentOverride=[{uid:a,general:{score:82,coverage:3},topics:{Venta:{score:82,total:10,baseline_total:5}},metrics:{}},currentOverride[1]];
+ await login('master','Rendimiento');p=panel();byKey(p,'staff-result:'+a).onclick();await flush();
+ assert.match(panel().textContent,/Mejoras comprobadas/);assert.match(panel().textContent,/35% → 82%/);
+ assert.equal(planRows.find(p=>p.uid===a).status,'verified');
 
  console.log('PASS: all staff tabs, priority and metric cards, search and filters, nested editors, scope, Excel mount and cleanup, focus, report redraw, 300 synthetic profiles.');
 })().catch(e=>{console.error(e);process.exit(1)});

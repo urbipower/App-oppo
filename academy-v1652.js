@@ -7053,7 +7053,7 @@ function academyColorRefreshLibrary(){const box=document.getElementById('academy
    const miniDesk = document.getElementById('headerOllieMiniDesktop');
    const navOllie = document.getElementById('navOllieMini');
 
-   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.52' : `${u.store} · OPPO MX V16.52`;
+   if (subEl) subEl.textContent = u.isGuest ? 'Modo Invitado · OPPO México V16.52.1' : `${u.store} · OPPO MX V16.52.1`;
    if (nameEl) nameEl.textContent = u.name;
    document.querySelectorAll('[data-mirror-username]').forEach((el) => {
     el.textContent = u.name;
@@ -13510,7 +13510,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     }
     function base(accessCheck=false){
      card.replaceChildren();card.scrollTop=0;
-     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.52').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
+     el('small',preview?'VISTA PREVIA · NO REGISTRA RESULTADOS':'OPPO ACADEMY · V16.52.1').style.cssText='display:block;text-align:center;color:#046a38;font-weight:700';
      if(accessCheck){el('h2','Verificación de acceso').style.cssText='font-size:24px;font-weight:800;text-align:center';return;}
      const avatar=el('div','');avatar.style.cssText='display:flex;justify-content:center';try{avatar.innerHTML=buildOllieAvatarSVG('clasico',96);}catch(error){console.warn('Academy Ollie:',error);}
      el('h2','¡Hola! Soy Ollie.').style.cssText='font-size:24px;font-weight:800;text-align:center';
@@ -13936,7 +13936,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    const card=(parent=p)=>{const x=el('div','',parent);x.className='am-card';return x};
    const alive=()=>epoch===academyEpoch&&p.isConnected;
    const header=el('header','',masterShell);header.className='am-header';
-   const brand=el('div','OPPO ACADEMY · V16.52',header);brand.className='am-brand';
+   const brand=el('div','OPPO ACADEMY · V16.52.1',header);brand.className='am-brand';
    const top=el('div','',header);top.className='am-header-top';
    const heading=el('h1',masterMode?'Máster':'Supervisor',top);heading.className='am-heading';
    const exit=button(preview?'← Volver a máster':'← Volver al modo promotor',()=>{p.academyReportCleanup?.();return preview?academyPanel('master'):p.remove();},top);exit.classList.add('am-exit');
@@ -14621,11 +14621,11 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
     coachingAt=Date.now();coachingPending=true;
     void academyPathRpc('academy_staff_current_v1',{p_ids:people.map(x=>String(x.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id))}).then(data=>{
      if(!Array.isArray(data))throw Error('Formato inesperado');const ids=new Set(people.map(x=>String(x.id)));
-     if(alive()){currentCoaching=new Map(data.filter(r=>ids.has(String(r.uid))).map(r=>[String(r.uid),r]));coachingError=false;}
+     if(alive()){currentCoaching=new Map(data.filter(r=>ids.has(String(r.uid))).map(r=>[String(r.uid),r]));coachingError=false;if(force)refreshPlans(true);}
     }).catch(()=>{coachingError=true;}).finally(()=>{coachingPending=false;if(alive()&&([dashboard,performanceList,resultsDashboard].includes(liveReportRender)||liveReportRender===briefTeamRender||(liveReportRender===briefDetailRender&&historyTab==='Resumen')))refreshReportView();});
    }
    function loadBriefs(){
-    refreshCoaching();
+    refreshCoaching();refreshPlans();
     if(briefLoaded)return;briefLoaded=true;
     if(preview&&!scope.progress&&!scope.activity){briefErrors={cr:true,quest:true,engine:true,arena:true};return;}
     const filter=data=>{if(!Array.isArray(data))throw Error('Formato inesperado');const ids=new Set(people.map(x=>String(x.id)));return data.filter(r=>ids.has(String(r.uid)));};
@@ -14686,14 +14686,14 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      if(x.active===false)continue;
      const reasons=diagnosticAttention(x),id=String(x.id),c=cr.get(id),a=arena.get(id),v=sim.get(id),recent=currentCoaching?.get(id)?.metrics;
      const latest=(source,min)=>{const m=recent?.[source];return currentMetric(m,min);};
-     const add=(key,label,value,tab,advice)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab,advice});};
+     const add=(key,label,value,tab,advice,source)=>{if(value!==null&&value<60)reasons.push({key,label,value,tab,advice,source});};
      if(c||recent?.cr)add('contrarreloj','Contrarreloj',recent?latest('cr',5):attentionRate(c.correct,c.questions,5),'Partidas','Repetir ejercicios dirigidos a sus errores de Contrarreloj.');
      if(a||recent?.human||recent?.bot){
       add('arena','Arena online',recent?latest('human',5):attentionRate(a.correct,a.total,5),'Arena','Revisar las preguntas falladas en Conquista.');
       if(a?.practice||recent?.bot)add('arena','Arena contra IA',recent?latest('bot',5):attentionRate(a.practice.correct,a.practice.total,5),'Arena','Revisar las preguntas falladas en la práctica contra IA.');
      }
      if(recent){
-      for(const [key,label] of [['cliente_dificil','Cliente difícil'],['cliente_ia','Cliente IA'],['ai','Cliente IA']])if(recent[key])add('simulaciones',label,latest(key,100),'Simulaciones','Revisar las últimas prácticas de este modo y reforzar los errores.');
+      for(const [key,label] of [['cliente_dificil','Cliente difícil'],['cliente_ia','Cliente IA'],['ai','Cliente IA']])if(recent[key])add('simulaciones',label,latest(key,100),'Simulaciones','Revisar las últimas prácticas de este modo y reforzar los errores.',key);
      }else if(v&&!practiceReport.pending&&!practiceReport.error)add('simulaciones','Simulaciones',Math.round(v.sum/v.n),'Simulaciones','Practicar casos de cliente y revisar la retroalimentación.');
      if(!reasons.length)continue;
      reasons.sort((a,b)=>a.value-b.value||a.label.localeCompare(b.label,'es-MX'));
@@ -14703,6 +14703,107 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
    }
    function priorityPeople(){
     return people.filter(x=>x.active!==false&&diagnosticAttention(x).length).sort((a,b)=>Math.min(...diagnosticAttention(a).map(v=>v.value))-Math.min(...diagnosticAttention(b).map(v=>v.value)));
+   }
+
+   // Coaching, based on the same authorized evidence as priority alerts.
+   const coachingActivities={
+    general:['Conocimiento general',15,'Repasa con el promotor sus dos categorías de menor resultado.',['Que explique lo que recuerda sin consultar material.','Revisen los errores con fichas de Academy.','Pídele aplicar el contenido a una situación de tienda.']],
+    Venta:['Argumentación y objeciones',10,'Realiza una simulación de venta enfocada en beneficios y objeciones.',['Pídele tres preguntas para identificar necesidades del cliente.','Que traduzca tres características a beneficios sencillos.','Interpreta a un cliente indeciso y practica precio y cierre sin presionar.']],
+    Equipos:['Conocimiento de equipos',12,'Haz una demostración guiada con dos equipos OPPO de distinta gama.',['Identifiquen las diferencias de cámara, batería y rendimiento.','Que elija un equipo para dos clientes distintos.','Pídele justificar cada elección con datos y una demostración.']],
+    'Tecnología':['Tecnología y beneficios',12,'Practiquen cómo explicar la tecnología sin términos complicados.',['Elijan tres tecnologías relacionadas con sus errores.','Que explique y demuestre el beneficio de cada una.','Verifiquen lo aprendido con las fichas oficiales.']],
+    ColorOS:['ColorOS y experiencia',10,'Realiza una demostración práctica de las funciones de ColorOS.',['Identifiquen tres funciones en las que tuvo errores.','Pídele encontrarlas y activarlas en un equipo compatible.','Que explique qué problema resuelve cada función.']],
+    Competencia:['Comparación responsable',12,'Practiquen una comparación de dos modelos de precio similar.',['Consulten especificaciones vigentes en el comparador o fichas oficiales.','Que identifique fortalezas y límites sin descalificar otras marcas.','Simulen una recomendación centrada en la necesidad del cliente.']],
+    cr:['Contrarreloj',10,'Revisa sus errores de Contrarreloj y practica primero sin presión.',['Abran las últimas partidas e identifiquen tres errores.','Pídele explicar por qué la respuesta correcta es adecuada.','Repitan un ejercicio cronometrado priorizando precisión.']],
+    human:['Arena online',12,'Revisa las preguntas falladas en Conquista con el promotor.',['Identifiquen las categorías con más errores.','Practiquen cinco preguntas y expliquen las respuestas.','Propón otra partida para observar el aprendizaje sin centrarse solo en ganar.']],
+    bot:['Arena contra IA',12,'Usa una práctica guiada de Arena contra IA para reforzar los errores.',['Revisen las preguntas falladas.','Que explique la razón o beneficio detrás de las respuestas.','Repitan la práctica con preguntas de esos temas.']],
+    cliente_dificil:['Cliente difícil',15,'Simula un cliente con dudas de precio, confianza y competencia.',['Escucha cómo identifica la necesidad antes de recomendar.','Presenta dos objeciones y pide beneficios verificables.','Dale retroalimentación sobre escucha, argumentos y cierre respetuoso.']],
+    cliente_ia:['Cliente IA',15,'Revisen la retroalimentación de Cliente IA y practiquen un caso semejante.',['Identifiquen los indicadores más bajos de la última simulación.','Representa al cliente y pide preguntas de descubrimiento.','Repitan el caso con otra necesidad y comparen la retroalimentación.']]
+   };
+   coachingActivities.ai=coachingActivities.cliente_ia;
+   coachingActivities.sim=['Simulaciones',12,'Revisa la retroalimentación de las simulaciones y ensaya otro caso de venta.',['Identifiquen los aspectos de menor resultado.','Representa a un cliente con una necesidad concreta.','Repite la simulación y comparen la retroalimentación.']];
+   const coachingLabels={pending:'Pendiente de trabajar',in_progress:'En proceso',done:'Actividad realizada',verified:'Mejora comprobada'};
+   function coachingArea(r){
+    if(r.key.startsWith('cat:'))return r.key.slice(4);
+    if(r.key==='diagnostico')return 'general';
+    if(r.key==='contrarreloj')return 'cr';
+    if(r.key==='arena')return r.label==='Arena contra IA'?'bot':'human';
+    if(r.key==='simulaciones')return r.source||(r.label==='Cliente difícil'?'cliente_dificil':r.label==='Cliente IA'?'cliente_ia':'sim');
+    return null;
+   }
+   let plans=null,plansError=false,plansPending=false,plansFetchedAt=0,planActionPending=false,planFeedback='';
+   const scopedPlanIds=()=>people.filter(x=>x.active!==false).map(x=>String(x.id)).filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+   function refreshPlans(force=false){
+    if(preview||plansPending||(!force&&Date.now()-plansFetchedAt<30000))return;
+    plansPending=true;plansFetchedAt=Date.now();const ids=scopedPlanIds(),allowed=new Set(ids);
+    void academyPathRpc('academy_coaching_plan_list_v1',{p_ids:ids}).then(data=>{
+     if(!Array.isArray(data))throw Error('Formato de seguimiento inesperado');
+     if(alive()){plans=data.filter(r=>allowed.has(String(r.uid))&&Object.hasOwn(coachingActivities,r.area)&&Object.hasOwn(coachingLabels,r.status));plansError=false;}
+    }).catch(()=>{if(alive())plansError=true;}).finally(()=>{plansPending=false;if(alive())refreshReportView();});
+   }
+   function planEvidence(x,area){
+    const snap=currentCoaching?.get(String(x.id));if(!snap)return null;
+    if(area==='general')return Number(snap.general?.coverage)>=3?coachingScore(snap.general.score):null;
+    if(ACADEMY_STAFF_CATEGORIES.includes(area)){const t=snap.topics?.[area];return t&&Number(t.total||0)+Number(t.baseline_total||0)>=3?coachingScore(t.score):null;}
+    return currentMetric(snap.metrics?.[area],['cr','human','bot'].includes(area)?5:100);
+   }
+   function performPlan(x,area,action,record=null){
+    if(preview||planActionPending||plansPending||plansError||!scopedPlanIds().includes(String(x.id)))return;
+    planActionPending=true;planFeedback='Guardando seguimiento…';refreshReportView();
+    void academyPathRpc('academy_coaching_plan_action_v1',{p_uid:String(x.id),p_area:area,p_action:action,p_id:record?.id||null}).then(data=>{
+     if(!alive())return;
+     if(!data||String(data.uid)!==String(x.id)||data.area!==area||!Object.hasOwn(coachingLabels,data.status))throw Error('Formato inesperado');
+     plans=[data,...(plans||[]).filter(p=>p.id!==data.id)];planFeedback='Seguimiento guardado.';
+    }).catch(()=>{if(alive())planFeedback='No se pudo guardar. Actualiza los resultados y vuelve a intentarlo.';}).finally(()=>{planActionPending=false;if(alive()){refreshReportView();refreshPlans(true);}});
+   }
+   function planStatus(parent){
+    if(preview){el('p','Vista previa: sugerencias visibles, sin registrar actividades.',parent).className='am-muted';return;}
+    if(planFeedback){const msg=el('p',planFeedback,parent);msg.className='am-muted';msg.setAttribute('role','status');}
+    if(plansPending&&!plans)el('p','Consultando seguimiento…',parent).className='am-muted';
+    if(plansError){el('p','No se pudo consultar el seguimiento guardado. No se modificaron registros.',parent).className='am-muted';button('Reintentar seguimiento',()=>refreshPlans(true),parent).className='am-list-action';}
+   }
+   function renderCoachingPlan(parent,x,needs){
+    if(x.role!=='promoter'||x.active===false||preview&&!scope.progress)return;
+    const saved=(plans||[]).filter(p=>String(p.uid)===String(x.id)),open=saved.filter(p=>p.status!=='verified'),verified=saved.filter(p=>p.status==='verified');
+    const reasons=(needs?.reasons||[]).filter(r=>coachingArea(r)).sort((a,b)=>(coachingArea(a)==='general')-(coachingArea(b)==='general')||a.value-b.value);
+    const reasonByArea=new Map();for(const r of reasons)if(!reasonByArea.has(coachingArea(r)))reasonByArea.set(coachingArea(r),r);
+    if(!reasonByArea.size&&!saved.length&&!plansError)return;
+    const box=staffBlock(parent,'Plan de acompañamiento inteligente','am-coaching-plan-block');el('p','Recomendaciones de Ollie según los resultados disponibles.',box).className='am-coaching-intro';planStatus(box);
+    for(const area of new Set([...open.map(p=>p.area),...reasonByArea.keys()])){
+     const record=open.find(p=>p.area===area),reason=reasonByArea.get(area),activity=coachingActivities[area];if(!activity)continue;
+     const [label,minutes,advice,steps]=activity,panel=el('article','',box);panel.className='am-coaching-card';
+     const header=el('div','',panel);header.className='am-coaching-head';el('h4',label,header);
+     const status=el('span',record?coachingLabels[record.status]:'Sugerido',header);status.className='am-coaching-status';status.dataset.state=record?.status||'suggested';
+     const current=planEvidence(x,area),baseline=record?.baseline??reason?.value;
+     el('p',(baseline!=null?'Punto de partida: '+baseline+'% · ':'')+(current!=null?'Actual: '+current+'% · ':'')+minutes+' min de práctica',panel).className='am-coaching-meta';
+     el('strong','Qué trabajar',panel);el('p',advice,panel);
+     const fold=el('details','',panel);fold.className='am-inline-fold am-coaching-steps';el('summary','Cómo trabajarlo',fold);
+     const list=el('ol','',fold);for(const step of steps)el('li',step,list);
+     el('p','Seguimiento: '+(record?academyPathDate(record.due_at):'7 días desde el registro')+'. La mejora se comprueba con evidencia nueva posterior a la práctica, al menos 70% y +10 puntos respecto al inicio.',panel).className='am-coaching-meta';
+     if(record?.status==='done')el('p','Esperando nueva evidencia. Completar la actividad no equivale a comprobar la mejora.',panel).className='am-coaching-followup';
+     else if(!preview&&!plansError){
+      const next=record?record.status==='pending'?['start','Iniciar acompañamiento']:['complete','Marcar actividad realizada']:['create','Registrar plan'];
+      const action=button(next[1],()=>performPlan(x,area,next[0],record),panel);action.className='am-button am-coaching-action';action.setAttribute('data-staff-focus-key','coaching:'+String(x.id)+':'+area);
+      action.disabled=!plans||plansPending||planActionPending||(!record&&(current===null||current>=60));
+      if(!record&&current===null)el('small','Se necesita evidencia suficiente para registrar el seguimiento.',panel).className='am-muted';
+     }
+    }
+    if(verified.length){
+     const history=el('details','',box);history.className='am-inline-fold';el('summary','Mejoras comprobadas · '+verified.length,history);
+     for(const record of verified){const item=el('div','',history);item.className='am-coaching-card';el('strong',coachingActivities[record.area][0]+' · '+record.baseline+'% → '+record.verified_score+'%',item);el('p','Comprobada '+academyPathDate(record.verified_at),item).className='am-coaching-meta';}
+    }
+   }
+   function renderCoachingOverview(parent){
+    if(preview)return;
+    const box=el('section','',parent);box.className='am-coaching-overview';el('h4','Seguimiento de acompañamiento',box);planStatus(box);if(!plans)return;
+    const active=plans.filter(p=>p.status!=='verified');
+    const counts=el('div','',box);counts.className='am-coaching-counts';
+    for(const [key,label] of Object.entries(coachingLabels)){const item=el('div','',counts);el('strong',String(plans.filter(p=>p.status===key).length),item);el('small',label,item);}
+    if(!active.length){el('p','Sin acompañamientos pendientes.',box).className='am-muted';return;}
+    const roster=new Map(people.map(x=>[String(x.id),x])),fold=el('details','',box);fold.className='am-inline-fold';el('summary','Ver planes activos · '+active.length,fold);
+    const state=directoryState.coachingTracking||(directoryState.coachingTracking={page:0});
+    academyStaffPaged(fold,active.slice().sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at)),(host,page)=>{for(const p of page){
+     const x=roster.get(String(p.uid));if(!x)continue;const item=el('div','',host);item.className='am-coaching-track';const left=el('div','',item);const link=button(nameForDisplay(x),()=>detail(x,false,'Resumen'),left);link.className='am-name-link';el('small',coachingActivities[p.area][0]+' · '+coachingLabels[p.status],left);el('small','Revisar: '+academyPathDate(p.due_at),item);
+    }},4,state);
    }
    function renderAttention(parent){
     const entries=attentionEntries(),high=entries.filter(x=>x.severity==='high').length,medium=entries.length-high;
@@ -14726,9 +14827,12 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
      if(missing){const chip=el('span','',totals);chip.dataset.band='neutral';el('strong',String(missing),chip);el('span','Sin diagnóstico',chip);}
     }
     if(loading||incomplete){const status=el('p',loading?'Consultando resultados; las prioridades pueden actualizarse.':'Algunos resultados no están disponibles. Solo se muestran casos comprobados.',parent);status.className='am-muted am-attention-notice';status.setAttribute('role','status');}
+    renderCoachingOverview(parent);
     if(!entries.length){el('p',loading?'Buscando casos que requieran refuerzo…':incomplete?'No se pueden confirmar todos los resultados disponibles.':'No hay resultados bajos detectados en las evaluaciones disponibles.',parent).className='am-attention-empty';return;}
     const byTopic=ACADEMY_STAFF_CATEGORIES.map(k=>({label:k,n:entries.filter(e=>e.reasons.some(r=>r.key==='cat:'+k)).length})).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'es-MX'));
     if(byTopic[0]?.n>0){const focus=el('p','Área de refuerzo más frecuente: '+byTopic[0].label+' · '+byTopic[0].n+' '+plural(byTopic[0].n,'promotor','promotores'),parent);focus.className='am-attention-focus';}
+    const groupAreas=Object.keys(coachingActivities).filter(a=>a!=='general').map(a=>({area:a,n:entries.filter(e=>e.reasons.some(r=>coachingArea(r)===a)).length})).sort((a,b)=>b.n-a.n);
+    if(groupAreas[0]?.n>=2){const g=groupAreas[0],rec=coachingActivities[g.area],group=el('div','',parent);group.className='am-coaching-group';el('strong','Capacitación grupal sugerida · '+g.n+' promotores',group);el('p',rec[0]+' · '+rec[2]+' '+(masterMode?'Coordina la actividad con los supervisores correspondientes.':'Reúne a los integrantes de tu equipo que necesitan este refuerzo.'),group);}
     const state=directoryState.attention||(directoryState.attention={severity:'all',area:'all',page:0});
     const areaOptions=[['all','Todas las áreas'],['diagnostico','Conocimiento actual'],...ACADEMY_STAFF_CATEGORIES.map(k=>['cat:'+k,k]),['contrarreloj','Contrarreloj'],['arena','Arena'],['simulaciones','Simulaciones']];
     const controls=el('div','',parent);controls.className='am-attention-filters';
@@ -14757,7 +14861,9 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
        const ordered=[focus,...e.reasons.filter(r=>r!==focus)];
        for(const r of ordered.slice(0,3)){const metric=button(r.label+' '+r.value+'%',()=>detail(x,false,r.tab),reasons);metric.className='am-attention-metric';metric.dataset.band=r.value<50?'high':'medium';metric.setAttribute('data-staff-focus-key','attention-reason:'+String(x.id)+':'+r.label);metric.setAttribute('aria-label',nameForDisplay(x)+' · '+r.label+' · '+r.value+'%');}
        if(ordered.length>3)button('+'+(ordered.length-3)+' áreas',()=>detail(x,false,'Resumen'),reasons).className='am-attention-more';
-       el('p',focus.advice,row).className='am-attention-advice';
+       const planReason=state.area==='all'&&coachingArea(focus)==='general'?e.reasons.find(r=>coachingArea(r)&&coachingArea(r)!=='general')||focus:focus,planFocus=coachingArea(planReason),activity=coachingActivities[planFocus];
+       el('p',activity?activity[2]:focus.advice,row).className='am-attention-advice';
+       const link=button('Ver plan de acompañamiento',()=>detail(x,false,'Resumen'),row);link.className='am-button am-coaching-link';link.setAttribute('data-staff-focus-key','plan:'+String(x.id));
       }
      },4,state);
     }
@@ -14982,6 +15088,7 @@ function arenaReplay(item){const g=item.data,m=ARENA_MAPS.find(x=>x.id===g.map);
       const assessed=sim.reduce((n,v)=>n+practiceAssessed(v),0),simAvg=assessed?Math.round(sim.reduce((n,v)=>n+Number(v.average||0)*practiceAssessed(v),0)/assessed):null;
       const needs=attentionEntries().find(e=>String(e.person.id)===String(x.id));
       if(needs){const focus=staffBlock(target,'Prioridad de reforzamiento','am-staff-priority-block');staffTag(focus,needs.severity==='high'?'Prioridad alta':'Refuerzo',needs.severity);const reasons=el('div','',focus);reasons.className='am-attention-reasons';for(const r of needs.reasons){const b=button(r.label+' '+r.value+'%',()=>{historyTab=r.tab;draw();},reasons);b.className='am-attention-metric';b.dataset.band=r.value<50?'high':'medium';}el('p',needs.reasons[0].advice,focus).className='am-attention-advice';}
+      renderCoachingPlan(target,x,needs);
       const snapshot=currentCoaching?.get(String(x.id));
       if(snapshot){
        const recentScores=staffBlock(target,'Evolución reciente');
